@@ -8,6 +8,7 @@ import math
 import unittest
 from collections import OrderedDict
 from pathlib import Path
+from PIL import Image
 
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -29,6 +30,11 @@ def carregar_animation_player():
         },
         "OrderedDict": OrderedDict,
         "math": math,
+        "Image": Image,
+        "ImageTk": type("ImageTkStub", (), {
+            "PhotoImage": staticmethod(lambda imagem: imagem.copy())
+        }),
+        "CANVAS_SPRITE": (8, 8),
     }
     exec(compile(modulo, str(ARQUIVO_ROBO), "exec"), namespace)
     return namespace["AnimationPlayer"]
@@ -47,6 +53,17 @@ class TestAnimationPlayer(unittest.TestCase):
         player.trocar("blink", reiniciar=True)
 
         self.assertIs(player._cache["pose_idle"], marcador)
+
+    def test_cache_lru_fica_limitado_a_72_poses(self):
+        quadro = Image.new("RGBA", (8, 8), (255, 255, 255, 255))
+        player = self.AnimationPlayer({"idle": [quadro]})
+
+        for angulo in range(0, 200, 2):
+            player.foto(-1, angulo, 1.0, 1.0)
+
+        self.assertEqual(len(player._cache), 72)
+        self.assertNotIn((id(quadro), -1, 0, 50, 50), player._cache)
+        self.assertIn((id(quadro), -1, 99, 50, 50), player._cache)
 
     def test_piscada_com_um_quadro_respeita_duracao(self):
         player = self.AnimationPlayer({"idle": [object()], "blink": [object()]})
