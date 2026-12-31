@@ -33,6 +33,24 @@ class TestNormalizacaoSprites(unittest.TestCase):
         self.assertTrue(all(caixa[3] == 360 for caixa in caixas))
         self.assertTrue(all((caixa[0] + caixa[2]) // 2 == 140 for caixa in caixas))
 
+    def test_celulas_fixadas_nao_sao_reancoradas_por_brilhos_nas_bordas(self):
+        primeiro = Image.new("RGBA", (20, 30), (0, 0, 0, 0))
+        segundo = Image.new("RGBA", (20, 30), (0, 0, 0, 0))
+        primeiro.putpixel((0, 5), (255, 255, 255, 64))
+        segundo.putpixel((19, 5), (255, 255, 255, 64))
+        primeiro.putpixel((8, 10), (255, 0, 0, 255))
+        segundo.putpixel((8, 10), (255, 0, 0, 255))
+
+        quadros = preparar_sequencia(
+            [primeiro, segundo], 260, 340, (280, 360),
+            recortar_alpha=False,
+        )
+
+        # O marcador do personagem permanece na mesma coordenada da celula,
+        # mesmo quando o brilho semitransparente toca bordas opostas.
+        self.assertEqual(quadros[0].getpixel((138, 340)), (255, 0, 0, 255))
+        self.assertEqual(quadros[1].getpixel((138, 340)), (255, 0, 0, 255))
+
     def test_sequencia_vazia_ou_totalmente_transparente(self):
         transparente = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
         self.assertEqual(preparar_sequencia([], 260, 340, (280, 360)), [])
