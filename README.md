@@ -145,39 +145,49 @@ python organizador.py preparar-pacote-revisao
 O Organizador cria um ZIP em `entregas_revisao/` e inclui um inventario JSON com tamanho e SHA-256 dos arquivos. O pacote e preparado localmente: nenhum arquivo e enviado pela rede. Chaves, arquivos de ambiente, configuracoes locais sensiveis, bancos de dados, logs, caches, backups e quarentena sao excluidos. Os originais nao sao movidos nem alterados. Depois, anexe o ZIP gerado nesta conversa para a revisao.
 
 
-### Agente Colaborador (OpenAI + Claude)
+### Agente Colaborador (GitHub + ChatGPT + Claude)
 
-A Central de Tarefas inclui o Agente Colaborador. Ele envia uma tarefa aos dois provedores de forma independente e, quando a revisao cruzada esta habilitada, envia a analise de cada um ao outro para critica. A integracao e sob demanda: abrir a janela nao chama APIs.
+O Agente Colaborador usa o GitHub como caixa compartilhada de tarefas. O Zoro cria e consulta GitHub Issues; ChatGPT e Claude, acionados separadamente pelo usuario, leem a mesma Issue e publicam suas analises e revisoes como comentarios. **Nao sao usadas APIs da OpenAI ou da Anthropic, nem chaves pagas dessas plataformas.**
 
-**Configuracao das credenciais**
+**Configuracao**
 
-1. Crie uma chave de API na plataforma da OpenAI e outra na Anthropic. O uso das APIs e cobrado separadamente das assinaturas ChatGPT ou Claude.
-2. No Windows, abra Configuracoes -> Sistema -> Sobre -> Configuracoes avancadas do sistema -> Variaveis de Ambiente.
-3. Em Variaveis de usuario, crie OPENAI_API_KEY e ANTHROPIC_API_KEY, com as respectivas chaves como valores.
-4. Feche e abra novamente o Zoro para que ele receba as variaveis.
-5. Copie config/colaborador.example.json para config/colaborador.json se quiser personalizar modelos, limite de saida e revisao cruzada. O arquivo privado e ignorado pelo Git.
+1. Instale o GitHub CLI pelo site https://cli.github.com/.
+2. Abra o PowerShell e execute `gh auth login`.
+3. Escolha GitHub.com e autentique com a conta que tem acesso ao repositorio.
+4. Confirme a autenticacao com `gh auth status`.
+5. Abra o Zoro e selecione **Abrir Agente Colaborador**.
 
-Modelos padrao configurados: gpt-6.2-sol e claude-sonnet-5. Os nomes podem ser alterados no arquivo local de configuracao conforme os modelos habilitados nas contas.
+O Zoro usa o GitHub CLI autenticado pelo usuario para criar e ler Issues. Nao instala programas, nao usa shell, nao executa codigo do projeto e nao faz commits, pushes ou merges.
 
-**Uso**
+**Como usar**
 
-1. Abra a Central de Tarefas.
-2. Escolha Abrir Agente Colaborador.
-3. Escreva a tarefa.
-4. Opcionalmente, informe caminhos relativos de arquivos de texto, um por linha. Somente arquivos escolhidos explicitamente serao enviados.
-5. Inicie a colaboracao e leia as analises e revisoes.
+1. Escreva a tarefa na janela do Agente Colaborador.
+2. Opcionalmente, indique caminhos relativos de arquivos do repositorio, um por linha. O Zoro publica somente os caminhos; nao envia o conteudo dos arquivos.
+3. Clique em **Criar tarefa no GitHub**. O Zoro cria uma Issue com o prefixo `[Zoro Colaboracao]`.
+4. Abra a mesma Issue no ChatGPT e no Claude. Peça a cada um que leia a tarefa e os arquivos indicados e publique sua analise como comentario.
+5. Depois das duas analises, peça a cada modelo que revise a resposta do outro e publique uma revisao independente.
+6. Clique em **Atualizar tarefas**, selecione a Issue e leia o relatorio.
+
+**Marcadores dos comentarios**
+
+Cada comentario precisa iniciar com o marcador correspondente, conforme `colaboracao/PROTOCOLO.md`:
+
+- ChatGPT: `<!-- ZORO:CHATGPT -->`
+- Claude: `<!-- ZORO:CLAUDE -->`
+- Revisao do ChatGPT: `<!-- ZORO:REVISAO_CHATGPT -->`
+- Revisao do Claude: `<!-- ZORO:REVISAO_CLAUDE -->`
 
 **Limites e seguranca**
 
-- Revisao cruzada habilitada: ate quatro chamadas de API por tarefa (duas analises e duas revisoes). Desabilitada: duas chamadas.
-- Saida limitada a 1.200 tokens por chamada por padrao; configuracao local permite no maximo 3.000.
-- Tarefa limitada a 10.000 caracteres; cada arquivo a 50 KB e contexto total a 60 KB.
-- Arquivos binarios, chaves, arquivos de ambiente, configuracoes privadas, dados, backups, logs e pastas de ambiente virtual sao bloqueados.
-- Detectores de segredo sao uma barreira adicional, nao uma garantia; revise o conteudo antes de enviar.
-- Historico local guarda ate 20 execucoes em dados/colaborador/, ignorado pelo Git. Ele registra as respostas, a tarefa, nomes e hashes dos arquivos, mas nao copia o conteudo dos arquivos.
-- O Agente Colaborador nao executa codigo, comandos ou ferramentas, nao altera arquivos e nao cria commits, pushes ou merges.
-- O Zoro continua independente quando as APIs ou a internet estao indisponiveis.
+- O Zoro nao inicia conversas com os modelos. O usuario precisa acionar ChatGPT e Claude nos seus proprios ambientes.
+- Os dois modelos precisam ter acesso ao mesmo repositorio pelo GitHub.
+- O Zoro nao envia o conteudo dos arquivos selecionados; os modelos consultam os arquivos diretamente pelo acesso ao repositorio.
+- Tarefas limitadas a 10.000 caracteres e a 30 caminhos de arquivos.
+- Caminhos fora do projeto, arquivos sensiveis, pastas de backup, logs, ambientes virtuais e extensoes nao permitidas sao bloqueados.
+- Padroes comuns de chaves e tokens sao bloqueados no texto da tarefa. O detector nao e garantia; nao inclua segredos.
+- O Zoro nao executa codigo, comandos do projeto, commits, pushes ou merges.
+- A visibilidade das Issues e comentarios segue a visibilidade do repositorio. Se o repositorio for publico, as tarefas e respostas tambem poderao ser publicas.
+- A integracao usa o GitHub CLI e a autenticacao do GitHub; nao requer chaves de API da OpenAI ou Anthropic.
+- ChatGPT e Claude podem responder em momentos diferentes; o Zoro apenas consulta os comentarios existentes.
 
-Os limites de tokens reduzem o volume, mas nao representam um teto monetario garantido. Configure limites de uso e alertas de gastos nos paineis dos dois provedores. Cada chamada pode gerar cobranca.
-
-O nucleo usa apenas a biblioteca padrao do Python; nao adiciona dependencias ao requirements.txt.
+O protocolo completo para os dois modelos esta em `colaboracao/PROTOCOLO.md`.
