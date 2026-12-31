@@ -95,7 +95,7 @@ def carregar_arquivos_contexto(caminhos, raiz=None):
             raise ColaboradorError(f"Extensao nao permitida para contexto: {caminho.name}")
         tamanho = caminho.stat().st_size
         if tamanho > MAX_FILE_BYTES:
-            raise ColaboradorError(f"Arquivo excede o limite de 100 KB: {caminho.name}")
+            raise ColaboradorError(f"Arquivo excede o limite de 50 KB: {caminho.name}")
         total += tamanho
         if total > MAX_CONTEXT_BYTES:
             raise ColaboradorError("O contexto selecionado excede o limite total de 60 KB.")
@@ -269,6 +269,8 @@ def executar_colaboracao(tarefa, arquivos=None, configuracao=None,
         raise ColaboradorError("Escreva uma tarefa antes de iniciar a colaboracao.")
     if len(tarefa) > MAX_TASK_CHARS:
         raise ColaboradorError("A tarefa excede o limite de 10.000 caracteres.")
+    if _contem_segredo(tarefa):
+        raise ColaboradorError("Possivel chave ou segredo detectado na tarefa; envio bloqueado.")
     config = configuracao or carregar_configuracao()
     documentos = carregar_arquivos_contexto(arquivos or [], raiz=raiz)
     contexto = _montar_contexto(tarefa, documentos)
