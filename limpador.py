@@ -141,9 +141,10 @@ def gerar_relatorio(raiz: Path = RAIZ) -> Path:
             "requer_aprovacao": categoria.endswith("_candidato"),
         })
 
-    PASTA_RELATORIOS.mkdir(parents=True, exist_ok=True)
-    instante = datetime.now().strftime("%Y%m%d_%H%M%S")
-    destino = PASTA_RELATORIOS / f"auditoria_{instante}.json"
+    pasta_relatorios = raiz / "relatorios_limpador"
+    pasta_relatorios.mkdir(parents=True, exist_ok=True)
+    instante = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    destino = pasta_relatorios / f"auditoria_{instante}.json"
     dados = {
         "versao": 1,
         "criado_em_utc": datetime.now(timezone.utc).isoformat(),
