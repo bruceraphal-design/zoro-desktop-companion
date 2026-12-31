@@ -147,7 +147,7 @@ class TestVisualizadorCodigoTk(unittest.TestCase):
         visualizador.mostrar(info)
 
         self.assertEqual(len(janelas), 1)
-        self.assertEqual(janelas[0].geometria, "540x350+792+200")
+        self.assertEqual(janelas[0].geometria, "540x298+792+200")
         self.assertTrue(janelas[0].sem_borda)
         self.assertIn(("-topmost", True), janelas[0].atributos)
         self.assertTrue(toolkit.canvas.empacotado)
