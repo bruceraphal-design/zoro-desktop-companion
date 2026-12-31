@@ -110,6 +110,24 @@ python organizador.py organizar-pastas --aplicar
 A aplicacao exige a confirmacao exata `ORGANIZAR PASTAS DO ZORO` e grava um manifesto em `backup/`. Para reverter, use `python organizador.py restaurar-pastas --manifesto backup/manifesto_organizacao_[data].json`. Os agentes antigos vao para `arquivo/legado/agentes/`; exercicios e projetos vao para `02_estudo/`. O manual da raiz, logs, codigos principais, imagens e sprites ativos permanecem nos caminhos atuais.
 
 
+### Manutencao automatica
+
+No Windows, execute um unico comando no PowerShell, dentro da pasta do projeto:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\manutencao.ps1
+```
+
+A rotina verifica se a pasta e um repositorio Git, exige uma arvore de trabalho limpa, bloqueia atualizacoes diretas da branch `main`, busca atualizacoes da branch remota atual usando somente fast-forward, executa os testes com `unittest`, verifica a sintaxe Python, mostra o plano de organizacao sem mover pastas e prepara o pacote local de revisao. Ela nao instala dependencias, nao inicia o Zoro, nao apaga arquivos, nao troca de branch e nao restaura nem descarta stashes.
+
+Para executar as verificacoes sem gerar o ZIP:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\manutencao.ps1 -SkipPackage
+```
+
+Se houver alteracoes locais, a rotina para antes de atualizar. Proteja ou revise essas alteracoes manualmente e execute novamente.
+
 ### Pacote completo para revisao do projeto
 
 Para preparar automaticamente um pacote com o codigo, testes, documentacao e imagens do projeto, execute:
