@@ -1,0 +1,7 @@
+{
+  "openai_model": "gpt-4.1-mini",
+  "anthropic_model": "claude-3-5-haiku-latest",
+  "max_output_tokens": 1200,
+  "timeout_seconds": 60,
+  "cross_review": true
+}
