@@ -32,6 +32,7 @@ def _executar(ciclo, encerrar):
     CAMINHOS = importlib.import_module("01_sistema.caminhos").CaminhosProjeto.do_projeto()
     ARQUIVO_ENTRADA = CAMINHOS.raiz / "robo.py"
     PERSISTENCIA = importlib.import_module("01_sistema.persistencia")
+    chave_valida = importlib.import_module("01_sistema.validacao").chave_valida
     
     # Mantem o identificador vivo durante toda a execucao do Zoro.
     _MUTEX_ZORO = None
@@ -98,7 +99,6 @@ def _executar(ciclo, encerrar):
     CHAVE_GEMINI = _chaves.get("GEMINI", "")
     CHAVE_NVIDIA = _chaves.get("NVIDIA", "")
     CHAVE_COHERE = _chaves.get("COHERE", "")
-    def chave_valida(c): return bool(c) and not str(c).startswith("COLA_")
     
     PASTA = CAMINHOS.raiz
     SPRITES = CAMINHOS.sprites
