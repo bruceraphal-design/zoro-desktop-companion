@@ -58,3 +58,23 @@ def para_gemini(mensagens):
     if sistema:
         resultado["systemInstruction"] = {"parts": [{"text": sistema}]}
     return resultado
+
+EMOCOES_VALIDAS = {
+    "feliz": "feliz",
+    "bravo": "bravo",
+    "surpreso": "surpreso",
+    "pensativo": "pensativo",
+    "cansado": "cansado",
+    "determinado": "determinado",
+}
+
+
+def separar_emocao(resposta, padrao="determinado"):
+    """Remove a etiqueta opcional do texto e devolve apenas emocoes conhecidas."""
+    import re
+
+    texto = str(resposta or "").strip()
+    encontrados = re.findall(r"\\[emocao:\\s*([^\\]]+)\\]", texto, flags=re.IGNORECASE)
+    emocao = EMOCOES_VALIDAS.get(encontrados[0].strip().lower(), padrao) if encontrados else padrao
+    texto = re.sub(r"\\[emocao:\\s*[^\\]]+\\]", "", texto, flags=re.IGNORECASE).strip()
+    return emocao, texto
