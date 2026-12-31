@@ -562,7 +562,6 @@ def main():
         try: interface.fechar()
         except tk.TclError: pass
     
-    janela_codigo = None; foto_codigo = None; _geracao_codigo = 0
     _janela_aulas = None
     def _fonte(tamanho, negrito=False):
         nomes = ["consolab.ttf" if negrito else "consola.ttf", "arialbd.ttf" if negrito else "arial.ttf"]
@@ -570,15 +569,31 @@ def main():
             try: return ImageFont.truetype(nome, tamanho)
             except OSError: pass
         return ImageFont.load_default()
+    VisualizadorCodigoTk = importlib.import_module(
+        "01_sistema.dialogos_tk"
+    ).VisualizadorCodigoTk
+
+    def formatar_linhas_codigo(codigo):
+        if SERVICOS_AGENTES is not None:
+            return SERVICOS_AGENTES.formatar_linhas_codigo(codigo)
+        return codigo.expandtabs(4).splitlines() or [""]
+
+    visualizador_codigo = VisualizadorCodigoTk(
+        tk,
+        interface.criar_janela_auxiliar,
+        Image,
+        ImageDraw,
+        ImageTk.PhotoImage,
+        _fonte,
+        formatar_linhas_codigo,
+        lambda: (SW, SH),
+        lambda: (pos_x(), pos_y()),
+        LARGURA_JANELA,
+    )
+
     def fechar_codigo():
-        nonlocal janela_codigo, _geracao_codigo
-        _geracao_codigo += 1
-        if janela_codigo is not None:
-            try:
-                if janela_codigo.winfo_exists(): janela_codigo.destroy()
-            except tk.TclError: pass
-            janela_codigo = None
-    
+        visualizador_codigo.fechar()
+
     def abrir_aulas(topico=None):
         nonlocal _janela_aulas
         if _janela_aulas is not None:
@@ -612,59 +627,8 @@ def main():
             print("Erro ao abrir sala de aulas:", type(erro).__name__, erro)
             falar("Nao consegui abrir a sala de aulas.", "bravo", 5)
     def mostrar_codigo(info):
-        nonlocal janela_codigo, foto_codigo, _geracao_codigo
-        fechar_codigo(); _geracao_codigo += 1; minha_geracao = _geracao_codigo
-        largura = 520
-        codigo = str(info.get("exemplo", ""))
-        if SERVICOS_AGENTES is not None:
-            linhas_codigo = SERVICOS_AGENTES.formatar_linhas_codigo(codigo)
-        else:
-            linhas_codigo = codigo.expandtabs(4).splitlines() or [""]
-        linhas_erro = textwrap.wrap("Erro comum: " + str(info.get("erro_comum","")), width=52) or []
-        linhas_como = textwrap.wrap("Como: " + str(info.get("como","")), width=52) or []
-        altura = 150 + (len(linhas_codigo) + len(linhas_erro) + len(linhas_como)) * 26
-        imagem = Image.new("RGB", (largura, altura), (17,24,20))
-        desenho = ImageDraw.Draw(imagem)
-        desenho.rectangle([0,0,largura,64], fill=(34,197,94))
-        desenho.text((22,16), str(info.get("nome","codigo")).upper(), font=_fonte(30, True), fill=(0,0,0))
-        desenho.text((22,76), "CODIGO CERTO:", font=_fonte(19, True), fill=(134,239,172))
-        y = 108
-        for linha in linhas_codigo:
-            desenho.text((30,y), linha, font=_fonte(22), fill=(255,255,255)); y += 28
-        y += 10
-        for linha in linhas_como:
-            desenho.text((22,y), linha, font=_fonte(19), fill=(209,250,229)); y += 25
-        for linha in linhas_erro:
-            desenho.text((22,y), linha, font=_fonte(19), fill=(254,202,202)); y += 25
-        foto_codigo = ImageTk.PhotoImage(imagem)
-        janela_codigo = interface.criar_janela_auxiliar(); janela_codigo.overrideredirect(True)
-        janela_codigo.attributes("-topmost", True)
-        altura_janela = min(altura + 44, SH - 10)
-        altura_canvas = max(100, altura_janela - 42)
-        largura_janela = largura + 20
-        x = int(pos_x()) - largura_janela - 12
-        if x < 0: x = int(pos_x()) + LARGURA_JANELA + 12
-        x = max(0, min(x, SW - largura_janela))
-        y_janela = max(0, min(int(pos_y()), SH - altura_janela))
-        janela_codigo.geometry(f"{largura_janela}x{altura_janela}+{x}+{y_janela}")
-        janela_codigo.configure(bg="#111814", highlightbackground="#22c55e", highlightthickness=2)
-    
-        area_codigo = tk.Canvas(
-            janela_codigo, width=largura, height=altura_canvas,
-            bg="#111814", highlightthickness=0
-        )
-        barra = tk.Scrollbar(janela_codigo, orient="vertical", command=area_codigo.yview)
-        area_codigo.configure(yscrollcommand=barra.set, scrollregion=(0, 0, largura, altura))
-        area_codigo.pack(side="left", fill="both", expand=True)
-        barra.pack(side="right", fill="y")
-        area_codigo.create_image(0, 0, anchor="nw", image=foto_codigo)
-    
-        tk.Button(janela_codigo, text="Fechar imagem", command=fechar_codigo,
-                  bg="#22c55e", fg="white", font=("Arial",12,"bold"), relief="flat").pack(
-                      side="bottom", fill="x", pady=4
-                  )
-        janela_codigo.after(45000, lambda: fechar_codigo() if _geracao_codigo == minha_geracao else None)
-    
+        visualizador_codigo.mostrar(info)
+
     def preparar_caixa():
         z.ultima_interacao = time.monotonic()
         estado_ui["proteger_ate"] = 0.0
