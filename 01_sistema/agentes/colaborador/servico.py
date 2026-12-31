@@ -10,7 +10,8 @@ import subprocess
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[3]\nREPOSITORIO = "bruceraphal-design/zoro-desktop-companion"
+ROOT = Path(__file__).resolve().parents[3]
+REPOSITORIO = "bruceraphal-design/zoro-desktop-companion"
 PREFIXO_TITULO = "[Zoro Colaboracao]"
 MAX_TAREFA_CHARS = 10000
 MAX_ARQUIVOS = 30
