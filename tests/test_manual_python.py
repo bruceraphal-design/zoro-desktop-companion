@@ -2,10 +2,12 @@
 import json
 import sys
 import unittest
+import importlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANUAL = ROOT / "02_estudo" / "manual_python" / "comandos.json"
+SERVICOS = importlib.import_module("01_sistema.agentes.base")
 
 
 class TestManualPython(unittest.TestCase):
@@ -23,6 +25,16 @@ class TestManualPython(unittest.TestCase):
                 self.assertIsInstance(comando["nivel"], int)
                 self.assertIsInstance(comando["exemplo"], str)
                 self.assertTrue(comando["exemplo"].strip())
+
+    def test_busca_aceita_pergunta_em_linguagem_natural(self):
+        nome, comando = SERVICOS.buscar_comando("me explica if elif else")
+        self.assertEqual(nome, "if_elif_else")
+        self.assertIsInstance(comando, dict)
+
+    def test_busca_nao_inventa_comando(self):
+        nome, comando = SERVICOS.buscar_comando("assunto que nao existe")
+        self.assertIsNone(nome)
+        self.assertIsNone(comando)
 
     def test_exemplos_compostos_tem_sintaxe_valida(self):
         exemplos = [
