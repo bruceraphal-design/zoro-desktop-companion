@@ -22,6 +22,10 @@ def salvar_json_atomico(caminho, conteudo):
     )
     temporario.replace(arquivo)
 
+def _copiar_padrao(padrao):
+    return json.loads(json.dumps(padrao))
+
+
 def ler_json_com_backup(caminho, padrao, ao_criar_backup=None):
     """Aplica a politica legada do runtime: dict valido ou padrao profundo.
 
@@ -29,14 +33,12 @@ def ler_json_com_backup(caminho, padrao, ao_criar_backup=None):
     com timestamp antes de devolver o padrao. O callback opcional recebe o backup.
     """
     arquivo = Path(caminho)
-    copiar_padrao = lambda: json.loads(json.dumps(padrao))
-
     if not arquivo.exists():
-        return copiar_padrao()
+        return _copiar_padrao(padrao)
 
     try:
         dados = ler_json(arquivo)
-        return dados if isinstance(dados, dict) else copiar_padrao()
+        return dados if isinstance(dados, dict) else _copiar_padrao(padrao)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         try:
             backup = arquivo.with_suffix(
@@ -47,4 +49,4 @@ def ler_json_com_backup(caminho, padrao, ao_criar_backup=None):
                 ao_criar_backup(backup)
         except OSError:
             pass
-        return copiar_padrao()
+        return _copiar_padrao(padrao)
