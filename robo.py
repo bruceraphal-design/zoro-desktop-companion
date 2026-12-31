@@ -1267,8 +1267,9 @@ def atualizar_ui():
     if not encerrar.is_set(): janela.after(80, atualizar_ui)
 
 ultimo_tempo = time.monotonic()
+_ultima_geometria = None
 def desenhar():
-    global ultimo_tempo, _ultimo_texto_balao
+    global ultimo_tempo, _ultimo_texto_balao, _ultima_geometria
     if encerrar.is_set(): return
     agora = time.monotonic(); dt = min(0.05, max(0.001, agora-ultimo_tempo)); ultimo_tempo = agora
     if not config["pausado"]:
@@ -1286,8 +1287,11 @@ def desenhar():
                 if proximo and z.estado not in ("JUMP", "FALL"):
                     z.ir(proximo.upper(), reiniciar=True, forcar=True)
         desloca_x, desloca_y, angulo, escala_x, escala_y = z.frame.movimento()
-        z.foto = z.frame.foto(z.direcao, angulo, escala_x, escala_y)
-        tela.itemconfigure(item_sprite, image=z.foto)
+        nova_foto = z.frame.foto(z.direcao, angulo, escala_x, escala_y)
+        # O Canvas só recebe outra imagem quando a pose realmente muda.
+        if nova_foto is not z.foto:
+            z.foto = nova_foto
+            tela.itemconfigure(item_sprite, image=z.foto)
         tela.coords(item_sprite, 160 + desloca_x, 330 + z.pulo_y + desloca_y)
         if z.estado == "ATTACK":
             inicio_corte = int((agora * 720.0) % 360)
@@ -1322,7 +1326,10 @@ def desenhar():
             else:
                 tela.itemconfigure(item, state="hidden")
         tela.itemconfigure(item_pensando, state="normal" if estado_ui["ocupado"] else "hidden")
-        janela.geometry(f"+{int(pos_x())}+{int(pos_y())}")
+        geometria = f"+{int(pos_x())}+{int(pos_y())}"
+        if geometria != _ultima_geometria:
+            janela.geometry(geometria)
+            _ultima_geometria = geometria
     janela.after(round(1000/max(10,min(FPS_MAXIMO,int(config["fps"])))), desenhar)
 
 req = PASTA / "requirements.txt"
