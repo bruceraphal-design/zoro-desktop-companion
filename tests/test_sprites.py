@@ -33,6 +33,17 @@ class TestSprites(unittest.TestCase):
             "Estados sem quadros suficientes para animar: " + "; ".join(problemas),
         )
 
+    def test_folha_de_animacoes_opcional_tem_formato_e_transparencia(self):
+        """Valida o pacote corporal quando ele estiver instalado localmente."""
+        folha = PASTA_SPRITES / "animacoes.webp"
+        if not folha.is_file():
+            self.skipTest("Pacote opcional animacoes.webp ainda nao instalado.")
+        from PIL import Image
+        with Image.open(folha) as imagem:
+            self.assertEqual(imagem.size, (880, 840))
+            self.assertIn(imagem.mode, ("RGBA", "LA"))
+            self.assertEqual(imagem.getchannel("A").getextrema()[0], 0)
+
     def test_sprite_de_piscada_existe(self):
         """A piscada pode ser uma pose única exibida por um curto intervalo."""
         pasta = PASTA_SPRITES / "blink"
