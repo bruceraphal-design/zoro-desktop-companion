@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageTk
 from sprite_utils import preparar_sequencia
 from runtime_guard import adquirir_mutex_unico
 from animation_timing import calcular_agendamento_frame, intervalo_frame, limitar_delta_tempo
+from canvas_cache import estado_mudou, coordenadas_mudaram
 
 # Mantem o identificador vivo durante toda a execucao do Zoro.
 _MUTEX_ZORO = None
@@ -1336,6 +1337,8 @@ def atualizar_ui():
 
 ultimo_tempo = time.monotonic()
 _ultima_geometria = None
+_estados_canvas = {}
+_coordenadas_canvas = {}
 _proximo_frame = None
 _fps_agendado = None
 def desenhar():
@@ -1373,19 +1376,27 @@ def desenhar():
         tela.coords(item_sprite, 160 + desloca_x, 330 + z.pulo_y + desloca_y)
         if z.estado == "ATTACK":
             inicio_corte = int((agora * 720.0) % 360)
-            tela.itemconfigure(item_corte, state="normal", start=inicio_corte, extent=125)
-            tela.itemconfigure(item_corte_brilho, state="normal", start=inicio_corte+8, extent=105)
-            tela.tag_raise(item_corte); tela.tag_raise(item_corte_brilho)
+            if estado_mudou(_estados_canvas, item_corte, "normal"):
+                tela.tag_raise(item_corte)
+            if estado_mudou(_estados_canvas, item_corte_brilho, "normal"):
+                tela.tag_raise(item_corte_brilho)
+            tela.itemconfigure(item_corte, start=inicio_corte, extent=125)
+            tela.itemconfigure(item_corte_brilho, start=inicio_corte+8, extent=105)
         else:
-            tela.itemconfigure(item_corte, state="hidden")
-            tela.itemconfigure(item_corte_brilho, state="hidden")
+            if estado_mudou(_estados_canvas, item_corte, "hidden"):
+                tela.itemconfigure(item_corte, state="hidden")
+            if estado_mudou(_estados_canvas, item_corte_brilho, "hidden"):
+                tela.itemconfigure(item_corte_brilho, state="hidden")
         largura_sombra = max(40, 90 - abs(z.pulo_y)*0.05 - abs(desloca_y)*0.7)
-        tela.coords(item_sombra, 160-largura_sombra, 452, 160+largura_sombra, 466)
+        coords_sombra = (160-largura_sombra, 452, 160+largura_sombra, 466)
+        if coordenadas_mudaram(_coordenadas_canvas, item_sombra, coords_sombra, precisao=1):
+            tela.coords(item_sombra, *coords_sombra)
         texto = str(estado_ui["texto"] or "")
         mostrar_balao = bool(texto) and (z.estado != "SLEEP" or texto_protegido())
         estado_balao = "normal" if mostrar_balao else "hidden"
         for item in (item_balao, item_bico, item_texto):
-            tela.itemconfigure(item, state=estado_balao)
+            if estado_mudou(_estados_canvas, item, estado_balao):
+                tela.itemconfigure(item, state=estado_balao)
         if mostrar_balao and texto != _ultimo_texto_balao:
             _ultimo_texto_balao = texto
             exibido = texto[:317] + "..." if len(texto) > 320 else texto
@@ -1399,11 +1410,14 @@ def desenhar():
             tela.itemconfigure(item_texto, text="\n".join(linhas_texto), font=("Arial",9,"bold"))
         for i, item in enumerate(item_zzz):
             if z.estado == "SLEEP":
-                tela.itemconfigure(item, state="normal")
+                if estado_mudou(_estados_canvas, item, "normal"):
+                    tela.itemconfigure(item, state="normal")
                 tela.coords(item, 255+i*14+math.sin(agora*2+i)*4, 150-((agora*18+i*22)%55))
-            else:
+            elif estado_mudou(_estados_canvas, item, "hidden"):
                 tela.itemconfigure(item, state="hidden")
-        tela.itemconfigure(item_pensando, state="normal" if estado_ui["ocupado"] else "hidden")
+        estado_pensando = "normal" if estado_ui["ocupado"] else "hidden"
+        if estado_mudou(_estados_canvas, item_pensando, estado_pensando):
+            tela.itemconfigure(item_pensando, state=estado_pensando)
         geometria = f"+{int(pos_x())}+{int(pos_y())}"
         if geometria != _ultima_geometria:
             janela.geometry(geometria)
