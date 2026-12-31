@@ -149,6 +149,15 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Executar a suíte Python e os testes específicos no Windows.
 - [ ] Extrair a coordenação de abertura do painel e o mapa de ações da aplicação.
 
+### 1.12 — Coordenação do painel de tarefas
+- [x] Extrair o mapa de ações e a coordenação de abertura/restauração para `01_sistema/painel_tarefas_controller.py`.
+- [x] Injetar personagem, fila, callbacks, seletor aleatório e tipo de erro da interface.
+- [x] Preservar as ações de conversa, aulas, notas, flashcards, movimento, pausa, ocultação e encerramento.
+- [x] Manter a criação da interface do painel sob demanda, sem importar Tkinter ao carregar o controlador.
+- [x] Testar ações, prevenção de janelas duplicadas, restauração, falha de criação e importação isolada.
+- [x] Executar a suíte Python e os testes específicos no Windows.
+- [ ] Separar a construção visual de `PainelTarefas` da dependência direta de Tkinter e adicionar testes com widgets falsos.
+
 ### Direção principal das dependências
 
 ```text
@@ -362,3 +371,13 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - CI push [53046717901](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53046717901): sucesso nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
 - A suíte completa executou 200 testes, com 2 skips esperados. O Windows executou também os 8 testes específicos de atalhos.
 - A coordenação do painel de tarefas e o mapa de ações ainda permanecem em `aplicacao.py`; nenhuma janela real foi aberta.
+### 2026-12-31 — Subetapa 1.12
+
+- Extraído o mapa de ações e a coordenação de abertura/restauração para `01_sistema/painel_tarefas_controller.py`.
+- O controlador recebe personagem, fila, callbacks, seletor aleatório, tipo de erro da interface e fábrica opcional por injeção.
+- Preservadas as ações do painel: conversa, aulas, notas, flashcards, caminhar, correr, pular, treinar, espada, descansar, pausar, ocultar e sair.
+- A criação de `PainelTarefas` continua sob demanda; importar o controlador não carrega Tkinter/Pillow.
+- Testes simulam painel, janela e callbacks; cobrem ações, restauração de janela existente, substituição de janela fechada, falhas e importação isolada.
+- CI push [53047021388](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53047021388): sucesso nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 209 testes, com 2 skips esperados. O Windows executou também os 9 testes específicos do controlador do painel.
+- A construção visual de `PainelTarefas` ainda usa Tkinter diretamente e permanece como próxima separação; nenhuma janela real foi aberta.
