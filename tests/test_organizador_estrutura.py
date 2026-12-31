@@ -35,6 +35,25 @@ class TestOrganizacaoPastas(unittest.TestCase):
                 aplicar_organizacao_pastas(raiz)
             self.assertTrue((raiz / "agente1" / "medico.py").is_file())
 
+    def test_restauracao_rejeita_caminho_fora_do_projeto(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            (raiz / "backup").mkdir()
+            destino = raiz / "arquivo" / "movido"
+            destino.mkdir(parents=True)
+            manifesto = raiz / "backup" / "manifesto_invalido.json"
+            manifesto.write_text(json.dumps({
+                "raiz": str(raiz),
+                "movimentos": [{
+                    "origem": "../fora_do_projeto",
+                    "destino": "arquivo/movido",
+                    "arquivos": [],
+                }],
+            }), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                restaurar_organizacao_pastas(manifesto, raiz)
+            self.assertTrue(destino.is_dir())
+
     def test_move_preserva_hash_e_manifesto_restaura(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
