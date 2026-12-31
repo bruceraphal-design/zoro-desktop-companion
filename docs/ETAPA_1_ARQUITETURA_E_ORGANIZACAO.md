@@ -64,15 +64,18 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Testar raiz injetada, caminhos padrão, ordem de busca, ausência de criação de pastas e importação sem efeitos colaterais.
 - [x] Executar os testes de caminhos no Windows e na suíte Python.
 
-### 1.4 — Separação de persistência e serviços
+### 1.4 — Persistência
 - [x] Extrair primitivas JSON de leitura e gravação atômica para `01_sistema/persistencia.py`.
 - [x] Preservar políticas específicas de fallback, validação e backup nos chamadores.
 - [x] Testar gravação, JSON corrompido, backup com timestamp, cópia profunda do padrão e importação sem efeitos colaterais.
 - [x] Executar os testes de persistência também no Windows.
-- [ ] Separar comunicação externa dos componentes visuais; permanece planejado para subetapa posterior.
-- [x] Preservar timeouts, tratamento de falhas e comportamento offline existentes.
 
-### 1.5 — Organização do núcleo e da interface
+### 1.5 — Separação de serviços externos
+- [ ] Separar chamadas a provedores de IA e GitHub da camada visual.
+- [ ] Preservar timeouts, tratamento de falhas, autenticação e comportamento offline.
+- [ ] Manter interfaces visuais dependentes de contratos/callbacks, sem executar chamadas de rede diretamente nos widgets.
+
+### 1.6 — Organização do núcleo e da interface
 - [ ] Extrair componentes puros e independentes de Tkinter primeiro.
 - [ ] Separar controladores de interface e ciclo de vida do aplicativo.
 - [ ] Evitar mover arquivos legados ou alterar pastas sem mapa de dependências e testes.
