@@ -1,6 +1,8 @@
 """Servicos compartilhados pelos agentes do Zoro."""
 import json
+import re
 import threading
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
@@ -34,16 +36,32 @@ def carregar_comandos():
     return dados if isinstance(dados, dict) else {}
 
 
+def _normalizar_termo(texto):
+    texto = "".join(
+        caractere
+        for caractere in unicodedata.normalize("NFKD", str(texto).casefold())
+        if not unicodedata.combining(caractere)
+    )
+    return re.sub(r"\\s+", "_", texto).strip(" _?!.")
+
+
 def buscar_comando(termo):
-    termo = str(termo).strip().casefold()
+    termo = _normalizar_termo(termo)
+    for prefixo in ("o_que_e_", "como_usar_", "como_usa_", "me_ensina_",
+                    "me_explica_", "explica_", "ensina_"):
+        if termo.startswith(prefixo):
+            termo = termo[len(prefixo):]
+            break
     if not termo:
         return None, None
 
     for nome, comando in carregar_comandos().items():
         if not isinstance(comando, dict):
             continue
-        assunto = str(comando.get("serve", "")).casefold()
-        if termo in nome.casefold() or termo in assunto:
+        nome_normalizado = _normalizar_termo(nome)
+        assunto = _normalizar_termo(comando.get("serve", ""))
+        padrao = r"(?<![a-z0-9_])" + re.escape(nome_normalizado) + r"(?![a-z0-9_])"
+        if termo == nome_normalizado or re.search(padrao, termo) or termo in assunto:
             return nome, comando
     return None, None
 
