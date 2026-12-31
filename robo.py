@@ -1,5 +1,6 @@
 """Zoro Desktop Companion - Evolucao Avancada."""
-import importlib, json, math, os, queue, random, re, shutil, subprocess, sys, textwrap, threading, time, tkinter as tk, unicodedata, webbrowser
+import ctypes, importlib, json, math, os, queue, random, re, shutil, subprocess, sys, textwrap, threading, time, tkinter as tk, unicodedata, webbrowser
+from ctypes import wintypes
 from collections import Counter, deque
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -37,6 +38,7 @@ except ImportError as erro:
     print("Aviso: servicos dos agentes indisponiveis:", erro)
 OBSERVADOR_ARQ = MANUAL_PASTA / "observador.json"
 MEMORIA_ARQ = MANUAL_PASTA / "memoria.json"
+PROGRESSO_AULAS_ARQ = MANUAL_PASTA / "progresso_aulas.json"
 ARQ_ZORO = next((PASTA/n for n in ("zoro.png","zoro.jpg","zoro.jpeg","zoro.webp") if (PASTA/n).is_file()), None)
 LARGURA_JANELA, ALTURA_JANELA = 320, 480
 LARGURA_PERSONAGEM, ALTURA_PERSONAGEM = 260, 340
@@ -619,12 +621,18 @@ def falar(texto, emocao="pronto", proteger_segundos=0):
     if proteger_segundos > 0:
         estado_ui["proteger_ate"] = time.monotonic() + proteger_segundos
 def fechar_programa():
+    global _ATALHO_REGISTRADO
     if encerrar.is_set(): return
     encerrar.set(); salvar_config()
+    if _ATALHO_REGISTRADO and _ATALHO_HWND is not None:
+        try: ctypes.windll.user32.UnregisterHotKey(_ATALHO_HWND, _ATALHO_ID)
+        except (AttributeError, OSError): pass
+        _ATALHO_REGISTRADO = False
     try: janela.destroy()
     except tk.TclError: pass
 
 janela_codigo = None; foto_codigo = None; _geracao_codigo = 0
+_janela_aulas = None
 def _fonte(tamanho, negrito=False):
     nomes = ["consolab.ttf" if negrito else "consola.ttf", "arialbd.ttf" if negrito else "arial.ttf"]
     for nome in nomes:
@@ -639,6 +647,37 @@ def fechar_codigo():
             if janela_codigo.winfo_exists(): janela_codigo.destroy()
         except tk.TclError: pass
         janela_codigo = None
+
+def abrir_aulas(evento=None):
+    global _janela_aulas
+    if _janela_aulas is not None:
+        try:
+            if _janela_aulas.janela.winfo_exists():
+                _janela_aulas.janela.deiconify()
+                _janela_aulas.janela.lift()
+                _janela_aulas.janela.focus_force()
+                return
+        except (tk.TclError, AttributeError):
+            _janela_aulas = None
+    try:
+        modulo = importlib.import_module("01_sistema.aulas")
+        nivel = SERVICOS_AGENTES.nivel_atual() if SERVICOS_AGENTES else 5
+        def reagir(estado):
+            frases = {
+                "think": "Vamos estudar.",
+                "happy": "Boa! Aula concluída.",
+                "training": "Hora de praticar.",
+                "idle": "Estou por aqui."
+            }
+            enviar_ui(acao=estado, texto=frases.get(estado, "Vamos estudar."))
+        _janela_aulas = modulo.JanelaAulas(
+            janela, MANUAL_ARQ, PROGRESSO_AULAS_ARQ,
+            nivel=nivel, on_state=reagir
+        )
+        falar("Bora pra aula de hoje?", "pensativo", 4)
+    except Exception as erro:
+        print("Erro ao abrir sala de aulas:", type(erro).__name__, erro)
+        falar("Nao consegui abrir a sala de aulas.", "bravo", 5)
 def mostrar_codigo(info):
     global janela_codigo, foto_codigo, _geracao_codigo
     fechar_codigo(); _geracao_codigo += 1; minha_geracao = _geracao_codigo
@@ -742,6 +781,7 @@ def acao_menu(estado, duracao):
 def menu(evento):
     m = tk.Menu(janela, tearoff=0)
     m.add_command(label="Conversar", command=abrir_caixa)
+    m.add_command(label="Abrir sala de aulas", command=abrir_aulas)
     m.add_command(label="Caminhar", command=lambda: (setattr(z,"direcao",random.choice([-1,1])), acao_menu("WALK",4)))
     m.add_command(label="Correr", command=lambda: acao_menu("RUN",3))
     m.add_command(label="Pular", command=lambda: z.pular(-700.0, z.direcao*100.0))
@@ -794,7 +834,49 @@ tela.bind("<Button-1>", pressionar); tela.bind("<B1-Motion>", mover)
 tela.bind("<ButtonRelease-1>", soltar); tela.bind("<Button-3>", menu)
 janela.bind_all("<Control-Shift-q>", lambda _e: fechar_programa())
 janela.bind_all("<Control-Shift-p>", lambda _e: alternar_pausa())
+_ATALHO_ID = 2712
+_ATALHO_REGISTRADO = False
+_ATALHO_HWND = None
+
+def _verificar_atalho_global():
+    if not _ATALHO_REGISTRADO or encerrar.is_set():
+        return
+    try:
+        mensagem = wintypes.MSG()
+        user32 = ctypes.windll.user32
+        while user32.PeekMessageW(
+            ctypes.byref(mensagem), _ATALHO_HWND,
+            0x0312, 0x0312, 0x0001
+        ):
+            if mensagem.wParam == _ATALHO_ID:
+                abrir_aulas()
+    except (AttributeError, OSError):
+        pass
+    if not encerrar.is_set():
+        janela.after(100, _verificar_atalho_global)
+
+def _registrar_atalho_global():
+    global _ATALHO_REGISTRADO, _ATALHO_HWND
+    if os.name != "nt":
+        return
+    try:
+        _ATALHO_HWND = janela.winfo_id()
+        # Ctrl + Alt + Z: atalho global, mesmo com outro programa em foco.
+        _ATALHO_REGISTRADO = bool(
+            ctypes.windll.user32.RegisterHotKey(
+                _ATALHO_HWND, _ATALHO_ID, 0x0002 | 0x0001, ord("Z")
+            )
+        )
+        if _ATALHO_REGISTRADO:
+            janela.after(100, _verificar_atalho_global)
+            print("Atalho global ativo: Ctrl + Alt + Z")
+        else:
+            print("Atalho global indisponivel; use o menu do Zoro.")
+    except (AttributeError, OSError) as erro:
+        print("Nao foi possivel registrar atalho global:", erro)
+
 janela.protocol("WM_DELETE_WINDOW", fechar_programa)
+janela.after(300, _registrar_atalho_global)
 ESTADOS_TEMPORARIOS = {"HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","THINK","TALK"}
 
 class BehaviorController:
@@ -878,7 +960,8 @@ def atualizar_ui():
             try: mostrar_codigo(codigo)
             except Exception as e: print("Erro ao mostrar imagem do codigo:", e)
         mapa = {"think":"THINK","feliz":"HAPPY","bravo":"ANGRY","surpreso":"SURPRISED",
-                "surprised":"SURPRISED","cansado":"SLEEP","pensativo":"THINK","determinado":"TALK"}
+                "surprised":"SURPRISED","cansado":"SLEEP","pensativo":"THINK",
+                "determinado":"TALK","training":"TRAINING","happy":"HAPPY","idle":"IDLE"}
         if acao in mapa and z.no_chao and not z.arrastando and z.estado not in PROTEGIDOS:
             z.ir(mapa[acao], 2.5, reiniciar=True, forcar=True)
     if not encerrar.is_set(): janela.after(80, atualizar_ui)
@@ -900,7 +983,9 @@ def desenhar():
             z.frame.trocar(SPRITE_DO_ESTADO.get(z.estado,"idle")); z.frame.atualizar(dt)
         z.foto = z.frame.foto(z.direcao)
         tela.itemconfigure(item_sprite, image=z.foto)
-        tela.coords(item_sprite, 160, 330 + z.pulo_y)
+        respiracao = math.sin(agora * 2.2) * 2.2 if z.estado == "IDLE" else 0.0
+        inclinacao = math.sin(agora * 3.1) * 1.2 if z.estado in ("THINK", "TRAINING") else 0.0
+        tela.coords(item_sprite, 160 + inclinacao, 330 + z.pulo_y + respiracao)
         largura_sombra = max(40, 90 - abs(z.pulo_y)*0.05)
         tela.coords(item_sombra, 160-largura_sombra, 452, 160+largura_sombra, 466)
         texto = str(estado_ui["texto"] or "")
