@@ -41,6 +41,11 @@ try:
 except ImportError as erro:
     CONVERSA = None
     print("Aviso: contexto estruturado indisponivel:", erro)
+try:
+    MEMORIA_CONVERSA = importlib.import_module("01_sistema.memoria_conversa")
+except ImportError as erro:
+    MEMORIA_CONVERSA = None
+    print("Aviso: controles de memoria indisponiveis:", erro)
 OBSERVADOR_ARQ = MANUAL_PASTA / "observador.json"
 MEMORIA_ARQ = MANUAL_PASTA / "memoria.json"
 PROGRESSO_AULAS_ARQ = MANUAL_PASTA / "progresso_aulas.json"
@@ -132,7 +137,7 @@ def salvar_config():
 
 fila, fila_ui = queue.Queue(), queue.Queue()
 encerrar = threading.Event()
-estado_ui = {"texto":"Oi! Clique 2x em mim","emocao":"pronto","ocupado":False,"proteger_ate":0.0}
+estado_ui = {"texto":"Oi! Clique 2x em mim","emocao":"pronto","ocupado":False,"proteger_ate":0.0,"confirmar_limpar_historico_ate":0.0}
 def enviar_ui(**msg): fila_ui.put(msg)
 def texto_protegido():
     return time.monotonic() < estado_ui.get("proteger_ate", 0.0)
@@ -379,6 +384,28 @@ def comando_local(tarefa):
     if t == "minhas notas":
         with lock: notas = list(dados["notas"][-5:])
         return "[emocao: pensativo] " + (" | ".join(n.get("texto","") for n in notas if isinstance(n,dict)) or "Sem notas.")
+    if t in ("resumo da conversa", "quantas conversas", "historico da conversa"):
+        with lock:
+            historico = list(dados.get("historico", []))
+        total = MEMORIA_CONVERSA.contar_interacoes(historico) if MEMORIA_CONVERSA else len(historico)
+        return f"[emocao: pensativo] Tenho {total} interacoes recentes registradas."
+    if t in ("limpar historico", "apagar historico", "esquecer conversa"):
+        prazo = MEMORIA_CONVERSA.prazo_confirmacao(time.monotonic(), 30) if MEMORIA_CONVERSA else time.monotonic() + 30
+        estado_ui["confirmar_limpar_historico_ate"] = prazo
+        return "[emocao: pensativo] Isso apaga somente o historico de conversa, nao suas notas nem flashcards. Para confirmar em 30 segundos, digite: confirmar limpar historico"
+    if t == "confirmar limpar historico":
+        prazo = estado_ui.get("confirmar_limpar_historico_ate", 0.0)
+        valido = MEMORIA_CONVERSA.confirmacao_valida(prazo, time.monotonic()) if MEMORIA_CONVERSA else prazo and time.monotonic() <= prazo
+        estado_ui["confirmar_limpar_historico_ate"] = 0.0
+        if not valido:
+            return "[emocao: pensativo] A confirmacao expirou. Peça para limpar o historico novamente."
+        with lock:
+            dados["historico"] = []
+            dados_mgr.salvar()
+        return "[emocao: determinado] Historico de conversa apagado. Suas notas e flashcards continuam salvos."
+    if t in ("cancelar limpeza", "cancelar apagar historico"):
+        estado_ui["confirmar_limpar_historico_ate"] = 0.0
+        return "[emocao: feliz] Limpeza cancelada."
     if t.startswith("lembrar "):
         try:
             partes = texto.rsplit(" em ",1); desc = partes[0][8:].strip(); minutos = int(partes[1].split()[0])
