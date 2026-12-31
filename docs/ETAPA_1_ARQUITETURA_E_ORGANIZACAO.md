@@ -75,6 +75,13 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Preservar ordem dos provedores, endpoints, modelos, timeouts, tratamento de falhas, autenticação e comportamento offline.
 - [x] Manter interfaces visuais dependentes de contratos/callbacks, sem executar chamadas de rede diretamente nos widgets.
 
+### 1.9 — Diálogo de entrada
+- [x] Extrair a caixa de entrada de texto para `01_sistema/dialogos_tk.py`.
+- [x] Injetar criação de janela, dimensões, posição e callbacks de abrir/fechar/enviar.
+- [x] Testar envio, Escape, fechamento pela janela, foco, duplicidade e limites de tela com widgets falsos.
+- [x] Executar testes do diálogo no Windows.
+- [ ] Extrair o diálogo de visualização de código, menus e callbacks restantes.
+
 ### 1.8 — Fronteira da interface Tk
 - [x] Extrair criação da janela, canvas, fechamento e mainloop para `01_sistema/interface_tk.py`.
 - [x] Centralizar criação de janelas auxiliares, bindings do canvas e protocolo de fechamento.
@@ -306,3 +313,14 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - CI push [53029147449](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53029147449) e pull request [53029152096](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53029152096): sucesso em Python 3.10, 3.11, 3.12 e Windows.
 - A suíte completa executou 172 testes, com 2 skips esperados.
 - Menus, diálogos e callbacks visuais ainda permanecem em `aplicacao.py`; não houve execução visual do aplicativo.
+
+### 2026-12-31 — Subetapa 1.9
+
+- Extraída a caixa de entrada de texto para `01_sistema/dialogos_tk.py`.
+- O diálogo recebe o toolkit, a fábrica de janela auxiliar, dimensões, posição e callbacks de abrir, fechar e enviar; não importa tkinter durante a importação.
+- `aplicacao.py` mantém apenas a coordenação do estado Zoro e da fila de mensagens; widgets, geometria, foco, Return, Escape e fechamento ficam no serviço.
+- Testes com widgets falsos cobrem abertura, prevenção de duplicidade, envio de texto limpo, Escape, fechamento pelo protocolo, foco e limites da tela.
+- Uma falha intermediária foi apenas no teste simulado: o callback Escape foi chamado sem o argumento de evento; o teste foi corrigido para simular o evento real.
+- CI push [53029758387](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53029758387) e pull request [53029768354](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53029768354): sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 179 testes, com 2 skips esperados.
+- O diálogo de visualização de código, menus e callbacks visuais restantes continuam em `aplicacao.py`; nenhuma janela real foi aberta.
