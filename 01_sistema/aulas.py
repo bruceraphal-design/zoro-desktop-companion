@@ -7,6 +7,11 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
 
+from .persistencia import (
+    ler_json as _ler_json_compartilhado,
+    salvar_json_atomico as _salvar_json_atomico_compartilhado,
+)
+
 
 FUNDO = "#101722"
 PAINEL = "#182333"
@@ -23,20 +28,14 @@ FONTE_CODIGO = ("Consolas", 12)
 
 def ler_json(caminho, padrao):
     try:
-        dados = json.loads(Path(caminho).read_text(encoding="utf-8"))
+        dados = _ler_json_compartilhado(caminho)
         return dados if isinstance(dados, dict) else dict(padrao)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return dict(padrao)
 
 
 def salvar_json(caminho, dados):
-    caminho = Path(caminho)
-    caminho.parent.mkdir(parents=True, exist_ok=True)
-    temporario = caminho.with_suffix(caminho.suffix + ".tmp")
-    temporario.write_text(
-        json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    temporario.replace(caminho)
+    _salvar_json_atomico_compartilhado(caminho, dados)
 
 
 def explicar_linha(linha):

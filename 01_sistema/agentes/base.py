@@ -1,35 +1,35 @@
 """Servicos compartilhados pelos agentes do Zoro."""
-import json
 import re
 import threading
 import textwrap
 import unicodedata
 from datetime import datetime
-from pathlib import Path
+from json import JSONDecodeError
 
-ROOT = Path(__file__).resolve().parents[2]
-MANUAL_DIR = ROOT / "02_estudo" / "manual_python"
-MANUAL_FILE = MANUAL_DIR / "comandos.json"
-MEMORY_FILE = MANUAL_DIR / "memoria.json"
-OBSERVER_FILE = MANUAL_DIR / "observador.json"
+from ..caminhos import CaminhosProjeto
+from ..persistencia import (
+    ler_json as _ler_json_compartilhado,
+    salvar_json_atomico as _salvar_json_atomico_compartilhado,
+)
+
+CAMINHOS = CaminhosProjeto.do_projeto()
+ROOT = CAMINHOS.raiz
+MANUAL_DIR = CAMINHOS.manual_padrao
+MANUAL_FILE = CAMINHOS.arquivo_manual_padrao
+MEMORY_FILE = CAMINHOS.arquivo_memoria_padrao
+OBSERVER_FILE = CAMINHOS.arquivo_observador_padrao
 _LOCK = threading.RLock()
 
 
 def _ler_json(caminho, padrao):
     try:
-        dados = json.loads(caminho.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return _ler_json_compartilhado(caminho)
+    except (OSError, UnicodeDecodeError, JSONDecodeError):
         return padrao.copy() if isinstance(padrao, dict) else padrao
-    return dados
 
 
 def _salvar_json(caminho, dados):
-    caminho.parent.mkdir(parents=True, exist_ok=True)
-    temporario = caminho.with_name(caminho.name + ".tmp")
-    temporario.write_text(
-        json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    temporario.replace(caminho)
+    _salvar_json_atomico_compartilhado(caminho, dados)
 
 
 def formatar_linhas_codigo(codigo, largura=48):

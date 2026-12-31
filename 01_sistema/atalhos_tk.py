@@ -1,0 +1,80 @@
+"""Atalhos locais e globais do Zoro, com dependencias injetadas."""
+
+
+class ControladorAtalhosTk:
+    """Registra atalhos locais e monitora Ctrl+Alt+Z no Windows."""
+
+    def __init__(
+        self,
+        janela,
+        fechar_programa,
+        alternar_pausa,
+        alternar_visibilidade,
+        encerrar,
+        falar,
+        nome_sistema,
+        consultar_tecla=None,
+        registrar_log=print,
+    ):
+        self.janela = janela
+        self.fechar_programa = fechar_programa
+        self.alternar_pausa = alternar_pausa
+        self.alternar_visibilidade = alternar_visibilidade
+        self.encerrar = encerrar
+        self.falar = falar
+        self.nome_sistema = nome_sistema
+        self.consultar_tecla = consultar_tecla
+        self.registrar_log = registrar_log
+        self.registrado = False
+        self.tecla_estava_pressionada = False
+
+    def registrar(self):
+        self.janela.bind_all(
+            "<Control-Shift-q>",
+            lambda _evento: self.fechar_programa(),
+        )
+        self.janela.bind_all(
+            "<Control-Shift-p>",
+            lambda _evento: self.alternar_pausa(),
+        )
+        self.janela.after(300, self._registrar_atalho_global)
+
+    def desativar(self):
+        self.registrado = False
+        self.tecla_estava_pressionada = False
+
+    def _estado_tecla(self, codigo):
+        if self.consultar_tecla is not None:
+            return self.consultar_tecla(codigo)
+        import ctypes
+
+        return ctypes.windll.user32.GetAsyncKeyState(codigo)
+
+    def _verificar_atalho_global(self):
+        if not self.registrado or self.encerrar.is_set():
+            return
+        try:
+            ctrl = bool(self._estado_tecla(0x11) & 0x8000)
+            alt = bool(self._estado_tecla(0x12) & 0x8000)
+            tecla_z = bool(self._estado_tecla(0x5A) & 0x8000)
+            pressionado = ctrl and alt and tecla_z
+            if pressionado and not self.tecla_estava_pressionada:
+                self.alternar_visibilidade()
+            self.tecla_estava_pressionada = pressionado
+        except (AttributeError, OSError) as erro:
+            self.registrar_log("Falha ao consultar atalho global:", erro)
+        if not self.encerrar.is_set():
+            self.janela.after(80, self._verificar_atalho_global)
+
+    def _registrar_atalho_global(self):
+        if self.nome_sistema != "nt":
+            self.registrar_log("Atalho global disponível apenas no Windows.")
+            return
+        try:
+            self.registrado = True
+            self.janela.after(80, self._verificar_atalho_global)
+            self.falar("Aulas: Ctrl + Alt + Z", "feliz", 5)
+            self.registrar_log("Atalho global de aulas ativo: Ctrl + Alt + Z")
+        except (AttributeError, OSError) as erro:
+            self.falar("Nao consegui ativar atalho global.", "bravo", 7)
+            self.registrar_log("Nao foi possivel ativar atalho global:", erro)

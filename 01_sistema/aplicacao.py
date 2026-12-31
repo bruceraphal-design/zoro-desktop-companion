@@ -1,0 +1,831 @@
+"""Composicao do runtime e ciclo de vida do aplicativo Zoro."""
+
+def main():
+    """Inicializa e executa o Zoro; importar este módulo não inicia a aplicação."""
+    import importlib, json, os, queue, random, re, shutil, subprocess, sys, threading, time, tkinter as tk, unicodedata, webbrowser
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    from urllib.parse import quote_plus
+    from PIL import Image, ImageDraw, ImageFont, ImageTk
+    from sprite_utils import preparar_sequencia
+    from runtime_guard import adquirir_mutex_windows
+    from animation_timing import calcular_agendamento_frame, intervalo_frame, limitar_delta_tempo
+    from canvas_cache import estado_mudou, coordenadas_mudaram
+    from physics_math import integrar_gravidade, integrar_velocidade_alvo
+    CAMINHOS = importlib.import_module("01_sistema.caminhos").CaminhosProjeto.do_projeto()
+    ARQUIVO_ENTRADA = CAMINHOS.raiz / "robo.py"
+    PERSISTENCIA = importlib.import_module("01_sistema.persistencia")
+    
+    # Mantem o identificador vivo durante toda a execucao do Zoro.
+    _MUTEX_ZORO = None
+    _KERNEL32_ZORO = None
+    
+    
+    def _garantir_instancia_unica():
+        """Impede que duas instancias do Zoro disputem CPU, memoria e janelas."""
+        nonlocal _MUTEX_ZORO, _KERNEL32_ZORO
+        if os.name != "nt":
+            return True
+    
+        try:
+            handle, duplicada, kernel32 = adquirir_mutex_windows(
+                "Local\\ZoroDesktopCompanion"
+            )
+            if duplicada:
+                print("Zoro ja esta em execucao; esta segunda instancia sera encerrada.")
+                return False
+            if handle is None:
+                print("Aviso: nao foi possivel criar o bloqueio de instancia unica.")
+                return True
+    
+            _MUTEX_ZORO = handle
+            _KERNEL32_ZORO = kernel32
+            return True
+        except (AttributeError, OSError) as erro:
+            print("Aviso: protecao contra instancia duplicada indisponivel:", erro)
+            return True
+    
+    if not _garantir_instancia_unica():
+        sys.exit(0)
+    
+    def _carregar_chaves():
+        _arq = CAMINHOS.chaves
+        try:
+            _dados = json.loads(_arq.read_text(encoding="utf-8"))
+            return _dados if isinstance(_dados, dict) else {}
+        except Exception:
+            return {}
+    _chaves = _carregar_chaves()
+    CHAVE_GROQ = _chaves.get("GROQ", "")
+    CHAVE_GEMINI = _chaves.get("GEMINI", "")
+    CHAVE_NVIDIA = _chaves.get("NVIDIA", "")
+    CHAVE_COHERE = _chaves.get("COHERE", "")
+    def chave_valida(c): return bool(c) and not str(c).startswith("COLA_")
+    
+    PASTA = CAMINHOS.raiz
+    SPRITES = CAMINHOS.sprites
+    DADOS_ARQ, CONFIG_ARQ = CAMINHOS.dados, CAMINHOS.config
+    MANUAL_PASTA = CAMINHOS.localizar_manual()
+    MANUAL_ARQ = MANUAL_PASTA / "comandos.json"
+    try:
+        SERVICOS_AGENTES = importlib.import_module("01_sistema.agentes.base")
+    except ImportError as erro:
+        SERVICOS_AGENTES = None
+        print("Aviso: servicos dos agentes indisponiveis:", erro)
+    try:
+        CONVERSA = importlib.import_module("01_sistema.conversacao")
+    except ImportError as erro:
+        CONVERSA = None
+        print("Aviso: contexto estruturado indisponivel:", erro)
+    try:
+        MEMORIA_CONVERSA = importlib.import_module("01_sistema.memoria_conversa")
+    except ImportError as erro:
+        MEMORIA_CONVERSA = None
+        print("Aviso: controles de memoria indisponiveis:", erro)
+    OBSERVADOR_ARQ = MANUAL_PASTA / "observador.json"
+    MEMORIA_ARQ = MANUAL_PASTA / "memoria.json"
+    PROGRESSO_AULAS_ARQ = MANUAL_PASTA / "progresso_aulas.json"
+    ARQ_ZORO = CAMINHOS.localizar_imagem_personagem()
+    LARGURA_JANELA, ALTURA_JANELA = 320, 480
+    LARGURA_PERSONAGEM, ALTURA_PERSONAGEM = 260, 340
+    CANVAS_SPRITE = (280, 360)
+    FPS_MAXIMO = 30
+    FUNDO_TRANSPARENTE = "#FF00FF"
+    CONFIG_PADRAO = {"velocidade":1.0,"fps":30,"animacoes":True,"som":False,"pausado":False}
+    # Registro central: (duracao_por_frame, repetir, estado_apos_concluir).
+    ANIMATION_REGISTRY = {
+     "idle": (0.34, True, None), "walk": (0.16, True, None),
+     "run": (0.105, True, None), "jump": (0.13, False, "fall"),
+     "fall": (0.16, True, None), "land": (0.12, False, "idle"),
+     "sleep": (0.55, True, None), "wake": (0.16, False, "idle"),
+     "think": (0.30, True, None), "happy": (0.18, True, None),
+     "angry": (0.20, True, None), "surprised": (0.16, False, "idle"),
+     "blink": (0.12, False, "idle"), "training": (0.19, False, "idle"),
+     "sword": (0.11, False, "idle"),
+    }
+    ANIMACOES = ANIMATION_REGISTRY
+    ESTADOS_SPRITE = tuple(ANIMACOES)
+    SPRITE_DO_ESTADO = {"IDLE":"idle","WALK":"walk","RUN":"run","JUMP":"jump","FALL":"fall","LAND":"land",
+     "SLEEP":"sleep","WAKE":"wake","THINK":"think","HAPPY":"happy","ANGRY":"angry","SURPRISED":"surprised",
+     "TRAINING":"training","ATTACK":"sword","BLINK":"blink","DRAGGING":"surprised","TALK":"idle"}
+    TRANSICOES = {
+     "IDLE":{"WALK","RUN","JUMP","SLEEP","THINK","HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","DRAGGING","TALK","BLINK","IDLE"},
+     "WALK":{"IDLE","RUN","JUMP","DRAGGING","WALK","THINK","HAPPY","TALK"},
+     "RUN":{"IDLE","WALK","JUMP","DRAGGING","RUN","TALK"},
+     "JUMP":{"FALL","DRAGGING"}, "FALL":{"LAND","DRAGGING"},
+     "LAND":{"IDLE","WALK","RUN","DRAGGING","JUMP","TALK"},
+     "SLEEP":{"WAKE","DRAGGING"}, "WAKE":{"IDLE","DRAGGING","TALK"},
+     "THINK":{"IDLE","DRAGGING","HAPPY","ANGRY","TALK"}, "HAPPY":{"IDLE","WALK","TALK","DRAGGING"},
+     "ANGRY":{"IDLE","DRAGGING","TALK"}, "SURPRISED":{"IDLE","DRAGGING","TALK"},
+     "TRAINING":{"IDLE","ATTACK","DRAGGING","TALK"}, "ATTACK":{"IDLE","DRAGGING","TALK"},
+     "DRAGGING":{"IDLE","FALL","JUMP","LAND"}, "TALK":{"IDLE","DRAGGING","HAPPY","ANGRY","THINK"},
+    }
+    PROTEGIDOS = {"WAKE", "LAND", "JUMP", "FALL"}
+    
+    def sem_acento(texto):
+        return "".join(c for c in unicodedata.normalize("NFKD", str(texto).lower()) if not unicodedata.combining(c)).strip(" ?!.")
+    def carregar_json(caminho, padrao):
+        def avisar_backup(backup):
+            print(f"Aviso: {caminho.name} corrompido, backup em {backup.name}")
+
+        return PERSISTENCIA.ler_json_com_backup(
+            caminho, padrao, ao_criar_backup=avisar_backup
+        )
+    def salvar_json_atomico(caminho, conteudo):
+        PERSISTENCIA.salvar_json_atomico(caminho, conteudo)
+    
+    DataManager = importlib.import_module(
+        "01_sistema.gerenciador_dados"
+    ).DataManager
+    dados_mgr = DataManager(DADOS_ARQ, carregar_json, salvar_json_atomico)
+    dados, lock = dados_mgr.dados, dados_mgr.lock
+
+    config = carregar_json(CONFIG_ARQ, CONFIG_PADRAO)
+    for k, v in CONFIG_PADRAO.items(): config.setdefault(k, v)
+    try:
+        config["fps"] = max(10, min(FPS_MAXIMO, int(config["fps"])))
+        config["velocidade"] = max(0.25, min(2.0, float(config["velocidade"])))
+        for k in ("animacoes","som","pausado"):
+            if type(config[k]) is not bool:
+                config[k] = CONFIG_PADRAO[k]
+    except (TypeError, ValueError): config.update(CONFIG_PADRAO)
+    def salvar_config():
+        try: salvar_json_atomico(CONFIG_ARQ, config)
+        except OSError as e: print("Erro ao salvar config.json:", e)
+    
+    fila, fila_ui = queue.Queue(), queue.Queue()
+    encerrar = threading.Event()
+    estado_ui = {"texto":"Oi! Clique 2x em mim","emocao":"pronto","ocupado":False,"proteger_ate":0.0,"confirmar_limpar_historico_ate":0.0}
+    def enviar_ui(**msg): fila_ui.put(msg)
+    def texto_protegido():
+        return time.monotonic() < estado_ui.get("proteger_ate", 0.0)
+    
+    SERVICO_IA = importlib.import_module("01_sistema.servico_ia")
+
+    def obter_historico_ia():
+        try:
+            with lock:
+                return list(dados.get("historico", []))
+        except (AttributeError, TypeError):
+            return []
+
+    controlador_ia = SERVICO_IA.AIController(
+        _chaves,
+        conversa=CONVERSA,
+        obter_historico=obter_historico_ia,
+    )
+    perguntar_ia = controlador_ia.perguntar
+
+    _avisou_manual = False
+    def responder_python(tarefa):
+        nonlocal _avisou_manual
+        comandos = carregar_json(MANUAL_ARQ, {})
+        if not comandos:
+            if not _avisou_manual:
+                print("AVISO: manual nao encontrado em", MANUAL_ARQ); _avisou_manual = True
+            return None
+        termo = sem_acento(tarefa)
+        for prefixo in ("o que e ","como usar ","como usa ","me ensina ","me explica ","explica ","ensina "):
+            if termo.startswith(prefixo): termo = termo[len(prefixo):].strip(" ?!."); break
+        if SERVICOS_AGENTES is not None:
+            nome, cmd = SERVICOS_AGENTES.buscar_comando(termo)
+        else:
+            nome = cmd = None
+            for n, d in sorted(comandos.items(), key=lambda item: -len(item[0])):
+                if termo == sem_acento(n) or re.search(r"(?<![a-z0-9_])" + re.escape(sem_acento(n)) + r"(?![a-z0-9_])", termo):
+                    nome, cmd = n, d
+                    break
+        if not cmd or not isinstance(cmd, dict): return None
+        obs = carregar_json(OBSERVADOR_ARQ, {})
+        aviso = ""
+        item_obs = (
+            SERVICOS_AGENTES.consultar_observacao(nome)
+            if SERVICOS_AGENTES is not None else obs.get(nome)
+        )
+        if isinstance(item_obs, dict):
+            aviso = f"Voce ja perguntou {nome} {item_obs.get('vezes',1)}x, travou em: {item_obs.get('onde_travou','ainda nao sei')}. "
+        nivel = (
+            SERVICOS_AGENTES.nivel_atual()
+            if SERVICOS_AGENTES is not None
+            else carregar_json(MEMORIA_ARQ, {}).get("nivel", 1)
+        )
+        try: nivel = int(nivel)
+        except (TypeError, ValueError): nivel = 1
+        try: nivel_cmd = int(cmd.get("nivel", 1))
+        except (TypeError, ValueError): nivel_cmd = 1
+        if nivel_cmd > nivel:
+            resposta = f"[emocao: pensativo] {aviso}{nome} e nivel {nivel_cmd}, voce esta no nivel {nivel}. Ainda nao."
+        else:
+            resposta = f"[emocao: determinado] {aviso}A aula está aberta."
+            enviar_ui(aulas=nome, texto="Bora pra aula?")
+        try:
+            if SERVICOS_AGENTES is not None:
+                SERVICOS_AGENTES.registrar_observacao(nome)
+            else:
+                agora = datetime.now().strftime("%d/%m %H:%M")
+                item = obs.get(nome, {})
+                if not isinstance(item, dict):
+                    item = {}
+                item["vezes"] = int(item.get("vezes", 0)) + 1
+                item["ultima_vez"] = agora
+                item.setdefault("onde_travou", "ainda nao sei")
+                obs[nome] = item
+                salvar_json_atomico(OBSERVADOR_ARQ, obs)
+        except (OSError, TypeError, ValueError) as e:
+            print("Observador nao salvou:", e)
+        return resposta
+    
+    def responder_agentes(tarefa):
+        """Encaminha pedidos especificos ao agente responsavel."""
+        if SERVICOS_AGENTES is None:
+            return None
+    
+        try:
+            supervisor = importlib.import_module(
+                "01_sistema.agentes.agente5_supervisor.agente5"
+            )
+            texto = sem_acento(tarefa)
+            if texto.startswith("corrigir codigo:"):
+                codigo = tarefa.split(":", 1)[1].strip()
+                return supervisor.processar(tarefa, codigo=codigo)["resposta"]
+    
+            agente = supervisor.selecionar_agente(tarefa)
+            if agente in ("corretor", "memoria", "boneco"):
+                return supervisor.processar(tarefa)["resposta"]
+        except (ImportError, KeyError, TypeError, ValueError) as erro:
+            print("Aviso: nao consegui encaminhar ao agente:", erro)
+        return None
+    
+    
+    def abrir_programa(comando, nome):
+        try: subprocess.Popen(comando); return f"[emocao: feliz] Abri {nome}."
+        except Exception as e: return f"[emocao: bravo] Nao consegui abrir {nome}: {e}"
+    
+    def comando_local(tarefa):
+        texto, t = tarefa.strip(), sem_acento(tarefa)
+        if t.startswith(("nao ","nunca ")): return None
+        quer_abrir = t.startswith(("abrir ","abre ","acessar ","entrar no ","entrar na ","vai pro ","vai pra "))
+        if t.startswith("pesquisar no youtube "):
+            b = texto[21:].strip()
+            if not b: return "[emocao: pensativo] Pesquisar o que no YouTube?"
+            webbrowser.open("https://www.youtube.com/results?search_query=" + quote_plus(b))
+            return f"[emocao: feliz] Pesquisei no YouTube: {b}"
+        if t.startswith("abrir canal "):
+            c = texto[12:].strip()
+            if not c: return "[emocao: pensativo] Qual canal?"
+            webbrowser.open("https://www.youtube.com/results?search_query=" + quote_plus(c))
+            return f"[emocao: feliz] Procurei o canal: {c}"
+        if t.startswith("tocar "):
+            m = texto[6:].strip()
+            if not m: return "[emocao: pensativo] Tocar o que?"
+            webbrowser.open("https://www.youtube.com/results?search_query=" + quote_plus(m))
+            return f"[emocao: feliz] Procurei pra tocar: {m}"
+        if t == "youtube" or (quer_abrir and "youtube" in t): webbrowser.open("https://www.youtube.com"); return "[emocao: feliz] Abri o YouTube."
+        if t == "spotify" or (quer_abrir and "spotify" in t): webbrowser.open("https://open.spotify.com"); return "[emocao: feliz] Abri o Spotify."
+        if t == "whatsapp" or (quer_abrir and "whatsapp" in t): webbrowser.open("https://web.whatsapp.com"); return "[emocao: feliz] Abri o WhatsApp Web."
+        if quer_abrir and ("bloco de notas" in t or "notepad" in t): return abrir_programa(["notepad.exe"], "o bloco de notas")
+        if quer_abrir and "calculadora" in t: return abrir_programa(["calc.exe"], "a calculadora")
+        if t in ("downloads","abrir downloads","abre downloads"):
+            pasta = Path.home() / "Downloads"
+            if not pasta.exists(): return "[emocao: bravo] Pasta Downloads nao encontrada."
+            try: os.startfile(pasta); return "[emocao: feliz] Abri a pasta Downloads."
+            except Exception as e: return f"[emocao: bravo] Nao consegui abrir Downloads: {e}"
+        if t.startswith("pesquisar no google "):
+            b = texto[20:].strip()
+            if not b: return "[emocao: pensativo] Pesquisar o que?"
+            webbrowser.open("https://www.google.com/search?q=" + quote_plus(b))
+            return f"[emocao: feliz] Pesquisei no Google: {b}"
+        if t.startswith("pesquisar "):
+            b = texto[10:].strip()
+            if not b: return "[emocao: pensativo] Pesquisar o que?"
+            webbrowser.open("https://www.google.com/search?q=" + quote_plus(b))
+            return f"[emocao: feliz] Pesquisei: {b}"
+        if t.startswith("abrir site "):
+            s = texto[11:].strip()
+            if not s: return "[emocao: pensativo] Qual site?"
+            if not s.startswith(("http://","https://")): s = "https://" + s
+            webbrowser.open(s); return f"[emocao: feliz] Abri: {s}"
+        if t == "google" or (quer_abrir and "google" in t): webbrowser.open("https://www.google.com"); return "[emocao: feliz] Abri o Google."
+        if t == "fazer backup do codigo":
+            pasta_backup = PASTA / "backup"; pasta_backup.mkdir(parents=True, exist_ok=True)
+            destino = pasta_backup / f"robo_backup_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.py"
+            shutil.copy2(ARQUIVO_ENTRADA, destino)
+            return f"[emocao: feliz] Backup criado: {destino.name}"
+        if t in ("ver codigo", "abrir codigo"):
+            try: subprocess.Popen(["code", str(ARQUIVO_ENTRADA)])
+            except Exception: return abrir_programa(["notepad.exe", str(ARQUIVO_ENTRADA)], "o codigo")
+            return "[emocao: feliz] Abri o codigo pra voce ver."
+        if t.startswith("nota:") or t.startswith("nota "):
+            nota = texto[5:].strip()
+            if not nota: return "[emocao: pensativo] Escreva depois de 'nota:'."
+            with lock:
+                dados["notas"].append({"texto":nota,"data":datetime.now().strftime("%d/%m %H:%M")}); dados_mgr.salvar()
+            return f"[emocao: feliz] Anotei: {nota}"
+        if t == "minhas notas":
+            with lock: notas = list(dados["notas"][-5:])
+            return "[emocao: pensativo] " + (" | ".join(n.get("texto","") for n in notas if isinstance(n,dict)) or "Sem notas.")
+        if t in ("resumo da conversa", "quantas conversas", "historico da conversa"):
+            with lock:
+                historico = list(dados.get("historico", []))
+            total = MEMORIA_CONVERSA.contar_interacoes(historico) if MEMORIA_CONVERSA else len(historico)
+            return f"[emocao: pensativo] Tenho {total} interacoes recentes registradas."
+        if t in ("limpar historico", "apagar historico", "esquecer conversa"):
+            prazo = MEMORIA_CONVERSA.prazo_confirmacao(time.monotonic(), 30) if MEMORIA_CONVERSA else time.monotonic() + 30
+            estado_ui["confirmar_limpar_historico_ate"] = prazo
+            return "[emocao: pensativo] Isso apaga somente o historico de conversa, nao suas notas nem flashcards. Para confirmar em 30 segundos, digite: confirmar limpar historico"
+        if t == "confirmar limpar historico":
+            prazo = estado_ui.get("confirmar_limpar_historico_ate", 0.0)
+            valido = MEMORIA_CONVERSA.confirmacao_valida(prazo, time.monotonic()) if MEMORIA_CONVERSA else prazo and time.monotonic() <= prazo
+            estado_ui["confirmar_limpar_historico_ate"] = 0.0
+            if not valido:
+                return "[emocao: pensativo] A confirmacao expirou. Peça para limpar o historico novamente."
+            with lock:
+                dados["historico"] = []
+                dados_mgr.salvar()
+            return "[emocao: determinado] Historico de conversa apagado. Suas notas e flashcards continuam salvos."
+        if t in ("cancelar limpeza", "cancelar apagar historico"):
+            estado_ui["confirmar_limpar_historico_ate"] = 0.0
+            return "[emocao: feliz] Limpeza cancelada."
+        if t.startswith("lembrar "):
+            try:
+                partes = texto.rsplit(" em ",1); desc = partes[0][8:].strip(); minutos = int(partes[1].split()[0])
+                if not desc or minutos <= 0: raise ValueError
+                with lock:
+                    dados["lembretes"].append({"texto":desc,"quando":(datetime.now()+timedelta(minutes=minutos)).isoformat()})
+                    dados_mgr.salvar()
+                return f"[emocao: determinado] Lembro em {minutos} min: {desc}"
+            except (ValueError, IndexError): return "[emocao: pensativo] Exemplo: lembrar beber agua em 30"
+        if t.startswith("foco "):
+            try:
+                minutos = int(t.split()[1])
+                if minutos <= 0: raise ValueError
+            except (ValueError, IndexError): return "[emocao: pensativo] Exemplo: foco 25"
+            with lock:
+                dados["lembretes"].append({"texto":f"Foco de {minutos} min acabou.",
+                    "quando":(datetime.now()+timedelta(minutes=minutos)).isoformat(),"tipo":"foco","minutos":minutos})
+                dados_mgr.salvar()
+            return f"[emocao: determinado] Foco de {minutos} min iniciado."
+        if t == "organizar downloads": return "[emocao: pensativo] Confirma? Digite: confirmar organizar"
+        if t == "confirmar organizar":
+            downloads = Path.home() / "Downloads"
+            cats = {".pdf":"PDFs",".jpg":"Fotos",".jpeg":"Fotos",".png":"Fotos",".gif":"Fotos",".webp":"Fotos",
+                    ".mp4":"Videos",".zip":"Compactados",".rar":"Compactados",".docx":"Documentos",".txt":"Documentos",
+                    ".xlsx":"Planilhas",".csv":"Planilhas"}
+            if not downloads.exists(): return "[emocao: bravo] Pasta Downloads nao encontrada."
+            movidos = erros = 0
+            for arq in list(downloads.iterdir()):
+                if not arq.is_file(): continue
+                nome = cats.get(arq.suffix.lower())
+                if not nome: continue
+                pasta_dest = downloads / nome; pasta_dest.mkdir(exist_ok=True)
+                destino = pasta_dest / arq.name
+                if destino.exists(): continue
+                try: shutil.move(str(arq), str(destino)); movidos += 1
+                except OSError: erros += 1
+            return f"[emocao: feliz] Organizacao concluida: {movidos} movidos; {erros} erros."
+        if t == "resumo do meu dia":
+            with lock: return f"[emocao: pensativo] Notas: {len(dados['notas'])} | Foco: {dados['foco_total']} min | Lembretes: {len(dados['lembretes'])}"
+        if t == "revisar":
+            with lock: cartoes = [c for c in dados["flashcards"] if isinstance(c,dict) and c.get("pergunta")]
+            return f"[emocao: determinado] Pergunta: {random.choice(cartoes)['pergunta']}" if cartoes else "[emocao: pensativo] Sem flashcards."
+        return None
+    
+    def executar_tarefa(tarefa):
+        enviar_ui(ocupado=True, texto="Pensando...", emocao="pensativo", acao="think", proteger_segundos=0)
+        try:
+            resposta = comando_local(tarefa); eh_python = False
+            if resposta is None:
+                resposta = responder_agentes(tarefa)
+            if resposta is None:
+                resposta = responder_python(tarefa); eh_python = resposta is not None
+            if resposta is None and sem_acento(tarefa).startswith("criar flashcards"):
+                texto_ia = perguntar_ia("Crie exatamente 5 flashcards, PERGUNTA | RESPOSTA, 1 por linha. Tema: " + tarefa)
+                novos = []
+                if texto_ia:
+                    for linha in texto_ia.splitlines():
+                        if "|" in linha:
+                            p, s = linha.split("|",1)
+                            p = re.sub(r"^\s*[-*]?\s*\d+[.)]\s*", "", p).strip(); s = s.strip()
+                            if p and s: novos.append({"pergunta":p,"resposta":s})
+                with lock: dados["flashcards"].extend(novos); dados_mgr.salvar()
+                resposta = f"[emocao: feliz] Criei {len(novos)} flashcards."
+            if resposta is None: resposta = perguntar_ia(tarefa)
+            if not resposta: resposta = "[emocao: bravo] Nao consegui falar com a IA. Verifique a chave e a internet."
+            if CONVERSA is not None:
+                emocao, resposta = CONVERSA.separar_emocao(resposta)
+            else:
+                emocao = "determinado"
+                achou = re.search(r"\[emocao:\s*([^\]]+)\]", resposta)
+                if achou:
+                    emocao = achou.group(1).strip().lower()
+                    resposta = (resposta[:achou.start()] + resposta[achou.end():]).strip()
+            with lock:
+                dados["historico"] = (dados["historico"] + [{"u":tarefa,"z":resposta}])[-20:]; dados_mgr.salvar()
+            segundos = 45 if eh_python else max(10, min(35, len(resposta) / 9))
+            enviar_ui(ocupado=False, texto=resposta, emocao=emocao, acao=emocao, proteger_segundos=segundos)
+        except Exception as e:
+            print("Erro ao executar tarefa:", e)
+            enviar_ui(ocupado=False, texto=f"Ocorreu um erro: {e}", emocao="bravo", acao="bravo", proteger_segundos=15)
+    
+    def cerebro():
+        while not encerrar.is_set():
+            try: tarefa = fila.get(timeout=0.35)
+            except queue.Empty: tarefa = None
+            if tarefa:
+                try: executar_tarefa(tarefa)
+                finally: fila.task_done()
+            try:
+                agora, vencidos = datetime.now(), []
+                with lock:
+                    restantes = []
+                    for lemb in dados["lembretes"]:
+                        if not isinstance(lemb, dict): continue
+                        try: quando = datetime.fromisoformat(lemb["quando"])
+                        except (KeyError, TypeError, ValueError): continue
+                        (vencidos if quando <= agora else restantes).append(lemb)
+                    if vencidos:
+                        dados["lembretes"] = restantes
+                        for lemb in vencidos:
+                            if lemb.get("tipo") == "foco": dados["foco_total"] += lemb.get("minutos",0)
+                        dados_mgr.salvar()
+                for lemb in vencidos:
+                    enviar_ui(texto="LEMBRETE: " + str(lemb.get("texto","")), emocao="surpreso",
+                              acao="surprised", proteger_segundos=30)
+            except Exception as e: print("Erro nos lembretes:", e)
+    threading.Thread(target=cerebro, name="ZoroBrain", daemon=True).start()
+    
+    GERENCIADOR_SPRITES = importlib.import_module(
+        "01_sistema.sprites"
+    ).SpriteManager(
+        SPRITES,
+        ESTADOS_SPRITE,
+        LARGURA_PERSONAGEM,
+        ALTURA_PERSONAGEM,
+        CANVAS_SPRITE,
+        Image,
+        preparar_sequencia,
+    )
+
+    if ARQ_ZORO:
+        try: base = GERENCIADOR_SPRITES.preparar(ARQ_ZORO)
+        except Exception as e:
+            print("Erro ao abrir zoro:", e); base = Image.new("RGBA", CANVAS_SPRITE, (0,180,0,255))
+    else:
+        print("ERRO: nao achei zoro.png/jpg/jpeg/webp na pasta", PASTA)
+        base = Image.new("RGBA", CANVAS_SPRITE, (0,180,0,255))
+    sprites = GERENCIADOR_SPRITES.carregar(base)
+    
+    AnimationPlayer = importlib.import_module("01_sistema.animacao").AnimationPlayer
+    
+    InterfaceTk = importlib.import_module("01_sistema.interface_tk").InterfaceTk
+    interface = InterfaceTk(tk)
+    janela = interface.criar_janela(FUNDO_TRANSPARENTE)
+    SW, SH = janela.winfo_screenwidth(), janela.winfo_screenheight()
+    
+    MovementController = importlib.import_module("01_sistema.movimento").MovementController
+
+    Zoro = importlib.import_module("01_sistema.personagem").Zoro
+    movimento_personagem = MovementController(
+        SW,
+        SH,
+        LARGURA_JANELA,
+        ALTURA_JANELA,
+        config,
+        integrar_velocidade_alvo,
+        integrar_gravidade,
+    )
+    animacao_personagem = AnimationPlayer(
+        sprites, ANIMATION_REGISTRY, CANVAS_SPRITE, Image, ImageTk.PhotoImage
+    )
+    z = Zoro(
+        movimento_personagem,
+        animacao_personagem,
+        PROTEGIDOS,
+        TRANSICOES,
+        SPRITE_DO_ESTADO,
+    )
+    def pos_x(): return z.mov.x
+    def pos_y(): return z.mov.y
+    
+    tela = interface.criar_canvas(LARGURA_JANELA, ALTURA_JANELA, FUNDO_TRANSPARENTE)
+    item_sombra = tela.create_oval(70,452,250,466, fill="#333333", outline="", stipple="gray50")
+    item_sprite = tela.create_image(160,330)
+    item_corte = tela.create_arc(45, 95, 275, 335, start=20, extent=115,
+                                 style="arc", outline="#d8f5ff", width=7, state="hidden")
+    item_corte_brilho = tela.create_arc(60, 115, 260, 315, start=20, extent=115,
+                                        style="arc", outline="#f8e7a1", width=3, state="hidden")
+    item_balao = tela.create_rectangle(25,5,295,60, fill="white", outline="#22c55e", width=2)
+    item_bico = tela.create_polygon(150,60,170,60,160,77, fill="white", outline="#22c55e")
+    item_texto = tela.create_text(160,32, text="", width=240, font=("Arial",10,"bold"), fill="#111111")
+    item_zzz = [tela.create_text(255+i*14,120, text="Z", fill="#111111",
+                font=("Arial",14+i*4,"bold"), state="hidden") for i in range(3)]
+    item_pensando = tela.create_text(270,120, text="...", font=("Arial",18,"bold"), fill="#111111", state="hidden")
+    
+    ACOES = [
+        ("IDLE", "*confere as espadas*", 2.0),
+        ("IDLE", "*estala o pescoco*", 1.8),
+        ("IDLE", "*cruza os bracos*", 2.4),
+        ("IDLE", "*observa o ambiente*", 2.2),
+        ("IDLE", "*faz um breve alongamento*", 2.5),
+        ("IDLE", "*boceja e esfrega os olhos*", 2.0),
+        ("HAPPY", "Nada mal.", 1.7),
+        ("THINK", "Tem algo estranho por aqui...", 2.3),
+        ("TRAINING", "Preciso treinar mais.", 2.8),
+        ("ATTACK", "Santoryu!", 2.0),
+        ("ANGRY", "Tsc. Que perda de tempo.", 1.8),
+    ]
+    
+    def falar(texto, emocao="pronto", proteger_segundos=0):
+        if proteger_segundos <= 0 and texto_protegido(): return
+        estado_ui["texto"] = texto; estado_ui["emocao"] = emocao; z.ultima_interacao = time.monotonic()
+        if proteger_segundos > 0:
+            estado_ui["proteger_ate"] = time.monotonic() + proteger_segundos
+    def _liberar_instancia_unica():
+        nonlocal _MUTEX_ZORO, _KERNEL32_ZORO
+        if _MUTEX_ZORO is None:
+            return
+        from runtime_guard import liberar_mutex_windows
+        handle, kernel32 = _MUTEX_ZORO, _KERNEL32_ZORO
+        _MUTEX_ZORO = None; _KERNEL32_ZORO = None
+        try:
+            liberar_mutex_windows(handle, kernel32)
+        except (AttributeError, OSError) as erro:
+            print("Aviso: nao foi possivel liberar o bloqueio do Zoro:", erro)
+    
+    controlador_atalhos = None
+
+    def fechar_programa():
+        if encerrar.is_set(): return
+        encerrar.set(); salvar_config()
+        if controlador_atalhos is not None:
+            controlador_atalhos.desativar()
+        _liberar_instancia_unica()
+        try: interface.fechar()
+        except tk.TclError: pass
+    
+    _janela_aulas = None
+    def _fonte(tamanho, negrito=False):
+        nomes = ["consolab.ttf" if negrito else "consola.ttf", "arialbd.ttf" if negrito else "arial.ttf"]
+        for nome in nomes:
+            try: return ImageFont.truetype(nome, tamanho)
+            except OSError: pass
+        return ImageFont.load_default()
+    VisualizadorCodigoTk = importlib.import_module(
+        "01_sistema.dialogos_tk"
+    ).VisualizadorCodigoTk
+
+    def formatar_linhas_codigo(codigo):
+        if SERVICOS_AGENTES is not None:
+            return SERVICOS_AGENTES.formatar_linhas_codigo(codigo)
+        return codigo.expandtabs(4).splitlines() or [""]
+
+    visualizador_codigo = VisualizadorCodigoTk(
+        tk,
+        interface.criar_janela_auxiliar,
+        Image,
+        ImageDraw,
+        ImageTk.PhotoImage,
+        _fonte,
+        formatar_linhas_codigo,
+        lambda: (SW, SH),
+        lambda: (pos_x(), pos_y()),
+        LARGURA_JANELA,
+    )
+
+    def fechar_codigo():
+        visualizador_codigo.fechar()
+
+    def abrir_aulas(topico=None):
+        nonlocal _janela_aulas
+        if _janela_aulas is not None:
+            try:
+                if _janela_aulas.janela.winfo_exists():
+                    _janela_aulas.janela.deiconify()
+                    _janela_aulas.janela.lift()
+                    _janela_aulas.janela.focus_force()
+                    if topico:
+                        _janela_aulas.selecionar(topico)
+                    return
+            except (tk.TclError, AttributeError):
+                _janela_aulas = None
+        try:
+            modulo = importlib.import_module("01_sistema.aulas")
+            nivel = SERVICOS_AGENTES.nivel_atual() if SERVICOS_AGENTES else 5
+            def reagir(estado):
+                frases = {
+                    "think": "Vamos estudar.",
+                    "happy": "Boa! Aula concluída.",
+                    "training": "Hora de praticar.",
+                    "idle": "Estou por aqui."
+                }
+                enviar_ui(acao=estado, texto=frases.get(estado, "Vamos estudar."))
+            _janela_aulas = modulo.JanelaAulas(
+                janela, MANUAL_ARQ, PROGRESSO_AULAS_ARQ,
+                nivel=nivel, on_state=reagir, topico=topico
+            )
+            falar("Bora pra aula de hoje?", "pensativo", 4)
+        except Exception as erro:
+            print("Erro ao abrir sala de aulas:", type(erro).__name__, erro)
+            falar("Nao consegui abrir a sala de aulas.", "bravo", 5)
+    def mostrar_codigo(info):
+        visualizador_codigo.mostrar(info)
+
+    def preparar_caixa():
+        z.ultima_interacao = time.monotonic()
+        estado_ui["proteger_ate"] = 0.0
+        if z.estado == "SLEEP":
+            z.pendente_apos_acordar = "TALK"
+            z.ir("WAKE", 0, reiniciar=True, forcar=True)
+        elif z.no_chao and not z.arrastando:
+            z.ir("TALK", 3.0, reiniciar=True, forcar=True)
+        falar("Pode falar. Estou ouvindo.", "determinado")
+
+    def finalizar_caixa():
+        if z.estado == "TALK":
+            z.ir("IDLE", forcar=True)
+
+    def enviar_texto_caixa(texto):
+        fila.put(texto)
+
+    CaixaEntradaTk = importlib.import_module("01_sistema.dialogos_tk").CaixaEntradaTk
+    caixa_entrada = CaixaEntradaTk(
+        tk,
+        interface.criar_janela_auxiliar,
+        lambda: (SW, SH),
+        lambda: (pos_x(), pos_y()),
+        preparar_caixa,
+        finalizar_caixa,
+        enviar_texto_caixa,
+    )
+
+    def abrir_caixa(evento=None):
+        caixa_entrada.abrir()
+
+    def iniciar_windows():
+        try:
+            startup = Path(os.getenv("APPDATA", str(Path.home()))) / "Microsoft/Windows/Start Menu/Programs/Startup"
+            startup.mkdir(parents=True, exist_ok=True)
+            executavel = Path(sys.executable); pythonw = executavel.with_name("pythonw.exe")
+            interpretador = pythonw if pythonw.exists() else executavel
+            (startup / "Zoro.bat").write_text(f'@echo off\ncd /d "{PASTA}"\nstart "" "{interpretador}" "{ARQUIVO_ENTRADA}" --background\n', encoding="utf-8")
+            falar("Vou iniciar com o Windows.", "feliz", 10)
+        except OSError as e:
+            print("Falha ao configurar inicializacao:", e); falar("Nao consegui configurar.", "bravo", 10)
+    def alternar_pausa(): config["pausado"] = not config["pausado"]; salvar_config()
+    
+    ControladorVisibilidadeTk = importlib.import_module(
+        "01_sistema.visibilidade_tk"
+    ).ControladorVisibilidadeTk
+    controlador_visibilidade = ControladorVisibilidadeTk(
+        janela,
+        tk.TclError,
+    )
+
+    def ocultar_zoro():
+        controlador_visibilidade.ocultar()
+
+    def mostrar_zoro():
+        controlador_visibilidade.mostrar()
+
+    def alternar_visibilidade_zoro():
+        controlador_visibilidade.alternar()
+
+    def acao_menu(estado, duracao):
+        if z.no_chao and not z.arrastando: z.ir(estado, duracao, reiniciar=True, forcar=True)
+    
+    ControladorPainelTarefas = importlib.import_module(
+        "01_sistema.painel_tarefas_controller"
+    ).ControladorPainelTarefas
+    controlador_painel = ControladorPainelTarefas(
+        janela,
+        z,
+        abrir_caixa,
+        abrir_aulas,
+        fila,
+        acao_menu,
+        alternar_pausa,
+        ocultar_zoro,
+        fechar_programa,
+        random.choice,
+        falar,
+        tk.TclError,
+    )
+
+    def abrir_painel_tarefas(evento=None):
+        """Abre ou restaura a central de tarefas."""
+        controlador_painel.abrir(evento)
+
+    ControladorGestos = importlib.import_module(
+        "01_sistema.interacoes_tk"
+    ).ControladorGestos
+    controlador_gestos = ControladorGestos(
+        z,
+        lambda: SW,
+        LARGURA_JANELA,
+        falar,
+        abrir_painel_tarefas,
+        time.monotonic,
+    )
+    controlador_gestos.registrar(interface)
+    ControladorAtalhosTk = importlib.import_module(
+        "01_sistema.atalhos_tk"
+    ).ControladorAtalhosTk
+    controlador_atalhos = ControladorAtalhosTk(
+        janela,
+        fechar_programa,
+        alternar_pausa,
+        alternar_visibilidade_zoro,
+        encerrar,
+        falar,
+        os.name,
+    )
+    controlador_atalhos.registrar()
+    # A inicialização automática do Windows deve depender de uma ação explícita
+    # do usuário. Não agendar iniciar_windows() durante a inicialização do programa.
+    if "--background" in sys.argv:
+        janela.after(1200, ocultar_zoro)
+    ESTADOS_TEMPORARIOS = {"HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","THINK","TALK","BLINK"}
+    
+    ControladorComportamento = importlib.import_module(
+        "01_sistema.comportamento"
+    ).BehaviorController
+    controlador_comportamento = ControladorComportamento(
+        z,
+        estado_ui,
+        PROTEGIDOS,
+        ESTADOS_TEMPORARIOS,
+        ACOES,
+        LARGURA_JANELA,
+        ALTURA_JANELA,
+        lambda: (pos_x(), pos_y()),
+        texto_protegido,
+        falar,
+    )
+
+    ControladorEventosUI = importlib.import_module(
+        "01_sistema.eventos_ui"
+    ).ControladorEventosUI
+    controlador_eventos_ui = ControladorEventosUI(
+        fila_ui,
+        estado_ui,
+        z,
+        encerrar,
+        janela.after,
+        time.monotonic,
+        abrir_aulas,
+        mostrar_codigo,
+        PROTEGIDOS,
+    )
+
+    RenderizadorZoroTk = importlib.import_module(
+        "01_sistema.renderizador_tk"
+    ).RenderizadorZoroTk
+    renderizador = RenderizadorZoroTk({
+        "janela": janela,
+        "tela": tela,
+        "personagem": z,
+        "config": config,
+        "fps_maximo": FPS_MAXIMO,
+        "intervalo_frame": intervalo_frame,
+        "limitar_delta_tempo": limitar_delta_tempo,
+        "relogio": time.monotonic,
+        "encerrar": encerrar,
+        "controlador_comportamento": controlador_comportamento,
+        "sprite_do_estado": SPRITE_DO_ESTADO,
+        "animation_registry": ANIMATION_REGISTRY,
+        "gerenciador_sprites": GERENCIADOR_SPRITES,
+        "estado_mudou": estado_mudou,
+        "coordenadas_mudaram": coordenadas_mudaram,
+        "itens_canvas": {
+            "sprite": item_sprite,
+            "corte": item_corte,
+            "corte_brilho": item_corte_brilho,
+            "sombra": item_sombra,
+            "balao": item_balao,
+            "bico": item_bico,
+            "texto": item_texto,
+            "zzz": item_zzz,
+            "pensando": item_pensando,
+        },
+        "estado_ui": estado_ui,
+        "texto_protegido": texto_protegido,
+        "pos_x": pos_x,
+        "pos_y": pos_y,
+        "calcular_agendamento_frame": calcular_agendamento_frame,
+    })
+
+    print("Zoro iniciado."); print("Imagem-base:", ARQ_ZORO if ARQ_ZORO else "nao encontrada")
+    print("Manual:", MANUAL_ARQ if MANUAL_ARQ.is_file() else f"NAO ENCONTRADO ({MANUAL_ARQ})")
+    print("Chaves carregadas:", [n for n, c in (("GROQ",CHAVE_GROQ),("GEMINI",CHAVE_GEMINI),
+          ("NVIDIA",CHAVE_NVIDIA),("COHERE",CHAVE_COHERE)) if chave_valida(c)] or "nenhuma")
+    print("Quadros carregados:", {nome:len(q) for nome,q in sprites.items()})
+    print("Sem animacao real (0-1 quadro):", sorted(GERENCIADOR_SPRITES.sem_sprite) or "nenhum")
+    try:
+        controlador_eventos_ui.atualizar()
+        renderizador.desenhar()
+        interface.executar()
+    finally:
+        encerrar.set()
+        _liberar_instancia_unica()
+
+

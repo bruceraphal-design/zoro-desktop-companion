@@ -1,11 +1,33 @@
 """Testes da sala de aulas e da simulação segura de exemplos."""
 import importlib
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 AULAS = importlib.import_module("01_sistema.aulas")
 
 
 class TestSalaAulas(unittest.TestCase):
+    def test_leitura_json_ausente_ou_corrompido_usa_padrao(self):
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = Path(diretorio) / "progresso.json"
+            padrao = {"aulas": {}}
+
+            self.assertEqual(AULAS.ler_json(caminho, padrao), padrao)
+            caminho.write_text("{invalido", encoding="utf-8")
+            self.assertEqual(AULAS.ler_json(caminho, padrao), padrao)
+
+    def test_gravacao_json_da_aula_usa_arquivo_atomico(self):
+        with tempfile.TemporaryDirectory() as diretorio:
+            caminho = Path(diretorio) / "subpasta" / "progresso.json"
+            dados = {"aulas": {"if": {"tentativas": 2}}}
+
+            AULAS.salvar_json(caminho, dados)
+
+            self.assertEqual(json.loads(caminho.read_text(encoding="utf-8")), dados)
+            self.assertFalse(caminho.with_suffix(".json.tmp").exists())
+
     def test_simula_saida_do_if_elif_else_sem_executar_codigo(self):
         codigo = (
             "total = 75\n"

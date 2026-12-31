@@ -10,8 +10,10 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from ...caminhos import CaminhosProjeto
 
-ROOT = Path(__file__).resolve().parents[3]
+
+ROOT = CaminhosProjeto.do_projeto().raiz
 REPOSITORIO = "bruceraphal-design/zoro-desktop-companion"
 PREFIXO_TITULO = "[Zoro Colaboracao]"
 MAX_TAREFA_CHARS = 10000
