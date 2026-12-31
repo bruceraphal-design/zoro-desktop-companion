@@ -77,6 +77,13 @@ class TestAgenteColaborador(unittest.TestCase):
         with self.assertRaises(SERVICO.ColaboradorError):
             SERVICO.executar_colaboracao("", configuracao=self.config, raiz=self.raiz)
 
+    def test_bloqueia_segredo_no_texto_da_tarefa(self):
+        with self.assertRaises(SERVICO.ColaboradorError):
+            SERVICO.executar_colaboracao(
+                'Use esta chave sk-123456789012345678901234567890',
+                configuracao=self.config, raiz=self.raiz,
+            )
+
     def test_relatorio_mostra_ambas_as_analises(self):
         texto = SERVICO.formatar_relatorio({
             "id": "teste",
