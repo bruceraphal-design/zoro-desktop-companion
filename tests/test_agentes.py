@@ -11,22 +11,31 @@ SUPERVISOR = importlib.import_module("01_sistema.agentes.agente5_supervisor.agen
 
 class TestAgentes(unittest.TestCase):
     def setUp(self):
-        self.comandos_original = BASE.carregar_comandos
-        self.nivel_original = BASE.nivel_atual
-        BASE.carregar_comandos = lambda: {
-            "if_elif_else": {
-                "nivel": 2,
-                "serve": "decidir entre varios caminhos",
-                "como": "testa condicoes em ordem",
-                "exemplo": "if total > 10:\\n    print('alto')",
-                "erro_comum": "esquecer a indentacao",
-            }
+        self.comando = {
+            "nivel": 2,
+            "serve": "decidir entre varios caminhos",
+            "como": "testa condicoes em ordem",
+            "exemplo": "if total > 10:\\n    print('alto')",
+            "erro_comum": "esquecer a indentacao",
         }
-        BASE.nivel_atual = lambda: 1
+        self.buscar_original = {
+            modulo: modulo.buscar_comando
+            for modulo in (CORRETOR, PROFESSOR, BONECO, SUPERVISOR)
+        }
+        self.nivel_original = {
+            modulo: modulo.nivel_atual
+            for modulo in (PROFESSOR, BONECO)
+        }
+        for modulo in self.buscar_original:
+            modulo.buscar_comando = lambda termo, item=self.comando: ("if_elif_else", item)
+        for modulo in self.nivel_original:
+            modulo.nivel_atual = lambda: 1
 
     def tearDown(self):
-        BASE.carregar_comandos = self.comandos_original
-        BASE.nivel_atual = self.nivel_original
+        for modulo, funcao in self.buscar_original.items():
+            modulo.buscar_comando = funcao
+        for modulo, funcao in self.nivel_original.items():
+            modulo.nivel_atual = funcao
 
     def test_corretor_retorna_erro_documentado(self):
         self.assertIn("indentacao", CORRETOR.responder("if_elif_else"))
