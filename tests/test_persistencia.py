@@ -29,6 +29,36 @@ class TestPersistencia(unittest.TestCase):
         self.assertEqual(PERSISTENCIA.ler_json(objeto), {"nivel": 2})
         self.assertEqual(PERSISTENCIA.ler_json(lista), [1, 2, 3])
 
+    def test_recuperacao_cria_backup_e_notifica_sem_perder_o_original(self):
+        caminho = self.raiz / "config.json"
+        original = "{invalido"
+        caminho.write_text(original, encoding="utf-8")
+        avisos = []
+        padrao = {"preferencias": {"fps": 30}}
+
+        resultado = PERSISTENCIA.ler_json_com_backup(
+            caminho, padrao, ao_criar_backup=avisos.append
+        )
+
+        self.assertEqual(resultado, padrao)
+        self.assertIsNot(resultado, padrao)
+        self.assertIsNot(resultado["preferencias"], padrao["preferencias"])
+        backups = list(self.raiz.glob("config.corrompido_*.json"))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].read_text(encoding="utf-8"), original)
+        self.assertEqual(avisos, backups)
+
+    def test_json_valido_com_tipo_incorreto_usa_padrao_sem_backup(self):
+        caminho = self.raiz / "config.json"
+        caminho.write_text("[1, 2, 3]", encoding="utf-8")
+        padrao = {"fps": 30}
+
+        resultado = PERSISTENCIA.ler_json_com_backup(caminho, padrao)
+
+        self.assertEqual(resultado, padrao)
+        self.assertIsNot(resultado, padrao)
+        self.assertEqual(list(self.raiz.glob("*.corrompido_*.json")), [])
+
     def test_leitura_propaga_erro_para_o_chamador_decidir(self):
         ausente = self.raiz / "ausente.json"
         corrompido = self.raiz / "corrompido.json"
