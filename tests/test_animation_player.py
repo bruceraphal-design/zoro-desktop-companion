@@ -47,7 +47,7 @@ class TestAnimationPlayer(unittest.TestCase):
     def setUpClass(cls):
         cls.AnimationPlayer = carregar_animation_player()
 
-    def test_fase_do_movimento acompanha_quadro_real(self):
+    def test_fase_do_movimento_acompanha_quadro_real(self):
         player = self.AnimationPlayer({"idle": [object()], "walk": [object() for _ in range(4)]})
         player.trocar("walk", reiniciar=True)
         player.indice = 1
