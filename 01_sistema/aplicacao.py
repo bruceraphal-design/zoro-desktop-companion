@@ -8,6 +8,7 @@ def main():
     CicloVidaAplicacao = importlib.import_module(
         "01_sistema.ciclo_vida"
     ).CicloVidaAplicacao
+    encerrar = threading.Event()
     ciclo = CicloVidaAplicacao(encerrar)
 
     try:
@@ -186,7 +187,6 @@ def _executar(ciclo, encerrar):
     ciclo.registrar_limpeza(salvar_config, prioridade=80)
     
     fila, fila_ui = queue.Queue(), queue.Queue()
-    encerrar = threading.Event()
     estado_ui = {"texto":"Oi! Clique 2x em mim","emocao":"pronto","ocupado":False,"proteger_ate":0.0,"confirmar_limpar_historico_ate":0.0}
     def enviar_ui(**msg): fila_ui.put(msg)
     def texto_protegido():

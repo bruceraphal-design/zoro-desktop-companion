@@ -21,6 +21,9 @@ class EncerrarFake:
     def is_set(self):
         return self.encerrado
 
+    def set(self):
+        self.encerrado = True
+
 
 class PersonagemFake:
     def __init__(self):
