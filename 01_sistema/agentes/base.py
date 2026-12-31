@@ -1,16 +1,16 @@
 """Servicos compartilhados pelos agentes do Zoro."""
-from ..persistencia import (
-    ler_json as _ler_json_compartilhado,
-    salvar_json_atomico as _salvar_json_atomico_compartilhado,
-)
 import re
 import threading
 import textwrap
 import unicodedata
 from datetime import datetime
 from json import JSONDecodeError
-from ..caminhos import CaminhosProjeto
 
+from ..caminhos import CaminhosProjeto
+from ..persistencia import (
+    ler_json as _ler_json_compartilhado,
+    salvar_json_atomico as _salvar_json_atomico_compartilhado,
+)
 
 CAMINHOS = CaminhosProjeto.do_projeto()
 ROOT = CAMINHOS.raiz
