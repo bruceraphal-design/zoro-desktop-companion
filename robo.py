@@ -555,16 +555,32 @@ class AnimationPlayer:
             pulso = seno(t * 20.0)
             return pulso * 5.0, 0.0, pulso * 12.0, 1.04, 0.97
         return 0.0, seno(t * 3.0) * 3.0, seno(t * 1.8) * 1.8, 1.0, 1.0 + seno(t * 3.0) * 0.025
-    def foto(self, direcao):
-        # Mantém os pixels originais do sprite: transformações interpoladas
-        # criam halos nas bordas transparentes e deixam um contorno artificial.
+    def foto(self, direcao, angulo=0.0, escala_x=1.0, escala_y=1.0):
+        """Aplica poses leves sem interpolação, evitando halos nas bordas."""
         quadros = self.clips.get(self.estado, self.clips["idle"])
         quadro = quadros[min(self.indice, len(quadros)-1)]
-        chave = (id(quadro), direcao)
+        angulo = round(float(angulo), 1)
+        escala_x = max(0.80, min(1.20, float(escala_x)))
+        escala_y = max(0.80, min(1.20, float(escala_y)))
+        chave = (id(quadro), direcao, angulo, round(escala_x, 3), round(escala_y, 3))
         if chave not in self._cache:
             imagem = quadro.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direcao == 1 else quadro
+            largura, altura = imagem.size
+            nova_largura = max(1, round(largura * escala_x))
+            nova_altura = max(1, round(altura * escala_y))
+            if nova_largura != largura or nova_altura != altura:
+                imagem = imagem.resize((nova_largura, nova_altura), Image.Resampling.NEAREST)
+                quadro_pose = Image.new("RGBA", CANVAS_SPRITE, (0, 0, 0, 0))
+                quadro_pose.alpha_composite(
+                    imagem,
+                    ((CANVAS_SPRITE[0] - nova_largura) // 2,
+                     CANVAS_SPRITE[1] - nova_altura)
+                )
+                imagem = quadro_pose
+            if angulo:
+                imagem = imagem.rotate(angulo, resample=Image.Resampling.NEAREST, expand=False)
             self._cache[chave] = ImageTk.PhotoImage(imagem)
-            if len(self._cache) > 48:
+            if len(self._cache) > 96:
                 self._cache.clear()
                 self._cache[chave] = ImageTk.PhotoImage(imagem)
         return self._cache[chave]
@@ -822,32 +838,81 @@ def iniciar_windows():
     except OSError as e:
         print("Falha ao configurar inicializacao:", e); falar("Nao consegui configurar.", "bravo", 10)
 def alternar_pausa(): config["pausado"] = not config["pausado"]; salvar_config()
+
+def ocultar_zoro():
+    """Esconde a janela sem encerrar o processo nem o atalho global."""
+    try:
+        janela.withdraw()
+    except tk.TclError:
+        pass
+
+def mostrar_zoro():
+    """Restaura o Zoro a partir do estado oculto."""
+    try:
+        janela.deiconify()
+        janela.attributes("-topmost", True)
+        janela.lift()
+        janela.focus_force()
+    except tk.TclError as erro:
+        print("Não consegui mostrar o Zoro:", erro)
+
+def alternar_visibilidade_zoro():
+    try:
+        if janela.state() == "withdrawn":
+            mostrar_zoro()
+        else:
+            ocultar_zoro()
+    except tk.TclError as erro:
+        print("Falha ao alternar visibilidade do Zoro:", erro)
+
 def acao_menu(estado, duracao):
     if z.no_chao and not z.arrastando: z.ir(estado, duracao, reiniciar=True, forcar=True)
 
 def menu(evento):
-    m = tk.Menu(janela, tearoff=0)
-    m.add_command(label="Conversar", command=abrir_caixa)
-    m.add_command(label="Abrir sala de aulas", command=abrir_aulas)
-    m.add_command(label="Caminhar", command=lambda: (setattr(z,"direcao",random.choice([-1,1])), acao_menu("WALK",4)))
-    m.add_command(label="Correr", command=lambda: acao_menu("RUN",3))
-    m.add_command(label="Pular", command=lambda: z.pular(-700.0, z.direcao*100.0))
-    m.add_command(label="Treinar", command=lambda: acao_menu("TRAINING",3))
-    m.add_command(label="Golpe de espada", command=lambda: acao_menu("ATTACK",1.8))
-    m.add_command(label="Descansar", command=lambda: acao_menu("SLEEP",8))
-    m.add_command(label="Fechar imagem do codigo", command=fechar_codigo)
-    m.add_command(label="Revisar flashcards", command=lambda: fila.put("revisar"))
-    m.add_command(label="Minhas notas", command=lambda: fila.put("minhas notas"))
-    m.add_separator()
-    m.add_command(label="Pausar / continuar", command=alternar_pausa)
-    m.add_command(label="Mais rapido", command=lambda: (config.update(velocidade=min(2.0,config["velocidade"]+0.25)), salvar_config()))
-    m.add_command(label="Mais devagar", command=lambda: (config.update(velocidade=max(0.25,config["velocidade"]-0.25)), salvar_config()))
-    m.add_command(label="Animacoes on/off", command=lambda: (config.update(animacoes=not config["animacoes"]), salvar_config()))
-    m.add_command(label="Som on/off", command=lambda: (config.update(som=not config["som"]), salvar_config()))
-    m.add_command(label="Iniciar com Windows", command=iniciar_windows)
-    m.add_command(label="Sair", command=fechar_programa)
-    try: m.tk_popup(evento.x_root, evento.y_root)
-    finally: m.grab_release()
+    """Menu de tarefas agrupado para evitar uma lista longa e confusa."""
+    estilo = {
+        "tearoff": 0, "bg": "#17231f", "fg": "#edf7f1",
+        "activebackground": "#245b43", "activeforeground": "#ffffff",
+        "disabledforeground": "#82938a", "bd": 0, "relief": "flat",
+        "font": ("Segoe UI", 10), "activeborderwidth": 0
+    }
+    m = tk.Menu(janela, **estilo)
+
+    interacao = tk.Menu(m, **estilo)
+    interacao.add_command(label="Conversar com Zoro", command=abrir_caixa)
+    interacao.add_command(label="Abrir sala de aulas", command=abrir_aulas)
+    interacao.add_command(label="Minhas notas", command=lambda: fila.put("minhas notas"))
+    interacao.add_command(label="Revisar flashcards", command=lambda: fila.put("revisar"))
+    m.add_cascade(label="  Interação e estudos", menu=interacao)
+
+    movimentos = tk.Menu(m, **estilo)
+    movimentos.add_command(label="Caminhar", command=lambda: (setattr(z, "direcao", random.choice([-1, 1])), acao_menu("WALK", 4)))
+    movimentos.add_command(label="Correr", command=lambda: acao_menu("RUN", 3))
+    movimentos.add_command(label="Pular", command=lambda: z.pular(-700.0, z.direcao * 100.0))
+    movimentos.add_command(label="Treinar", command=lambda: acao_menu("TRAINING", 3))
+    movimentos.add_command(label="Golpe de espada", command=lambda: acao_menu("ATTACK", 1.8))
+    movimentos.add_command(label="Descansar", command=lambda: acao_menu("SLEEP", 8))
+    m.add_cascade(label="  Movimentos do Zoro", menu=movimentos)
+
+    ajustes = tk.Menu(m, **estilo)
+    ajustes.add_command(label="Pausar / continuar", command=alternar_pausa)
+    ajustes.add_command(label="Aumentar velocidade", command=lambda: (config.update(velocidade=min(2.0, config["velocidade"] + 0.25)), salvar_config()))
+    ajustes.add_command(label="Diminuir velocidade", command=lambda: (config.update(velocidade=max(0.25, config["velocidade"] - 0.25)), salvar_config()))
+    ajustes.add_command(label="Ativar/desativar animações", command=lambda: (config.update(animacoes=not config["animacoes"]), salvar_config()))
+    ajustes.add_command(label="Ativar/desativar som", command=lambda: (config.update(som=not config["som"]), salvar_config()))
+    m.add_cascade(label="  Preferências", menu=ajustes)
+
+    sistema = tk.Menu(m, **estilo)
+    sistema.add_command(label="Fechar imagem do código", command=fechar_codigo)
+    sistema.add_command(label="Iniciar com Windows", command=iniciar_windows)
+    sistema.add_command(label="Ocultar Zoro", command=ocultar_zoro)
+    sistema.add_command(label="Sair do Zoro", command=fechar_programa)
+    m.add_cascade(label="  Sistema", menu=sistema)
+
+    try:
+        m.tk_popup(evento.x_root, evento.y_root)
+    finally:
+        m.grab_release()
 
 gesto = {"pressionado":False,"arrastando":False,"x":0,"y":0,"ultimo_clique":0.0,"vel_mouse_x":0.0,"ultimo_x_root":0,"ultimo_t":0.0}
 def pressionar(evento):
@@ -896,7 +961,7 @@ def _verificar_atalho_global():
         tecla_z = bool(user32.GetAsyncKeyState(0x5A) & 0x8000)
         pressionado = ctrl and alt and tecla_z
         if pressionado and not _ATALHO_ESTAVA_PRESSIONADO:
-            abrir_aulas()
+            mostrar_zoro()
         _ATALHO_ESTAVA_PRESSIONADO = pressionado
     except (AttributeError, OSError) as erro:
         print("Falha ao consultar atalho global:", erro)
@@ -921,6 +986,9 @@ def _registrar_atalho_global():
 
 janela.protocol("WM_DELETE_WINDOW", fechar_programa)
 janela.after(300, _registrar_atalho_global)
+# Registra a inicialização automática uma vez: depois de entrar no Windows,
+# o processo fica em segundo plano e Ctrl+Alt+Z restaura/oculta o personagem.
+janela.after(900, iniciar_windows)
 ESTADOS_TEMPORARIOS = {"HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","THINK","TALK"}
 
 class BehaviorController:
@@ -1030,7 +1098,9 @@ def desenhar():
             z.frame.trocar(SPRITE_DO_ESTADO.get(z.estado,"idle")); z.frame.atualizar(dt)
         z.foto = z.frame.foto(z.direcao)
         tela.itemconfigure(item_sprite, image=z.foto)
-        desloca_x, desloca_y, _angulo, _escala_x, _escala_y = z.frame.movimento()
+        desloca_x, desloca_y, angulo, escala_x, escala_y = z.frame.movimento()
+        z.foto = z.frame.foto(z.direcao, angulo, escala_x, escala_y)
+        tela.itemconfigure(item_sprite, image=z.foto)
         tela.coords(item_sprite, 160 + desloca_x, 330 + z.pulo_y + desloca_y)
         if z.estado == "sword":
             inicio_corte = int((agora * 720.0) % 360)
