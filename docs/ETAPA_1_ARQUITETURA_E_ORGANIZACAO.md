@@ -75,6 +75,13 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Preservar ordem dos provedores, endpoints, modelos, timeouts, tratamento de falhas, autenticação e comportamento offline.
 - [x] Manter interfaces visuais dependentes de contratos/callbacks, sem executar chamadas de rede diretamente nos widgets.
 
+### 1.8 — Fronteira da interface Tk
+- [x] Extrair criação da janela, canvas, fechamento e mainloop para `01_sistema/interface_tk.py`.
+- [x] Injetar o toolkit Tk no serviço, sem importar tkinter durante a importação do módulo.
+- [x] Testar a fronteira com toolkit falso, sem abrir janela real.
+- [x] Executar os testes da interface também no Windows.
+- [ ] Extrair bindings de eventos, menus e janelas auxiliares sem mudar o comportamento da UI.
+
 ### 1.7 — Ponto de entrada e runtime
 - [x] Reduzir `robo.py` a um ponto de entrada mínimo.
 - [x] Mover a composição do runtime para `01_sistema/aplicacao.py`, mantendo `main()` explícito.
@@ -288,3 +295,13 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - CI push [53028490842](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53028490842) e pull request [53028497025](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53028497025): sucesso em Python 3.10, 3.11, 3.12 e Windows.
 - A suíte completa executou 163 testes, com 2 skips esperados.
 - O runtime ainda está concentrado em `01_sistema/aplicacao.py`; a separação da interface Tk, eventos e ciclo de vida permanece pendente.
+
+### 2026-12-31 — Subetapa 1.8
+
+- Criado `01_sistema/interface_tk.py` para criação/configuração da janela principal, criação do canvas, encerramento e execução do mainloop.
+- O módulo recebe o toolkit Tk por injeção e não importa tkinter durante a importação.
+- `aplicacao.py` continua mantendo as referências `janela` e `tela` para preservar os callbacks existentes, mas delega criação e ciclo de vida básicos ao serviço.
+- Adicionado teste com toolkit falso para validar transparência, topmost, dimensões do canvas, fechamento e início explícito do loop.
+- CI push [53028876266](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53028876266) e pull request [53028881489](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53028881489): sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 169 testes, com 2 skips esperados.
+- A interface ainda mantém bindings, menus e janelas auxiliares dentro de `aplicacao.py`; não houve execução visual do aplicativo.
