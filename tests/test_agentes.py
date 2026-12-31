@@ -46,6 +46,20 @@ class TestAgentes(unittest.TestCase):
     def test_boneco_respeita_nivel(self):
         self.assertIn("nao posso mostrar", BONECO.responder("if_elif_else"))
 
+    def test_supervisor_rota_correcao_para_corretor(self):
+        self.assertEqual(SUPERVISOR.selecionar_agente("corrigir meu codigo"), "corretor")
+
+    def test_supervisor_rota_progresso_para_memoria(self):
+        self.assertEqual(SUPERVISOR.selecionar_agente("ver meu progresso"), "memoria")
+
+    def test_corretor_detecta_sintaxe_invalida_sem_executar(self):
+        resposta = CORRETOR.analisar_codigo("if True print('erro')")
+        self.assertIn("erro de sintaxe", resposta)
+
+    def test_corretor_nao_confunde_sintaxe_com_logica(self):
+        resposta = CORRETOR.analisar_codigo("total = 10")
+        self.assertIn("nao garante que a logica", resposta)
+
     def test_supervisor_nao_libera_conteudo_acima_do_nivel(self):
         self.assertIn("Nivel atual: 1", SUPERVISOR.responder("if_elif_else"))
 
