@@ -155,14 +155,14 @@ class AIController:
                         usuario = str(turno.get("u", "")).strip()
                         zoro = str(turno.get("z", "")).strip()
                         if usuario and zoro:
-                            contexto.append(f"Usuario: {usuario}\\nZoro: {zoro}")
+                            contexto.append(f"Usuario: {usuario}\nZoro: {zoro}")
         except (AttributeError, TypeError):
             contexto = []
-        historico = "\\n\\n".join(contexto)
+        historico = "\n\n".join(contexto)
         ordem = personalidade
         if historico:
-            ordem += "\\n\\nHistorico recente da conversa:\\n" + historico
-        ordem += "\\n\\nNova mensagem do usuario: " + str(texto)
+            ordem += "\n\nHistorico recente da conversa:\n" + historico
+        ordem += "\n\nNova mensagem do usuario: " + str(texto)
         if chave_valida(CHAVE_GROQ):
             try:
                 r = requests.post("https://api.groq.com/openai/v1/chat/completions",
