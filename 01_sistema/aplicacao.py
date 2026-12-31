@@ -747,36 +747,18 @@ def main():
         """O clique direito abre a central de tarefas, nunca a caixa de conversa."""
         abrir_painel_tarefas(evento)
     
-    gesto = {"pressionado":False,"arrastando":False,"x":0,"y":0,"ultimo_clique":0.0,"vel_mouse_x":0.0,"ultimo_x_root":0,"ultimo_t":0.0}
-    def pressionar(evento):
-        gesto.update(pressionado=True, arrastando=False, x=evento.x, y=evento.y,
-                     ultimo_x_root=evento.x_root, ultimo_t=time.monotonic(), vel_mouse_x=0.0)
-    def mover(evento):
-        if not gesto["pressionado"]: return
-        agora = time.monotonic(); dt = max(0.001, agora - gesto["ultimo_t"])
-        gesto["vel_mouse_x"] = (evento.x_root - gesto["ultimo_x_root"]) / dt
-        gesto["ultimo_x_root"], gesto["ultimo_t"] = evento.x_root, agora
-        if not gesto["arrastando"] and abs(evento.x-gesto["x"]) + abs(evento.y-gesto["y"]) < 6: return
-        if not gesto["arrastando"]:
-            gesto["arrastando"] = True; z.arrastando = True
-            z.ir("DRAGGING", reiniciar=True, forcar=True); falar("Ei! Me solta!", "surpreso")
-        z.mov.x = max(0.0, min(float(evento.x_root-gesto["x"]), SW-LARGURA_JANELA))
-        z.mov.y = max(0.0, min(float(evento.y_root-gesto["y"]), z.mov.chao_y))
-    def soltar(_e):
-        agora = time.monotonic(); era_arrasto = gesto["arrastando"]
-        gesto["pressionado"] = False; gesto["arrastando"] = False
-        if era_arrasto:
-            z.arrastando = False
-            z.mov.velocidade_x = max(-260.0, min(260.0, gesto["vel_mouse_x"] * 0.35))
-            if z.mov.y < z.mov.chao_y: z.ir("FALL", reiniciar=True, forcar=True)
-            else: z.ir("LAND", 0, reiniciar=True, forcar=True)
-            falar("Hmph.", "bravo"); gesto["ultimo_clique"] = 0.0; return
-        if agora - gesto["ultimo_clique"] < 0.35:
-            gesto["ultimo_clique"] = 0.0; abrir_painel_tarefas()
-        else:
-            gesto["ultimo_clique"] = agora
-    
-    interface.registrar_eventos_canvas(pressionar, mover, soltar, menu)
+    ControladorGestos = importlib.import_module(
+        "01_sistema.interacoes_tk"
+    ).ControladorGestos
+    controlador_gestos = ControladorGestos(
+        z,
+        lambda: SW,
+        LARGURA_JANELA,
+        falar,
+        abrir_painel_tarefas,
+        time.monotonic,
+    )
+    controlador_gestos.registrar(interface)
     janela.bind_all("<Control-Shift-q>", lambda _e: fechar_programa())
     janela.bind_all("<Control-Shift-p>", lambda _e: alternar_pausa())
     _ATALHO_REGISTRADO = False
