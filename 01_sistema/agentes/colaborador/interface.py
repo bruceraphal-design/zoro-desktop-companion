@@ -54,6 +54,13 @@ class JanelaColaborador:
         corpo.pack(fill="both", expand=True)
 
         tk.Label(
+            corpo,
+            text="As tarefas e comentarios seguem a visibilidade do repositorio. Nao inclua segredos.",
+            bg="#101a14", fg="#d9b978", font=("Segoe UI", 8),
+            wraplength=730, justify="left"
+        ).pack(anchor="w", pady=(0, 6))
+
+        tk.Label(
             corpo, text="Nova tarefa", bg="#101a14", fg="#dce9df",
             font=("Segoe UI", 10, "bold")
         ).pack(anchor="w")
