@@ -237,7 +237,7 @@ class JanelaAulas:
         comandos = ler_json(self.manual_path, {})
         self.aulas = [
             (nome, item) for nome, item in comandos.items()
-            if isinstance(item, dict) and int(item.get("nivel", 1) or 1) <= max(1, nivel)
+            if isinstance(item, dict)
         ]
         self.aulas.sort(key=lambda par: (int(par[1].get("nivel", 1) or 1),
                                          str(par[1].get("assunto", "")), par[0]))
