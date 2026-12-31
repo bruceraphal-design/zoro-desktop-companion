@@ -34,8 +34,8 @@ class TestPhysicsMath(unittest.TestCase):
     def test_pulo_atinge_pico_e_retorna_ao_chao_sem_erro_de_integracao(self):
         posicao, velocidade = 0.0, -620.0
         tempo = 0.0
-        while tempo < 0.86:
-            passo = min(0.01, 0.86 - tempo)
+        while tempo < 0.85:
+            passo = min(0.01, 0.85 - tempo)
             posicao, velocidade = integrar_gravidade(
                 posicao, velocidade, 1450.0, passo
             )
