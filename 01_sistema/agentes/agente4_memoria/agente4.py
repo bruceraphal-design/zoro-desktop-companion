@@ -1,19 +1,51 @@
-
+"""Agente de memoria: consulta o nivel salvo sem quebrar se o arquivo faltar."""
 from pathlib import Path
 import json
-base = Path(__file__).resolve().parents[3]
-MANUAL = base / "02_estudo" / "manual_python"
+
+BASE = Path(__file__).resolve().parents[3]
+MANUAL = BASE / "02_estudo" / "manual_python"
+ARQUIVO_MEMORIA = MANUAL / "memoria.json"
+
+
 def carregar_comandos():
-    return json.loads((MANUAL / "comandos.json").read_text(encoding="utf-8"))
+    try:
+        dados = json.loads((MANUAL / "comandos.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return dados if isinstance(dados, dict) else {}
+
+
 def buscar(termo):
     termo = termo.strip().lower()
-    for nome, d in carregar_comandos().items():
-        if termo in nome or termo in d["serve"].lower():
-            return nome, d
+    for nome, comando in carregar_comandos().items():
+        if not isinstance(comando, dict):
+            continue
+        assunto = str(comando.get("serve", "")).lower()
+        if termo in nome.lower() or termo in assunto:
+            return nome, comando
     return None, None
 
+
 def nivel_atual():
-    dados = json.loads((MANUAL / "memoria.json").read_text(encoding="utf-8"))
-    return dados.get("nivel", 1)
+    try:
+        dados = json.loads(ARQUIVO_MEMORIA.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return 1
+
+    if not isinstance(dados, dict):
+        return 1
+
+    try:
+        nivel = int(dados.get("nivel", 1))
+    except (TypeError, ValueError):
+        return 1
+
+    return max(1, nivel)
+
+
 def responder():
-    return f"Agente 4 Memoria: seu nivel e {nivel_atual()}, manual tem {len(carregar_comandos())} comandos."
+    comandos = carregar_comandos()
+    return (
+        f"Agente 4 Memoria: seu nivel e {nivel_atual()}, "
+        f"manual tem {len(comandos)} comandos."
+    )
