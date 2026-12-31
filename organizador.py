@@ -29,7 +29,12 @@ CHAVE_NVIDIA = _chaves.get("NVIDIA", "")
 CHAVE_COHERE = _chaves.get("COHERE", "")'''
 
 def eh_chave_real(valor):
-    return bool(valor) and not valor.startswith("COLA_") and len(valor) > 12
+    return (
+        isinstance(valor, str)
+        and bool(valor)
+        and not valor.startswith("COLA_")
+        and len(valor) > 12
+    )
 
 def main():
     print("== ORGANIZADOR ==")
@@ -39,7 +44,7 @@ def main():
 
     # 1. Backup antes de mexer
     pasta_backup = PASTA / "backup"; pasta_backup.mkdir(exist_ok=True)
-    backup = pasta_backup / f"antes_chaves_{datetime.now().strftime('%Y%m%d_%H%M%S')}.py"
+    backup = pasta_backup / f"antes_chaves_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.py"
     shutil.copy2(ROBO, backup)
     print("1. Backup criado:", backup.name)
 
@@ -137,14 +142,25 @@ def main():
     else:
         print("6. Nenhuma chave vazada fora de chaves_locais.json.")
 
-    # 8. Testa se o robo.py continua valido
-    try:
-        py_compile.compile(str(ROBO), doraise=True)
-        print("7. robo.py compilou sem erro de sintaxe.")
-    except py_compile.PyCompileError as e:
-        print("7. ERRO de sintaxe no robo.py:", e)
-        print("   Restaura do backup:", backup)
+    # 8. Valida a sintaxe de todos os arquivos Python do projeto
+    erros_python = []
+    ignorar_pastas = {".git", ".venv", "venv", "__pycache__", "backup", "backups"}
+    for arq in PASTA.rglob("*.py"):
+        if any(parte in ignorar_pastas for parte in arq.parts):
+            continue
+        try:
+            py_compile.compile(str(arq), doraise=True)
+        except py_compile.PyCompileError as erro:
+            erros_python.append((str(arq.relative_to(PASTA)), str(erro)))
+
+    if erros_python:
+        print("7. ERROS de sintaxe encontrados:")
+        for nome, erro in erros_python:
+            print(f"   - {nome}: {erro}")
+        print("   Backup do robo.py:", backup)
         return
+    print("7. Todos os arquivos Python compilaram sem erro de sintaxe.")
+
     print("\nPRONTO. Roda o robo pra confirmar que a IA responde:")
     print("python robo.py")
 
