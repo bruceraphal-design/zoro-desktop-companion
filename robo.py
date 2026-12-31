@@ -571,10 +571,11 @@ class AnimationPlayer:
             if nova_largura != largura or nova_altura != altura:
                 imagem = imagem.resize((nova_largura, nova_altura), Image.Resampling.NEAREST)
                 quadro_pose = Image.new("RGBA", CANVAS_SPRITE, (0, 0, 0, 0))
-                quadro_pose.alpha_composite(
+                quadro_pose.paste(
                     imagem,
                     ((CANVAS_SPRITE[0] - nova_largura) // 2,
-                     CANVAS_SPRITE[1] - nova_altura)
+                     CANVAS_SPRITE[1] - nova_altura),
+                    imagem
                 )
                 imagem = quadro_pose
             if angulo:
