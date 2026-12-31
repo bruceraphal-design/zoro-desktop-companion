@@ -1,0 +1,244 @@
+"""Renderiza o personagem no Canvas sem importar Tkinter ou Pillow."""
+import math
+import textwrap
+from types import SimpleNamespace
+
+
+class RenderizadorZoroTk:
+    """Mantém o estado do frame e desenha usando dependências injetadas."""
+
+    def __init__(self, contexto):
+        self.contexto = SimpleNamespace(**contexto)
+        self.ultimo_tempo = self.contexto.relogio()
+        self.ultimo_texto_balao = None
+        self.ultima_geometria = None
+        self.estados_canvas = {}
+        self.coordenadas_canvas = {}
+        self.proximo_frame = None
+        self.fps_agendado = None
+
+    def desenhar(self):
+        c = self.contexto
+        if c.encerrar.is_set():
+            return
+
+        fps_atual = max(10, min(c.fps_maximo, int(c.config["fps"])))
+        intervalo = c.intervalo_frame(fps_atual)
+        if fps_atual != self.fps_agendado:
+            self.fps_agendado = fps_atual
+            self.proximo_frame = None
+
+        agora = c.relogio()
+        dt = c.limitar_delta_tempo(agora - self.ultimo_tempo, intervalo)
+        self.ultimo_tempo = agora
+
+        if not c.config["pausado"]:
+            if c.config["animacoes"]:
+                c.controlador_comportamento.atualizar(
+                    agora,
+                    dt,
+                    c.janela.winfo_pointerx(),
+                    c.janela.winfo_pointery(),
+                )
+                bateu, evento_fisica = c.personagem.mov.atualizar(
+                    dt,
+                    c.personagem.estado,
+                    c.personagem.arrastando,
+                )
+                if bateu and c.personagem.estado in ("WALK", "RUN"):
+                    c.personagem.direcao = bateu
+                    c.personagem.ir("IDLE")
+                if (
+                    evento_fisica == "caindo"
+                    and c.personagem.estado == "JUMP"
+                ):
+                    c.personagem.ir("FALL", reiniciar=True, forcar=True)
+                if evento_fisica in ("aterrissou", "aterrissou_janela"):
+                    c.personagem.ir("LAND", 0, reiniciar=True, forcar=True)
+                    if c.config["som"]:
+                        c.janela.bell()
+                c.personagem.frame.trocar(
+                    c.sprite_do_estado.get(c.personagem.estado, "idle")
+                )
+                c.personagem.frame.atualizar(dt)
+                if c.personagem.frame.terminou:
+                    _, _, proximo = c.animation_registry.get(
+                        c.personagem.frame.estado,
+                        (0.16, False, "idle"),
+                    )
+                    if proximo and c.personagem.estado not in ("JUMP", "FALL"):
+                        c.personagem.ir(
+                            proximo.upper(),
+                            reiniciar=True,
+                            forcar=True,
+                        )
+
+            desloca_x, desloca_y, angulo, escala_x, escala_y = (
+                c.personagem.frame.movimento()
+            )
+            nova_foto = c.personagem.frame.foto(
+                c.personagem.direcao,
+                angulo,
+                escala_x,
+                escala_y,
+            )
+            item_sprite = c.itens_canvas["sprite"]
+            if nova_foto is not c.personagem.foto:
+                c.personagem.foto = nova_foto
+                c.tela.itemconfigure(
+                    item_sprite,
+                    image=c.personagem.foto,
+                )
+            c.tela.coords(
+                item_sprite,
+                160 + desloca_x,
+                330 + c.personagem.pulo_y + desloca_y,
+            )
+
+            item_corte = c.itens_canvas["corte"]
+            item_corte_brilho = c.itens_canvas["corte_brilho"]
+            if (
+                c.personagem.estado == "ATTACK"
+                and "sword" in c.gerenciador_sprites.sem_sprite
+            ):
+                inicio_corte = int((agora * 720.0) % 360)
+                if c.estado_mudou(self.estados_canvas, item_corte, "normal"):
+                    c.tela.itemconfigure(item_corte, state="normal")
+                    c.tela.tag_raise(item_corte)
+                if c.estado_mudou(
+                    self.estados_canvas,
+                    item_corte_brilho,
+                    "normal",
+                ):
+                    c.tela.itemconfigure(item_corte_brilho, state="normal")
+                    c.tela.tag_raise(item_corte_brilho)
+                c.tela.itemconfigure(
+                    item_corte,
+                    start=inicio_corte,
+                    extent=125,
+                )
+                c.tela.itemconfigure(
+                    item_corte_brilho,
+                    start=inicio_corte + 8,
+                    extent=105,
+                )
+            else:
+                if c.estado_mudou(self.estados_canvas, item_corte, "hidden"):
+                    c.tela.itemconfigure(item_corte, state="hidden")
+                if c.estado_mudou(
+                    self.estados_canvas,
+                    item_corte_brilho,
+                    "hidden",
+                ):
+                    c.tela.itemconfigure(item_corte_brilho, state="hidden")
+
+            largura_sombra = max(
+                40,
+                90 - abs(c.personagem.pulo_y) * 0.05 - abs(desloca_y) * 0.7,
+            )
+            coords_sombra = (
+                160 - largura_sombra,
+                452,
+                160 + largura_sombra,
+                466,
+            )
+            item_sombra = c.itens_canvas["sombra"]
+            if c.coordenadas_mudaram(
+                self.coordenadas_canvas,
+                item_sombra,
+                coords_sombra,
+                precisao=1,
+            ):
+                c.tela.coords(item_sombra, *coords_sombra)
+
+            texto = str(c.estado_ui["texto"] or "")
+            mostrar_balao = bool(texto) and (
+                c.personagem.estado != "SLEEP" or c.texto_protegido()
+            )
+            estado_balao = "normal" if mostrar_balao else "hidden"
+            itens_balao = (
+                c.itens_canvas["balao"],
+                c.itens_canvas["bico"],
+                c.itens_canvas["texto"],
+            )
+            for item in itens_balao:
+                if c.estado_mudou(
+                    self.estados_canvas,
+                    item,
+                    estado_balao,
+                ):
+                    c.tela.itemconfigure(item, state=estado_balao)
+
+            if mostrar_balao and texto != self.ultimo_texto_balao:
+                self.ultimo_texto_balao = texto
+                exibido = texto[:317] + "..." if len(texto) > 320 else texto
+                linhas_texto = textwrap.wrap(
+                    exibido,
+                    width=30,
+                    break_long_words=True,
+                    break_on_hyphens=False,
+                ) or [""]
+                if len(linhas_texto) > 10:
+                    linhas_texto = linhas_texto[:10]
+                    linhas_texto[-1] = linhas_texto[-1][:27] + "..."
+                altura = 24 + len(linhas_texto) * 14
+                c.tela.coords(
+                    c.itens_canvas["balao"],
+                    15,
+                    5,
+                    305,
+                    5 + altura,
+                )
+                c.tela.coords(
+                    c.itens_canvas["bico"],
+                    150,
+                    5 + altura,
+                    170,
+                    5 + altura,
+                    160,
+                    22 + altura,
+                )
+                c.tela.coords(
+                    c.itens_canvas["texto"],
+                    160,
+                    5 + altura / 2,
+                )
+                c.tela.itemconfigure(
+                    c.itens_canvas["texto"],
+                    text="\n".join(linhas_texto),
+                    font=("Arial", 9, "bold"),
+                )
+
+            for indice, item in enumerate(c.itens_canvas["zzz"]):
+                if c.personagem.estado == "SLEEP":
+                    if c.estado_mudou(self.estados_canvas, item, "normal"):
+                        c.tela.itemconfigure(item, state="normal")
+                    c.tela.coords(
+                        item,
+                        255 + indice * 14 + math.sin(agora * 2 + indice) * 4,
+                        150 - ((agora * 18 + indice * 22) % 55),
+                    )
+                elif c.estado_mudou(self.estados_canvas, item, "hidden"):
+                    c.tela.itemconfigure(item, state="hidden")
+
+            estado_pensando = "normal" if c.estado_ui["ocupado"] else "hidden"
+            item_pensando = c.itens_canvas["pensando"]
+            if c.estado_mudou(
+                self.estados_canvas,
+                item_pensando,
+                estado_pensando,
+            ):
+                c.tela.itemconfigure(item_pensando, state=estado_pensando)
+
+            geometria = f"+{int(c.pos_x())}+{int(c.pos_y())}"
+            if geometria != self.ultima_geometria:
+                c.janela.geometry(geometria)
+                self.ultima_geometria = geometria
+
+        atraso, self.proximo_frame = c.calcular_agendamento_frame(
+            agora,
+            c.relogio(),
+            intervalo,
+            self.proximo_frame,
+        )
+        c.janela.after(atraso, self.desenhar)
