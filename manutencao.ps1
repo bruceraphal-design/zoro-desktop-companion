@@ -1,5 +1,6 @@
 param(
-    [switch]$SkipPackage
+    [switch]$SkipPackage,
+    [switch]$RestoreLocalBackup
 )
 
 $ErrorActionPreference = "Stop"
@@ -51,6 +52,21 @@ Write-Host "[1/6] Atualizando referencias do GitHub..." -ForegroundColor Cyan
 Invoke-Native -Program "git" -Arguments @("fetch", "origin", "--prune")
 Write-Host "[2/6] Atualizando a branch atual sem merge..." -ForegroundColor Cyan
 Invoke-Native -Program "git" -Arguments @("pull", "--ff-only")
+
+if ($RestoreLocalBackup) {
+    Write-Host "Restaurando o backup local solicitado, sem apaga-lo..." -ForegroundColor Cyan
+    $stashLines = & git stash list --format="%gd%x09%gs"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Nao foi possivel consultar os stashes."
+    }
+    $stashMatch = $stashLines | Where-Object { $_ -like "*backup-local-zoro-antes-atualizar-organizador*" } | Select-Object -First 1
+    if (-not $stashMatch) {
+        throw "O backup local esperado nao foi encontrado. Nenhum stash foi removido."
+    }
+    $stashRef = ($stashMatch -split "`t", 2)[0]
+    Invoke-Native -Program "git" -Arguments @("stash", "apply", "--index", $stashRef)
+    Write-Host "Backup aplicado. O stash original continua guardado." -ForegroundColor Green
+}
 
 # 2. Testes com a biblioteca padrao: nao exige pytest.
 Write-Host "[3/6] Executando testes automatizados..." -ForegroundColor Cyan
