@@ -50,6 +50,12 @@ class ControladorEventosUI:
             solicitar_encerramento or self.encerrar.set
         )
 
+    def _registrar_erro(self, mensagem, erro):
+        try:
+            self.registrar_log(mensagem, erro)
+        except Exception:
+            pass
+
     def atualizar(self):
         """Processa a fila e mantém o ciclo vivo diante de falhas isoladas."""
         if self.encerrar.is_set():
@@ -65,9 +71,8 @@ class ControladorEventosUI:
                 try:
                     self._processar_mensagem(mensagem)
                 except Exception as erro:
-                    self.registrar_log(
-                        "Erro ao processar evento da interface:",
-                        erro,
+                    self._registrar_erro(
+                        "Erro ao processar evento da interface:", erro
                     )
         finally:
             self._agendar_proxima_leitura()
@@ -92,10 +97,7 @@ class ControladorEventosUI:
             try:
                 self.mostrar_codigo(codigo)
             except Exception as erro:
-                self.registrar_log(
-                    "Erro ao mostrar imagem do codigo:",
-                    erro,
-                )
+                self._registrar_erro("Erro ao mostrar imagem do codigo:", erro)
 
         estado = MAPA_ACOES.get(acao)
         z = self.personagem
@@ -113,8 +115,5 @@ class ControladorEventosUI:
         try:
             self.agendar(self.intervalo_ms, self.atualizar)
         except Exception as erro:
-            self.registrar_log(
-                "Falha ao reagendar eventos da interface:",
-                erro,
-            )
+            self._registrar_erro("Falha ao reagendar eventos da interface:", erro)
             self.solicitar_encerramento()
