@@ -1377,8 +1377,10 @@ def desenhar():
         if z.estado == "ATTACK":
             inicio_corte = int((agora * 720.0) % 360)
             if estado_mudou(_estados_canvas, item_corte, "normal"):
+                tela.itemconfigure(item_corte, state="normal")
                 tela.tag_raise(item_corte)
             if estado_mudou(_estados_canvas, item_corte_brilho, "normal"):
+                tela.itemconfigure(item_corte_brilho, state="normal")
                 tela.tag_raise(item_corte_brilho)
             tela.itemconfigure(item_corte, start=inicio_corte, extent=125)
             tela.itemconfigure(item_corte_brilho, start=inicio_corte+8, extent=105)
