@@ -2,7 +2,6 @@
 
 Interface leve, rolavel e independente da caixa de conversa.
 """
-import tkinter as tk
 
 
 CORES = {
@@ -20,10 +19,15 @@ CORES = {
 class PainelTarefas:
     """Painel de controle leve, sem dependencias externas."""
 
-    def __init__(self, parent, acoes):
+    def __init__(self, parent, acoes, tk_module=None, messagebox_module=None, abrir_colaborador=None):
+        if tk_module is None:
+            import tkinter as tk_module
+        self.tk = tk_module
+        self.messagebox_module = messagebox_module
+        self.abrir_colaborador = abrir_colaborador
         self.parent = parent
         self.acoes = acoes
-        self.janela = tk.Toplevel(parent)
+        self.janela = self.tk.Toplevel(parent)
         self.janela.title("Zoro | Central de tarefas")
         self.janela.geometry("430x640")
         self.janela.minsize(360, 440)
@@ -38,7 +42,7 @@ class PainelTarefas:
         try:
             if self.janela.winfo_exists():
                 self.janela.destroy()
-        except tk.TclError:
+        except self.tk.TclError:
             pass
 
     def _executar(self, nome):
@@ -46,22 +50,26 @@ class PainelTarefas:
         self.fechar()
         if nome == "colaborador":
             try:
-                from .agentes.colaborador.interface import abrir
+                abrir = self.abrir_colaborador
+                if abrir is None:
+                    from .agentes.colaborador.interface import abrir
                 self.parent.after(100, lambda: abrir(self.parent))
-            except (ImportError, tk.TclError) as erro:
-                from tkinter import messagebox
+            except (ImportError, self.tk.TclError) as erro:
+                messagebox = self.messagebox_module
+                if messagebox is None:
+                    from tkinter import messagebox
                 messagebox.showerror("Agente Colaborador", str(erro))
             return
         if acao:
             try:
                 self.parent.after(100, acao)
-            except tk.TclError:
+            except self.tk.TclError:
                 pass
 
     def _ajustar_rolagem(self):
         try:
             self.area.configure(scrollregion=self.area.bbox("all"))
-        except tk.TclError:
+        except self.tk.TclError:
             pass
 
     def _rolar_mouse(self, evento):
@@ -73,14 +81,14 @@ class PainelTarefas:
             self.area.yview_scroll(1, "units")
 
     def _secao(self, pai, titulo, descricao=""):
-        bloco = tk.Frame(pai, bg=CORES["fundo"])
+        bloco = self.tk.Frame(pai, bg=CORES["fundo"])
         bloco.pack(fill="x", pady=(15, 5))
-        tk.Label(
+        self.tk.Label(
             bloco, text=titulo.upper(), bg=CORES["fundo"],
             fg="#83d6a3", font=("Segoe UI", 9, "bold"), anchor="w"
         ).pack(fill="x")
         if descricao:
-            tk.Label(
+            self.tk.Label(
                 bloco, text=descricao, bg=CORES["fundo"],
                 fg=CORES["secundario"], font=("Segoe UI", 8), anchor="w"
             ).pack(fill="x", pady=(2, 0))
@@ -88,7 +96,7 @@ class PainelTarefas:
     def _botao(self, pai, texto, nome, destaque=False, largura=None):
         fundo = "#245b40" if destaque else CORES["cartao"]
         ativo = "#347b58" if destaque else CORES["cartao_hover"]
-        botao = tk.Button(
+        botao = self.tk.Button(
             pai, text=texto, command=lambda: self._executar(nome),
             bg=fundo, fg=CORES["texto"], activebackground=ativo,
             activeforeground="#ffffff", relief="flat", bd=0,
@@ -101,10 +109,10 @@ class PainelTarefas:
         return botao
 
     def _linha_botoes(self, pai, itens):
-        linha = tk.Frame(pai, bg=CORES["fundo"])
+        linha = self.tk.Frame(pai, bg=CORES["fundo"])
         linha.pack(fill="x", pady=3)
         for texto, nome in itens:
-            botao = tk.Button(
+            botao = self.tk.Button(
                 linha, text=texto, command=lambda n=nome: self._executar(n),
                 bg=CORES["cartao"], fg=CORES["texto"],
                 activebackground=CORES["cartao_hover"],
@@ -115,39 +123,39 @@ class PainelTarefas:
             botao.pack(side="left", fill="x", expand=True, padx=(0, 5))
 
     def _montar(self):
-        topo = tk.Frame(self.janela, bg=CORES["painel"], padx=20, pady=15)
+        topo = self.tk.Frame(self.janela, bg=CORES["painel"], padx=20, pady=15)
         topo.pack(fill="x")
-        tk.Label(
+        self.tk.Label(
             topo, text="ZORO", bg=CORES["painel"], fg=CORES["texto"],
             font=("Segoe UI", 20, "bold")
         ).pack(anchor="w")
-        tk.Label(
+        self.tk.Label(
             topo, text="Central de tarefas", bg=CORES["painel"],
             fg="#83d6a3", font=("Segoe UI", 10, "bold")
         ).pack(anchor="w", pady=(1, 2))
-        tk.Label(
+        self.tk.Label(
             topo, text="Escolha uma atividade. Conversar é apenas uma das opções.",
             bg=CORES["painel"], fg=CORES["secundario"],
             font=("Segoe UI", 8), wraplength=350, justify="left"
         ).pack(anchor="w")
-        tk.Button(
+        self.tk.Button(
             topo, text="×", command=self.fechar, bg=CORES["painel"],
             fg=CORES["texto"], activebackground=CORES["cartao"],
             activeforeground="#ffffff", relief="flat", bd=0,
             font=("Segoe UI", 18, "bold"), cursor="hand2"
         ).place(relx=1.0, y=0, anchor="ne")
 
-        corpo = tk.Frame(self.janela, bg=CORES["fundo"])
+        corpo = self.tk.Frame(self.janela, bg=CORES["fundo"])
         corpo.pack(fill="both", expand=True)
-        self.area = tk.Canvas(
+        self.area = self.tk.Canvas(
             corpo, bg=CORES["fundo"], highlightthickness=0,
             borderwidth=0
         )
-        barra = tk.Scrollbar(corpo, orient="vertical", command=self.area.yview)
+        barra = self.tk.Scrollbar(corpo, orient="vertical", command=self.area.yview)
         self.area.configure(yscrollcommand=barra.set)
         barra.pack(side="right", fill="y")
         self.area.pack(side="left", fill="both", expand=True)
-        conteudo = tk.Frame(self.area, bg=CORES["fundo"], padx=18, pady=5)
+        conteudo = self.tk.Frame(self.area, bg=CORES["fundo"], padx=18, pady=5)
         self._janela_conteudo = self.area.create_window(
             (0, 0), window=conteudo, anchor="nw"
         )
@@ -187,9 +195,9 @@ class PainelTarefas:
             (("Pausar", "pausar"), ("Ocultar", "ocultar"), ("Sair", "sair"))
         )
 
-        rodape = tk.Frame(self.janela, bg=CORES["painel"], padx=12, pady=8)
+        rodape = self.tk.Frame(self.janela, bg=CORES["painel"], padx=12, pady=8)
         rodape.pack(fill="x")
-        tk.Label(
+        self.tk.Label(
             rodape, text="Botão direito ou clique duplo no Zoro abre este painel.",
             bg=CORES["painel"], fg=CORES["secundario"],
             font=("Segoe UI", 8)
