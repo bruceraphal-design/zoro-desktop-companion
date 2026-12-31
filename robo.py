@@ -720,9 +720,16 @@ class AnimationPlayer:
         # Pequenas variações visuais são agrupadas para evitar uma imagem nova
         # em praticamente todo quadro do loop de animação.
         angulo = round(float(angulo) / 2.0) * 2.0
-        escala = max(0.92, min(1.08, (float(escala_x) + float(escala_y)) / 2.0))
-        escala = round(escala / 0.02) * 0.02
-        chave = (id(quadro), direcao, int(angulo / 2.0), int(round(escala * 50)))
+        # Mantem squash/stretch em cada eixo; a media anterior anulava
+        # parte da pose calculada por movimento().
+        escala_x = max(0.92, min(1.08, float(escala_x)))
+        escala_y = max(0.92, min(1.08, float(escala_y)))
+        escala_x = round(escala_x / 0.02) * 0.02
+        escala_y = round(escala_y / 0.02) * 0.02
+        chave = (
+            id(quadro), direcao, int(angulo / 2.0),
+            int(round(escala_x * 50)), int(round(escala_y * 50))
+        )
 
         imagem_cache = self._cache.get(chave)
         if imagem_cache is not None:
@@ -731,8 +738,8 @@ class AnimationPlayer:
 
         imagem = quadro.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direcao == 1 else quadro
         largura, altura = imagem.size
-        nova_largura = max(1, round(largura * escala))
-        nova_altura = max(1, round(altura * escala))
+        nova_largura = min(CANVAS_SPRITE[0], max(1, round(largura * escala_x)))
+        nova_altura = min(CANVAS_SPRITE[1], max(1, round(altura * escala_y)))
         if nova_largura != largura or nova_altura != altura:
             imagem = imagem.resize((nova_largura, nova_altura), Image.Resampling.BICUBIC)
             quadro_pose = Image.new("RGBA", CANVAS_SPRITE, (0, 0, 0, 0))
