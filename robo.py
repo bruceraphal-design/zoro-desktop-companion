@@ -218,10 +218,9 @@ def responder_python(tarefa):
     if nivel_cmd > nivel:
         resposta = f"[emocao: pensativo] {aviso}{nome} e nivel {nivel_cmd}, voce esta no nivel {nivel}. Ainda nao."
     else:
-        resposta = (f"[emocao: determinado] {aviso}{nome}: {cmd.get('serve','')} Como: {cmd.get('como','')} "
-                    f"Olha a imagem do codigo certo do meu lado.")
-        enviar_ui(codigo={"nome":nome,"serve":str(cmd.get("serve","")),"como":str(cmd.get("como","")),
-                          "exemplo":str(cmd.get("exemplo","")),"erro_comum":str(cmd.get("erro_comum",""))})
+        resposta = (f"[emocao: determinado] {aviso}Abri a aula de {nome.replace('_', ' ')} "
+                    "na sala de estudos.")
+        enviar_ui(aulas=nome, texto="Bora pra aula?")
     try:
         if SERVICOS_AGENTES is not None:
             SERVICOS_AGENTES.registrar_observacao(nome)
@@ -648,7 +647,7 @@ def fechar_codigo():
         except tk.TclError: pass
         janela_codigo = None
 
-def abrir_aulas(evento=None):
+def abrir_aulas(topico=None):
     global _janela_aulas
     if _janela_aulas is not None:
         try:
@@ -656,6 +655,8 @@ def abrir_aulas(evento=None):
                 _janela_aulas.janela.deiconify()
                 _janela_aulas.janela.lift()
                 _janela_aulas.janela.focus_force()
+                if topico:
+                    _janela_aulas.selecionar(topico)
                 return
         except (tk.TclError, AttributeError):
             _janela_aulas = None
@@ -672,7 +673,7 @@ def abrir_aulas(evento=None):
             enviar_ui(acao=estado, texto=frases.get(estado, "Vamos estudar."))
         _janela_aulas = modulo.JanelaAulas(
             janela, MANUAL_ARQ, PROGRESSO_AULAS_ARQ,
-            nivel=nivel, on_state=reagir
+            nivel=nivel, on_state=reagir, topico=topico
         )
         falar("Bora pra aula de hoje?", "pensativo", 4)
     except Exception as erro:
@@ -951,11 +952,14 @@ def atualizar_ui():
         except queue.Empty: break
         acao = mensagem.pop("acao", None)
         codigo = mensagem.pop("codigo", None)
+        aula = mensagem.pop("aulas", None)
         segundos = mensagem.pop("proteger_segundos", None)
         estado_ui.update(mensagem)
         if segundos is not None:
             estado_ui["proteger_ate"] = time.monotonic() + segundos if segundos > 0 else 0.0
         z.ultima_interacao = time.monotonic()
+        if aula:
+            abrir_aulas(aula)
         if codigo:
             try: mostrar_codigo(codigo)
             except Exception as e: print("Erro ao mostrar imagem do codigo:", e)
