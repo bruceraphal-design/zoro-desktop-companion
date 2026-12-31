@@ -71,9 +71,9 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Executar os testes de persistência também no Windows.
 
 ### 1.5 — Separação de serviços externos
-- [ ] Separar chamadas a provedores de IA e GitHub da camada visual.
-- [ ] Preservar timeouts, tratamento de falhas, autenticação e comportamento offline.
-- [ ] Manter interfaces visuais dependentes de contratos/callbacks, sem executar chamadas de rede diretamente nos widgets.
+- [x] Extrair chamadas aos provedores de IA de `robo.py` para `01_sistema/servico_ia.py`; a colaboração GitHub já possui serviço separado.
+- [x] Preservar ordem dos provedores, endpoints, modelos, timeouts, tratamento de falhas, autenticação e comportamento offline.
+- [x] Manter interfaces visuais dependentes de contratos/callbacks, sem executar chamadas de rede diretamente nos widgets.
 
 ### 1.6 — Organização do núcleo e da interface
 - [ ] Extrair componentes puros e independentes de Tkinter primeiro.
@@ -233,4 +233,17 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - CI aprovada no commit `b1d9449bf341cfb5ae9b55d9ba1b00bf5de45c8b`: push [53024668878](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53024668878) e pull request [53024674840](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53024674840), sucesso em Python 3.10, 3.11, 3.12 e Windows.
 - A suíte completa executou 118 testes, com 2 skips esperados. O job Windows também passou nos testes específicos de persistência JSON.
 - Não foi realizada migração de dados nem alterado qualquer arquivo de dados do usuário.
+- O aplicativo não foi iniciado.
+
+### 2026-12-31 — Subetapa 1.5
+
+- Criado `01_sistema/servico_ia.py`; o controlador de IA saiu de `robo.py`.
+- Chaves, serviço de conversa, leitura do histórico, cliente HTTP e logger são dependências injetadas. O serviço não conhece Tkinter nem importa a janela principal.
+- `requests` só é importado quando há uma chave válida e a primeira chamada externa é solicitada; importar o serviço não carrega requests nem abre conexão.
+- Preservada a ordem de fallback Groq → Gemini → NVIDIA → Cohere, com endpoints, modelos, payloads, cabeçalhos e timeouts existentes.
+- O Colaborador mantém a fronteira anterior entre `interface.py` e `servico.py`; a UI continua delegando operações ao serviço.
+- Adicionados testes com cliente HTTP falso para sucesso Groq, fallback Groq→Gemini, fallback NVIDIA→Cohere, chaves placeholder e importação sem rede/dependências visuais.
+- CI push aprovada no commit `225ce3eed7ac7fbe5417c281f6ca7d8db7a3b7d0`: execução [53025265852](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53025265852), sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 124 testes, com 2 skips esperados. O job Windows também executou os testes simulados do serviço de IA.
+- Nenhuma API externa foi chamada durante a validação; todos os testes usaram respostas simuladas.
 - O aplicativo não foi iniciado.
