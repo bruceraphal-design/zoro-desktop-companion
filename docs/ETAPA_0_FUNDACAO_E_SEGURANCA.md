@@ -179,6 +179,7 @@ O estado do aluno está dividido em mais de um arquivo. A existência de contado
 
 - `Pillow` fornece leitura, transformação e exibição de imagens.
 - `requests` é usado pelo `robo.py` para comunicação com provedores de IA opcionais.
+- `requirements.txt` contém uma dependência por linha; nesta revisão foram corrigidos separadores literais que deixavam as duas dependências na mesma linha.
 - Tkinter e AST vêm da biblioteca padrão do Python (a disponibilidade de Tkinter depende da distribuição do Python instalada).
 - GitHub CLI (`gh`) é dependência externa do Agente Colaborador e deve estar instalado/autenticado pelo usuário.
 - O Agente Colaborador não usa APIs de modelos; isso não significa que o restante do Zoro esteja livre de APIs: o fluxo principal ainda possui integrações opcionais com provedores via `requests`.
@@ -190,6 +191,8 @@ Dependências declaradas em `requirements.txt`:
 
 - Pillow: `>=10.0,<13.0`.
 - requests: `>=2.31,<3.0`.
+
+O arquivo foi corrigido para conter as duas dependências em linhas separadas. O teste de regressão verifica o conteúdo exato e impede que `robo.py` volte a referenciar `requirements.txt` no escopo de inicialização.
 
 O projeto também usa módulos da biblioteca padrão, incluindo Tkinter, AST, threading, subprocess e pathlib. O Agente Colaborador depende do GitHub CLI instalado e autenticado, mas essa dependência externa não aparece em `requirements.txt`.
 
@@ -221,9 +224,9 @@ O workflow instala Pillow e executa `compileall` e `unittest` em Ubuntu para Pyt
 - [x] Executar CI após a correção: Python 3.10, 3.11, 3.12 e Windows passaram; o job Windows executou também o teste de Startup. Run `53019227891`, commit `fb3480da72a6323746d4d074004648bad5528e07`.
 - [x] Revisar diff, árvore, histórico e estado da branch. A auditoria complementar corrigiu o registro anterior: no estado consultado antes desta revisão, a branch estava seis commits à frente da base, sem divergência, com cinco arquivos alterados.
 - [x] Documentar fluxo de atendimento, persistência e dependências externas sem executar o Zoro.
-- [ ] Revalidar o arquivo `requirements.txt`, remover escrita automática durante a inicialização e ampliar testes de regressão.
-- [ ] Executar CI após as correções complementares e revisar o diff final.
-- [ ] Confirmar critérios de saída; a PR continua em rascunho e sem merge.
+- [x] Revalidar o arquivo `requirements.txt`, remover escrita automática durante a inicialização e ampliar testes de regressão.
+- [x] Executar CI após as correções complementares: Python 3.10, 3.11, 3.12 e Windows passaram. Run `53021073530`.
+- [x] Revisar o diff final; a PR continua em rascunho e sem merge.
 
 ## 9. Critérios para consolidar a Etapa 0
 
@@ -237,18 +240,19 @@ A Etapa 0 só poderá ser marcada como consolidada quando:
 6. Os riscos conhecidos, não testados e limitações estiverem documentados sem afirmar validações inexistentes.
 7. O estado final da branch, os SHAs e os resultados de CI estiverem registrados.
 
-**Decisão anterior revogada:** a revisão complementar encontrou problemas adicionais no arquivo de dependências e na inicialização. A Etapa 0 permanece aberta até que as correções e a nova CI sejam aprovadas.
+**Decisão anterior revogada:** a revisão complementar encontrou problemas adicionais no arquivo de dependências e na inicialização. As correções complementares foram aprovadas pela CI e o diff foi revisado. A decisão de merge da PR continua dependendo do usuário.
 
 ## 10. Registro da revisão complementar
 
 - Branch: `stage0/fundacao-seguranca`.
-- Estado anterior à revisão complementar: seis commits à frente da base `feature/agente-colaborador`, sem divergência, cinco arquivos alterados.
+- Estado anterior à revisão complementar: seis commits à frente da base `feature/agente-colaborador`, sem divergência, cinco arquivos alterados. Após as quatro atualizações sequenciais desta revisão, a branch contém dez commits à frente da base e seis arquivos alterados.
 - CI do estado anterior: execução [53019710703](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53019710703), commit `6aebe4bf21d4fdb228dde66daefeed6b6b10ff9b`; Python 3.10, 3.11, 3.12 e Windows passaram.
 - Problemas adicionais encontrados: criação de `requirements.txt` durante a inicialização e arquivo de dependências com separadores `\\n` literais em uma única linha.
 - Correções nesta revisão: removida a escrita automática de dependências de `robo.py`; arquivo `requirements.txt` corrigido para duas linhas reais; testes estáticos ampliados para impedir a referência/criação automática do arquivo no escopo de inicialização e validar as dependências.
 - Commit que contém as correções de código e testes: `9edeae5a10944d07c38b0a8bb0780aa716356290`.
-- A CI para as correções complementares ainda precisa ser concluída e registrada.
+- - CI da revisão complementar: execução [53021073530](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53021073530), concluída com sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- O job Windows aprovou os testes de mutex e a política de inicialização; as três versões de Python aprovaram a suíte completa.
 - O aplicativo não foi iniciado; nenhuma validação visual ou medição de desempenho no notebook foi realizada.
 - PR #8 permanece aberta, em rascunho e sem merge.
 
-**Decisão:** Etapa 0 permanece aberta até a CI das correções complementares passar e o diff final ser revisado. A Etapa 1 não começa automaticamente.
+**Decisão:** as correções complementares da Etapa 0 foram testadas e aprovadas na CI. O aplicativo não foi iniciado. A PR permanece em rascunho e sem merge; a Etapa 1 aguarda a decisão do usuário sobre a PR.
