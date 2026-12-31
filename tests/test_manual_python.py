@@ -33,7 +33,7 @@ class TestManualPython(unittest.TestCase):
 
     def test_formatador_preserva_quebras_e_indentacao(self):
         linhas = SERVICOS.formatar_linhas_codigo(
-            "if total >= 10:\\n    print('alto')\\nelse:\\n    print('baixo')"
+            "if total >= 10:\n    print('alto')\nelse:\n    print('baixo')"
         )
         self.assertEqual(linhas[0], "if total >= 10:")
         self.assertEqual(linhas[1], "    print('alto')")
