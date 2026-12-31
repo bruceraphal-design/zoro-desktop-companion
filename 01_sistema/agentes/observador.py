@@ -1,39 +1,33 @@
-# observador.py - guarda toda pergunta/duvida, verifica antes dos agentes
+"""Observador: registra repeticoes e dificuldades sem capturar a tela."""
 from pathlib import Path
-import json
-from datetime import datetime
+import importlib
+import sys
 
-base = Path(__file__).resolve().parents[2]
-ARQUIVO = base / "02_estudo" / "manual_python" / "observador.json"
+try:
+    from .base import consultar_observacao, registrar_observacao
+except ImportError:
+    raiz = Path(__file__).resolve().parents[2]
+    if str(raiz) not in sys.path:
+        sys.path.insert(0, str(raiz))
+    _base = importlib.import_module("01_sistema.agentes.base")
+    consultar_observacao = _base.consultar_observacao
+    registrar_observacao = _base.registrar_observacao
 
-def carregar():
-    if not ARQUIVO.exists():
-        return {}
-    return json.loads(ARQUIVO.read_text(encoding="utf-8"))
-
-def salvar(dados):
-    ARQUIVO.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
 
 def verificar(pergunta):
-    dados = carregar()
-    chave = pergunta.strip().lower()
-    if chave in dados:
-        h = dados[chave]
-        return (f"OBSERVADOR: voce ja perguntou '{chave}' {h['vezes']}x. "
-                f"Ultima vez: {h['ultima_vez']}. Onde travou: {h['onde_travou']}. "
-                f"Vou avisar os agentes pra explicar de outro jeito.")
-    return "OBSERVADOR: primeira vez que voce pergunta isso. Vou guardar."
+    chave = pergunta.strip().casefold()
+    item = consultar_observacao(chave)
+    if not item:
+        return "OBSERVADOR: primeira vez que voce pergunta isso."
+    return (
+        f"OBSERVADOR: voce ja perguntou {chave} {item.get('vezes', 1)}x. "
+        f"Ultima vez: {item.get('ultima_vez', 'desconhecida')}. "
+        f"Onde travou: {item.get('onde_travou', 'ainda nao sei')}."
+    )
+
 
 def registrar(pergunta, onde_travou=""):
-    dados = carregar()
-    chave = pergunta.strip().lower()
-    hoje = datetime.now().strftime("%d/%m %H:%M")
-    if chave in dados:
-        dados[chave]["vezes"] += 1
-        dados[chave]["ultima_vez"] = hoje
-        if onde_travou:
-            dados[chave]["onde_travou"] = onde_travou
-    else:
-        dados[chave] = {"vezes": 1, "ultima_vez": hoje, "onde_travou": onde_travou or "ainda nao sei"}
-    salvar(dados)
-    return f"OBSERVADOR: guardado. '{chave}' ja foi {dados[chave]['vezes']}x."
+    item = registrar_observacao(pergunta, onde_travou)
+    if not item:
+        return "OBSERVADOR: pergunta vazia, nada foi registrado."
+    return f"OBSERVADOR: guardado. '{pergunta.strip()}' ja foi {item['vezes']}x."
