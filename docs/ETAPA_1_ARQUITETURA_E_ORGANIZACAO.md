@@ -65,9 +65,12 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Executar os testes de caminhos no Windows e na suíte Python.
 
 ### 1.4 — Separação de persistência e serviços
-- [ ] Isolar leitura, validação e gravação de dados.
-- [ ] Separar comunicação externa dos componentes visuais.
-- [ ] Preservar timeouts, tratamento de falhas e comportamento offline.
+- [x] Extrair primitivas JSON de leitura e gravação atômica para `01_sistema/persistencia.py`.
+- [x] Preservar políticas específicas de fallback, validação e backup nos chamadores.
+- [x] Testar gravação, JSON corrompido, backup com timestamp, cópia profunda do padrão e importação sem efeitos colaterais.
+- [x] Executar os testes de persistência também no Windows.
+- [ ] Separar comunicação externa dos componentes visuais; permanece planejado para subetapa posterior.
+- [x] Preservar timeouts, tratamento de falhas e comportamento offline existentes.
 
 ### 1.5 — Organização do núcleo e da interface
 - [ ] Extrair componentes puros e independentes de Tkinter primeiro.
@@ -216,3 +219,15 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - O job Windows executou os testes de mutex, política de Startup, importação segura e resolução de caminhos.
 - Exceção documentada: `02_estudo/manual_python/controle_agentes.py` ainda mantém o bootstrap de `sys.path` para execução direta; os fallbacks dos agentes 1–4 também permanecem. Eles serão tratados depois de confirmar a forma de execução compatível.
 - O aplicativo não foi iniciado. Não houve alteração dos dados locais do usuário.
+
+### 2026-12-31 — Subetapa 1.4
+
+- Criado `01_sistema/persistencia.py` com leitura JSON de baixo nível e gravação atômica compartilhada.
+- `robo.py` delega leitura, gravação e recuperação de JSON corrompido ao serviço. A política anterior foi preservada: somente objetos/dicionários são aceitos, o padrão é copiado profundamente e arquivos corrompidos recebem backup com timestamp.
+- `agentes/base.py` e `aulas.py` usam as primitivas compartilhadas, mantendo seus fallbacks anteriores (cópia rasa de dicionário no serviço base e retorno de dicionário padrão na sala de aulas).
+- A camada comum propaga erros de leitura; os chamadores decidem se retornam padrão, criam backup ou tratam a falha. Nenhum formato, nome ou localização de arquivo JSON foi alterado.
+- Testes cobrem leitura de objetos/listas, propagação de erro, gravação atômica, ausência de efeitos colaterais no import, fallback de tipo, cópia profunda e backup do JSON corrompido.
+- CI aprovada no commit `b1d9449bf341cfb5ae9b55d9ba1b00bf5de45c8b`: push [53024668878](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53024668878) e pull request [53024674840](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53024674840), sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 118 testes, com 2 skips esperados. O job Windows também passou nos testes específicos de persistência JSON.
+- Não foi realizada migração de dados nem alterado qualquer arquivo de dados do usuário.
+- O aplicativo não foi iniciado.
