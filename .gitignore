@@ -6,8 +6,13 @@ config.json
 **/memoria.json
 backup/
 backups/
+logs/
 __pycache__/
+.pytest_cache/
 .sprite_cache/
 *.tmp
+*.log
+*.coverage
+htmlcov/
 *.corrompido_*.json
 organizador_antigo.py
