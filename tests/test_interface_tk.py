@@ -92,6 +92,27 @@ class TestInterfaceTk(unittest.TestCase):
         self.assertIn(("attributes", "-transparentcolor", "#010203"), janela.chamadas)
         self.assertIn(("configure", {"bg": "#010203"}), janela.chamadas)
 
+    def test_fechamento_limpa_janela_se_configuracao_inicial_falhar(self):
+        class JanelaComFalha(JanelaFake):
+            def attributes(self, nome, valor):
+                raise RuntimeError("falha de configuração")
+
+        class ToolkitComFalha(ToolkitFake):
+            def __init__(self):
+                self.janela = JanelaComFalha()
+                self.canvas = None
+                self.janela_auxiliar = None
+
+        toolkit = ToolkitComFalha()
+        interface = InterfaceTk(toolkit)
+
+        with self.assertRaises(RuntimeError):
+            interface.criar_janela("#010203")
+
+        self.assertIs(interface.janela, toolkit.janela)
+        interface.fechar()
+        self.assertTrue(toolkit.janela.fechada)
+
     def test_cria_canvas_com_dimensoes_e_empacota(self):
         janela = self.interface.criar_janela("#010203")
 

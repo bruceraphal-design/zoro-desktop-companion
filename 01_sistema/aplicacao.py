@@ -523,8 +523,8 @@ def _executar(ciclo, encerrar):
     
     InterfaceTk = importlib.import_module("01_sistema.interface_tk").InterfaceTk
     interface = InterfaceTk(tk)
-    janela = interface.criar_janela(FUNDO_TRANSPARENTE)
     ciclo.registrar_limpeza(interface.fechar, prioridade=20)
+    janela = interface.criar_janela(FUNDO_TRANSPARENTE)
     SW, SH = janela.winfo_screenwidth(), janela.winfo_screenheight()
     
     MovementController = importlib.import_module("01_sistema.movimento").MovementController

@@ -16,11 +16,11 @@ class InterfaceTk:
         if self.fechada:
             raise RuntimeError("A interface já foi encerrada.")
         janela = self.tk.Tk()
+        self.janela = janela
         janela.overrideredirect(True)
         janela.attributes("-topmost", True)
         janela.attributes("-transparentcolor", cor_transparente)
         janela.configure(bg=cor_transparente)
-        self.janela = janela
         return janela
 
     def criar_canvas(self, largura, altura, cor_transparente):
