@@ -444,11 +444,14 @@ def executar_tarefa(tarefa):
             resposta = f"[emocao: feliz] Criei {len(novos)} flashcards."
         if resposta is None: resposta = perguntar_ia(tarefa)
         if not resposta: resposta = "[emocao: bravo] Nao consegui falar com a IA. Verifique a chave e a internet."
-        emocao = "feliz"
-        achou = re.search(r"\[emocao:\s*([^\]]+)\]", resposta)
-        if achou:
-            emocao = achou.group(1).strip().lower()
-            resposta = (resposta[:achou.start()] + resposta[achou.end():]).strip()
+        if CONVERSA is not None:
+            emocao, resposta = CONVERSA.separar_emocao(resposta)
+        else:
+            emocao = "determinado"
+            achou = re.search(r"\[emocao:\s*([^\]]+)\]", resposta)
+            if achou:
+                emocao = achou.group(1).strip().lower()
+                resposta = (resposta[:achou.start()] + resposta[achou.end():]).strip()
         with lock:
             dados["historico"] = (dados["historico"] + [{"u":tarefa,"z":resposta}])[-20:]; dados_mgr.salvar()
         segundos = 45 if eh_python else max(10, min(35, len(resposta) / 9))
