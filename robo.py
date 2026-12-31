@@ -1,5 +1,5 @@
 """Zoro Desktop Companion - Evolucao Avancada."""
-import json, math, os, queue, random, re, shutil, subprocess, sys, textwrap, threading, time, tkinter as tk, unicodedata, webbrowser
+import importlib, json, math, os, queue, random, re, shutil, subprocess, sys, textwrap, threading, time, tkinter as tk, unicodedata, webbrowser
 from collections import Counter, deque
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -30,6 +30,11 @@ def achar_manual():
     return PASTA / "02_estudo" / "manual_python"
 MANUAL_PASTA = achar_manual()
 MANUAL_ARQ = MANUAL_PASTA / "comandos.json"
+try:
+    SERVICOS_AGENTES = importlib.import_module("01_sistema.agentes.base")
+except ImportError as erro:
+    SERVICOS_AGENTES = None
+    print("Aviso: servicos dos agentes indisponiveis:", erro)
 OBSERVADOR_ARQ = MANUAL_PASTA / "observador.json"
 MEMORIA_ARQ = MANUAL_PASTA / "memoria.json"
 ARQ_ZORO = next((PASTA/n for n in ("zoro.png","zoro.jpg","zoro.jpeg","zoro.webp") if (PASTA/n).is_file()), None)
@@ -178,9 +183,18 @@ def responder_python(tarefa):
     if not cmd or not isinstance(cmd, dict): return None
     obs = carregar_json(OBSERVADOR_ARQ, {})
     aviso = ""
-    if nome in obs and isinstance(obs[nome], dict):
-        aviso = f"Voce ja perguntou {nome} {obs[nome].get('vezes',1)}x, travou em: {obs[nome].get('onde_travou','ainda nao sei')}. "
-    try: nivel = int(carregar_json(MEMORIA_ARQ, {}).get("nivel", 1))
+    item_obs = (
+        SERVICOS_AGENTES.consultar_observacao(nome)
+        if SERVICOS_AGENTES is not None else obs.get(nome)
+    )
+    if isinstance(item_obs, dict):
+        aviso = f"Voce ja perguntou {nome} {item_obs.get('vezes',1)}x, travou em: {item_obs.get('onde_travou','ainda nao sei')}. "
+    nivel = (
+        SERVICOS_AGENTES.nivel_atual()
+        if SERVICOS_AGENTES is not None
+        else carregar_json(MEMORIA_ARQ, {}).get("nivel", 1)
+    )
+    try: nivel = int(nivel)
     except (TypeError, ValueError): nivel = 1
     try: nivel_cmd = int(cmd.get("nivel", 1))
     except (TypeError, ValueError): nivel_cmd = 1
@@ -192,13 +206,20 @@ def responder_python(tarefa):
         enviar_ui(codigo={"nome":nome,"serve":str(cmd.get("serve","")),"como":str(cmd.get("como","")),
                           "exemplo":str(cmd.get("exemplo","")),"erro_comum":str(cmd.get("erro_comum",""))})
     try:
-        agora = datetime.now().strftime("%d/%m %H:%M")
-        if nome in obs and isinstance(obs[nome], dict):
-            obs[nome]["vezes"] = obs[nome].get("vezes", 0) + 1; obs[nome]["ultima_vez"] = agora
+        if SERVICOS_AGENTES is not None:
+            SERVICOS_AGENTES.registrar_observacao(nome)
         else:
-            obs[nome] = {"vezes":1,"ultima_vez":agora,"onde_travou":"ainda nao sei"}
-        salvar_json_atomico(OBSERVADOR_ARQ, obs)
-    except OSError as e: print("Observador nao salvou:", e)
+            agora = datetime.now().strftime("%d/%m %H:%M")
+            item = obs.get(nome, {})
+            if not isinstance(item, dict):
+                item = {}
+            item["vezes"] = int(item.get("vezes", 0)) + 1
+            item["ultima_vez"] = agora
+            item.setdefault("onde_travou", "ainda nao sei")
+            obs[nome] = item
+            salvar_json_atomico(OBSERVADOR_ARQ, obs)
+    except (OSError, TypeError, ValueError) as e:
+        print("Observador nao salvou:", e)
     return resposta
 
 def abrir_programa(comando, nome):
