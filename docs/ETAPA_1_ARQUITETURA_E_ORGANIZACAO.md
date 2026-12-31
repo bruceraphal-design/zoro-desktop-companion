@@ -75,6 +75,13 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Preservar ordem dos provedores, endpoints, modelos, timeouts, tratamento de falhas, autenticação e comportamento offline.
 - [x] Manter interfaces visuais dependentes de contratos/callbacks, sem executar chamadas de rede diretamente nos widgets.
 
+### 1.7 — Ponto de entrada e runtime
+- [x] Reduzir `robo.py` a um ponto de entrada mínimo.
+- [x] Mover a composição do runtime para `01_sistema/aplicacao.py`, mantendo `main()` explícito.
+- [x] Preservar referências ao arquivo de entrada real (`robo.py`) para abrir o código e montar comandos de inicialização.
+- [x] Testar importação segura tanto do ponto de entrada quanto do módulo de aplicação.
+- [ ] Dividir o runtime em módulos de interface Tk, eventos e ciclo de vida sem alterar o comportamento visual.
+
 ### 1.6 — Organização do núcleo e da interface
 - [x] Extrair `AnimationPlayer` para `01_sistema/animacao.py`, com dependências de imagem injetadas.
 - [x] Extrair `SpriteManager` para `01_sistema/sprites.py`, com diretório, estados, dimensões, imagem e preparador de sequência injetados.
@@ -271,3 +278,13 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - A suíte completa executou 162 testes, com 2 skips esperados; o job Windows executou também os testes de comportamento e do modelo de personagem.
 - `robo.py` está com 1.015 linhas e não contém declarações de classes. Ainda concentra a composição, callbacks e interface Tk; a separação do ciclo de vida não está concluída.
 - O aplicativo não foi iniciado.
+
+### 2026-12-31 — Subetapa 1.7
+
+- `robo.py` foi reduzido a um ponto de entrada mínimo que importa `01_sistema.aplicacao` somente dentro de `main()`.
+- O corpo anterior de `main()` foi movido para `01_sistema/aplicacao.py`; o módulo pode ser importado sem carregar Tkinter, Pillow, requests ou o runtime guard.
+- A raiz do projeto é obtida por `CaminhosProjeto.do_projeto()`. Referências a `__file__` foram substituídas por `ARQUIVO_ENTRADA = CAMINHOS.raiz / "robo.py"` para manter ações de abrir/copiar o código e comandos de inicialização apontando ao arquivo correto.
+- Testes verificam a guarda principal de `robo.py`, importação sem execução e importação isolada do módulo de aplicação.
+- CI push [53028490842](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53028490842) e pull request [53028497025](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53028497025): sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 163 testes, com 2 skips esperados.
+- O runtime ainda está concentrado em `01_sistema/aplicacao.py`; a separação da interface Tk, eventos e ciclo de vida permanece pendente.
