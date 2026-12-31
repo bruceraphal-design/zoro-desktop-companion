@@ -80,9 +80,11 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Extrair `SpriteManager` para `01_sistema/sprites.py`, com diretório, estados, dimensões, imagem e preparador de sequência injetados.
 - [x] Extrair `MovementController` para `01_sistema/movimento.py`, com dimensões, configuração e funções de física injetadas.
 - [x] Extrair `DataManager` para `01_sistema/gerenciador_dados.py`, com persistência e logger injetados.
+- [x] Extrair `BehaviorController` para `01_sistema/comportamento.py`, com personagem, estados, ações e callbacks injetados.
+- [x] Extrair o modelo `Zoro` para `01_sistema/personagem.py`, com movimento, animação e transições injetados.
 - [x] Substituir testes AST por testes diretos dos módulos e verificar importação sem Tkinter/Pillow.
-- [x] Executar testes de animação, sprites, movimento e DataManager também no Windows.
-- [ ] Extrair `BehaviorController` e separar completamente os controladores de interface do ciclo de vida.
+- [x] Executar testes dos componentes extraídos também no Windows.
+- [ ] Separar completamente os callbacks, a janela Tk e o ciclo de vida do aplicativo.
 - [x] Evitar mover arquivos legados ou alterar pastas sem mapa de dependências e testes.
 
 ## 5. Fora do escopo desta etapa
@@ -259,10 +261,13 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - Extraída `SpriteManager` para `01_sistema/sprites.py`; o módulo recebe diretório, estados, dimensões, módulo de imagem e preparador de sequência, sem importar Pillow/Tkinter.
 - Extraída `MovementController` para `01_sistema/movimento.py`; dimensões de tela/janela, configuração e funções físicas são injetadas.
 - Extraída `DataManager` para `01_sistema/gerenciador_dados.py`; caminho, leitura, gravação e logger são injetados. A normalização de listas e `foco_total` foi preservada.
-- `robo.py` instancia os componentes extraídos no runtime e mantém a ligação com a interface.
+- Extraído `BehaviorController` para `01_sistema/comportamento.py`; personagem, estado da UI, estados protegidos/temporários, ações, posição, fala e aleatoriedade são dependências injetadas.
+- Extraído o modelo `Zoro` para `01_sistema/personagem.py`; movimento, animação, relógio, aleatoriedade e mapa de transições são injetados. O módulo não conhece Tkinter nem Pillow.
+- `robo.py` instancia os componentes no runtime e mantém a composição com os callbacks da interface. Não restaram declarações de classes em `robo.py`.
 - Os testes AST foram substituídos por testes diretos dos módulos; importação isolada verifica ausência de Tkinter/Pillow.
-- Cobertos temporização, sincronização de quadros, cache LRU, recorte/fundo de sprites, ordenação de quadros, fallback de sprites, movimento, colisões, pulo, aterrissagem e normalização dos dados operacionais.
-- CI push [53027170606](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53027170606) e pull request [53027176484](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53027176484), sucesso em Python 3.10, 3.11, 3.12 e Windows.
-- A suíte completa executou 144 testes, com 2 skips esperados; o job Windows executou também os testes dos componentes extraídos.
-- `robo.py` está com 1.092 linhas. Permanecem `Zoro` e `BehaviorController`; a separação do ciclo de vida e da interface ainda não está concluída.
+- Cobertos energia, tédio, sono, transições protegidas, proximidade do cursor, ações espontâneas, estado do personagem, pulo, animação, movimento e persistência.
+- Duas falhas intermediárias foram corrigidas antes da validação final: indentação do bloco de imports e fixture de transições no teste do modelo Zoro.
+- CI push [53028096029](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53028096029) e pull request [53028101709](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53028101709), sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 162 testes, com 2 skips esperados; o job Windows executou também os testes de comportamento e do modelo de personagem.
+- `robo.py` está com 1.015 linhas e não contém declarações de classes. Ainda concentra a composição, callbacks e interface Tk; a separação do ciclo de vida não está concluída.
 - O aplicativo não foi iniciado.
