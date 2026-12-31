@@ -31,6 +31,15 @@ class TestManualPython(unittest.TestCase):
         self.assertEqual(nome, "if_elif_else")
         self.assertIsInstance(comando, dict)
 
+    def test_formatador_preserva_quebras_e_indentacao(self):
+        linhas = SERVICOS.formatar_linhas_codigo(
+            "if total >= 10:\\n    print('alto')\\nelse:\\n    print('baixo')"
+        )
+        self.assertEqual(linhas[0], "if total >= 10:")
+        self.assertEqual(linhas[1], "    print('alto')")
+        self.assertEqual(linhas[2], "else:")
+        self.assertEqual(linhas[3], "    print('baixo')")
+
     def test_busca_nao_inventa_comando(self):
         nome, comando = SERVICOS.buscar_comando("assunto que nao existe")
         self.assertIsNone(nome)
