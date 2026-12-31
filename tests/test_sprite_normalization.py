@@ -36,9 +36,9 @@ class TestNormalizacaoSprites(unittest.TestCase):
     def test_sequencia_vazia_ou_totalmente_transparente(self):
         transparente = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
         self.assertEqual(preparar_sequencia([], 260, 340, (280, 360)), [])
-        self.assertEqual(
-            preparar_sequencia([transparente], 260, 340, (280, 360)), []
-        )
+        quadros = preparar_sequencia([transparente], 260, 340, (280, 360))
+        self.assertEqual(len(quadros), 1)
+        self.assertIsNone(quadros[0].getchannel("A").getbbox())
 
 
 if __name__ == "__main__":
