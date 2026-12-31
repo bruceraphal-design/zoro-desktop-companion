@@ -93,7 +93,7 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 8. O aplicativo não é iniciado no notebook do usuário durante esta etapa.
 
 
-## 8. Mapa de dependências — subetapa 1.2
+## 7. Mapa de dependências — subetapa 1.2
 
 ### Direção principal das dependências
 
@@ -174,7 +174,7 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 4. Manter UI dependente de contratos/callbacks, nunca fazer módulos de domínio importarem a janela principal.
 5. Só depois avaliar migração de agentes e diretórios legados, com testes de compatibilidade.
 
-## 7. Registro de execução
+## 8. Registro de execução
 
 ### 2026-12-31 — Subetapa 1.1
 
@@ -190,4 +190,14 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - A suíte completa foi executada em três versões de Python; o teste novo confirmou importação sem carregar Tkinter, Pillow, requests, `runtime_guard` ou o pacote `01_sistema`.
 - Diff revisado: cinco arquivos alterados nesta PR, branch quatro commits à frente da base no momento da revisão, sem divergência. `robo.py` permanece com aproximadamente 1.477 linhas; a mudança atual isola o ciclo de vida, não conclui a divisão em módulos.
 - O aplicativo não foi iniciado.
-- O aplicativo não foi iniciado.
+
+### 2026-12-31 — Subetapa 1.2
+
+- Inventariados os módulos ativos de interface, agentes, colaboração, conversa, memória, aulas e utilitários.
+- Mapeados os fluxos de conversa, abertura da sala de aulas, painel de tarefas e execução do Colaborador.
+- Confirmado que o painel e a sala de aulas recebem callbacks e dependências por parâmetro; essa fronteira deve ser preservada.
+- Identificada duplicação de leitura/gravação JSON em `robo.py`, `agentes/base.py` e `aulas.py`.
+- Identificados caminhos globais em `base.py`, mutações de `sys.path` em `controle_agentes.py` e fallbacks dos agentes 1–4, além da colisão de nomes entre `observador.py` e o pacote `observador/`.
+- Não foi encontrado ciclo de importação estático nos módulos ativos inspecionados; imports dinâmicos ainda exigem atenção.
+- Nenhum arquivo legado foi movido ou removido. Nenhum comportamento funcional foi alterado nesta subetapa.
+- Próxima prioridade: definir caminhos/configuração explícitos e testáveis antes de consolidar persistência.
