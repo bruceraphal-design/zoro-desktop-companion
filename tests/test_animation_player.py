@@ -1,7 +1,7 @@
 """Testes unitarios do AnimationPlayer sem iniciar a janela Tk do robo.py.
 
-O ponto de entrada cria a interface ao ser importado. Por isso, extraimos
-somente a classe com AST para testar a logica de tempo sem abrir uma janela.
+A classe fica dentro de main() para manter o ponto de entrada importavel.
+Extraimos somente sua definicao com AST para testar a logica de tempo.
 """
 import ast
 import math
@@ -18,7 +18,7 @@ ARQUIVO_ROBO = RAIZ / "robo.py"
 def carregar_animation_player():
     arvore = ast.parse(ARQUIVO_ROBO.read_text(encoding="utf-8"))
     classe = next(
-        no for no in arvore.body
+        no for no in ast.walk(arvore)
         if isinstance(no, ast.ClassDef) and no.name == "AnimationPlayer"
     )
     modulo = ast.Module(body=[classe], type_ignores=[])
