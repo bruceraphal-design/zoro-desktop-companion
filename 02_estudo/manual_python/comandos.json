@@ -116,7 +116,7 @@
     "nivel": 2,
     "serve": "Escolher caminho",
     "como": "Para no primeiro verdadeiro, else pega resto",
-    "exemplo": "if total>=100: print('10%') elif total>=60: print('5%') else: print('sem desconto')",
+    "exemplo": "total = 120\nif total >= 100:\n    print(\"10%\")\nelif total >= 60:\n    print(\"5%\")\nelse:\n    print(\"sem desconto\")",
     "erro_comum": "Testar menor antes do maior, if no lugar de elif"
   },
   "varios_if": {
@@ -124,7 +124,7 @@
     "nivel": 2,
     "serve": "Perguntas independentes",
     "como": "Cada if e testado sempre",
-    "exemplo": "if total>=100: desconto; if itens>=3: brinde",
+    "exemplo": "total = 120\nitens = 3\nif total >= 100:\n    print(\"desconto\")\nif itens >= 3:\n    print(\"brinde\")",
     "erro_comum": "Usar if solto em menu de escolha unica"
   },
   "match_case": {
@@ -132,7 +132,7 @@
     "nivel": 3,
     "serve": "Escolher valores exatos",
     "como": "Python 3.10+, case _ padrao",
-    "exemplo": "match opcao: case '1': print('banho')",
+    "exemplo": "opcao = \"1\"\nmatch opcao:\n    case \"1\":\n        print(\"banho\")\n    case \"2\":\n        print(\"tosa\")\n    case _:\n        print(\"opcao invalida\")",
     "erro_comum": "Versao antiga = SyntaxError"
   },
   "for": {
@@ -164,7 +164,7 @@
     "nivel": 2,
     "serve": "Repetir ate mandar parar",
     "como": "break sai do laco",
-    "exemplo": "while True: nome=input().strip(); if nome: break",
+    "exemplo": "while True:\n    nome = input(\"Nome: \").strip()\n    if nome:\n        break",
     "erro_comum": "Break fora do if certo"
   },
   "continue": {
@@ -172,7 +172,7 @@
     "nivel": 2,
     "serve": "Pular pra proxima volta",
     "como": "Resto do bloco nao roda",
-    "exemplo": "for i in range(5): if i==2: continue",
+    "exemplo": "for i in range(5):\n    if i == 2:\n        continue\n    print(i)",
     "erro_comum": "Confundir com break"
   },
   "else_no_laco": {
@@ -180,7 +180,7 @@
     "nivel": 3,
     "serve": "Rodar se laco terminou sem break",
     "como": "Util em buscas",
-    "exemplo": "for i in range(3): ... else: print('nao encontrei')",
+    "exemplo": "for numero in range(3):\n    if numero == 5:\n        print(\"encontrei\")\n        break\nelse:\n    print(\"nao encontrei\")",
     "erro_comum": ""
   },
   "pass": {
@@ -300,7 +300,7 @@
     "nivel": 2,
     "serve": "Tratar erro sem quebrar",
     "como": "else sem erro, finally sempre",
-    "exemplo": "try: n=float(input()) except ValueError: print('so numeros')",
+    "exemplo": "try:\n    numero = float(input(\"Numero: \"))\nexcept ValueError:\n    print(\"so numeros\")\nelse:\n    print(numero)",
     "erro_comum": "Except vazio esconde erro"
   },
   "raise_assert": {
