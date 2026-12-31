@@ -42,6 +42,31 @@ Ao receber uma tarefa, o modelo deve:
 
 Para a primeira analise, publique um comentario novo com o marcador correspondente ao modelo. Para a revisao cruzada, leia a resposta do outro agente e publique um comentario novo com o marcador de revisao correspondente.
 
+## Textos prontos para acionar os modelos
+
+Para a primeira analise no ChatGPT:
+
+```text
+Leia a Issue #NUMERO neste repositorio e consulte a branch feature/agente-colaborador.
+Analise o pedido e os arquivos indicados. Publique sua resposta como um novo comentario
+na mesma Issue, iniciando exatamente com <!-- ZORO:CHATGPT -->. Nao altere codigo
+nem faca merge; apresente analise, riscos, recomendacoes e testes sugeridos.
+```
+
+Para a primeira analise no Claude, use o mesmo texto, trocando o marcador por
+`<!-- ZORO:CLAUDE -->`.
+
+Depois das duas analises, para a revisao cruzada no ChatGPT:
+
+```text
+Leia a resposta do Claude na Issue #NUMERO. Faca uma revisao tecnica independente,
+aponte erros e lacunas concretas e publique um novo comentario iniciando com
+<!-- ZORO:REVISAO_CHATGPT -->. Nao edite o comentario original.
+```
+
+No Claude, use o mesmo pedido para revisar a resposta do ChatGPT, com o marcador
+`<!-- ZORO:REVISAO_CLAUDE -->`.
+
 ## Limites de automacao
 
 - O Zoro nao inicia ChatGPT nem Claude.
