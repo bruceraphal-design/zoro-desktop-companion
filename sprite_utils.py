@@ -13,14 +13,14 @@ def preparar_sequencia(imagens, largura_alvo, altura_alvo, canvas):
     for imagem in imagens:
         rgba = imagem.convert("RGBA")
         caixa = rgba.getchannel("A").getbbox()
-        if caixa:
-            recortadas.append(rgba.crop(caixa))
+        recortadas.append(rgba.crop(caixa) if caixa else None)
 
-    if not recortadas:
-        return []
+    visiveis = [imagem for imagem in recortadas if imagem is not None]
+    if not visiveis:
+        return [Image.new("RGBA", canvas, (0, 0, 0, 0)) for _ in recortadas]
 
-    maior_largura = max(imagem.width for imagem in recortadas)
-    maior_altura = max(imagem.height for imagem in recortadas)
+    maior_largura = max(imagem.width for imagem in visiveis)
+    maior_altura = max(imagem.height for imagem in visiveis)
     escala = min(
         1.0,
         largura_alvo / maior_largura,
@@ -29,12 +29,16 @@ def preparar_sequencia(imagens, largura_alvo, altura_alvo, canvas):
 
     quadros = []
     for imagem in recortadas:
+        quadro = Image.new("RGBA", canvas, (0, 0, 0, 0))
+        if imagem is None:
+            quadros.append(quadro)
+            continue
+
         largura = max(1, round(imagem.width * escala))
         altura = max(1, round(imagem.height * escala))
         if imagem.size != (largura, altura):
             imagem = imagem.resize((largura, altura), Image.Resampling.LANCZOS)
 
-        quadro = Image.new("RGBA", canvas, (0, 0, 0, 0))
         quadro.alpha_composite(
             imagem,
             ((canvas[0] - largura) // 2, canvas[1] - altura),
