@@ -158,6 +158,14 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Executar a suíte Python e os testes específicos no Windows.
 - [ ] Separar a construção visual de `PainelTarefas` da dependência direta de Tkinter e adicionar testes com widgets falsos.
 
+### 1.13 — Interface do painel de tarefas
+- [x] Remover o import de Tkinter do escopo do módulo `painel_tarefas.py`.
+- [x] Injetar toolkit, messagebox e callback do Colaborador na construção do painel.
+- [x] Preservar layout, botões, atalhos Escape, rolagem, ações e tratamento de fechamento.
+- [x] Testar construção da interface, ações, rolagem, temporizador, fechamento e importação sem Tkinter/Pillow com widgets falsos.
+- [x] Executar os testes específicos no Windows.
+- [ ] Revisar a experiência visual em ambiente apropriado, sem executar o aplicativo no notebook atual.
+
 ### Direção principal das dependências
 
 ```text
@@ -381,3 +389,13 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - CI push [53047021388](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53047021388): sucesso nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
 - A suíte completa executou 209 testes, com 2 skips esperados. O Windows executou também os 9 testes específicos do controlador do painel.
 - A construção visual de `PainelTarefas` ainda usa Tkinter diretamente e permanece como próxima separação; nenhuma janela real foi aberta.
+### 2026-12-31 — Subetapa 1.13
+
+- O módulo `01_sistema/painel_tarefas.py` deixou de importar Tkinter no escopo global.
+- A classe `PainelTarefas` recebe toolkit, messagebox e callback do Colaborador por injeção; o import padrão do Tk acontece somente na construção real do painel.
+- Preservados layout, botões, ações, rolagem, Escape, fechamento por protocolo, temporizador de ajuste e abertura do Colaborador.
+- Criados widgets falsos para testar a construção do painel sem abrir janela real.
+- Testes cobrem estrutura, botões, agendamento de ações, Colaborador, rolagem, fechamento, ajuste da área rolável e importação sem Tkinter/Pillow.
+- CI push [53047381159](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53047381159): sucesso nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 216 testes, com 2 skips esperados. O Windows executou também os 7 testes específicos da interface do painel.
+- A revisão visual real permanece pendente; nenhuma janela foi aberta no notebook.
