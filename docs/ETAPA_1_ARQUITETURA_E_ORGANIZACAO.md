@@ -1,6 +1,6 @@
 # Etapa 1 — Arquitetura e organização
 
-**Estado:** em andamento. Branch isolada `stage1/arquitetura-organizacao`, criada a partir de `stage0/fundacao-seguranca`. A PR #8 da Etapa 0 permanece aberta, em rascunho e sem merge.
+**Estado:** implementação e revisão técnica da Etapa 1 concluídas na pilha de branches (PRs #8, #9 e #11), aguardando validação visual/de desempenho por Raphael no Windows 10 e decisão de integração da pilha. As PRs permanecem abertas, em rascunho e sem merge; `main` não foi alterada.
 
 ## 1. Objetivo
 
