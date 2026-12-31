@@ -1212,7 +1212,7 @@ def _verificar_atalho_global():
     except (AttributeError, OSError) as erro:
         print("Falha ao consultar atalho global:", erro)
     if not encerrar.is_set():
-        janela.after(45, _verificar_atalho_global)
+        janela.after(80, _verificar_atalho_global)
 
 def _registrar_atalho_global():
     global _ATALHO_REGISTRADO
@@ -1223,7 +1223,7 @@ def _registrar_atalho_global():
         # Consulta Ctrl+Alt+Z diretamente, sem registrar uma combinação que
         # possa conflitar com outro programa ou depender da fila de mensagens.
         _ATALHO_REGISTRADO = True
-        janela.after(45, _verificar_atalho_global)
+        janela.after(80, _verificar_atalho_global)
         falar("Aulas: Ctrl + Alt + Z", "feliz", 5)
         print("Atalho global de aulas ativo: Ctrl + Alt + Z")
     except (AttributeError, OSError) as erro:
