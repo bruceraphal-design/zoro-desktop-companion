@@ -330,7 +330,7 @@ def restaurar_organizacao_pastas(manifesto_path, raiz=PASTA):
             destino.relative_to(raiz)
         except ValueError as erro:
             raise ValueError("O manifesto aponta para uma pasta fora do projeto.") from erro
-        if origem == raiz or destino == raiz or origem.is_symlink() or destino.is_symlink():
+        if origem == raiz or destino == raiz:
             raise ValueError("O manifesto aponta para uma pasta invalida ou link simbolico.")
         if origem.exists():
             raise FileExistsError(f"Nao vou sobrescrever a pasta original: {origem}")
