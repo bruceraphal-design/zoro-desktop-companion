@@ -716,16 +716,27 @@ class AnimationPlayer:
                     break
             else:
                 self.indice += 1
+    def fase_ciclo(self, frequencia_fallback):
+        """Sincroniza o movimento corporal com os quadros reais do sprite."""
+        quadros = self.clips.get(self.estado, self.clips["idle"])
+        intervalo, loop, _ = ANIMATION_REGISTRY.get(self.estado, (0.16, True, None))
+        if loop and len(quadros) > 1 and intervalo > 0:
+            progresso = self.indice + min(1.0, self.acumulado / intervalo)
+            return progresso * (2.0 * math.pi / len(quadros))
+        return self.tempo * frequencia_fallback
+
     def movimento(self):
-        """Movimentos de apoio mais perceptiveis, sem alterar os pixels do sprite."""
+        """Movimentos de apoio mais perceptiveis, sincronizados com o sprite."""
         t = self.tempo
         seno = math.sin
         if self.estado == "walk":
-            passo = seno(t * 11.5)
-            inclinacao = seno(t * 5.75) * 11.0
+            fase = self.fase_ciclo(11.5)
+            passo = seno(fase)
+            inclinacao = seno(fase * 0.5) * 11.0
             return passo * 4.0, abs(passo) * 15.0, inclinacao, 1.0 + abs(passo) * 0.045, 0.90 + abs(passo) * 0.025
         if self.estado == "run":
-            passo = seno(t * 17.0)
+            fase = self.fase_ciclo(17.0)
+            passo = seno(fase)
             return passo * 7.0, abs(passo) * 19.0, passo * 16.0, 1.07, 0.88 + abs(passo) * 0.045
         if self.estado == "jump":
             subida = max(0.0, seno(min(t, 0.45) * math.pi / 0.9))
@@ -1446,4 +1457,10 @@ print("Chaves carregadas:", [n for n, c in (("GROQ",CHAVE_GROQ),("GEMINI",CHAVE_
       ("NVIDIA",CHAVE_NVIDIA),("COHERE",CHAVE_COHERE)) if chave_valida(c)] or "nenhuma")
 print("Quadros carregados:", {nome:len(q) for nome,q in sprites.items()})
 print("Sem animacao real (0-1 quadro):", sorted(SpriteManager.sem_sprite) or "nenhum")
-atualizar_ui(); desenhar(); janela.mainloop(); encerrar.set()
+try:
+    atualizar_ui()
+    desenhar()
+    janela.mainloop()
+finally:
+    encerrar.set()
+    _liberar_instancia_unica()
