@@ -17,7 +17,7 @@ _LOCK = threading.RLock()
 def _ler_json(caminho, padrao):
     try:
         dados = json.loads(caminho.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return padrao.copy() if isinstance(padrao, dict) else padrao
     return dados
 
