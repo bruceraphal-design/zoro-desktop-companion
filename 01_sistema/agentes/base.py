@@ -2,6 +2,7 @@
 import json
 import re
 import threading
+import textwrap
 import unicodedata
 from datetime import datetime
 from pathlib import Path
@@ -29,6 +30,25 @@ def _salvar_json(caminho, dados):
         json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     temporario.replace(caminho)
+
+
+def formatar_linhas_codigo(codigo, largura=48):
+    """Mantem quebras e indentacao ao preparar exemplos para exibicao."""
+    codigo = str(codigo).expandtabs(4)
+    resultado = []
+    for linha in codigo.splitlines() or [""]:
+        indentacao = len(linha) - len(linha.lstrip(" "))
+        conteudo = linha[indentacao:]
+        partes = textwrap.wrap(
+            conteudo,
+            width=max(12, largura - indentacao),
+            initial_indent=" " * indentacao,
+            subsequent_indent=" " * (indentacao + 4),
+            break_long_words=True,
+            break_on_hyphens=False,
+        )
+        resultado.extend(partes or [""])
+    return resultado
 
 
 def carregar_comandos():
