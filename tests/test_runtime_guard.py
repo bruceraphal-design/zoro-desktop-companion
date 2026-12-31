@@ -1,7 +1,7 @@
 """Testes do controle de instancia unica sem depender do Windows."""
 import unittest
 
-from runtime_guard import adquirir_mutex_unico
+from runtime_guard import adquirir_mutex_unico, liberar_mutex_windows
 
 
 class TestRuntimeGuard(unittest.TestCase):
@@ -30,6 +30,20 @@ class TestRuntimeGuard(unittest.TestCase):
 
         self.assertEqual(resultado, (handle, False))
         self.assertEqual(fechados, [])
+
+    def test_encerramento_libera_mutex_e_fecha_handle(self):
+        chamadas = []
+        kernel32 = type("Kernel32Stub", (), {
+            "ReleaseMutex": staticmethod(lambda handle: chamadas.append(("release", handle)) or 1),
+            "CloseHandle": staticmethod(lambda handle: chamadas.append(("close", handle)) or 1),
+        })()
+        handle = object()
+
+        self.assertTrue(liberar_mutex_windows(handle, kernel32))
+        self.assertEqual(chamadas, [("release", handle), ("close", handle)])
+
+    def test_liberacao_sem_handle_e_segura(self):
+        self.assertFalse(liberar_mutex_windows(None, None))
 
     def test_falha_ao_criar_mutex_nao_finge_bloqueio(self):
         resultado = adquirir_mutex_unico(
