@@ -48,7 +48,7 @@ Não foram encontrados imports diretos de `robo` nos arquivos pesquisados do rep
 - [x] Converter referências mutáveis antes globais para escopo não local da função principal.
 - [x] Criar teste de importação em subprocesso, sem carregar Tkinter, Pillow ou requests.
 - [x] Incluir a branch `stage1/**` na CI e executar o teste de importação também no Windows.
-- [ ] Validar CI em todas as versões suportadas e revisar o diff final.
+- [x] Validar CI em todas as versões suportadas e revisar o diff final.
 
 Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a divisão final de `robo.py` em módulos especializados.
 
@@ -102,5 +102,10 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - Referências antes declaradas como `global` foram convertidas para `nonlocal`, mantendo o estado no escopo de execução.
 - Adicionado `tests/test_robo_import.py`, que importa o módulo em processo isolado e verifica que Tkinter, Pillow e requests não são carregados.
 - CI atualizada para disparar em `stage1/**` e executar o teste de importação no Windows.
-- Resultado da CI e revisão final do diff: pendentes.
+- Primeira CI identificou incompatibilidade no teste AST de `AnimationPlayer`, que esperava a classe no escopo do módulo. O teste foi corrigido para percorrer a árvore AST.
+- CI final aprovada no commit `865ce9b47023aac6ee5b41f1cf1799b0a48c9cf8`: execução push [53022419806](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53022419806) e execução pull request [53022425356](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53022425356). Os quatro jobs passaram: Python 3.10, 3.11, 3.12 e Windows.
+- No Windows passaram compilação, teste do mutex, política de Startup e importação segura.
+- A suíte completa foi executada em três versões de Python; o teste novo confirmou importação sem carregar Tkinter, Pillow, requests, `runtime_guard` ou o pacote `01_sistema`.
+- Diff revisado: cinco arquivos alterados nesta PR, branch quatro commits à frente da base no momento da revisão, sem divergência. `robo.py` permanece com aproximadamente 1.477 linhas; a mudança atual isola o ciclo de vida, não conclui a divisão em módulos.
+- O aplicativo não foi iniciado.
 - O aplicativo não foi iniciado.
