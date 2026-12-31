@@ -932,6 +932,7 @@ def abrir_painel_tarefas(evento=None):
         "correr": lambda: acao_menu("RUN", 3.0),
         "pular": lambda: z.pular(-700.0, z.direcao * 100.0),
         "treinar": lambda: acao_menu("TRAINING", 3.0),
+        "espada": lambda: acao_menu("ATTACK", 1.5),
         "descansar": lambda: acao_menu("SLEEP", 8.0),
         "pausar": alternar_pausa,
         "ocultar": ocultar_zoro,
