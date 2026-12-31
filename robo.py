@@ -218,8 +218,7 @@ def responder_python(tarefa):
     if nivel_cmd > nivel:
         resposta = f"[emocao: pensativo] {aviso}{nome} e nivel {nivel_cmd}, voce esta no nivel {nivel}. Ainda nao."
     else:
-        resposta = (f"[emocao: determinado] {aviso}Abri a aula de {nome.replace('_', ' ')} "
-                    "na sala de estudos.")
+        resposta = f"[emocao: determinado] {aviso}A aula está aberta."
         enviar_ui(aulas=nome, texto="Bora pra aula?")
     try:
         if SERVICOS_AGENTES is not None:
