@@ -68,3 +68,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_movement_controller.py" -v
       - name: Testar DataManager independente do Tk
         run: python -m unittest discover -s tests -p "test_gerenciador_dados.py" -v
+      - name: Testar BehaviorController independente do Tk
+        run: python -m unittest discover -s tests -p "test_comportamento.py" -v
