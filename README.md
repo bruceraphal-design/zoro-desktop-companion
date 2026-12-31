@@ -91,3 +91,55 @@ O arquivo `limpador.py` audita arquivos e aponta candidatos a revisao, como imag
 - `python limpador.py restaurar --manifesto <manifesto.json>`: restaura os arquivos, sem sobrescrever arquivos que ja existam.
 
 O agente protege arquivos essenciais, chaves, configuracoes sensiveis, ambientes virtuais, backups e a propria quarentena. Cada arquivo e conferido pelo SHA-256 antes de ser movido. Nenhuma limpeza acontece durante a analise.
+
+
+### Organizacao segura das pastas
+
+O organizador pode propor uma reorganizacao reversivel sem apagar arquivos:
+
+```powershell
+python organizador.py organizar-pastas
+```
+
+Esse comando apenas simula os movimentos. Para aplicar, depois de revisar o plano, execute:
+
+```powershell
+python organizador.py organizar-pastas --aplicar
+```
+
+A aplicacao exige a confirmacao exata `ORGANIZAR PASTAS DO ZORO` e grava um manifesto em `backup/`. Para reverter, use `python organizador.py restaurar-pastas --manifesto backup/manifesto_organizacao_[data].json`. Os agentes antigos vao para `arquivo/legado/agentes/`; exercicios e projetos vao para `02_estudo/`. O manual da raiz, logs, codigos principais, imagens e sprites ativos permanecem nos caminhos atuais.
+
+
+### Manutencao automatica
+
+No Windows, execute um unico comando no PowerShell, dentro da pasta do projeto:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\manutencao.ps1
+```
+
+A rotina verifica se a pasta e um repositorio Git, exige uma arvore de trabalho limpa, bloqueia atualizacoes diretas da branch `main`, busca atualizacoes da branch remota atual usando somente fast-forward, executa os testes com `unittest`, verifica a sintaxe Python, mostra o plano de organizacao sem mover pastas e prepara o pacote local de revisao. Ela nao instala dependencias, nao inicia o Zoro, nao apaga arquivos, nao troca de branch e nao restaura nem descarta stashes.
+
+Para executar as verificacoes sem gerar o ZIP:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\manutencao.ps1 -SkipPackage
+```
+
+Para atualizar, aplicar o stash local identificado como `backup-local-zoro-antes-atualizar-organizador` sem remove-lo e depois executar as verificacoes e gerar o pacote com seus arquivos locais:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\\manutencao.ps1 -RestoreLocalBackup
+```
+
+A restauracao usa `git stash apply`, nunca `pop` ou `drop`. Se houver conflito, a rotina para e o stash original continua guardado. Se houver outras alteracoes locais, a rotina para antes de atualizar.
+
+### Pacote completo para revisao do projeto
+
+Para preparar automaticamente um pacote com o codigo, testes, documentacao e imagens do projeto, execute:
+
+```powershell
+python organizador.py preparar-pacote-revisao
+```
+
+O Organizador cria um ZIP em `entregas_revisao/` e inclui um inventario JSON com tamanho e SHA-256 dos arquivos. O pacote e preparado localmente: nenhum arquivo e enviado pela rede. Chaves, arquivos de ambiente, configuracoes locais sensiveis, bancos de dados, logs, caches, backups e quarentena sao excluidos. Os originais nao sao movidos nem alterados. Depois, anexe o ZIP gerado nesta conversa para a revisao.

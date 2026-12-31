@@ -5,9 +5,8 @@ on:
     branches:
       - main
       - melhorias/**
+      - feature/**
   pull_request:
-    branches:
-      - main
 
 concurrency:
   group: testes-${{ github.ref }}
