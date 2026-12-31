@@ -46,3 +46,13 @@ def adquirir_mutex_windows(nome):
         nome,
     )
     return handle, duplicada, kernel32
+
+
+def liberar_mutex_windows(handle, kernel32):
+    """Libera a propriedade do mutex e fecha o handle da instancia atual."""
+    if not handle or kernel32 is None:
+        return False
+
+    liberado = bool(kernel32.ReleaseMutex(handle))
+    fechado = bool(kernel32.CloseHandle(handle))
+    return liberado and fechado
