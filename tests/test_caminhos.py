@@ -20,6 +20,9 @@ class TestCaminhosProjeto(unittest.TestCase):
     def tearDown(self):
         self.pasta.cleanup()
 
+    def test_raiz_do_projeto_e_descoberta_a_partir_do_modulo(self):
+        self.assertEqual(CaminhosProjeto.do_projeto().raiz, ROOT)
+
     def test_caminhos_padrao_sao_resolvidos_sem_misturar_dados(self):
         self.assertEqual(self.caminhos.sprites, self.raiz / "sprites" / "zoro")
         self.assertEqual(self.caminhos.dados, self.raiz / "robo_dados.json")
@@ -28,6 +31,18 @@ class TestCaminhosProjeto(unittest.TestCase):
         self.assertEqual(
             self.caminhos.arquivo_manual_padrao,
             self.raiz / "02_estudo" / "manual_python" / "comandos.json",
+        )
+        self.assertEqual(
+            self.caminhos.arquivo_memoria_padrao,
+            self.raiz / "02_estudo" / "manual_python" / "memoria.json",
+        )
+        self.assertEqual(
+            self.caminhos.arquivo_observador_padrao,
+            self.raiz / "02_estudo" / "manual_python" / "observador.json",
+        )
+        self.assertEqual(
+            self.caminhos.arquivo_progresso_aulas_padrao,
+            self.raiz / "02_estudo" / "manual_python" / "progresso_aulas.json",
         )
 
     def test_localiza_manual_preservando_ordem_legada(self):
