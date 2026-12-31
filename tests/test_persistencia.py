@@ -29,6 +29,16 @@ class TestPersistencia(unittest.TestCase):
         self.assertEqual(PERSISTENCIA.ler_json(objeto), {"nivel": 2})
         self.assertEqual(PERSISTENCIA.ler_json(lista), [1, 2, 3])
 
+    def test_arquivo_ausente_recebe_copia_profunda_do_padrao(self):
+        caminho = self.raiz / "ausente.json"
+        padrao = {"preferencias": {"fps": 30}}
+
+        resultado = PERSISTENCIA.ler_json_com_backup(caminho, padrao)
+        resultado["preferencias"]["fps"] = 20
+
+        self.assertEqual(padrao["preferencias"]["fps"], 30)
+        self.assertFalse(caminho.exists())
+
     def test_recuperacao_cria_backup_e_notifica_sem_perder_o_original(self):
         caminho = self.raiz / "config.json"
         original = "{invalido"
