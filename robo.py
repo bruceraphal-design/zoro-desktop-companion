@@ -770,6 +770,12 @@ class AnimationPlayer:
             golpe = seno(t * 9.0)
             return golpe * 9.0, abs(golpe) * 13.0, golpe * 19.0, 1.08, 0.89
         if self.estado == "sword":
+            # A folha de ataque ja contem a pose e o arco do golpe.
+            # Evita girar/achatar novamente o personagem quando ha quadros reais.
+            if len(self.clips.get("sword", ())) > 1:
+                impacto = max(0.0, 1.0 - abs(t - 0.22) * 4.0)
+                return 0.0, -impacto * 3.0, 0.0, 1.0, 1.0
+            # Movimento procedural permanece como alternativa sem sprite de ataque.
             corte = seno(t * 21.0)
             impacto = max(0.0, 1.0 - abs(t - 0.12) * 5.0)
             return corte * 14.0, -impacto * 10.0, corte * 25.0, 1.10, 0.86
