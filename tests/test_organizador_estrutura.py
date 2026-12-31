@@ -7,6 +7,7 @@ from organizador import (
     aplicar_organizacao_pastas,
     planejar_organizacao_pastas,
     restaurar_organizacao_pastas,
+    preparar_pacote_revisao,
 )
 
 
@@ -70,6 +71,39 @@ class TestOrganizacaoPastas(unittest.TestCase):
             self.assertEqual(total, 2)
             self.assertEqual((raiz / "agente1" / "medico.py").read_text(encoding="utf-8"), "conteudo original")
             self.assertEqual((raiz / "exercicios" / "mundo1" / "README.txt").read_text(encoding="utf-8"), "exercicios")
+
+
+    def test_pacote_revisao_inclui_arquivos_e_exclui_segredos_e_cache(self):
+        import zipfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp) / "zoro"
+            raiz.mkdir()
+            (raiz / "robo.py").write_text("print('zoro')", encoding="utf-8")
+            (raiz / "referencias_imagens.txt").write_text("sprites/zoro/a.png", encoding="utf-8")
+            (raiz / "chaves_locais.json").write_text('{"GROQ":"gsk_1234567890abcdefghij"}', encoding="utf-8")
+            (raiz / ".env").write_text("TOKEN=segredo", encoding="utf-8")
+            cache = raiz / ".sprite_cache"
+            cache.mkdir()
+            (cache / "cache.bin").write_bytes(b"cache")
+            sprites = raiz / "sprites" / "zoro"
+            sprites.mkdir(parents=True)
+            (sprites / "a.png").write_bytes(b"imagem")
+
+            resultado = preparar_pacote_revisao(raiz)
+            self.assertTrue(resultado["pacote"].is_file())
+            with zipfile.ZipFile(resultado["pacote"]) as pacote:
+                nomes = set(pacote.namelist())
+                self.assertIn("projeto/robo.py", nomes)
+                self.assertIn("projeto/referencias_imagens.txt", nomes)
+                self.assertIn("projeto/sprites/zoro/a.png", nomes)
+                self.assertIn("RELATORIO_AUDITORIA.json", nomes)
+                self.assertFalse(any("chaves_locais.json" in nome for nome in nomes))
+                self.assertFalse(any(".env" in nome for nome in nomes))
+                self.assertFalse(any(".sprite_cache" in nome for nome in nomes))
+            self.assertTrue((raiz / "robo.py").is_file())
+            self.assertTrue((raiz / "sprites" / "zoro" / "a.png").is_file())
+
 
 
 if __name__ == "__main__":
