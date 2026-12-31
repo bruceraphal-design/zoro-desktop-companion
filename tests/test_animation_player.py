@@ -62,6 +62,32 @@ class TestAnimationPlayer(unittest.TestCase):
 
         self.assertAlmostEqual(player.fase_ciclo(11.5), 2.3)
 
+    def test_golpe_real_nao_recebe_rotacao_procedural_exagerada(self):
+        player = self.AnimationPlayer({
+            "idle": [object()],
+            "sword": [object() for _ in range(4)],
+        })
+        player.trocar("sword", reiniciar=True)
+        player.atualizar(0.22)
+
+        desloca_x, desloca_y, angulo, escala_x, escala_y = player.movimento()
+
+        self.assertEqual(desloca_x, 0.0)
+        self.assertEqual(angulo, 0.0)
+        self.assertEqual(escala_x, 1.0)
+        self.assertEqual(escala_y, 1.0)
+        self.assertLessEqual(abs(desloca_y), 3.0)
+
+    def test_golpe_sem_sprite_mantem_efeito_procedural(self):
+        player = self.AnimationPlayer({
+            "idle": [object()],
+            "sword": [object()],
+        })
+        player.trocar("sword", reiniciar=True)
+        player.atualizar(0.10)
+
+        self.assertNotEqual(player.movimento()[2], 0.0)
+
     def test_cache_de_poses_sobrevive_a_troca_de_estado(self):
         player = self.AnimationPlayer({"idle": [object()], "blink": [object()]})
         marcador = object()
