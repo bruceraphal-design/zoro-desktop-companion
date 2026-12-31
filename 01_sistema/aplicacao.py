@@ -36,6 +36,7 @@ def _executar(ciclo, encerrar):
     # Mantem o identificador vivo durante toda a execucao do Zoro.
     _MUTEX_ZORO = None
     _KERNEL32_ZORO = None
+    worker_cerebro = None
     
     
     def _garantir_instancia_unica():
@@ -65,6 +66,12 @@ def _executar(ciclo, encerrar):
     def _liberar_instancia_unica():
         nonlocal _MUTEX_ZORO, _KERNEL32_ZORO
         if _MUTEX_ZORO is None:
+            return
+        if worker_cerebro is not None and worker_cerebro.is_alive():
+            print(
+                "Aviso: mutex mantido até o encerramento do processo; "
+                "o worker ainda está ativo."
+            )
             return
         from runtime_guard import liberar_mutex_windows
         handle, kernel32 = _MUTEX_ZORO, _KERNEL32_ZORO

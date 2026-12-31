@@ -465,7 +465,7 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 ### 2026-12-31 — Implementação inicial da subetapa 1.17
 - Criado `01_sistema/ciclo_vida.py` para sinalizar encerramento uma única vez e executar limpezas em ordem de prioridade.
 - O ponto de entrada agora envolve toda a inicialização em `try/finally`; falhas antes do `mainloop` também acionam a limpeza registrada.
-- O fechamento salva configuração, desativa atalhos, fecha diálogos/janelas auxiliares, aguarda brevemente o worker e libera o mutex por último.
+- O fechamento salva configuração, desativa atalhos, fecha diálogos/janelas auxiliares e aguarda brevemente o worker. Se ele continuar ativo, o mutex permanece retido até o encerramento do processo, evitando liberar a instância enquanto o worker ainda executa.
 - Renderizador e consumidor da fila registram falhas e protegem o reagendamento; falha ao agendar encerra o ciclo para evitar chamadas sobre janela destruída.
-- CI push [53052975458](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53052975458): sucesso em Python 3.10, 3.11, 3.12 e Windows; suíte Python: 249 testes, 2 skips esperados.
+- CI push [53052975458](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53052975458): sucesso em Python 3.10, 3.11, 3.12 e Windows; suíte Python: 252 testes, 2 skips esperados.
 - A inspeção visual real permanece pendente e não foi executada no notebook.
