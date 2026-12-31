@@ -28,6 +28,33 @@ class TestImportacaoSeguraRobo(unittest.TestCase):
         self.assertIsInstance(chamada.value.func, ast.Name)
         self.assertEqual(chamada.value.func.id, "main")
 
+    def test_aplicacao_pode_ser_importada_sem_iniciar_runtime(self):
+        codigo = (
+            "import sys, importlib; "
+            "sys.dont_write_bytecode = True; "
+            "importlib.import_module('01_sistema.aplicacao'); "
+            "assert 'tkinter' not in sys.modules; "
+            "assert 'PIL' not in sys.modules; "
+            "assert 'requests' not in sys.modules; "
+            "assert 'runtime_guard' not in sys.modules; "
+            "assert 'robo' not in sys.modules"
+        )
+        resultado = subprocess.run(
+            [sys.executable, "-c", codigo],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        self.assertEqual(
+            resultado.returncode,
+            0,
+            msg=f"stdout: {resultado.stdout}\\nstderr: {resultado.stderr}",
+        )
+        self.assertEqual(resultado.stdout, "")
+        self.assertEqual(resultado.stderr, "")
+
     def test_modulo_expoe_ponto_de_entrada_sem_iniciar_o_aplicativo(self):
         codigo = (
             "import sys; "
@@ -38,7 +65,7 @@ class TestImportacaoSeguraRobo(unittest.TestCase):
             "assert 'PIL' not in sys.modules; "
             "assert 'requests' not in sys.modules; "
             "assert 'runtime_guard' not in sys.modules; "
-            "assert '01_sistema' not in sys.modules"
+            "assert '01_sistema' not in sys.modules; assert '01_sistema.aplicacao' not in sys.modules"
         )
         resultado = subprocess.run(
             [sys.executable, "-c", codigo],
