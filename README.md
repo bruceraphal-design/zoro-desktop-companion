@@ -143,3 +143,51 @@ python organizador.py preparar-pacote-revisao
 ```
 
 O Organizador cria um ZIP em `entregas_revisao/` e inclui um inventario JSON com tamanho e SHA-256 dos arquivos. O pacote e preparado localmente: nenhum arquivo e enviado pela rede. Chaves, arquivos de ambiente, configuracoes locais sensiveis, bancos de dados, logs, caches, backups e quarentena sao excluidos. Os originais nao sao movidos nem alterados. Depois, anexe o ZIP gerado nesta conversa para a revisao.
+
+
+### Agente Colaborador (GitHub + ChatGPT + Claude)
+
+O Agente Colaborador usa o GitHub como caixa compartilhada de tarefas. O Zoro cria e consulta GitHub Issues; ChatGPT e Claude, acionados separadamente pelo usuario, leem a mesma Issue e publicam suas analises e revisoes como comentarios. **Nao sao usadas APIs da OpenAI ou da Anthropic, nem chaves pagas dessas plataformas.**
+
+**Configuracao**
+
+1. Instale o GitHub CLI pelo site https://cli.github.com/.
+2. Abra o PowerShell e execute `gh auth login`.
+3. Escolha GitHub.com e autentique com a conta que tem acesso ao repositorio.
+4. Confirme a autenticacao com `gh auth status`.
+5. Abra o Zoro e selecione **Abrir Agente Colaborador**.
+
+O Zoro usa o GitHub CLI autenticado pelo usuario para criar e ler Issues. Nao instala programas, nao usa shell, nao executa codigo do projeto e nao faz commits, pushes ou merges.
+
+**Como usar**
+
+1. Escreva a tarefa na janela do Agente Colaborador.
+2. Opcionalmente, indique caminhos relativos de arquivos do repositorio, um por linha. O Zoro publica somente os caminhos; nao envia o conteudo dos arquivos.
+3. Clique em **Criar tarefa no GitHub**. O Zoro cria uma Issue com o prefixo `[Zoro Colaboracao]`.
+4. Abra a mesma Issue no ChatGPT e no Claude. Peça a cada um que leia a tarefa e os arquivos indicados e publique sua analise como comentario.
+5. Depois das duas analises, peça a cada modelo que revise a resposta do outro e publique uma revisao independente.
+6. Clique em **Atualizar tarefas**, selecione a Issue e leia o relatorio.
+
+**Marcadores dos comentarios**
+
+Cada comentario precisa iniciar com o marcador correspondente, conforme `colaboracao/PROTOCOLO.md`:
+
+- ChatGPT: `<!-- ZORO:CHATGPT -->`
+- Claude: `<!-- ZORO:CLAUDE -->`
+- Revisao do ChatGPT: `<!-- ZORO:REVISAO_CHATGPT -->`
+- Revisao do Claude: `<!-- ZORO:REVISAO_CLAUDE -->`
+
+**Limites e seguranca**
+
+- O Zoro nao inicia conversas com os modelos. O usuario precisa acionar ChatGPT e Claude nos seus proprios ambientes.
+- Os dois modelos precisam ter acesso ao mesmo repositorio pelo GitHub.
+- O Zoro nao envia o conteudo dos arquivos selecionados; os modelos consultam os arquivos diretamente pelo acesso ao repositorio.
+- Tarefas limitadas a 10.000 caracteres e a 30 caminhos de arquivos.
+- Caminhos fora do projeto, arquivos sensiveis, pastas de backup, logs, ambientes virtuais e extensoes nao permitidas sao bloqueados.
+- Padroes comuns de chaves e tokens sao bloqueados no texto da tarefa. O detector nao e garantia; nao inclua segredos.
+- O Zoro nao executa codigo, comandos do projeto, commits, pushes ou merges.
+- A visibilidade das Issues e comentarios segue a visibilidade do repositorio. Se o repositorio for publico, as tarefas e respostas tambem poderao ser publicas.
+- A integracao usa o GitHub CLI e a autenticacao do GitHub; nao requer chaves de API da OpenAI ou Anthropic.
+- ChatGPT e Claude podem responder em momentos diferentes; o Zoro apenas consulta os comentarios existentes.
+
+O protocolo completo para os dois modelos esta em `colaboracao/PROTOCOLO.md`.

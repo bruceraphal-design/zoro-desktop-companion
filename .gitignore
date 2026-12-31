@@ -17,3 +17,4 @@ __pycache__/
 htmlcov/
 *.corrompido_*.json
 organizador_antigo.py
+
