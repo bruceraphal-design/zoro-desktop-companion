@@ -19,8 +19,10 @@ SYSTEM_PROMPT = (
 def montar_mensagens(historico, texto, limite_turnos=6, limite_caracteres=1200):
     """Cria mensagens com papeis separados e limita o contexto enviado ao provedor."""
     mensagens = [{"role": "system", "content": SYSTEM_PROMPT}]
-    if isinstance(historico, list):
-        for turno in historico[-max(0, int(limite_turnos)):]:
+    quantidade = max(0, int(limite_turnos))
+    turnos = historico[-quantidade:] if quantidade and isinstance(historico, list) else []
+    if isinstance(turnos, list):
+        for turno in turnos:
             if not isinstance(turno, dict):
                 continue
             usuario = str(turno.get("u", "")).strip()
