@@ -1,6 +1,5 @@
 """Zoro Desktop Companion - Evolucao Avancada."""
 import ctypes, importlib, json, math, os, queue, random, re, shutil, subprocess, sys, textwrap, threading, time, tkinter as tk, unicodedata, webbrowser
-from ctypes import wintypes
 from collections import Counter, deque, OrderedDict
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -8,36 +7,25 @@ from urllib.parse import quote_plus
 import requests
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 from sprite_utils import preparar_sequencia
-from runtime_guard import adquirir_mutex_unico
+from runtime_guard import adquirir_mutex_windows
 from animation_timing import calcular_agendamento_frame, intervalo_frame, limitar_delta_tempo
 from canvas_cache import estado_mudou, coordenadas_mudaram
 from physics_math import integrar_gravidade, integrar_velocidade_alvo
 
 # Mantem o identificador vivo durante toda a execucao do Zoro.
 _MUTEX_ZORO = None
+_KERNEL32_ZORO = None
 
 
 def _garantir_instancia_unica():
     """Impede que duas instancias do Zoro disputem CPU, memoria e janelas."""
-    global _MUTEX_ZORO
+    global _MUTEX_ZORO, _KERNEL32_ZORO
     if os.name != "nt":
         return True
 
     try:
-        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-        criar_mutex = kernel32.CreateMutexW
-        criar_mutex.argtypes = (wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR)
-        criar_mutex.restype = wintypes.HANDLE
-        fechar_handle = kernel32.CloseHandle
-        fechar_handle.argtypes = (wintypes.HANDLE,)
-        fechar_handle.restype = wintypes.BOOL
-
-        ctypes.set_last_error(0)
-        handle, duplicada = adquirir_mutex_unico(
-            lambda nome: criar_mutex(None, True, nome),
-            ctypes.get_last_error,
-            fechar_handle,
-            "Local\\ZoroDesktopCompanion",
+        handle, duplicada, kernel32 = adquirir_mutex_windows(
+            "Local\\ZoroDesktopCompanion"
         )
         if duplicada:
             print("Zoro ja esta em execucao; esta segunda instancia sera encerrada.")
@@ -47,11 +35,11 @@ def _garantir_instancia_unica():
             return True
 
         _MUTEX_ZORO = handle
+        _KERNEL32_ZORO = kernel32
         return True
     except (AttributeError, OSError) as erro:
         print("Aviso: protecao contra instancia duplicada indisponivel:", erro)
         return True
-
 
 if not _garantir_instancia_unica():
     sys.exit(0)
