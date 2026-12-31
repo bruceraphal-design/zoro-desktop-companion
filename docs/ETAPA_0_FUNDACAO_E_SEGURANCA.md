@@ -244,7 +244,7 @@ A Etapa 0 só poderá ser marcada como consolidada quando:
 - Execução CI: [run 53019227891](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53019227891).
 - Resultado: sucesso em Python 3.10, 3.11, 3.12 e Windows.
 - O job Windows aprovou tanto o teste de mutex quanto `test_startup_policy.py`.
-- Comparação com a base `feature/agente-colaborador`: 3 commits à frente, 0 atrás, 5 arquivos alterados; nenhum arquivo em `main`.
+- Comparação com a base `feature/agente-colaborador`: 4 commits à frente, 0 atrás, 5 arquivos alterados; nenhum arquivo em `main`.
 - Arquivos alterados: `.github/workflows/testes.yml`, `README.md`, `docs/ETAPA_0_FUNDACAO_E_SEGURANCA.md`, `robo.py`, `tests/test_startup_policy.py`.
 - PR #8 permanece draft, aberta e não mesclada.
 - O aplicativo não foi iniciado; nenhuma validação visual ou medição de desempenho no notebook foi realizada. Isso permanece explicitamente fora do escopo seguro desta etapa.
