@@ -496,14 +496,18 @@ else:
 sprites = SpriteManager.carregar(base)
 
 class AnimationPlayer:
+    """Reproduz sprites e completa movimentos com poses leves geradas localmente."""
     def __init__(self, clips):
         self.clips = clips; self.estado = "idle"; self.indice = 0
-        self.acumulado = 0.0; self.terminou = False; self._cache = {}
+        self.acumulado = 0.0; self.tempo = 0.0
+        self.terminou = False; self._cache = {}
     def trocar(self, estado, reiniciar=False):
         if estado == self.estado and not reiniciar: return
         self.estado = estado if estado in self.clips else "idle"
-        self.indice = 0; self.acumulado = 0.0; self.terminou = False
+        self.indice = 0; self.acumulado = 0.0; self.tempo = 0.0
+        self.terminou = False; self._cache.clear()
     def atualizar(self, dt):
+        self.tempo += dt
         quadros = self.clips.get(self.estado, self.clips["idle"])
         if len(quadros) <= 1: self.indice = 0; self.terminou = True; return
         intervalo, loop = ANIMACOES.get(self.estado, (0.16, True))
@@ -514,13 +518,62 @@ class AnimationPlayer:
                 if loop: self.indice = 0
                 else: self.indice = len(quadros) - 1; self.terminou = True; self.acumulado = 0.0; break
             else: self.indice += 1
+    def movimento(self):
+        t = self.tempo
+        seno = math.sin
+        if self.estado == "walk":
+            pulso = seno(t * 10.0)
+            return 0.0, abs(pulso) * 5.0, pulso * 5.0, 1.0, 0.98
+        if self.estado == "run":
+            pulso = seno(t * 16.0)
+            return 0.0, abs(pulso) * 8.0, pulso * 8.0, 1.02, 0.96
+        if self.estado == "jump":
+            return 0.0, 0.0, seno(t * 7.0) * 2.0, 1.04, 0.97
+        if self.estado == "fall":
+            return seno(t * 4.0) * 2.0, 0.0, 8.0, 1.0, 1.0
+        if self.estado == "land":
+            impacto = max(0.0, 1.0 - t * 3.5)
+            return 0.0, 0.0, 0.0, 1.0 + impacto * 0.07, 1.0 - impacto * 0.13
+        if self.estado == "sleep":
+            return 0.0, seno(t * 2.0) * 2.0, -8.0 + seno(t * 1.5), 1.0, 1.0 + seno(t * 2.0) * 0.018
+        if self.estado == "wake":
+            tremor = seno(t * 15.0) * 7.0 * max(0.0, 1.0 - t * 1.8)
+            return 0.0, 0.0, tremor, 1.0, 1.0
+        if self.estado == "think":
+            return seno(t * 2.2) * 3.0, seno(t * 2.2) * 2.0, seno(t * 2.2) * 4.0, 1.0, 1.0
+        if self.estado == "happy":
+            pulso = abs(seno(t * 8.0))
+            return 0.0, -pulso * 9.0, seno(t * 8.0) * 4.0, 1.02, 0.98
+        if self.estado == "angry":
+            return seno(t * 24.0) * 4.0, 0.0, seno(t * 24.0) * 2.0, 1.0, 1.0
+        if self.estado == "surprised":
+            return 0.0, 0.0, seno(t * 12.0), 1.05, 1.05
+        if self.estado == "training":
+            pulso = seno(t * 8.0)
+            return pulso * 2.0, abs(pulso) * 4.0, pulso * 7.0, 1.02, 0.98
+        if self.estado == "sword":
+            pulso = seno(t * 20.0)
+            return pulso * 5.0, 0.0, pulso * 12.0, 1.04, 0.97
+        return 0.0, seno(t * 3.0) * 3.0, seno(t * 1.8) * 1.8, 1.0, 1.0 + seno(t * 3.0) * 0.025
     def foto(self, direcao):
         quadros = self.clips.get(self.estado, self.clips["idle"])
         quadro = quadros[min(self.indice, len(quadros)-1)]
-        chave = (id(quadro), direcao)
+        passo = int(self.tempo * 12.0)
+        chave = (id(quadro), direcao, self.estado, passo)
         if chave not in self._cache:
-            imagem = quadro.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direcao == 1 else quadro
-            self._cache[chave] = ImageTk.PhotoImage(imagem)
+            _dx, _dy, angulo, escala_x, escala_y = self.movimento()
+            largura, altura = quadro.size
+            tamanho = (max(1, int(largura * escala_x)), max(1, int(altura * escala_y)))
+            imagem = quadro.resize(tamanho, Image.Resampling.BICUBIC)
+            imagem = imagem.rotate(angulo, resample=Image.Resampling.BICUBIC, expand=False)
+            quadro_pose = Image.new("RGBA", quadro.size, (0, 0, 0, 0))
+            quadro_pose.alpha_composite(imagem, ((largura-imagem.width)//2, altura-imagem.height))
+            if direcao == 1:
+                quadro_pose = quadro_pose.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            self._cache[chave] = ImageTk.PhotoImage(quadro_pose)
+            if len(self._cache) > 144:
+                primeira = next(iter(self._cache))
+                if primeira != chave: self._cache.pop(primeira, None)
         return self._cache[chave]
 
 janela = tk.Tk(); janela.overrideredirect(True); janela.attributes("-topmost", True)
@@ -600,6 +653,10 @@ tela = tk.Canvas(janela, width=LARGURA_JANELA, height=ALTURA_JANELA, bg=FUNDO_TR
 tela.pack()
 item_sombra = tela.create_oval(70,452,250,466, fill="#333333", outline="", stipple="gray50")
 item_sprite = tela.create_image(160,330)
+item_corte = tela.create_arc(45, 95, 275, 335, start=20, extent=115,
+                             style="arc", outline="#d8f5ff", width=7, state="hidden")
+item_corte_brilho = tela.create_arc(60, 115, 260, 315, start=20, extent=115,
+                                    style="arc", outline="#f8e7a1", width=3, state="hidden")
 item_balao = tela.create_rectangle(25,5,295,60, fill="white", outline="#22c55e", width=2)
 item_bico = tela.create_polygon(150,60,170,60,160,77, fill="white", outline="#22c55e")
 item_texto = tela.create_text(160,32, text="", width=240, font=("Arial",10,"bold"), fill="#111111")
@@ -622,8 +679,8 @@ def fechar_programa():
     global _ATALHO_REGISTRADO
     if encerrar.is_set(): return
     encerrar.set(); salvar_config()
-    if _ATALHO_REGISTRADO and _ATALHO_HWND is not None:
-        try: ctypes.windll.user32.UnregisterHotKey(_ATALHO_HWND, _ATALHO_ID)
+    if _ATALHO_REGISTRADO:
+        try: ctypes.windll.user32.UnregisterHotKey(None, _ATALHO_ID)
         except (AttributeError, OSError): pass
         _ATALHO_REGISTRADO = False
     try: janela.destroy()
@@ -786,6 +843,7 @@ def menu(evento):
     m.add_command(label="Correr", command=lambda: acao_menu("RUN",3))
     m.add_command(label="Pular", command=lambda: z.pular(-700.0, z.direcao*100.0))
     m.add_command(label="Treinar", command=lambda: acao_menu("TRAINING",3))
+    m.add_command(label="Golpe de espada", command=lambda: acao_menu("ATTACK",1.8))
     m.add_command(label="Descansar", command=lambda: acao_menu("SLEEP",8))
     m.add_command(label="Fechar imagem do codigo", command=fechar_codigo)
     m.add_command(label="Revisar flashcards", command=lambda: fila.put("revisar"))
@@ -844,35 +902,40 @@ def _verificar_atalho_global():
     try:
         mensagem = wintypes.MSG()
         user32 = ctypes.windll.user32
+        # HWND=None lê a fila de mensagens da thread que registrou o atalho.
         while user32.PeekMessageW(
-            ctypes.byref(mensagem), _ATALHO_HWND,
+            ctypes.byref(mensagem), None,
             0x0312, 0x0312, 0x0001
         ):
-            if mensagem.wParam == _ATALHO_ID:
+            if mensagem.message == 0x0312 and mensagem.wParam == _ATALHO_ID:
                 abrir_aulas()
-    except (AttributeError, OSError):
-        pass
+    except (AttributeError, OSError) as erro:
+        print("Falha ao consultar atalho global:", erro)
     if not encerrar.is_set():
-        janela.after(100, _verificar_atalho_global)
+        janela.after(80, _verificar_atalho_global)
 
 def _registrar_atalho_global():
     global _ATALHO_REGISTRADO, _ATALHO_HWND
     if os.name != "nt":
         return
     try:
-        _ATALHO_HWND = janela.winfo_id()
-        # Ctrl + Alt + Z: atalho global, mesmo com outro programa em foco.
+        user32 = ctypes.windll.user32
+        # Registro associado à fila da thread Tk, evitando depender do HWND
+        # da janela transparente do personagem.
         _ATALHO_REGISTRADO = bool(
-            ctypes.windll.user32.RegisterHotKey(
-                _ATALHO_HWND, _ATALHO_ID, 0x0002 | 0x0001, ord("Z")
-            )
+            user32.RegisterHotKey(None, _ATALHO_ID, 0x0002 | 0x0001 | 0x4000, ord("Z"))
         )
         if _ATALHO_REGISTRADO:
-            janela.after(100, _verificar_atalho_global)
+            _ATALHO_HWND = None
+            janela.after(80, _verificar_atalho_global)
+            falar("Sala de aulas: Ctrl + Alt + Z", "feliz", 5)
             print("Atalho global ativo: Ctrl + Alt + Z")
         else:
-            print("Atalho global indisponivel; use o menu do Zoro.")
+            erro = ctypes.get_last_error()
+            falar("Atalho ocupado. Abra as aulas pelo menu.", "bravo", 7)
+            print(f"Atalho global indisponivel (erro Windows {erro}); use o menu do Zoro.")
     except (AttributeError, OSError) as erro:
+        falar("Nao consegui ativar o atalho de aulas.", "bravo", 7)
         print("Nao foi possivel registrar atalho global:", erro)
 
 janela.protocol("WM_DELETE_WINDOW", fechar_programa)
@@ -986,10 +1049,17 @@ def desenhar():
             z.frame.trocar(SPRITE_DO_ESTADO.get(z.estado,"idle")); z.frame.atualizar(dt)
         z.foto = z.frame.foto(z.direcao)
         tela.itemconfigure(item_sprite, image=z.foto)
-        respiracao = math.sin(agora * 2.2) * 2.2 if z.estado == "IDLE" else 0.0
-        inclinacao = math.sin(agora * 3.1) * 1.2 if z.estado in ("THINK", "TRAINING") else 0.0
-        tela.coords(item_sprite, 160 + inclinacao, 330 + z.pulo_y + respiracao)
-        largura_sombra = max(40, 90 - abs(z.pulo_y)*0.05)
+        desloca_x, desloca_y, _angulo, _escala_x, _escala_y = z.frame.movimento()
+        tela.coords(item_sprite, 160 + desloca_x, 330 + z.pulo_y + desloca_y)
+        if z.estado == "sword":
+            inicio_corte = int((agora * 720.0) % 360)
+            tela.itemconfigure(item_corte, state="normal", start=inicio_corte, extent=125)
+            tela.itemconfigure(item_corte_brilho, state="normal", start=inicio_corte+8, extent=105)
+            tela.tag_raise(item_corte); tela.tag_raise(item_corte_brilho)
+        else:
+            tela.itemconfigure(item_corte, state="hidden")
+            tela.itemconfigure(item_corte_brilho, state="hidden")
+        largura_sombra = max(40, 90 - abs(z.pulo_y)*0.05 - abs(desloca_y)*0.7)
         tela.coords(item_sombra, 160-largura_sombra, 452, 160+largura_sombra, 466)
         texto = str(estado_ui["texto"] or "")
         mostrar_balao = bool(texto) and (z.estado != "SLEEP" or texto_protegido())
