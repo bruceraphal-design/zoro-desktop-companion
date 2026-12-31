@@ -56,10 +56,10 @@ CANVAS_SPRITE = (280, 360)
 FPS_MAXIMO = 30
 FUNDO_TRANSPARENTE = "#FF00FF"
 CONFIG_PADRAO = {"velocidade":1.0,"fps":30,"animacoes":True,"som":False,"pausado":False}
-ANIMACOES = {"idle":(0.24,True),"walk":(0.095,True),"run":(0.075,True),"jump":(0.105,False),
+ANIMACOES = {"idle":(0.24,True),"walk":(0.13,True),"run":(0.085,True),"jump":(0.105,False),
  "fall":(0.12,True),"land":(0.09,False),"sleep":(0.48,True),"wake":(0.12,False),
  "think":(0.25,True),"happy":(0.12,True),"angry":(0.15,True),"surprised":(0.11,False),"blink":(0.12,False),
- "training":(0.12,True),"sword":(0.10,False)}
+ "training":(0.12,True),"sword":(0.12,False)}
 ESTADOS_SPRITE = tuple(ANIMACOES)
 SPRITE_DO_ESTADO = {"IDLE":"idle","WALK":"walk","RUN":"run","JUMP":"jump","FALL":"fall","LAND":"land",
  "SLEEP":"sleep","WAKE":"wake","THINK":"think","HAPPY":"happy","ANGRY":"angry","SURPRISED":"surprised",
@@ -516,6 +516,12 @@ threading.Thread(target=cerebro, name="ZoroBrain", daemon=True).start()
 
 class SpriteManager:
     sem_sprite = set()
+    ARQUIVO_ANIMACOES = SPRITES / "animacoes.webp"
+    TAMANHO_FOLHA = (880, 840)
+    COLUNAS_FOLHA = 4
+    LINHAS_FOLHA = 3
+    ESTADOS_FOLHA = ("walk", "run", "sword")
+
     @staticmethod
     def _remover_fundo_bordas(imagem):
         w, h = imagem.size; px = imagem.load()
@@ -534,22 +540,31 @@ class SpriteManager:
                     if 0 <= nx < w and 0 <= ny < h and not visitado[ny*w+nx]:
                         visitado[ny*w+nx] = 1; pilha.append((nx,ny))
         return imagem
-    @classmethod
-    def preparar(cls, caminho):
-        with Image.open(caminho) as original:
-            tem_alpha = original.mode in ("RGBA","LA") or (original.mode == "P" and "transparency" in original.info)
-            imagem = original.convert("RGBA")
-        if not tem_alpha: imagem = cls._remover_fundo_bordas(imagem)
+
+    @staticmethod
+    def preparar_imagem(imagem):
+        imagem = imagem.convert("RGBA")
         alpha = imagem.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
         imagem.putalpha(alpha)
-        caixa = imagem.getbbox()
-        if caixa: imagem = imagem.crop(caixa)
+        caixa = imagem.getchannel("A").getbbox()
+        if caixa:
+            imagem = imagem.crop(caixa)
         imagem.thumbnail((LARGURA_PERSONAGEM, ALTURA_PERSONAGEM), Image.Resampling.LANCZOS)
         alpha = imagem.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
         imagem.putalpha(alpha)
         quadro = Image.new("RGBA", CANVAS_SPRITE, (0,0,0,0))
         quadro.alpha_composite(imagem, ((CANVAS_SPRITE[0]-imagem.width)//2, CANVAS_SPRITE[1]-imagem.height))
         return quadro
+
+    @classmethod
+    def preparar(cls, caminho):
+        with Image.open(caminho) as original:
+            tem_alpha = original.mode in ("RGBA","LA") or (original.mode == "P" and "transparency" in original.info)
+            imagem = original.convert("RGBA")
+        if not tem_alpha:
+            imagem = cls._remover_fundo_bordas(imagem)
+        return cls.preparar_imagem(imagem)
+
     @classmethod
     def carregar(cls, base):
         cls.sem_sprite = set(); resultado = {}
@@ -562,11 +577,35 @@ class SpriteManager:
                     try: quadros.append(cls.preparar(arq))
                     except Exception as e: print(f"Sprite ignorado ({arq.name}): {e}")
             if quadros: resultado[nome] = quadros
-            if len(quadros) <= 1:
-                cls.sem_sprite.add(nome)
-                print(f"AVISO sprite: '{nome}' tem {len(quadros)} quadro(s), nao e animacao real.")
+
+        # Folha opcional: 4 quadros por estado, em 3 linhas (andar, correr, espada).
+        if cls.ARQUIVO_ANIMACOES.is_file():
+            try:
+                with Image.open(cls.ARQUIVO_ANIMACOES) as original:
+                    folha = original.convert("RGBA")
+                if folha.size != cls.TAMANHO_FOLHA:
+                    print(f"AVISO sprite: folha de animacoes deve medir {cls.TAMANHO_FOLHA}, recebeu {folha.size}.")
+                else:
+                    largura = folha.width // cls.COLUNAS_FOLHA
+                    altura = folha.height // cls.LINHAS_FOLHA
+                    for linha, nome in enumerate(cls.ESTADOS_FOLHA):
+                        quadros = []
+                        for coluna in range(cls.COLUNAS_FOLHA):
+                            caixa = (coluna*largura, linha*altura, (coluna+1)*largura, (linha+1)*altura)
+                            quadros.append(cls.preparar_imagem(folha.crop(caixa)))
+                        if len(quadros) > 1:
+                            resultado[nome] = quadros
+                            print(f"Animacao avancada carregada: {nome} ({len(quadros)} quadros).")
+            except Exception as e:
+                print("Aviso: folha de animacoes ignorada:", e)
+
         resultado.setdefault("idle", [base])
-        for nome in ESTADOS_SPRITE: resultado.setdefault(nome, resultado["idle"])
+        for nome in ESTADOS_SPRITE:
+            resultado.setdefault(nome, resultado["idle"])
+        for nome in ESTADOS_SPRITE:
+            if len(resultado[nome]) <= 1:
+                cls.sem_sprite.add(nome)
+                print(f"AVISO sprite: '{nome}' tem {len(resultado[nome])} quadro(s), nao e animacao real.")
         return resultado
 
 if ARQ_ZORO:
