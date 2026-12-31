@@ -80,3 +80,14 @@ O GitHub Actions executa essas verificações em Python 3.10, 3.11 e 3.12.
 ## Dados e privacidade
 
 Arquivos de memória, configuração, observação e dados pessoais são locais e ignorados pelo Git. O observador atual registra assuntos consultados e contagem de repetição; ele não captura a tela nem envia imagens.
+
+
+### Agente Limpador (com aprovacao obrigatoria)
+
+O arquivo `limpador.py` audita arquivos e aponta candidatos a revisao, como imagens sem referencia textual, duplicatas exatas, caches e codigos sem referencia aparente. A analise estatica nao prova que um arquivo esta sem uso: carregamentos dinamicos e caminhos montados em tempo de execucao podem nao aparecer no codigo.
+
+- `python limpador.py analisar`: gera um relatorio JSON; nao move nem apaga arquivos.
+- `python limpador.py quarentena --relatorio <relatorio.json> --ids <id1,id2>`: mostra os arquivos selecionados e exige digitacao de uma frase de confirmacao exata. Os arquivos sao movidos para quarentena, nunca apagados definitivamente.
+- `python limpador.py restaurar --manifesto <manifesto.json>`: restaura os arquivos, sem sobrescrever arquivos que ja existam.
+
+O agente protege arquivos essenciais, chaves, configuracoes sensiveis, ambientes virtuais, backups e a propria quarentena. Cada arquivo e conferido pelo SHA-256 antes de ser movido. Nenhuma limpeza acontece durante a analise.
