@@ -20,6 +20,7 @@ def montar_mensagens(historico, texto, limite_turnos=6, limite_caracteres=1200):
     """Cria mensagens com papeis separados e limita o contexto enviado ao provedor."""
     mensagens = [{"role": "system", "content": SYSTEM_PROMPT}]
     quantidade = max(0, int(limite_turnos))
+    tamanho = max(1, int(limite_caracteres))
     turnos = historico[-quantidade:] if quantidade and isinstance(historico, list) else []
     if isinstance(turnos, list):
         for turno in turnos:
@@ -30,13 +31,13 @@ def montar_mensagens(historico, texto, limite_turnos=6, limite_caracteres=1200):
             if usuario and zoro:
                 mensagens.append({
                     "role": "user",
-                    "content": usuario[-limite_caracteres:],
+                    "content": usuario[-tamanho:],
                 })
                 mensagens.append({
                     "role": "assistant",
-                    "content": zoro[-limite_caracteres:],
+                    "content": zoro[-tamanho:],
                 })
-    mensagens.append({"role": "user", "content": str(texto).strip()[-limite_caracteres:]})
+    mensagens.append({"role": "user", "content": str(texto).strip()[-tamanho:]})
     return mensagens
 
 
