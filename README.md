@@ -143,3 +143,41 @@ python organizador.py preparar-pacote-revisao
 ```
 
 O Organizador cria um ZIP em `entregas_revisao/` e inclui um inventario JSON com tamanho e SHA-256 dos arquivos. O pacote e preparado localmente: nenhum arquivo e enviado pela rede. Chaves, arquivos de ambiente, configuracoes locais sensiveis, bancos de dados, logs, caches, backups e quarentena sao excluidos. Os originais nao sao movidos nem alterados. Depois, anexe o ZIP gerado nesta conversa para a revisao.
+
+
+### Agente Colaborador (OpenAI + Claude)
+
+A Central de Tarefas inclui o Agente Colaborador. Ele envia uma tarefa aos dois provedores de forma independente e, quando a revisao cruzada esta habilitada, envia a analise de cada um ao outro para critica. A integracao e sob demanda: abrir a janela nao chama APIs.
+
+**Configuracao das credenciais**
+
+1. Crie uma chave de API na plataforma da OpenAI e outra na Anthropic. O uso das APIs e cobrado separadamente das assinaturas ChatGPT ou Claude.
+2. No Windows, abra Configuracoes -> Sistema -> Sobre -> Configuracoes avancadas do sistema -> Variaveis de Ambiente.
+3. Em Variaveis de usuario, crie OPENAI_API_KEY e ANTHROPIC_API_KEY, com as respectivas chaves como valores.
+4. Feche e abra novamente o Zoro para que ele receba as variaveis.
+5. Copie config/colaborador.example.json para config/colaborador.json se quiser personalizar modelos, limite de saida e revisao cruzada. O arquivo privado e ignorado pelo Git.
+
+Modelos padrao configurados: gpt-6.2-sol e claude-sonnet-5. Os nomes podem ser alterados no arquivo local de configuracao conforme os modelos habilitados nas contas.
+
+**Uso**
+
+1. Abra a Central de Tarefas.
+2. Escolha Abrir Agente Colaborador.
+3. Escreva a tarefa.
+4. Opcionalmente, informe caminhos relativos de arquivos de texto, um por linha. Somente arquivos escolhidos explicitamente serao enviados.
+5. Inicie a colaboracao e leia as analises e revisoes.
+
+**Limites e seguranca**
+
+- Revisao cruzada habilitada: ate quatro chamadas de API por tarefa (duas analises e duas revisoes). Desabilitada: duas chamadas.
+- Saida limitada a 1.200 tokens por chamada por padrao; configuracao local permite no maximo 3.000.
+- Tarefa limitada a 10.000 caracteres; cada arquivo a 50 KB e contexto total a 60 KB.
+- Arquivos binarios, chaves, arquivos de ambiente, configuracoes privadas, dados, backups, logs e pastas de ambiente virtual sao bloqueados.
+- Detectores de segredo sao uma barreira adicional, nao uma garantia; revise o conteudo antes de enviar.
+- Historico local guarda ate 20 execucoes em dados/colaborador/, ignorado pelo Git. Ele registra as respostas, a tarefa, nomes e hashes dos arquivos, mas nao copia o conteudo dos arquivos.
+- O Agente Colaborador nao executa codigo, comandos ou ferramentas, nao altera arquivos e nao cria commits, pushes ou merges.
+- O Zoro continua independente quando as APIs ou a internet estao indisponiveis.
+
+Os limites de tokens reduzem o volume, mas nao representam um teto monetario garantido. Configure limites de uso e alertas de gastos nos paineis dos dois provedores. Cada chamada pode gerar cobranca.
+
+O nucleo usa apenas a biblioteca padrao do Python; nao adiciona dependencias ao requirements.txt.
