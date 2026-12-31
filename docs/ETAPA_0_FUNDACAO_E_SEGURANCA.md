@@ -138,6 +138,49 @@ O simulador usa AST e uma lista restrita de operações, o que é uma boa base p
 - As alegações de 30 FPS e economia de memória precisam de medição no equipamento; estimativas/simulações não são medições reais.
 - Não executar o Zoro no notebook durante esta etapa devido ao incidente anterior de desligamento/múltiplas janelas, cuja causa não foi determinada.
 
+## 5.1 Fluxo real de atendimento e persistência
+
+O fluxo observado em `robo.py` é:
+
+```text
+Entrada do usuário
+  → executar_tarefa()
+    → comando_local()
+    → responder_agentes()
+      → Supervisor (somente rotas corretor/memória/boneco e gatilho "corrigir codigo:")
+    → responder_python()
+      → busca manual e nível
+      → abre a sala de aulas por enviar_ui(aulas=...)
+      → registra consulta no observador
+    → provedor de IA (se nenhuma etapa anterior respondeu)
+    → histórico da conversa
+```
+
+O Professor não é encaminhado pelo Supervisor nesse fluxo: o ensino de tópicos do manual é resolvido diretamente por `responder_python()`, que consulta `base.py` e abre `01_sistema/aulas.py`. Isso confirma a duplicação de caminhos e explica por que o Supervisor ainda não é o único ponto de entrada dos agentes.
+
+A Central de Tarefas (`01_sistema/painel_tarefas.py`) aciona diretamente callbacks definidos em `robo.py`. O Colaborador abre sua própria interface e serviço; não é iniciado pelo Supervisor.
+
+Persistência identificada:
+
+| Arquivo local | Conteúdo |
+|---|---|
+| `robo_dados.json` | Dados operacionais, histórico, notas, lembretes e flashcards |
+| `config.json` | Configurações do personagem |
+| `02_estudo/manual_python/memoria.json` | Campo de nível consultado pelos agentes |
+| `02_estudo/manual_python/observador.json` | Frequência de consultas e dificuldade declarada |
+| `02_estudo/manual_python/progresso_aulas.json` | Aulas abertas/concluídas, tentativas, acertos e última aula |
+
+O estado do aluno está dividido em mais de um arquivo. A existência de contadores de tentativas/acertos não equivale a um modelo de domínio: a aula pode ser marcada como concluída pelo botão `Marcar como estudada`, sem exigir acerto do exercício. Isso é um problema confirmado de semântica do progresso.
+
+## 5.2 Dependências externas e limites de execução
+
+- `Pillow` fornece leitura, transformação e exibição de imagens.
+- `requests` é usado pelo `robo.py` para comunicação com provedores de IA opcionais.
+- Tkinter e AST vêm da biblioteca padrão do Python (a disponibilidade de Tkinter depende da distribuição do Python instalada).
+- GitHub CLI (`gh`) é dependência externa do Agente Colaborador e deve estar instalado/autenticado pelo usuário.
+- O Agente Colaborador não usa APIs de modelos; isso não significa que o restante do Zoro esteja livre de APIs: o fluxo principal ainda possui integrações opcionais com provedores via `requests`.
+- Não foi identificado arquivo de lock de dependências; `requirements.txt` usa faixas de versão, não versões reproduzíveis exatas.
+
 ## 6. Dependências e automação
 
 Dependências declaradas em `requirements.txt`:
@@ -170,11 +213,11 @@ O workflow instala Pillow e executa `compileall` e `unittest` em Ubuntu para Pyt
 - [x] Consultar o resultado de CI do commit de referência.
 - [x] Registrar limitações e riscos técnicos observados.
 - [x] Criar branch isolada para o trabalho da Etapa 0.
-- [ ] Remover inicialização automática sem consentimento e atualizar documentação.
-- [ ] Adicionar e validar teste de regressão da política de Startup.
-- [ ] Executar CI novamente após a correção e revisar todos os jobs.
+- [x] Remover inicialização automática sem consentimento e atualizar documentação.
+- [x] Adicionar teste de regressão da política de Startup (execução confirmada em Ubuntu na CI).
+- [x] Executar CI após a correção: Python 3.10, 3.11, 3.12 e Windows passaram; ampliar o job Windows para executar também o teste de Startup e repetir.
 - [ ] Revisar diff, árvore, histórico e estado da branch.
-- [ ] Completar mapa de dependências/imports e fluxos de inicialização sem executar o Zoro.
+- [x] Documentar fluxo de atendimento, persistência e dependências externas sem executar o Zoro.
 - [ ] Confirmar critérios de saída e registrar decisão final.
 
 ## 9. Critérios para consolidar a Etapa 0
