@@ -70,3 +70,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_gerenciador_dados.py" -v
       - name: Testar BehaviorController independente do Tk
         run: python -m unittest discover -s tests -p "test_comportamento.py" -v
+      - name: Testar modelo de personagem independente do Tk
+        run: python -m unittest discover -s tests -p "test_personagem.py" -v
