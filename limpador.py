@@ -187,7 +187,7 @@ def mover_para_quarentena(relatorio: Path, ids: set[str], raiz: Path = RAIZ) -> 
         validar.append((item, origem))
 
     lote = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-    pasta_lote = PASTA_QUARENTENA / lote
+    pasta_lote = raiz / ".limpador_quarentena" / lote
     manifesto = {"lote": lote, "itens": []}
     movidos = []
     try:
