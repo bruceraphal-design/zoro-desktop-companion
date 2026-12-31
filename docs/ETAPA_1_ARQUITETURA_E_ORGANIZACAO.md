@@ -483,4 +483,5 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - O log final do renderizador inclui a ultima excecao; o teste de recuperacao captura o log para manter a saida da suite limpa.
 - A composicao do runtime continua concentrada em `01_sistema/aplicacao.py` (872 linhas no levantamento): a separacao completa de callbacks, janela Tk e composicao **nao foi concluida**. Extrair o roteador/composicao permanece como divida registrada, fora desta rodada.
 - A validacao visual real, medicao de CPU/RAM e verificacao de comportamento no Windows 10 permanecem pendentes e devem ser executadas por Raphael no notebook.
-- Os resultados finais de CI e a contagem consolidada de testes serao registrados apos a execucao do workflow no head desta rodada.
+- CI push [53056542446](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53056542446) e pull_request [53056546985](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53056546985), no head `4b795cd7abae65c9fe07cfaaf63dbdb696f151ca`: sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 265 testes, com 2 skips esperados. O job Windows também aprovou todos os testes específicos da plataforma.
