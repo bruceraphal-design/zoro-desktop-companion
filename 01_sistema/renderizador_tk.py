@@ -21,6 +21,7 @@ class RenderizadorZoroTk:
         self.intervalo_frame_atual = None
         self.ultimo_tempo_frame = None
         self.falhas_consecutivas = 0
+        self.ultimo_erro = None
 
     def desenhar(self):
         c = self.contexto
@@ -32,6 +33,7 @@ class RenderizadorZoroTk:
         try:
             self._desenhar_frame()
         except Exception as erro:
+            self.ultimo_erro = erro
             self.falhas_consecutivas += 1
             if self.falhas_consecutivas == 1:
                 self._registrar_erro("Erro ao desenhar frame:", erro)
@@ -39,8 +41,8 @@ class RenderizadorZoroTk:
                 self._solicitar_encerramento()
             elif self.falhas_consecutivas >= self.MAX_FALHAS_CONSECUTIVAS:
                 self._registrar_erro(
-                    "Renderização interrompida após falhas consecutivas:",
-                    self.falhas_consecutivas,
+                    "Renderização interrompida após falhas consecutivas. Último erro:",
+                    self.ultimo_erro,
                 )
                 self._solicitar_encerramento()
         else:
