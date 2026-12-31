@@ -60,3 +60,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_persistencia.py" -v
       - name: Testar servico externo de IA sem rede real
         run: python -m unittest discover -s tests -p "test_servico_ia.py" -v
+      - name: Testar AnimationPlayer independente do Tk
+        run: python -m unittest discover -s tests -p "test_animation_player.py" -v
