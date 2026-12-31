@@ -312,14 +312,26 @@ def restaurar_organizacao_pastas(manifesto_path, raiz=PASTA):
     manifesto_path = Path(manifesto_path)
     if not manifesto_path.is_absolute():
         manifesto_path = raiz / manifesto_path
+    manifesto_path = manifesto_path.resolve()
+    try:
+        manifesto_path.relative_to((raiz / "backup").resolve())
+    except ValueError as erro:
+        raise ValueError("O manifesto precisa estar dentro da pasta backup do projeto.") from erro
     dados = json.loads(manifesto_path.read_text(encoding="utf-8"))
     if Path(dados.get("raiz", "")).resolve() != raiz:
         raise ValueError("Manifesto pertence a outra pasta de projeto.")
 
     movimentos = dados.get("movimentos", [])
     for item in movimentos:
-        origem = raiz / item["origem"]
-        destino = raiz / item["destino"]
+        origem = (raiz / item["origem"]).resolve()
+        destino = (raiz / item["destino"]).resolve()
+        try:
+            origem.relative_to(raiz)
+            destino.relative_to(raiz)
+        except ValueError as erro:
+            raise ValueError("O manifesto aponta para uma pasta fora do projeto.") from erro
+        if origem == raiz or destino == raiz or origem.is_symlink() or destino.is_symlink():
+            raise ValueError("O manifesto aponta para uma pasta invalida ou link simbolico.")
         if origem.exists():
             raise FileExistsError(f"Nao vou sobrescrever a pasta original: {origem}")
         if not destino.is_dir():
