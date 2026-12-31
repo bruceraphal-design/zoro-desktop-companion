@@ -1,0 +1,104 @@
+"""Servicos compartilhados pelos agentes do Zoro."""
+import json
+import tempfile
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MANUAL_DIR = ROOT / "02_estudo" / "manual_python"
+MANUAL_FILE = MANUAL_DIR / "comandos.json"
+MEMORY_FILE = MANUAL_DIR / "memoria.json"
+OBSERVER_FILE = MANUAL_DIR / "observador.json"
+
+
+def _ler_json(caminho, padrao):
+    try:
+        dados = json.loads(caminho.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return padrao.copy() if isinstance(padrao, dict) else padrao
+    return dados
+
+
+def _salvar_json(caminho, dados):
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    temporario = caminho.with_name(caminho.name + ".tmp")
+    temporario.write_text(
+        json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    temporario.replace(caminho)
+
+
+def carregar_comandos():
+    dados = _ler_json(MANUAL_FILE, {})
+    return dados if isinstance(dados, dict) else {}
+
+
+def buscar_comando(termo):
+    termo = str(termo).strip().casefold()
+    if not termo:
+        return None, None
+
+    for nome, comando in carregar_comandos().items():
+        if not isinstance(comando, dict):
+            continue
+        assunto = str(comando.get("serve", "")).casefold()
+        if termo in nome.casefold() or termo in assunto:
+            return nome, comando
+    return None, None
+
+
+def nivel_atual():
+    dados = _ler_json(MEMORY_FILE, {})
+    if not isinstance(dados, dict):
+        return 1
+    try:
+        return max(1, int(dados.get("nivel", 1)))
+    except (TypeError, ValueError):
+        return 1
+
+
+def pode_mostrar(comando, nivel=None):
+    if not isinstance(comando, dict):
+        return False
+    try:
+        nivel_comando = int(comando.get("nivel", 1))
+    except (TypeError, ValueError):
+        return False
+    return nivel_comando <= (nivel_atual() if nivel is None else nivel)
+
+
+def consultar_observacao(chave):
+    dados = _ler_json(OBSERVER_FILE, {})
+    if not isinstance(dados, dict):
+        return None
+    item = dados.get(str(chave).strip().casefold())
+    return item if isinstance(item, dict) else None
+
+
+def registrar_observacao(chave, onde_travou=""):
+    chave = str(chave).strip().casefold()
+    if not chave:
+        return None
+
+    dados = _ler_json(OBSERVER_FILE, {})
+    if not isinstance(dados, dict):
+        dados = {}
+    item = dados.get(chave)
+    if not isinstance(item, dict):
+        item = {"vezes": 0, "onde_travou": "ainda nao sei"}
+
+    try:
+        vezes = max(0, int(item.get("vezes", 0)))
+    except (TypeError, ValueError):
+        vezes = 0
+
+    item["vezes"] = vezes + 1
+    item["ultima_vez"] = datetime.now().strftime("%d/%m %H:%M")
+    if onde_travou:
+        item["onde_travou"] = str(onde_travou)
+    elif not item.get("onde_travou"):
+        item["onde_travou"] = "ainda nao sei"
+
+    dados[chave] = item
+    _salvar_json(OBSERVER_FILE, dados)
+    return item
