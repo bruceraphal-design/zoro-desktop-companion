@@ -34,6 +34,15 @@ class CicloVidaAplicacao:
         if executar_agora:
             self._executar_limpeza(callback)
 
+    def registrar_limpeza_antes_de_ativar(
+        self, callback_limpeza, ativar, prioridade=0
+    ):
+        """Registra a limpeza antes de ativar um recurso que pode falhar."""
+        if not callable(ativar):
+            raise TypeError("A ativacao precisa ser chamavel.")
+        self.registrar_limpeza(callback_limpeza, prioridade)
+        ativar()
+
     def _executar_limpeza(self, callback):
         try:
             callback()
