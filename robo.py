@@ -8,6 +8,50 @@ from urllib.parse import quote_plus
 import requests
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 from sprite_utils import preparar_sequencia
+from runtime_guard import adquirir_mutex_unico
+
+# Mantem o identificador vivo durante toda a execucao do Zoro.
+_MUTEX_ZORO = None
+
+
+def _garantir_instancia_unica():
+    """Impede que duas instancias do Zoro disputem CPU, memoria e janelas."""
+    global _MUTEX_ZORO
+    if os.name != "nt":
+        return True
+
+    try:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        criar_mutex = kernel32.CreateMutexW
+        criar_mutex.argtypes = (wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR)
+        criar_mutex.restype = wintypes.HANDLE
+        fechar_handle = kernel32.CloseHandle
+        fechar_handle.argtypes = (wintypes.HANDLE,)
+        fechar_handle.restype = wintypes.BOOL
+
+        ctypes.set_last_error(0)
+        handle, duplicada = adquirir_mutex_unico(
+            lambda nome: criar_mutex(None, True, nome),
+            ctypes.get_last_error,
+            fechar_handle,
+            "Local\\ZoroDesktopCompanion",
+        )
+        if duplicada:
+            print("Zoro ja esta em execucao; esta segunda instancia sera encerrada.")
+            return False
+        if handle is None:
+            print("Aviso: nao foi possivel criar o bloqueio de instancia unica.")
+            return True
+
+        _MUTEX_ZORO = handle
+        return True
+    except (AttributeError, OSError) as erro:
+        print("Aviso: protecao contra instancia duplicada indisponivel:", erro)
+        return True
+
+
+if not _garantir_instancia_unica():
+    sys.exit(0)
 
 def _carregar_chaves():
     _arq = Path(__file__).resolve().parent / "chaves_locais.json"
