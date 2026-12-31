@@ -291,8 +291,10 @@ class JanelaAulas:
     def _montar(self):
         self.janela = tk.Toplevel(self.master)
         self.janela.title("Zoro | Sala de estudos")
-        self.janela.geometry("1120x820")
-        self.janela.minsize(820, 620)
+        largura = min(1120, max(980, self.master.winfo_screenwidth() - 60))
+        altura = min(820, max(620, self.master.winfo_screenheight() - 80))
+        self.janela.geometry(f"{largura}x{altura}")
+        self.janela.minsize(min(980, largura), min(620, altura))
         self.janela.configure(bg=FUNDO)
         estilo = ttk.Style(self.janela)
         try:
