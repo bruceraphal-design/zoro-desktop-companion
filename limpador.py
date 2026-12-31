@@ -194,7 +194,6 @@ def mover_para_quarentena(relatorio: Path, ids: set[str], raiz: Path = RAIZ) -> 
         for item, origem in validar:
             destino = pasta_lote / item["arquivo"]
             destino.parent.mkdir(parents=True, exist_ok=True)
-            destino.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(origem), str(destino))
             movidos.append((origem, destino))
             manifesto["itens"].append({
