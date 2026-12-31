@@ -25,13 +25,11 @@ class TestAgenteColaborador(unittest.TestCase):
         self.temp.cleanup()
 
     def test_rejeita_arquivo_fora_do_projeto(self):
-        fora = self.raiz.parent / "fora.py"
-        fora.write_text("print('nao enviar')", encoding="utf-8")
-        try:
+        with tempfile.TemporaryDirectory() as pasta_externa:
+            fora = Path(pasta_externa) / "fora.py"
+            fora.write_text("print('nao enviar')", encoding="utf-8")
             with self.assertRaises(SERVICO.ColaboradorError):
                 SERVICO.carregar_arquivos_contexto([fora], raiz=self.raiz)
-        finally:
-            fora.unlink(missing_ok=True)
 
     def test_rejeita_arquivo_com_nome_protegido(self):
         protegido = self.raiz / "chaves_locais.json"
