@@ -54,3 +54,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_startup_policy.py" -v
       - name: Testar importacao segura do Zoro
         run: python -m unittest discover -s tests -p "test_robo_import.py" -v
+      - name: Testar caminhos do projeto
+        run: python -m unittest discover -s tests -p "test_caminhos.py" -v
