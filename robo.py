@@ -666,14 +666,29 @@ def mostrar_codigo(info):
     janela_codigo = tk.Toplevel(janela); janela_codigo.overrideredirect(True)
     janela_codigo.attributes("-topmost", True)
     altura_janela = min(altura + 44, SH - 10)
-    x = int(pos_x()) - largura - 12
+    altura_canvas = max(100, altura_janela - 42)
+    largura_janela = largura + 20
+    x = int(pos_x()) - largura_janela - 12
     if x < 0: x = int(pos_x()) + LARGURA_JANELA + 12
-    x = max(0, min(x, SW - largura)); y_janela = max(0, min(int(pos_y()), SH - altura_janela))
-    janela_codigo.geometry(f"{largura}x{altura_janela}+{x}+{y_janela}")
+    x = max(0, min(x, SW - largura_janela))
+    y_janela = max(0, min(int(pos_y()), SH - altura_janela))
+    janela_codigo.geometry(f"{largura_janela}x{altura_janela}+{x}+{y_janela}")
     janela_codigo.configure(bg="#111814", highlightbackground="#22c55e", highlightthickness=2)
-    tk.Label(janela_codigo, image=foto_codigo, bg="#111814").pack()
+
+    area_codigo = tk.Canvas(
+        janela_codigo, width=largura, height=altura_canvas,
+        bg="#111814", highlightthickness=0
+    )
+    barra = tk.Scrollbar(janela_codigo, orient="vertical", command=area_codigo.yview)
+    area_codigo.configure(yscrollcommand=barra.set, scrollregion=(0, 0, largura, altura))
+    area_codigo.pack(side="left", fill="both", expand=True)
+    barra.pack(side="right", fill="y")
+    area_codigo.create_image(0, 0, anchor="nw", image=foto_codigo)
+
     tk.Button(janela_codigo, text="Fechar imagem", command=fechar_codigo,
-              bg="#22c55e", fg="white", font=("Arial",12,"bold"), relief="flat").pack(pady=6)
+              bg="#22c55e", fg="white", font=("Arial",12,"bold"), relief="flat").pack(
+                  side="bottom", fill="x", pady=4
+              )
     janela_codigo.after(45000, lambda: fechar_codigo() if _geracao_codigo == minha_geracao else None)
 
 caixa = None
