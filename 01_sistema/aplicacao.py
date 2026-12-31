@@ -763,30 +763,21 @@ def main():
         falar,
     )
 
-    def atualizar_ui():
-        while True:
-            try: mensagem = fila_ui.get_nowait()
-            except queue.Empty: break
-            acao = mensagem.pop("acao", None)
-            codigo = mensagem.pop("codigo", None)
-            aula = mensagem.pop("aulas", None)
-            segundos = mensagem.pop("proteger_segundos", None)
-            estado_ui.update(mensagem)
-            if segundos is not None:
-                estado_ui["proteger_ate"] = time.monotonic() + segundos if segundos > 0 else 0.0
-            z.ultima_interacao = time.monotonic()
-            if aula:
-                abrir_aulas(aula)
-            if codigo:
-                try: mostrar_codigo(codigo)
-                except Exception as e: print("Erro ao mostrar imagem do codigo:", e)
-            mapa = {"think":"THINK","feliz":"HAPPY","bravo":"ANGRY","surpreso":"SURPRISED",
-                    "surprised":"SURPRISED","cansado":"SLEEP","pensativo":"THINK",
-                    "determinado":"TALK","training":"TRAINING","happy":"HAPPY","idle":"IDLE"}
-            if acao in mapa and z.no_chao and not z.arrastando and z.estado not in PROTEGIDOS:
-                z.ir(mapa[acao], 2.5, reiniciar=True, forcar=True)
-        if not encerrar.is_set(): janela.after(80, atualizar_ui)
-    
+    ControladorEventosUI = importlib.import_module(
+        "01_sistema.eventos_ui"
+    ).ControladorEventosUI
+    controlador_eventos_ui = ControladorEventosUI(
+        fila_ui,
+        estado_ui,
+        z,
+        encerrar,
+        janela.after,
+        time.monotonic,
+        abrir_aulas,
+        mostrar_codigo,
+        PROTEGIDOS,
+    )
+
     ultimo_tempo = time.monotonic()
     _ultima_geometria = None
     _estados_canvas = {}
@@ -889,7 +880,7 @@ def main():
     print("Quadros carregados:", {nome:len(q) for nome,q in sprites.items()})
     print("Sem animacao real (0-1 quadro):", sorted(GERENCIADOR_SPRITES.sem_sprite) or "nenhum")
     try:
-        atualizar_ui()
+        controlador_eventos_ui.atualizar()
         desenhar()
         interface.executar()
     finally:
