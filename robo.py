@@ -519,42 +519,52 @@ class AnimationPlayer:
                 else: self.indice = len(quadros) - 1; self.terminou = True; self.acumulado = 0.0; break
             else: self.indice += 1
     def movimento(self):
+        """Movimentos de apoio mais perceptiveis, sem alterar os pixels do sprite."""
         t = self.tempo
         seno = math.sin
         if self.estado == "walk":
-            pulso = seno(t * 10.0)
-            return 0.0, abs(pulso) * 5.0, pulso * 5.0, 1.0, 0.98
+            passo = seno(t * 11.5)
+            inclinacao = seno(t * 5.75) * 5.0
+            return 0.0, abs(passo) * 7.0, inclinacao, 1.0 + abs(passo) * 0.012, 1.0 - abs(passo) * 0.025
         if self.estado == "run":
-            pulso = seno(t * 16.0)
-            return 0.0, abs(pulso) * 8.0, pulso * 8.0, 1.02, 0.96
+            passo = seno(t * 17.0)
+            return 0.0, abs(passo) * 10.0, passo * 9.0, 1.025, 0.955 + abs(passo) * 0.015
         if self.estado == "jump":
-            return 0.0, 0.0, seno(t * 7.0) * 2.0, 1.04, 0.97
+            subida = max(0.0, seno(min(t, 0.45) * math.pi / 0.9))
+            return 0.0, -subida * 5.0, seno(t * 5.0) * 3.0, 1.045, 0.94
         if self.estado == "fall":
-            return seno(t * 4.0) * 2.0, 0.0, 8.0, 1.0, 1.0
+            return seno(t * 5.0) * 3.0, 0.0, 10.0 + seno(t * 4.0) * 2.0, 1.0, 1.0
         if self.estado == "land":
-            impacto = max(0.0, 1.0 - t * 3.5)
-            return 0.0, 0.0, 0.0, 1.0 + impacto * 0.07, 1.0 - impacto * 0.13
+            impacto = max(0.0, 1.0 - t * 3.0)
+            retorno = max(0.0, 1.0 - t * 5.0)
+            return 0.0, 0.0, seno(t * 18.0) * retorno * 2.0, 1.0 + impacto * 0.10, 1.0 - impacto * 0.18
         if self.estado == "sleep":
-            return 0.0, seno(t * 2.0) * 2.0, -8.0 + seno(t * 1.5), 1.0, 1.0 + seno(t * 2.0) * 0.018
+            respirar = seno(t * 2.4)
+            return 0.0, respirar * 2.5, -9.0 + respirar, 1.0, 1.0 + respirar * 0.025
         if self.estado == "wake":
-            tremor = seno(t * 15.0) * 7.0 * max(0.0, 1.0 - t * 1.8)
-            return 0.0, 0.0, tremor, 1.0, 1.0
+            tremor = seno(t * 17.0) * 9.0 * max(0.0, 1.0 - t * 1.8)
+            return 0.0, -max(0.0, 1.0 - t * 2.0) * 3.0, tremor, 1.0, 1.0
         if self.estado == "think":
-            return seno(t * 2.2) * 3.0, seno(t * 2.2) * 2.0, seno(t * 2.2) * 4.0, 1.0, 1.0
+            pulso = seno(t * 2.5)
+            return pulso * 4.0, pulso * 2.5, pulso * 5.0, 1.0 + abs(pulso) * 0.008, 1.0
         if self.estado == "happy":
-            pulso = abs(seno(t * 8.0))
-            return 0.0, -pulso * 9.0, seno(t * 8.0) * 4.0, 1.02, 0.98
+            pulo = abs(seno(t * 8.5))
+            return 0.0, -pulo * 13.0, seno(t * 8.5) * 6.0, 1.035, 0.965
         if self.estado == "angry":
-            return seno(t * 24.0) * 4.0, 0.0, seno(t * 24.0) * 2.0, 1.0, 1.0
+            tremor = seno(t * 27.0)
+            return tremor * 5.0, abs(tremor) * 2.0, tremor * 3.0, 1.0 + abs(tremor) * 0.012, 1.0
         if self.estado == "surprised":
-            return 0.0, 0.0, seno(t * 12.0), 1.05, 1.05
+            pulso = abs(seno(t * 10.0))
+            return 0.0, -pulso * 3.0, seno(t * 12.0) * 2.0, 1.0 + pulso * 0.07, 1.0 + pulso * 0.04
         if self.estado == "training":
-            pulso = seno(t * 8.0)
-            return pulso * 2.0, abs(pulso) * 4.0, pulso * 7.0, 1.02, 0.98
+            golpe = seno(t * 9.0)
+            return golpe * 3.0, abs(golpe) * 6.0, golpe * 10.0, 1.025, 0.96
         if self.estado == "sword":
-            pulso = seno(t * 20.0)
-            return pulso * 5.0, 0.0, pulso * 12.0, 1.04, 0.97
-        return 0.0, seno(t * 3.0) * 3.0, seno(t * 1.8) * 1.8, 1.0, 1.0 + seno(t * 3.0) * 0.025
+            corte = seno(t * 21.0)
+            impacto = max(0.0, 1.0 - abs(t - 0.12) * 5.0)
+            return corte * 7.0, -impacto * 4.0, corte * 16.0, 1.05, 0.94
+        respiracao = seno(t * 3.0)
+        return 0.0, respiracao * 3.5, seno(t * 1.8) * 2.2, 1.0 + abs(respiracao) * 0.006, 1.0 + respiracao * 0.03
     def foto(self, direcao, angulo=0.0, escala_x=1.0, escala_y=1.0):
         """Aplica poses leves sem interpolação, evitando halos nas bordas."""
         quadros = self.clips.get(self.estado, self.clips["idle"])
