@@ -88,3 +88,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_painel_tarefas.py" -v
       - name: Testar visibilidade da janela sem Tk real
         run: python -m unittest discover -s tests -p "test_visibilidade_tk.py" -v
+      - name: Testar consumidor da fila de eventos UI
+        run: python -m unittest discover -s tests -p "test_eventos_ui.py" -v
