@@ -35,7 +35,8 @@ class CaixaEntradaTk:
             janela.destroy()
         except self.tk.TclError:
             pass
-        self.ao_fechar()
+        finally:
+            self.ao_fechar()
         return True
 
     def abrir(self):
