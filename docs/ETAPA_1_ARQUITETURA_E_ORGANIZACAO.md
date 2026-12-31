@@ -166,6 +166,14 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Executar os testes específicos no Windows.
 - [ ] Revisar a experiência visual em ambiente apropriado, sem executar o aplicativo no notebook atual.
 
+### 1.14 — Visibilidade da janela
+- [x] Extrair ocultar, mostrar e alternar visibilidade para `01_sistema/visibilidade_tk.py`.
+- [x] Injetar janela, tipo de erro Tk e logger, sem importar Tkinter no módulo.
+- [x] Preservar withdraw, deiconify, topmost, lift, foco e tratamento de TclError.
+- [x] Testar os caminhos de mostrar/ocultar, alternância e falhas com janela falsa.
+- [x] Executar os testes específicos no Windows.
+- [ ] Revisar o ciclo completo de vida e encerramento da janela sem iniciar o aplicativo.
+
 ### Direção principal das dependências
 
 ```text
@@ -399,3 +407,12 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - CI push [53047381159](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53047381159): sucesso nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
 - A suíte completa executou 216 testes, com 2 skips esperados. O Windows executou também os 7 testes específicos da interface do painel.
 - A revisão visual real permanece pendente; nenhuma janela foi aberta no notebook.
+### 2026-12-31 — Subetapa 1.14
+
+- Extraído o controle de visibilidade para `01_sistema/visibilidade_tk.py`.
+- O controlador recebe janela, classe de erro Tk e logger por injeção; não importa Tkinter.
+- Preservados ocultar por `withdraw`, restaurar por `deiconify`, `-topmost`, `lift` e foco, além da alternância baseada no estado `withdrawn`.
+- Testes com janela falsa cobrem ocultar, mostrar, alternar e falhas de janela.
+- CI push [53047671146](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53047671146): sucesso nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 223 testes, com 2 skips esperados. O Windows executou os 7 testes específicos de visibilidade.
+- O aplicativo não foi iniciado; a revisão visual e do ciclo de vida real permanece pendente.
