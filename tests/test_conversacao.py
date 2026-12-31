@@ -41,6 +41,26 @@ class TestConversacao(unittest.TestCase):
             ["user", "model"],
         )
 
+    def test_separa_emocao_conhecida(self):
+        emocao, texto = CONVERSA.separar_emocao("[emocao: surpreso] O que aconteceu?")
+        self.assertEqual(emocao, "surpreso")
+        self.assertEqual(texto, "O que aconteceu?")
+
+    def test_emocao_desconhecida_usa_padrao(self):
+        emocao, texto = CONVERSA.separar_emocao("[emocao: hacker] Resposta")
+        self.assertEqual(emocao, "determinado")
+        self.assertEqual(texto, "Resposta")
+
+    def test_resposta_sem_etiqueta_permanece_utilizavel(self):
+        emocao, texto = CONVERSA.separar_emocao("Resposta sem etiqueta")
+        self.assertEqual(emocao, "determinado")
+        self.assertEqual(texto, "Resposta sem etiqueta")
+
+    def test_remove_etiquetas_repetidas(self):
+        emocao, texto = CONVERSA.separar_emocao("[emocao: feliz] Oi [emocao: bravo]")
+        self.assertEqual(emocao, "feliz")
+        self.assertEqual(texto, "Oi")
+
 
 if __name__ == "__main__":
     unittest.main()
