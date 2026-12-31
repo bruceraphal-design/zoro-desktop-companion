@@ -1,12 +1,48 @@
 """Zoro Desktop Companion - Evolucao Avancada."""
 import ctypes, importlib, json, math, os, queue, random, re, shutil, subprocess, sys, textwrap, threading, time, tkinter as tk, unicodedata, webbrowser
-from ctypes import wintypes
-from collections import Counter, deque
+from collections import Counter, deque, OrderedDict
 from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote_plus
 import requests
 from PIL import Image, ImageDraw, ImageFont, ImageTk
+from sprite_utils import preparar_sequencia
+from runtime_guard import adquirir_mutex_windows
+from animation_timing import calcular_agendamento_frame, intervalo_frame, limitar_delta_tempo
+from canvas_cache import estado_mudou, coordenadas_mudaram
+from physics_math import integrar_gravidade, integrar_velocidade_alvo
+
+# Mantem o identificador vivo durante toda a execucao do Zoro.
+_MUTEX_ZORO = None
+_KERNEL32_ZORO = None
+
+
+def _garantir_instancia_unica():
+    """Impede que duas instancias do Zoro disputem CPU, memoria e janelas."""
+    global _MUTEX_ZORO, _KERNEL32_ZORO
+    if os.name != "nt":
+        return True
+
+    try:
+        handle, duplicada, kernel32 = adquirir_mutex_windows(
+            "Local\\ZoroDesktopCompanion"
+        )
+        if duplicada:
+            print("Zoro ja esta em execucao; esta segunda instancia sera encerrada.")
+            return False
+        if handle is None:
+            print("Aviso: nao foi possivel criar o bloqueio de instancia unica.")
+            return True
+
+        _MUTEX_ZORO = handle
+        _KERNEL32_ZORO = kernel32
+        return True
+    except (AttributeError, OSError) as erro:
+        print("Aviso: protecao contra instancia duplicada indisponivel:", erro)
+        return True
+
+if not _garantir_instancia_unica():
+    sys.exit(0)
 
 def _carregar_chaves():
     _arq = Path(__file__).resolve().parent / "chaves_locais.json"
@@ -578,9 +614,21 @@ class SpriteManager:
             if pasta.is_dir():
                 arquivos = [p for p in pasta.iterdir() if p.is_file() and p.suffix.lower() in (".png",".webp",".jpg",".jpeg")]
                 arquivos.sort(key=lambda c: (0,int(c.stem)) if c.stem.isdigit() else (1,c.name.lower()))
+                imagens = []
                 for arq in arquivos:
-                    try: quadros.append(cls.preparar(arq))
-                    except Exception as e: print(f"Sprite ignorado ({arq.name}): {e}")
+                    try:
+                        with Image.open(arq) as original:
+                            tem_alpha = original.mode in ("RGBA","LA") or (original.mode == "P" and "transparency" in original.info)
+                            imagem = original.convert("RGBA")
+                        if not tem_alpha:
+                            imagem = cls._remover_fundo_bordas(imagem)
+                        imagens.append(imagem)
+                    except Exception as e:
+                        print(f"Sprite ignorado ({arq.name}): {e}")
+                if imagens:
+                    quadros = preparar_sequencia(
+                        imagens, LARGURA_PERSONAGEM, ALTURA_PERSONAGEM, CANVAS_SPRITE
+                    )
             if quadros: resultado[nome] = quadros
 
         # Folha opcional: 4 quadros por estado, em 3 linhas (andar, correr, espada).
@@ -594,10 +642,14 @@ class SpriteManager:
                     largura = folha.width // cls.COLUNAS_FOLHA
                     altura = folha.height // cls.LINHAS_FOLHA
                     for linha, nome in enumerate(cls.ESTADOS_FOLHA):
-                        quadros = []
+                        imagens = []
                         for coluna in range(cls.COLUNAS_FOLHA):
                             caixa = (coluna*largura, linha*altura, (coluna+1)*largura, (linha+1)*altura)
-                            quadros.append(cls.preparar_imagem(folha.crop(caixa)))
+                            imagens.append(folha.crop(caixa))
+                        quadros = preparar_sequencia(
+                            imagens, LARGURA_PERSONAGEM, ALTURA_PERSONAGEM, CANVAS_SPRITE,
+                            recortar_alpha=False,
+                        )
                         if len(quadros) > 1:
                             resultado[nome] = quadros
                             print(f"Animacao avancada carregada: {nome} ({len(quadros)} quadros).")
@@ -627,34 +679,65 @@ class AnimationPlayer:
     def __init__(self, clips):
         self.clips = clips; self.estado = "idle"; self.indice = 0
         self.acumulado = 0.0; self.tempo = 0.0
-        self.terminou = False; self._cache = {}
+        self.terminou = False
+        # 72 poses mantem as variacoes recentes de caminhada/corrida sem cache ilimitado.
+        self._cache = OrderedDict()
     def trocar(self, estado, reiniciar=False):
         if estado == self.estado and not reiniciar: return
         self.estado = estado if estado in self.clips else "idle"
         self.indice = 0; self.acumulado = 0.0; self.tempo = 0.0
-        self.terminou = False; self._cache.clear()
+        self.terminou = False
     def atualizar(self, dt):
         self.tempo += dt
         quadros = self.clips.get(self.estado, self.clips["idle"])
-        if len(quadros) <= 1: self.indice = 0; self.terminou = True; return
         intervalo, loop, _ = ANIMATION_REGISTRY.get(self.estado, (0.16, True, None))
         self.acumulado += dt
+
+        # Um quadro único ainda pode representar uma pose temporizada
+        # (como a piscada). Não a conclui no primeiro ciclo do desenho.
+        if len(quadros) <= 1:
+            self.indice = 0
+            if loop:
+                self.acumulado %= intervalo
+                self.terminou = False
+            elif self.acumulado >= intervalo:
+                self.acumulado = intervalo
+                self.terminou = True
+            return
+
         while self.acumulado >= intervalo:
             self.acumulado -= intervalo
             if self.indice + 1 >= len(quadros):
-                if loop: self.indice = 0
-                else: self.indice = len(quadros) - 1; self.terminou = True; self.acumulado = 0.0; break
-            else: self.indice += 1
+                if loop:
+                    self.indice = 0
+                else:
+                    self.indice = len(quadros) - 1
+                    self.terminou = True
+                    self.acumulado = 0.0
+                    break
+            else:
+                self.indice += 1
+    def fase_ciclo(self, frequencia_fallback):
+        """Sincroniza o movimento corporal com os quadros reais do sprite."""
+        quadros = self.clips.get(self.estado, self.clips["idle"])
+        intervalo, loop, _ = ANIMATION_REGISTRY.get(self.estado, (0.16, True, None))
+        if loop and len(quadros) > 1 and intervalo > 0:
+            progresso = self.indice + min(1.0, self.acumulado / intervalo)
+            return progresso * (2.0 * math.pi / len(quadros))
+        return self.tempo * frequencia_fallback
+
     def movimento(self):
-        """Movimentos de apoio mais perceptiveis, sem alterar os pixels do sprite."""
+        """Movimentos de apoio mais perceptiveis, sincronizados com o sprite."""
         t = self.tempo
         seno = math.sin
         if self.estado == "walk":
-            passo = seno(t * 11.5)
-            inclinacao = seno(t * 5.75) * 11.0
+            fase = self.fase_ciclo(11.5)
+            passo = seno(fase)
+            inclinacao = seno(fase * 0.5) * 11.0
             return passo * 4.0, abs(passo) * 15.0, inclinacao, 1.0 + abs(passo) * 0.045, 0.90 + abs(passo) * 0.025
         if self.estado == "run":
-            passo = seno(t * 17.0)
+            fase = self.fase_ciclo(17.0)
+            passo = seno(fase)
             return passo * 7.0, abs(passo) * 19.0, passo * 16.0, 1.07, 0.88 + abs(passo) * 0.045
         if self.estado == "jump":
             subida = max(0.0, seno(min(t, 0.45) * math.pi / 0.9))
@@ -687,40 +770,63 @@ class AnimationPlayer:
             golpe = seno(t * 9.0)
             return golpe * 9.0, abs(golpe) * 13.0, golpe * 19.0, 1.08, 0.89
         if self.estado == "sword":
+            # A folha de ataque ja contem a pose e o arco do golpe.
+            # Evita girar/achatar novamente o personagem quando ha quadros reais.
+            if len(self.clips.get("sword", ())) > 1:
+                impacto = max(0.0, 1.0 - abs(t - 0.22) * 4.0)
+                return 0.0, -impacto * 3.0, 0.0, 1.0, 1.0
+            # Movimento procedural permanece como alternativa sem sprite de ataque.
             corte = seno(t * 21.0)
             impacto = max(0.0, 1.0 - abs(t - 0.12) * 5.0)
             return corte * 14.0, -impacto * 10.0, corte * 25.0, 1.10, 0.86
         respiracao = seno(t * 3.0)
         return 0.0, respiracao * 3.5, seno(t * 1.8) * 2.2, 1.0 + abs(respiracao) * 0.006, 1.0 + respiracao * 0.03
     def foto(self, direcao, angulo=0.0, escala_x=1.0, escala_y=1.0):
-        """Aplica poses leves sem interpolação, evitando halos nas bordas."""
+        """Aplica poses quantizadas e reaproveita imagens transformadas."""
         quadros = self.clips.get(self.estado, self.clips["idle"])
         quadro = quadros[min(self.indice, len(quadros)-1)]
-        angulo = round(float(angulo), 1)
-        # Escala uniforme: impede sprites esticados ou esmagados.
-        escala = max(0.92, min(1.08, (float(escala_x) + float(escala_y)) / 2.0))
-        chave = (id(quadro), direcao, round(float(angulo), 1), round(escala, 3))
-        if chave not in self._cache:
-            imagem = quadro.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direcao == 1 else quadro
-            largura, altura = imagem.size
-            nova_largura = max(1, round(largura * escala))
-            nova_altura = max(1, round(altura * escala))
-            if nova_largura != largura or nova_altura != altura:
-                imagem = imagem.resize((nova_largura, nova_altura), Image.Resampling.LANCZOS)
-                quadro_pose = Image.new("RGBA", CANVAS_SPRITE, (0, 0, 0, 0))
-                quadro_pose.alpha_composite(
-                    imagem,
-                    ((CANVAS_SPRITE[0] - nova_largura) // 2,
-                     CANVAS_SPRITE[1] - nova_altura)
-                )
-                imagem = quadro_pose
-            if angulo:
-                imagem = imagem.rotate(float(angulo), resample=Image.Resampling.BICUBIC, expand=False)
-            self._cache[chave] = ImageTk.PhotoImage(imagem)
-            if len(self._cache) > 96:
-                self._cache.clear()
-                self._cache[chave] = ImageTk.PhotoImage(imagem)
-        return self._cache[chave]
+
+        # Pequenas variações visuais são agrupadas para evitar uma imagem nova
+        # em praticamente todo quadro do loop de animação.
+        angulo = round(float(angulo) / 2.0) * 2.0
+        # Mantem squash/stretch em cada eixo; a media anterior anulava
+        # parte da pose calculada por movimento().
+        escala_x = max(0.92, min(1.08, float(escala_x)))
+        escala_y = max(0.92, min(1.08, float(escala_y)))
+        escala_x = round(escala_x / 0.02) * 0.02
+        escala_y = round(escala_y / 0.02) * 0.02
+        chave = (
+            id(quadro), direcao, int(angulo / 2.0),
+            int(round(escala_x * 50)), int(round(escala_y * 50))
+        )
+
+        imagem_cache = self._cache.get(chave)
+        if imagem_cache is not None:
+            self._cache.move_to_end(chave)
+            return imagem_cache
+
+        imagem = quadro.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direcao == 1 else quadro
+        largura, altura = imagem.size
+        nova_largura = min(CANVAS_SPRITE[0], max(1, round(largura * escala_x)))
+        nova_altura = min(CANVAS_SPRITE[1], max(1, round(altura * escala_y)))
+        if nova_largura != largura or nova_altura != altura:
+            imagem = imagem.resize((nova_largura, nova_altura), Image.Resampling.BICUBIC)
+            quadro_pose = Image.new("RGBA", CANVAS_SPRITE, (0, 0, 0, 0))
+            quadro_pose.alpha_composite(
+                imagem,
+                ((CANVAS_SPRITE[0] - nova_largura) // 2,
+                 CANVAS_SPRITE[1] - nova_altura)
+            )
+            imagem = quadro_pose
+        if angulo:
+            imagem = imagem.rotate(angulo, resample=Image.Resampling.BICUBIC, expand=False)
+
+        foto = ImageTk.PhotoImage(imagem)
+        self._cache[chave] = foto
+        self._cache.move_to_end(chave)
+        while len(self._cache) > 72:
+            self._cache.popitem(last=False)
+        return foto
 
 janela = tk.Tk(); janela.overrideredirect(True); janela.attributes("-topmost", True)
 janela.attributes("-transparentcolor", FUNDO_TRANSPARENTE); janela.configure(bg=FUNDO_TRANSPARENTE)
@@ -738,20 +844,26 @@ class MovementController:
         base = {"WALK":95.0,"RUN":190.0}.get(estado, 0.0) * config["velocidade"]
         self.alvo_x = self.direcao * base if estado in ("WALK","RUN") else 0.0
         if not self.no_chao: self.alvo_x = self.velocidade_x
-        self.velocidade_x += (self.alvo_x - self.velocidade_x) * min(1.0, 8.0*dt)
-        self.x += self.velocidade_x * dt
+        deslocamento_x, self.velocidade_x = integrar_velocidade_alvo(
+            self.velocidade_x, self.alvo_x, 8.0, dt
+        )
+        self.x += deslocamento_x
         limite = max(0.0, SW - LARGURA_JANELA); bateu = None
         if self.x <= 0: self.x = 0.0; self.velocidade_x = max(0.0, self.velocidade_x); bateu = 1
         elif self.x >= limite: self.x = limite; self.velocidade_x = min(0.0, self.velocidade_x); bateu = -1
         if self.y < self.chao_y:
-            self.velocidade_queda += 1450.0 * dt; self.y += self.velocidade_queda * dt
+            self.y, self.velocidade_queda = integrar_gravidade(
+                self.y, self.velocidade_queda, 1450.0, dt
+            )
             if self.y >= self.chao_y:
                 self.y = self.chao_y; self.velocidade_queda = 0.0
                 return bateu, "aterrissou_janela"
             return bateu, "caindo_janela"
         self.velocidade_queda = 0.0
         if not self.no_chao:
-            self.pulo_y += self.velocidade_y * dt; self.velocidade_y += 1450.0 * dt
+            self.pulo_y, self.velocidade_y = integrar_gravidade(
+                self.pulo_y, self.velocidade_y, 1450.0, dt
+            )
             if self.pulo_y >= 0:
                 self.pulo_y = 0.0; self.velocidade_y = 0.0; self.no_chao = True
                 return bateu, "aterrissou"
@@ -831,11 +943,24 @@ def falar(texto, emocao="pronto", proteger_segundos=0):
     estado_ui["texto"] = texto; estado_ui["emocao"] = emocao; z.ultima_interacao = time.monotonic()
     if proteger_segundos > 0:
         estado_ui["proteger_ate"] = time.monotonic() + proteger_segundos
+def _liberar_instancia_unica():
+    global _MUTEX_ZORO, _KERNEL32_ZORO
+    if _MUTEX_ZORO is None:
+        return
+    from runtime_guard import liberar_mutex_windows
+    handle, kernel32 = _MUTEX_ZORO, _KERNEL32_ZORO
+    _MUTEX_ZORO = None; _KERNEL32_ZORO = None
+    try:
+        liberar_mutex_windows(handle, kernel32)
+    except (AttributeError, OSError) as erro:
+        print("Aviso: nao foi possivel liberar o bloqueio do Zoro:", erro)
+
 def fechar_programa():
     global _ATALHO_REGISTRADO
     if encerrar.is_set(): return
     encerrar.set(); salvar_config()
     _ATALHO_REGISTRADO = False
+    _liberar_instancia_unica()
     try: janela.destroy()
     except tk.TclError: pass
 
@@ -1113,7 +1238,7 @@ def _verificar_atalho_global():
     except (AttributeError, OSError) as erro:
         print("Falha ao consultar atalho global:", erro)
     if not encerrar.is_set():
-        janela.after(45, _verificar_atalho_global)
+        janela.after(80, _verificar_atalho_global)
 
 def _registrar_atalho_global():
     global _ATALHO_REGISTRADO
@@ -1124,7 +1249,7 @@ def _registrar_atalho_global():
         # Consulta Ctrl+Alt+Z diretamente, sem registrar uma combinação que
         # possa conflitar com outro programa ou depender da fila de mensagens.
         _ATALHO_REGISTRADO = True
-        janela.after(45, _verificar_atalho_global)
+        janela.after(80, _verificar_atalho_global)
         falar("Aulas: Ctrl + Alt + Z", "feliz", 5)
         print("Atalho global de aulas ativo: Ctrl + Alt + Z")
     except (AttributeError, OSError) as erro:
@@ -1237,10 +1362,23 @@ def atualizar_ui():
     if not encerrar.is_set(): janela.after(80, atualizar_ui)
 
 ultimo_tempo = time.monotonic()
+_ultima_geometria = None
+_estados_canvas = {}
+_coordenadas_canvas = {}
+_proximo_frame = None
+_fps_agendado = None
 def desenhar():
-    global ultimo_tempo, _ultimo_texto_balao
+    global ultimo_tempo, _ultimo_texto_balao, _ultima_geometria
+    global _proximo_frame, _fps_agendado
     if encerrar.is_set(): return
-    agora = time.monotonic(); dt = min(0.05, max(0.001, agora-ultimo_tempo)); ultimo_tempo = agora
+    fps_atual = max(10, min(FPS_MAXIMO, int(config["fps"])))
+    intervalo = intervalo_frame(fps_atual)
+    if fps_atual != _fps_agendado:
+        _fps_agendado = fps_atual
+        _proximo_frame = None
+    agora = time.monotonic()
+    dt = limitar_delta_tempo(agora - ultimo_tempo, intervalo)
+    ultimo_tempo = agora
     if not config["pausado"]:
         if config["animacoes"]:
             BehaviorController.atualizar(agora, dt, janela.winfo_pointerx(), janela.winfo_pointery())
@@ -1256,24 +1394,38 @@ def desenhar():
                 if proximo and z.estado not in ("JUMP", "FALL"):
                     z.ir(proximo.upper(), reiniciar=True, forcar=True)
         desloca_x, desloca_y, angulo, escala_x, escala_y = z.frame.movimento()
-        z.foto = z.frame.foto(z.direcao, angulo, escala_x, escala_y)
-        tela.itemconfigure(item_sprite, image=z.foto)
+        nova_foto = z.frame.foto(z.direcao, angulo, escala_x, escala_y)
+        # O Canvas só recebe outra imagem quando a pose realmente muda.
+        if nova_foto is not z.foto:
+            z.foto = nova_foto
+            tela.itemconfigure(item_sprite, image=z.foto)
         tela.coords(item_sprite, 160 + desloca_x, 330 + z.pulo_y + desloca_y)
-        if z.estado == "ATTACK":
+        # O sprite avancado ja desenha o corte; o arco do Canvas e fallback.
+        if z.estado == "ATTACK" and "sword" in SpriteManager.sem_sprite:
             inicio_corte = int((agora * 720.0) % 360)
-            tela.itemconfigure(item_corte, state="normal", start=inicio_corte, extent=125)
-            tela.itemconfigure(item_corte_brilho, state="normal", start=inicio_corte+8, extent=105)
-            tela.tag_raise(item_corte); tela.tag_raise(item_corte_brilho)
+            if estado_mudou(_estados_canvas, item_corte, "normal"):
+                tela.itemconfigure(item_corte, state="normal")
+                tela.tag_raise(item_corte)
+            if estado_mudou(_estados_canvas, item_corte_brilho, "normal"):
+                tela.itemconfigure(item_corte_brilho, state="normal")
+                tela.tag_raise(item_corte_brilho)
+            tela.itemconfigure(item_corte, start=inicio_corte, extent=125)
+            tela.itemconfigure(item_corte_brilho, start=inicio_corte+8, extent=105)
         else:
-            tela.itemconfigure(item_corte, state="hidden")
-            tela.itemconfigure(item_corte_brilho, state="hidden")
+            if estado_mudou(_estados_canvas, item_corte, "hidden"):
+                tela.itemconfigure(item_corte, state="hidden")
+            if estado_mudou(_estados_canvas, item_corte_brilho, "hidden"):
+                tela.itemconfigure(item_corte_brilho, state="hidden")
         largura_sombra = max(40, 90 - abs(z.pulo_y)*0.05 - abs(desloca_y)*0.7)
-        tela.coords(item_sombra, 160-largura_sombra, 452, 160+largura_sombra, 466)
+        coords_sombra = (160-largura_sombra, 452, 160+largura_sombra, 466)
+        if coordenadas_mudaram(_coordenadas_canvas, item_sombra, coords_sombra, precisao=1):
+            tela.coords(item_sombra, *coords_sombra)
         texto = str(estado_ui["texto"] or "")
         mostrar_balao = bool(texto) and (z.estado != "SLEEP" or texto_protegido())
         estado_balao = "normal" if mostrar_balao else "hidden"
         for item in (item_balao, item_bico, item_texto):
-            tela.itemconfigure(item, state=estado_balao)
+            if estado_mudou(_estados_canvas, item, estado_balao):
+                tela.itemconfigure(item, state=estado_balao)
         if mostrar_balao and texto != _ultimo_texto_balao:
             _ultimo_texto_balao = texto
             exibido = texto[:317] + "..." if len(texto) > 320 else texto
@@ -1287,13 +1439,22 @@ def desenhar():
             tela.itemconfigure(item_texto, text="\n".join(linhas_texto), font=("Arial",9,"bold"))
         for i, item in enumerate(item_zzz):
             if z.estado == "SLEEP":
-                tela.itemconfigure(item, state="normal")
+                if estado_mudou(_estados_canvas, item, "normal"):
+                    tela.itemconfigure(item, state="normal")
                 tela.coords(item, 255+i*14+math.sin(agora*2+i)*4, 150-((agora*18+i*22)%55))
-            else:
+            elif estado_mudou(_estados_canvas, item, "hidden"):
                 tela.itemconfigure(item, state="hidden")
-        tela.itemconfigure(item_pensando, state="normal" if estado_ui["ocupado"] else "hidden")
-        janela.geometry(f"+{int(pos_x())}+{int(pos_y())}")
-    janela.after(round(1000/max(10,min(FPS_MAXIMO,int(config["fps"])))), desenhar)
+        estado_pensando = "normal" if estado_ui["ocupado"] else "hidden"
+        if estado_mudou(_estados_canvas, item_pensando, estado_pensando):
+            tela.itemconfigure(item_pensando, state=estado_pensando)
+        geometria = f"+{int(pos_x())}+{int(pos_y())}"
+        if geometria != _ultima_geometria:
+            janela.geometry(geometria)
+            _ultima_geometria = geometria
+    atraso, _proximo_frame = calcular_agendamento_frame(
+        agora, time.monotonic(), intervalo, _proximo_frame
+    )
+    janela.after(atraso, desenhar)
 
 req = PASTA / "requirements.txt"
 if not req.exists():
@@ -1304,4 +1465,10 @@ print("Chaves carregadas:", [n for n, c in (("GROQ",CHAVE_GROQ),("GEMINI",CHAVE_
       ("NVIDIA",CHAVE_NVIDIA),("COHERE",CHAVE_COHERE)) if chave_valida(c)] or "nenhuma")
 print("Quadros carregados:", {nome:len(q) for nome,q in sprites.items()})
 print("Sem animacao real (0-1 quadro):", sorted(SpriteManager.sem_sprite) or "nenhum")
-atualizar_ui(); desenhar(); janela.mainloop(); encerrar.set()
+try:
+    atualizar_ui()
+    desenhar()
+    janela.mainloop()
+finally:
+    encerrar.set()
+    _liberar_instancia_unica()
