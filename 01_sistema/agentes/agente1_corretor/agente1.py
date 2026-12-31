@@ -25,3 +25,20 @@ def responder(pergunta):
         return "Agente 1 Corretor: nao encontrei esse assunto no manual."
     erro = comando.get("erro_comum", "O manual ainda nao registra um erro comum.")
     return f"Agente 1 Corretor: erro comum de {nome} -> {erro}"
+
+def analisar_codigo(codigo):
+    """Verifica sintaxe sem executar o codigo enviado."""
+    if not isinstance(codigo, str) or not codigo.strip():
+        return "Agente 1 Corretor: envie um trecho de codigo para analisar."
+    try:
+        compile(codigo, "<codigo_do_usuario>", "exec")
+    except SyntaxError as erro:
+        linha = erro.lineno or "desconhecida"
+        return (
+            f"Agente 1 Corretor: encontrei um erro de sintaxe na linha {linha}: "
+            f"{erro.msg}. Revise a linha indicada e a indentacao."
+        )
+    return (
+        "Agente 1 Corretor: a sintaxe esta valida. "
+        "Isso nao garante que a logica esteja correta; preciso analisar o comportamento."
+    )
