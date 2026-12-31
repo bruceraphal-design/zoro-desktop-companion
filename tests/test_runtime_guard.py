@@ -42,5 +42,25 @@ class TestRuntimeGuard(unittest.TestCase):
         self.assertEqual(resultado, (None, False))
 
 
+class TestRuntimeGuardWindows(unittest.TestCase):
+    @unittest.skipUnless(__import__("os").name == "nt", "Teste nativo executado somente no Windows.")
+    def test_mutex_real_impede_segunda_instancia(self):
+        import uuid
+        from runtime_guard import adquirir_mutex_windows
+
+        nome = "Local\\ZoroDesktopCompanionTest_" + uuid.uuid4().hex
+        handle, duplicada, kernel32 = adquirir_mutex_windows(nome)
+        self.assertIsNotNone(handle)
+        self.assertFalse(duplicada)
+
+        try:
+            segundo_handle, segunda_duplicada, _ = adquirir_mutex_windows(nome)
+            self.assertIsNone(segundo_handle)
+            self.assertTrue(segunda_duplicada)
+        finally:
+            kernel32.ReleaseMutex(handle)
+            kernel32.CloseHandle(handle)
+
+
 if __name__ == "__main__":
     unittest.main()
