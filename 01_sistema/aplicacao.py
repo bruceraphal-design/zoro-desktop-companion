@@ -777,8 +777,11 @@ def _executar(ciclo, encerrar):
         falar,
         os.name,
     )
-    controlador_atalhos.registrar()
-    ciclo.registrar_limpeza(controlador_atalhos.desativar, prioridade=110)
+    ciclo.registrar_limpeza_antes_de_ativar(
+        controlador_atalhos.desativar,
+        controlador_atalhos.registrar,
+        prioridade=110,
+    )
     # A inicialização automática do Windows deve depender de uma ação explícita
     # do usuário. Não agendar iniciar_windows() durante a inicialização do programa.
     if "--background" in sys.argv:
