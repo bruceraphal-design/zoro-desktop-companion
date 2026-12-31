@@ -31,13 +31,17 @@ class ControladorAtalhosTk:
     def registrar(self):
         self.janela.bind_all(
             "<Control-Shift-q>",
-            lambda _evento: self.fechar_programa(),
+            lambda _evento: self._executar_se_ativo(self.fechar_programa),
         )
         self.janela.bind_all(
             "<Control-Shift-p>",
-            lambda _evento: self.alternar_pausa(),
+            lambda _evento: self._executar_se_ativo(self.alternar_pausa),
         )
         self.janela.after(300, self._registrar_atalho_global)
+
+    def _executar_se_ativo(self, callback):
+        if not self.encerrar.is_set():
+            callback()
 
     def desativar(self):
         self.registrado = False
@@ -67,6 +71,8 @@ class ControladorAtalhosTk:
             self.janela.after(80, self._verificar_atalho_global)
 
     def _registrar_atalho_global(self):
+        if self.encerrar.is_set():
+            return
         if self.nome_sistema != "nt":
             self.registrar_log("Atalho global disponível apenas no Windows.")
             return

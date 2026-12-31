@@ -450,3 +450,21 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - A primeira CI do novo renderizador passou com 236 testes, 2 skips esperados; Windows executou os 5 testes específicos.
 - Após remover imports agora exclusivos do renderizador de `aplicacao.py`, a CI push [53048547160](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53048547160) também passou nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
 - `01_sistema/aplicacao.py` foi reduzido para 832 linhas. A inspeção visual real permanece pendente; nenhuma janela foi aberta no notebook.
+
+
+### 1.17 — Ciclo de vida e encerramento
+- [x] Criar um coordenador de ciclo de vida com sinalização única e limpezas registradas por prioridade.
+- [x] Garantir limpeza também quando a inicialização falha antes do `mainloop`.
+- [x] Tornar o fechamento da interface idempotente e fechar janelas auxiliares rastreadas.
+- [x] Proteger callbacks locais pendentes contra execução após o início do encerramento.
+- [x] Registrar falhas isoladas no processamento de eventos e na renderização, mantendo reagendamento somente enquanto a aplicação estiver ativa.
+- [x] Testar coordenação, encerramento repetido, falha de limpeza, callbacks pendentes e falhas de reagendamento com objetos falsos.
+- [ ] Executar a suíte completa e CI em Python 3.10, 3.11, 3.12 e Windows.
+- [ ] Fazer inspeção visual real em ambiente apropriado; não executar no notebook atual.
+
+### 2026-12-31 — Implementação inicial da subetapa 1.17
+- Criado `01_sistema/ciclo_vida.py` para sinalizar encerramento uma única vez e executar limpezas em ordem de prioridade.
+- O ponto de entrada agora envolve toda a inicialização em `try/finally`; falhas antes do `mainloop` também acionam a limpeza registrada.
+- O fechamento salva configuração, desativa atalhos, fecha diálogos/janelas auxiliares, aguarda brevemente o worker e libera o mutex por último.
+- Renderizador e consumidor da fila registram falhas e protegem o reagendamento; falha ao agendar encerra o ciclo para evitar chamadas sobre janela destruída.
+- A inspeção visual real permanece pendente e não foi executada no notebook.

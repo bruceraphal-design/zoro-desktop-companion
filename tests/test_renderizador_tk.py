@@ -242,6 +242,32 @@ class TestRenderizadorZoroTk(unittest.TestCase):
         self.assertEqual(tela.configuracoes, [])
         self.assertEqual(comportamento.atualizacoes, [])
 
+    def test_erro_no_desenho_registra_e_mantem_proximo_frame(self):
+        renderizador, janela, _, _, comportamento, _, _ = self.criar_renderizador()
+        logs = []
+        renderizador.contexto.registrar_log = lambda *args: logs.append(args)
+        comportamento.atualizar = lambda *_args: (_ for _ in ()).throw(
+            RuntimeError("falha de desenho")
+        )
+
+        renderizador.desenhar()
+
+        self.assertEqual(len(janela.agendamentos), 1)
+        self.assertIn("Erro ao desenhar frame:", logs[0][0])
+
+    def test_falha_ao_agendar_frame_sinaliza_encerramento(self):
+        renderizador, janela, _, _, _, _, _ = self.criar_renderizador()
+        logs = []
+        renderizador.contexto.registrar_log = lambda *args: logs.append(args)
+        janela.after = lambda *_args: (_ for _ in ()).throw(
+            RuntimeError("janela destruida")
+        )
+
+        renderizador.desenhar()
+
+        self.assertTrue(renderizador.contexto.encerrar.is_set())
+        self.assertIn("Falha ao reagendar renderização:", logs[0][0])
+
     def test_fps_alterado_reinicia_referencia_de_agendamento(self):
         renderizador, _, _, _, _, _, _ = self.criar_renderizador(pausado=True)
         renderizador.proximo_frame = 99

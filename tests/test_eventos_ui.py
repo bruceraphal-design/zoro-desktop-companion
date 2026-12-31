@@ -154,6 +154,33 @@ class TestControladorEventosUI(unittest.TestCase):
 
         self.assertEqual(agendamentos, [])
 
+    def test_falha_em_callback_nao_interrompe_fila_nem_reagendamento(self):
+        controlador, fila, estado, _, _, agendamentos, *_ = self.criar_controlador()
+        controlador.abrir_aulas = lambda _topico: (_ for _ in ()).throw(
+            RuntimeError("janela de aula indisponivel")
+        )
+        fila.put({"aulas": "while"})
+        fila.put({"texto": "mensagem seguinte"})
+
+        controlador.atualizar()
+
+        self.assertEqual(estado["texto"], "mensagem seguinte")
+        self.assertEqual(len(agendamentos), 1)
+
+    def test_falha_no_agendamento_sinaliza_encerramento(self):
+        controlador, _, _, _, encerrar, agendamentos, *_ = self.criar_controlador()
+        logs = []
+        controlador.registrar_log = lambda *args: logs.append(args)
+        controlador.agendar = lambda *_args: (_ for _ in ()).throw(
+            RuntimeError("janela destruida")
+        )
+
+        controlador.atualizar()
+
+        self.assertTrue(encerrar.is_set())
+        self.assertEqual(agendamentos, [])
+        self.assertIn("Falha ao reagendar eventos da interface:", logs[0][0])
+
     def test_mapeia_acoes_de_humor_e_estado(self):
         controlador, fila, _, z, _, _, _, _, _, _ = self.criar_controlador(protegidos={"JUMP"})
         for acao, esperado in (

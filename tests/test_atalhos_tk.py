@@ -126,6 +126,19 @@ class TestControladorAtalhosTk(unittest.TestCase):
         self.assertEqual(len(janela.agendamentos), quantidade)
         self.assertEqual(chamadas["visibilidade"], 0)
 
+    def test_callback_local_pendente_nao_executa_apos_encerramento(self):
+        controlador, janela, encerrar, chamadas, _, _ = self.criar_controlador()
+        controlador.registrar()
+        encerrar.encerrado = True
+
+        janela.bindings["<Control-Shift-q>"](None)
+        janela.bindings["<Control-Shift-p>"](None)
+        janela.agendamentos[0][1]()
+
+        self.assertEqual(chamadas["fechar"], 0)
+        self.assertEqual(chamadas["pausar"], 0)
+        self.assertEqual(len(janela.agendamentos), 1)
+
     def test_desativar_interrompe_monitoramento(self):
         controlador, janela, _, chamadas, _, _ = self.criar_controlador()
         controlador.registrar()

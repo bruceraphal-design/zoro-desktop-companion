@@ -58,6 +58,8 @@ class CanvasFake:
 
 
 class ToolkitFake:
+    TclError = RuntimeError
+
     def __init__(self):
         self.janela = JanelaFake()
         self.canvas = None
@@ -146,6 +148,25 @@ class TestInterfaceTk(unittest.TestCase):
         self.interface.fechar()
 
         self.assertTrue(janela.fechada)
+
+    def test_fecha_janelas_auxiliares_e_principal_apenas_uma_vez(self):
+        principal = self.interface.criar_janela("#010203")
+        auxiliar = self.interface.criar_janela_auxiliar()
+
+        self.assertTrue(self.interface.fechar())
+        self.assertFalse(self.interface.fechar())
+
+        self.assertTrue(auxiliar.fechada)
+        self.assertTrue(principal.fechada)
+        self.assertTrue(self.interface.fechada)
+        self.assertIsNone(self.interface.janela)
+
+    def test_nao_cria_janela_auxiliar_depois_do_encerramento(self):
+        self.interface.criar_janela("#010203")
+        self.interface.fechar()
+
+        with self.assertRaises(RuntimeError):
+            self.interface.criar_janela_auxiliar()
 
     def test_exige_janela_antes_de_canvas_ou_loop(self):
         with self.assertRaises(RuntimeError):

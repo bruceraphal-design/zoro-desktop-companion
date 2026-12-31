@@ -9,8 +9,12 @@ class InterfaceTk:
         self.tk = tk_module
         self.janela = None
         self.canvas = None
+        self.janelas_auxiliares = []
+        self.fechada = False
 
     def criar_janela(self, cor_transparente):
+        if self.fechada:
+            raise RuntimeError("A interface já foi encerrada.")
         janela = self.tk.Tk()
         janela.overrideredirect(True)
         janela.attributes("-topmost", True)
@@ -34,9 +38,11 @@ class InterfaceTk:
         return canvas
 
     def criar_janela_auxiliar(self):
-        if self.janela is None:
-            raise RuntimeError("Crie a janela principal antes de uma janela auxiliar.")
-        return self.tk.Toplevel(self.janela)
+        if self.janela is None or self.fechada:
+            raise RuntimeError("A janela principal não está disponível.")
+        auxiliar = self.tk.Toplevel(self.janela)
+        self.janelas_auxiliares.append(auxiliar)
+        return auxiliar
 
     def registrar_eventos_canvas(self, pressionar, mover, soltar, menu):
         if self.canvas is None:
@@ -52,10 +58,28 @@ class InterfaceTk:
         self.janela.protocol("WM_DELETE_WINDOW", callback)
 
     def executar(self):
-        if self.janela is None:
-            raise RuntimeError("Crie a janela antes de iniciar o loop.")
+        if self.janela is None or self.fechada:
+            raise RuntimeError("A janela não está disponível para iniciar o loop.")
         self.janela.mainloop()
 
     def fechar(self):
-        if self.janela is not None:
-            self.janela.destroy()
+        """Fecha janelas auxiliares e a principal sem repetir destroy()."""
+        if self.fechada:
+            return False
+
+        self.fechada = True
+        auxiliares, self.janelas_auxiliares = self.janelas_auxiliares, []
+        for auxiliar in reversed(auxiliares):
+            try:
+                auxiliar.destroy()
+            except self.tk.TclError:
+                pass
+
+        janela, self.janela = self.janela, None
+        if janela is not None:
+            try:
+                janela.destroy()
+            except self.tk.TclError:
+                pass
+        self.canvas = None
+        return True
