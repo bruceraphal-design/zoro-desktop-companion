@@ -647,7 +647,8 @@ class SpriteManager:
                             caixa = (coluna*largura, linha*altura, (coluna+1)*largura, (linha+1)*altura)
                             imagens.append(folha.crop(caixa))
                         quadros = preparar_sequencia(
-                            imagens, LARGURA_PERSONAGEM, ALTURA_PERSONAGEM, CANVAS_SPRITE
+                            imagens, LARGURA_PERSONAGEM, ALTURA_PERSONAGEM, CANVAS_SPRITE,
+                            recortar_alpha=False,
                         )
                         if len(quadros) > 1:
                             resultado[nome] = quadros
