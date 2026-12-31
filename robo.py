@@ -556,32 +556,17 @@ class AnimationPlayer:
             return pulso * 5.0, 0.0, pulso * 12.0, 1.04, 0.97
         return 0.0, seno(t * 3.0) * 3.0, seno(t * 1.8) * 1.8, 1.0, 1.0 + seno(t * 3.0) * 0.025
     def foto(self, direcao):
+        # Mantém os pixels originais do sprite: transformações interpoladas
+        # criam halos nas bordas transparentes e deixam um contorno artificial.
         quadros = self.clips.get(self.estado, self.clips["idle"])
         quadro = quadros[min(self.indice, len(quadros)-1)]
-        passo = int(self.tempo * 12.0)
-        chave = (id(quadro), direcao, self.estado, passo)
+        chave = (id(quadro), direcao)
         if chave not in self._cache:
-            _dx, _dy, angulo, escala_x, escala_y = self.movimento()
-            largura, altura = quadro.size
-            tamanho = (max(1, int(largura * escala_x)), max(1, int(altura * escala_y)))
-            imagem = quadro.resize(tamanho, Image.Resampling.BICUBIC)
-            imagem = imagem.rotate(angulo, resample=Image.Resampling.BICUBIC, expand=False)
-            if imagem.width > largura or imagem.height > altura:
-                esquerda = max(0, (imagem.width-largura)//2)
-                topo = max(0, imagem.height-altura)
-                imagem = imagem.crop((
-                    esquerda, topo,
-                    min(imagem.width, esquerda+largura),
-                    min(imagem.height, topo+altura)
-                ))
-            quadro_pose = Image.new("RGBA", quadro.size, (0, 0, 0, 0))
-            quadro_pose.alpha_composite(imagem, ((largura-imagem.width)//2, altura-imagem.height))
-            if direcao == 1:
-                quadro_pose = quadro_pose.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-            self._cache[chave] = ImageTk.PhotoImage(quadro_pose)
-            if len(self._cache) > 144:
-                primeira = next(iter(self._cache))
-                if primeira != chave: self._cache.pop(primeira, None)
+            imagem = quadro.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direcao == 1 else quadro
+            self._cache[chave] = ImageTk.PhotoImage(imagem)
+            if len(self._cache) > 48:
+                self._cache.clear()
+                self._cache[chave] = ImageTk.PhotoImage(imagem)
         return self._cache[chave]
 
 janela = tk.Tk(); janela.overrideredirect(True); janela.attributes("-topmost", True)
@@ -687,10 +672,7 @@ def fechar_programa():
     global _ATALHO_REGISTRADO
     if encerrar.is_set(): return
     encerrar.set(); salvar_config()
-    if _ATALHO_REGISTRADO:
-        try: ctypes.windll.user32.UnregisterHotKey(None, _ATALHO_ID)
-        except (AttributeError, OSError): pass
-        _ATALHO_REGISTRADO = False
+    _ATALHO_REGISTRADO = False
     try: janela.destroy()
     except tk.TclError: pass
 
@@ -900,51 +882,42 @@ tela.bind("<Button-1>", pressionar); tela.bind("<B1-Motion>", mover)
 tela.bind("<ButtonRelease-1>", soltar); tela.bind("<Button-3>", menu)
 janela.bind_all("<Control-Shift-q>", lambda _e: fechar_programa())
 janela.bind_all("<Control-Shift-p>", lambda _e: alternar_pausa())
-_ATALHO_ID = 2712
 _ATALHO_REGISTRADO = False
-_ATALHO_HWND = None
+_ATALHO_ESTAVA_PRESSIONADO = False
 
 def _verificar_atalho_global():
+    global _ATALHO_ESTAVA_PRESSIONADO
     if not _ATALHO_REGISTRADO or encerrar.is_set():
         return
     try:
-        mensagem = wintypes.MSG()
         user32 = ctypes.windll.user32
-        # HWND=None lê a fila de mensagens da thread que registrou o atalho.
-        while user32.PeekMessageW(
-            ctypes.byref(mensagem), None,
-            0x0312, 0x0312, 0x0001
-        ):
-            if mensagem.message == 0x0312 and mensagem.wParam == _ATALHO_ID:
-                abrir_aulas()
+        ctrl = bool(user32.GetAsyncKeyState(0x11) & 0x8000)
+        alt = bool(user32.GetAsyncKeyState(0x12) & 0x8000)
+        tecla_z = bool(user32.GetAsyncKeyState(0x5A) & 0x8000)
+        pressionado = ctrl and alt and tecla_z
+        if pressionado and not _ATALHO_ESTAVA_PRESSIONADO:
+            abrir_aulas()
+        _ATALHO_ESTAVA_PRESSIONADO = pressionado
     except (AttributeError, OSError) as erro:
         print("Falha ao consultar atalho global:", erro)
     if not encerrar.is_set():
-        janela.after(80, _verificar_atalho_global)
+        janela.after(45, _verificar_atalho_global)
 
 def _registrar_atalho_global():
-    global _ATALHO_REGISTRADO, _ATALHO_HWND
+    global _ATALHO_REGISTRADO
     if os.name != "nt":
+        print("Atalho global disponível apenas no Windows.")
         return
     try:
-        user32 = ctypes.windll.user32
-        # Registro associado à fila da thread Tk, evitando depender do HWND
-        # da janela transparente do personagem.
-        _ATALHO_REGISTRADO = bool(
-            user32.RegisterHotKey(None, _ATALHO_ID, 0x0002 | 0x0001 | 0x4000, ord("Z"))
-        )
-        if _ATALHO_REGISTRADO:
-            _ATALHO_HWND = None
-            janela.after(80, _verificar_atalho_global)
-            falar("Sala de aulas: Ctrl + Alt + Z", "feliz", 5)
-            print("Atalho global ativo: Ctrl + Alt + Z")
-        else:
-            erro = ctypes.get_last_error()
-            falar("Atalho ocupado. Abra as aulas pelo menu.", "bravo", 7)
-            print(f"Atalho global indisponivel (erro Windows {erro}); use o menu do Zoro.")
+        # Consulta Ctrl+Alt+Z diretamente, sem registrar uma combinação que
+        # possa conflitar com outro programa ou depender da fila de mensagens.
+        _ATALHO_REGISTRADO = True
+        janela.after(45, _verificar_atalho_global)
+        falar("Aulas: Ctrl + Alt + Z", "feliz", 5)
+        print("Atalho global de aulas ativo: Ctrl + Alt + Z")
     except (AttributeError, OSError) as erro:
         falar("Nao consegui ativar o atalho de aulas.", "bravo", 7)
-        print("Nao foi possivel registrar atalho global:", erro)
+        print("Nao foi possivel ativar atalho global:", erro)
 
 janela.protocol("WM_DELETE_WINDOW", fechar_programa)
 janela.after(300, _registrar_atalho_global)
