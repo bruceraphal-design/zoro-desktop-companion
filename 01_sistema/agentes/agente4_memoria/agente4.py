@@ -1,51 +1,31 @@
-"""Agente de memoria: consulta o nivel salvo sem quebrar se o arquivo faltar."""
+"""Agente 4: consulta e registra progresso de aprendizado."""
 from pathlib import Path
-import json
+import importlib
+import sys
 
-BASE = Path(__file__).resolve().parents[3]
-MANUAL = BASE / "02_estudo" / "manual_python"
-ARQUIVO_MEMORIA = MANUAL / "memoria.json"
-
-
-def carregar_comandos():
-    try:
-        dados = json.loads((MANUAL / "comandos.json").read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
-    return dados if isinstance(dados, dict) else {}
-
-
-def buscar(termo):
-    termo = termo.strip().lower()
-    for nome, comando in carregar_comandos().items():
-        if not isinstance(comando, dict):
-            continue
-        assunto = str(comando.get("serve", "")).lower()
-        if termo in nome.lower() or termo in assunto:
-            return nome, comando
-    return None, None
+try:
+    from ..base import carregar_comandos, nivel_atual, registrar_observacao, consultar_observacao
+except ImportError:
+    raiz = Path(__file__).resolve().parents[3]
+    if str(raiz) not in sys.path:
+        sys.path.insert(0, str(raiz))
+    _base = importlib.import_module("01_sistema.agentes.base")
+    carregar_comandos = _base.carregar_comandos
+    nivel_atual = _base.nivel_atual
+    registrar_observacao = _base.registrar_observacao
+    consultar_observacao = _base.consultar_observacao
 
 
-def nivel_atual():
-    try:
-        dados = json.loads(ARQUIVO_MEMORIA.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return 1
+def registrar_aprendizado(assunto, onde_travou=""):
+    return registrar_observacao(assunto, onde_travou)
 
-    if not isinstance(dados, dict):
-        return 1
 
-    try:
-        nivel = int(dados.get("nivel", 1))
-    except (TypeError, ValueError):
-        return 1
-
-    return max(1, nivel)
+def consultar_aprendizado(assunto):
+    return consultar_observacao(assunto)
 
 
 def responder():
-    comandos = carregar_comandos()
     return (
         f"Agente 4 Memoria: seu nivel e {nivel_atual()}, "
-        f"manual tem {len(comandos)} comandos."
+        f"manual tem {len(carregar_comandos())} comandos."
     )
