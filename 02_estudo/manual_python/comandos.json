@@ -372,7 +372,7 @@
     "nivel": 1,
     "serve": "Syntax, Indentation, Name, Type, Value, ZeroDivision, Index, Key, Attribute, ModuleNotFound",
     "como": "Confira linha indicada e anterior, 4 espacos, converta tipo, try/except",
-    "exemplo": "except ValueError:",
+    "exemplo": "try:\n    numero = float('abc')\nexcept ValueError:\n    print('valor invalido')",
     "erro_comum": ""
   },
   "metodos_str": {
