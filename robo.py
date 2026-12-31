@@ -11,6 +11,7 @@ from sprite_utils import preparar_sequencia
 from runtime_guard import adquirir_mutex_unico
 from animation_timing import calcular_agendamento_frame, intervalo_frame, limitar_delta_tempo
 from canvas_cache import estado_mudou, coordenadas_mudaram
+from physics_math import integrar_gravidade, integrar_velocidade_alvo
 
 # Mantem o identificador vivo durante toda a execucao do Zoro.
 _MUTEX_ZORO = None
@@ -837,20 +838,26 @@ class MovementController:
         base = {"WALK":95.0,"RUN":190.0}.get(estado, 0.0) * config["velocidade"]
         self.alvo_x = self.direcao * base if estado in ("WALK","RUN") else 0.0
         if not self.no_chao: self.alvo_x = self.velocidade_x
-        self.velocidade_x += (self.alvo_x - self.velocidade_x) * min(1.0, 8.0*dt)
-        self.x += self.velocidade_x * dt
+        deslocamento_x, self.velocidade_x = integrar_velocidade_alvo(
+            self.velocidade_x, self.alvo_x, 8.0, dt
+        )
+        self.x += deslocamento_x
         limite = max(0.0, SW - LARGURA_JANELA); bateu = None
         if self.x <= 0: self.x = 0.0; self.velocidade_x = max(0.0, self.velocidade_x); bateu = 1
         elif self.x >= limite: self.x = limite; self.velocidade_x = min(0.0, self.velocidade_x); bateu = -1
         if self.y < self.chao_y:
-            self.velocidade_queda += 1450.0 * dt; self.y += self.velocidade_queda * dt
+            self.y, self.velocidade_queda = integrar_gravidade(
+                self.y, self.velocidade_queda, 1450.0, dt
+            )
             if self.y >= self.chao_y:
                 self.y = self.chao_y; self.velocidade_queda = 0.0
                 return bateu, "aterrissou_janela"
             return bateu, "caindo_janela"
         self.velocidade_queda = 0.0
         if not self.no_chao:
-            self.pulo_y += self.velocidade_y * dt; self.velocidade_y += 1450.0 * dt
+            self.pulo_y, self.velocidade_y = integrar_gravidade(
+                self.pulo_y, self.velocidade_y, 1450.0, dt
+            )
             if self.pulo_y >= 0:
                 self.pulo_y = 0.0; self.velocidade_y = 0.0; self.no_chao = True
                 return bateu, "aterrissou"
