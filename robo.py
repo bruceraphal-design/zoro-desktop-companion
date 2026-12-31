@@ -524,16 +524,16 @@ class AnimationPlayer:
         seno = math.sin
         if self.estado == "walk":
             passo = seno(t * 11.5)
-            inclinacao = seno(t * 5.75) * 5.0
-            return 0.0, abs(passo) * 7.0, inclinacao, 1.0 + abs(passo) * 0.012, 1.0 - abs(passo) * 0.025
+            inclinacao = seno(t * 5.75) * 11.0
+            return passo * 4.0, abs(passo) * 15.0, inclinacao, 1.0 + abs(passo) * 0.045, 0.90 + abs(passo) * 0.025
         if self.estado == "run":
             passo = seno(t * 17.0)
-            return 0.0, abs(passo) * 10.0, passo * 9.0, 1.025, 0.955 + abs(passo) * 0.015
+            return passo * 7.0, abs(passo) * 19.0, passo * 16.0, 1.07, 0.88 + abs(passo) * 0.045
         if self.estado == "jump":
             subida = max(0.0, seno(min(t, 0.45) * math.pi / 0.9))
-            return 0.0, -subida * 5.0, seno(t * 5.0) * 3.0, 1.045, 0.94
+            return 0.0, -subida * 15.0, seno(t * 5.0) * 8.0, 1.08, 0.90
         if self.estado == "fall":
-            return seno(t * 5.0) * 3.0, 0.0, 10.0 + seno(t * 4.0) * 2.0, 1.0, 1.0
+            return seno(t * 5.0) * 7.0, 0.0, 17.0 + seno(t * 4.0) * 4.0, 1.0, 1.0
         if self.estado == "land":
             impacto = max(0.0, 1.0 - t * 3.0)
             retorno = max(0.0, 1.0 - t * 5.0)
@@ -558,11 +558,11 @@ class AnimationPlayer:
             return 0.0, -pulso * 3.0, seno(t * 12.0) * 2.0, 1.0 + pulso * 0.07, 1.0 + pulso * 0.04
         if self.estado == "training":
             golpe = seno(t * 9.0)
-            return golpe * 3.0, abs(golpe) * 6.0, golpe * 10.0, 1.025, 0.96
+            return golpe * 9.0, abs(golpe) * 13.0, golpe * 19.0, 1.08, 0.89
         if self.estado == "sword":
             corte = seno(t * 21.0)
             impacto = max(0.0, 1.0 - abs(t - 0.12) * 5.0)
-            return corte * 7.0, -impacto * 4.0, corte * 16.0, 1.05, 0.94
+            return corte * 14.0, -impacto * 10.0, corte * 25.0, 1.10, 0.86
         respiracao = seno(t * 3.0)
         return 0.0, respiracao * 3.5, seno(t * 1.8) * 2.2, 1.0 + abs(respiracao) * 0.006, 1.0 + respiracao * 0.03
     def foto(self, direcao, angulo=0.0, escala_x=1.0, escala_y=1.0):
@@ -972,7 +972,7 @@ def _verificar_atalho_global():
         tecla_z = bool(user32.GetAsyncKeyState(0x5A) & 0x8000)
         pressionado = ctrl and alt and tecla_z
         if pressionado and not _ATALHO_ESTAVA_PRESSIONADO:
-            mostrar_zoro()
+            alternar_visibilidade_zoro()
         _ATALHO_ESTAVA_PRESSIONADO = pressionado
     except (AttributeError, OSError) as erro:
         print("Falha ao consultar atalho global:", erro)
