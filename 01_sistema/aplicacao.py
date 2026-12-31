@@ -807,6 +807,7 @@ def _executar(ciclo, encerrar):
         abrir_aulas,
         mostrar_codigo,
         PROTEGIDOS,
+        solicitar_encerramento=ciclo.encerrar,
     )
 
     RenderizadorZoroTk = importlib.import_module(
@@ -845,6 +846,7 @@ def _executar(ciclo, encerrar):
         "pos_y": pos_y,
         "calcular_agendamento_frame": calcular_agendamento_frame,
         "registrar_log": print,
+        "solicitar_encerramento": ciclo.encerrar,
     })
 
     print("Zoro iniciado."); print("Imagem-base:", ARQ_ZORO if ARQ_ZORO else "nao encontrada")

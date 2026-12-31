@@ -170,6 +170,22 @@ class TestControladorEventosUI(unittest.TestCase):
         self.assertEqual(estado["texto"], "mensagem seguinte")
         self.assertEqual(len(agendamentos), 1)
 
+    def test_falha_no_agendamento_solicita_encerramento_coordenado(self):
+        controlador, _, _, _, encerrar, _, *_ = self.criar_controlador()
+        chamadas = []
+        logs = []
+        controlador.registrar_log = lambda *args: logs.append(args)
+        controlador.agendar = lambda *_args: (_ for _ in ()).throw(
+            RuntimeError("janela destruida")
+        )
+        controlador.solicitar_encerramento = lambda: chamadas.append("encerrar")
+
+        controlador.atualizar()
+
+        self.assertEqual(chamadas, ["encerrar"])
+        self.assertFalse(encerrar.is_set())
+        self.assertIn("Falha ao reagendar eventos da interface:", logs[0][0])
+
     def test_falha_no_agendamento_sinaliza_encerramento(self):
         controlador, _, _, _, encerrar, agendamentos, *_ = self.criar_controlador()
         logs = []

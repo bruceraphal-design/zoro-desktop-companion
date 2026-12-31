@@ -258,6 +258,24 @@ class TestRenderizadorZoroTk(unittest.TestCase):
         self.assertEqual(len(janela.agendamentos), 1)
         self.assertIn("Erro ao desenhar frame:", logs[0][0])
 
+    def test_falha_ao_agendar_frame_solicita_encerramento_coordenado(self):
+        renderizador, janela, _, _, _, _, _ = self.criar_renderizador()
+        chamadas = []
+        logs = []
+        renderizador.contexto.registrar_log = lambda *args: logs.append(args)
+        renderizador.contexto.solicitar_encerramento = lambda: chamadas.append(
+            "encerrar"
+        )
+        janela.after = lambda *_args: (_ for _ in ()).throw(
+            RuntimeError("janela destruida")
+        )
+
+        renderizador.desenhar()
+
+        self.assertEqual(chamadas, ["encerrar"])
+        self.assertFalse(renderizador.contexto.encerrar.is_set())
+        self.assertIn("Falha ao reagendar renderização:", logs[0][0])
+
     def test_falha_ao_agendar_frame_sinaliza_encerramento(self):
         renderizador, janela, _, _, _, _, _ = self.criar_renderizador()
         logs = []

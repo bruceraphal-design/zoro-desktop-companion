@@ -31,7 +31,7 @@ class RenderizadorZoroTk:
         except Exception as erro:
             self._registrar_erro("Erro ao desenhar frame:", erro)
             if self.intervalo_frame_atual is None:
-                c.encerrar.set()
+                self._solicitar_encerramento()
         finally:
             self._agendar_proximo_frame()
 
@@ -252,6 +252,14 @@ class RenderizadorZoroTk:
                 c.janela.geometry(geometria)
                 self.ultima_geometria = geometria
 
+    def _solicitar_encerramento(self):
+        solicitar = getattr(
+            self.contexto,
+            "solicitar_encerramento",
+            self.contexto.encerrar.set,
+        )
+        solicitar()
+
     def _registrar_erro(self, mensagem, erro):
         registrar_log = getattr(self.contexto, "registrar_log", print)
         try:
@@ -276,4 +284,4 @@ class RenderizadorZoroTk:
             c.janela.after(atraso, self.desenhar)
         except Exception as erro:
             self._registrar_erro("Falha ao reagendar renderização:", erro)
-            c.encerrar.set()
+            self._solicitar_encerramento()

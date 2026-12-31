@@ -33,6 +33,7 @@ class ControladorEventosUI:
         protegidos,
         registrar_log=print,
         intervalo_ms=80,
+        solicitar_encerramento=None,
     ):
         self.fila = fila
         self.estado_ui = estado_ui
@@ -45,6 +46,9 @@ class ControladorEventosUI:
         self.protegidos = protegidos
         self.registrar_log = registrar_log
         self.intervalo_ms = intervalo_ms
+        self.solicitar_encerramento = (
+            solicitar_encerramento or self.encerrar.set
+        )
 
     def atualizar(self):
         """Processa a fila e mantém o ciclo vivo diante de falhas isoladas."""
@@ -113,4 +117,4 @@ class ControladorEventosUI:
                 "Falha ao reagendar eventos da interface:",
                 erro,
             )
-            self.encerrar.set()
+            self.solicitar_encerramento()

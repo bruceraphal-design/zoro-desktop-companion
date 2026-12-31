@@ -459,7 +459,7 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - [x] Proteger callbacks locais pendentes contra execução após o início do encerramento.
 - [x] Registrar falhas isoladas no processamento de eventos e na renderização, mantendo reagendamento somente enquanto a aplicação estiver ativa.
 - [x] Testar coordenação, encerramento repetido, falha de limpeza, callbacks pendentes e falhas de reagendamento com objetos falsos.
-- [ ] Executar a suíte completa e CI em Python 3.10, 3.11, 3.12 e Windows.
+- [x] Executar a suíte completa e CI em Python 3.10, 3.11, 3.12 e Windows.
 - [ ] Fazer inspeção visual real em ambiente apropriado; não executar no notebook atual.
 
 ### 2026-12-31 — Implementação inicial da subetapa 1.17
@@ -467,4 +467,5 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - O ponto de entrada agora envolve toda a inicialização em `try/finally`; falhas antes do `mainloop` também acionam a limpeza registrada.
 - O fechamento salva configuração, desativa atalhos, fecha diálogos/janelas auxiliares, aguarda brevemente o worker e libera o mutex por último.
 - Renderizador e consumidor da fila registram falhas e protegem o reagendamento; falha ao agendar encerra o ciclo para evitar chamadas sobre janela destruída.
+- CI push [53052975458](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53052975458): sucesso em Python 3.10, 3.11, 3.12 e Windows; suíte Python: 249 testes, 2 skips esperados.
 - A inspeção visual real permanece pendente e não foi executada no notebook.
