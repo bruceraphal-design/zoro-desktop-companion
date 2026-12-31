@@ -1,6 +1,6 @@
 # Etapa 0 — Fundação e segurança do Zoro
 
-**Status:** consolidação técnica na branch — PR permanece em rascunho e sem merge  
+**Status:** revisão complementar da Etapa 0 — PR permanece em rascunho e sem merge  
 **Data da auditoria:** 31/12/2026  
 **Branch de referência auditada:** `feature/agente-colaborador`  
 **Commit de referência:** `8fbebe497bf6200a253ed905a3d70af74e3b5680`  
@@ -98,7 +98,7 @@ Na versão de referência, `robo.py` agenda `iniciar_windows()` com `janela.afte
 ### P1 — Arquitetura e responsabilidades
 
 - `robo.py` acumula responsabilidades de interface, física, comportamento, animação, integração e ciclo de vida.
-- `robo.py` executa efeitos colaterais durante a importação: adquire o mutex, lê configuração/chaves, cria a raiz Tkinter e inicia `mainloop()` no escopo do módulo. Não há uma função `main()` protegida por `if __name__ == "__main__"`. Por isso, importar esse módulo em testes pode iniciar o aplicativo ou encerrar o processo; os testes atuais evitam importá-lo diretamente. A Etapa 1 deve separar inicialização e lógica importável.
+- `robo.py` executa efeitos colaterais durante a importação: adquire o mutex, lê configuração/chaves, cria a raiz Tkinter, inicia `mainloop()` no escopo do módulo e, na versão auditada nesta revisão, também criava `requirements.txt` caso ele não existisse. Não há uma função `main()` protegida por `if __name__ == "__main__"`. Por isso, importar esse módulo em testes pode iniciar o aplicativo ou encerrar o processo; os testes atuais evitam importá-lo diretamente. A criação automática de `requirements.txt` foi removida nesta revisão. A Etapa 1 deve separar inicialização e lógica importável.
 
 - Supervisor roteia por palavras-chave e pode classificar ambiguamente mensagens.
 - Professor tem lógica paralela em `responder_python`, fora do fluxo principal do Supervisor.
@@ -219,9 +219,11 @@ O workflow instala Pillow e executa `compileall` e `unittest` em Ubuntu para Pyt
 - [x] Remover inicialização automática sem consentimento e atualizar documentação.
 - [x] Adicionar teste de regressão da política de Startup (execução confirmada em Ubuntu na CI).
 - [x] Executar CI após a correção: Python 3.10, 3.11, 3.12 e Windows passaram; o job Windows executou também o teste de Startup. Run `53019227891`, commit `fb3480da72a6323746d4d074004648bad5528e07`.
-- [x] Revisar diff, árvore, histórico e estado da branch: dois commits, cinco arquivos, branch à frente da base sem divergência.
+- [x] Revisar diff, árvore, histórico e estado da branch. A auditoria complementar corrigiu o registro anterior: no estado consultado antes desta revisão, a branch estava seis commits à frente da base, sem divergência, com cinco arquivos alterados.
 - [x] Documentar fluxo de atendimento, persistência e dependências externas sem executar o Zoro.
-- [x] Confirmar critérios de saída e registrar decisão técnica; a PR continua em rascunho para revisão/aprovação humana, sem merge.
+- [ ] Revalidar o arquivo `requirements.txt`, remover escrita automática durante a inicialização e ampliar testes de regressão.
+- [ ] Executar CI após as correções complementares e revisar o diff final.
+- [ ] Confirmar critérios de saída; a PR continua em rascunho e sem merge.
 
 ## 9. Critérios para consolidar a Etapa 0
 
@@ -235,19 +237,18 @@ A Etapa 0 só poderá ser marcada como consolidada quando:
 6. Os riscos conhecidos, não testados e limitações estiverem documentados sem afirmar validações inexistentes.
 7. O estado final da branch, os SHAs e os resultados de CI estiverem registrados.
 
-**Decisão atual:** Etapa 0 consolidada tecnicamente na branch. Não iniciar a Etapa 1 até decisão explícita do usuário sobre a PR.
+**Decisão anterior revogada:** a revisão complementar encontrou problemas adicionais no arquivo de dependências e na inicialização. A Etapa 0 permanece aberta até que as correções e a nova CI sejam aprovadas.
 
-## 10. Registro de validação final da Etapa 0
+## 10. Registro da revisão complementar
 
 - Branch: `stage0/fundacao-seguranca`.
-- Commit de implementação e testes validado: `fb3480da72a6323746d4d074004648bad5528e07`.
-- Execução CI: [run 53019227891](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53019227891).
-- Resultado: sucesso em Python 3.10, 3.11, 3.12 e Windows.
-- O job Windows aprovou tanto o teste de mutex quanto `test_startup_policy.py`.
-- Comparação com a base `feature/agente-colaborador`: sem divergência da base, 5 arquivos alterados; nenhum arquivo em `main`.
-- Arquivos alterados: `.github/workflows/testes.yml`, `README.md`, `docs/ETAPA_0_FUNDACAO_E_SEGURANCA.md`, `robo.py`, `tests/test_startup_policy.py`.
-- PR #8 permanece draft, aberta e não mesclada.
-- O aplicativo não foi iniciado; nenhuma validação visual ou medição de desempenho no notebook foi realizada. Isso permanece explicitamente fora do escopo seguro desta etapa.
+- Estado anterior à revisão complementar: seis commits à frente da base `feature/agente-colaborador`, sem divergência, cinco arquivos alterados.
+- CI do estado anterior: execução [53019710703](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53019710703), commit `6aebe4bf21d4fdb228dde66daefeed6b6b10ff9b`; Python 3.10, 3.11, 3.12 e Windows passaram.
+- Problemas adicionais encontrados: criação de `requirements.txt` durante a inicialização e arquivo de dependências com separadores `\\n` literais em uma única linha.
+- Correções nesta revisão: removida a escrita automática de dependências de `robo.py`; arquivo `requirements.txt` corrigido para duas linhas reais; testes estáticos ampliados para impedir a referência/criação automática do arquivo no escopo de inicialização e validar as dependências.
+- Commit que contém as correções de código e testes: `9edeae5a10944d07c38b0a8bb0780aa716356290`.
+- A CI para as correções complementares ainda precisa ser concluída e registrada.
+- O aplicativo não foi iniciado; nenhuma validação visual ou medição de desempenho no notebook foi realizada.
+- PR #8 permanece aberta, em rascunho e sem merge.
 
-**Decisão:** os critérios técnicos da Etapa 0 estão atendidos na branch isolada. A aprovação e eventual merge da PR continuam dependendo do usuário. A Etapa 1 não começa automaticamente.
-
+**Decisão:** Etapa 0 permanece aberta até a CI das correções complementares passar e o diff final ser revisado. A Etapa 1 não começa automaticamente.
