@@ -56,3 +56,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_robo_import.py" -v
       - name: Testar caminhos do projeto
         run: python -m unittest discover -s tests -p "test_caminhos.py" -v
+      - name: Testar persistencia JSON
+        run: python -m unittest discover -s tests -p "test_persistencia.py" -v
