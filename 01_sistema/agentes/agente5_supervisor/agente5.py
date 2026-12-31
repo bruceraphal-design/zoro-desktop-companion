@@ -1,17 +1,34 @@
-
+"""Agente 5: verifica se o assunto existe e coordena o encaminhamento."""
 from pathlib import Path
-import json
-base = Path(__file__).resolve().parents[3]
-MANUAL = base / "02_estudo" / "manual_python"
-def carregar_comandos():
-    return json.loads((MANUAL / "comandos.json").read_text(encoding="utf-8"))
-def buscar(termo):
-    termo = termo.strip().lower()
-    for nome, d in carregar_comandos().items():
-        if termo in nome or termo in d["serve"].lower():
-            return nome, d
-    return None, None
+import importlib
+import sys
+
+try:
+    from ..base import carregar_comandos, buscar_comando, nivel_atual, pode_mostrar
+except ImportError:
+    raiz = Path(__file__).resolve().parents[3]
+    if str(raiz) not in sys.path:
+        sys.path.insert(0, str(raiz))
+    _base = importlib.import_module("01_sistema.agentes.base")
+    carregar_comandos = _base.carregar_comandos
+    buscar_comando = _base.buscar_comando
+    nivel_atual = _base.nivel_atual
+    pode_mostrar = _base.pode_mostrar
+
+from importlib import import_module
+
 
 def responder(pergunta):
-    nome, d = buscar(pergunta)
-    return f"Agente 5 Supervisor: conferido, {nome} esta no manual, nivel {d['nivel']}." if d else "Agente 5 Supervisor: nao esta no manual. Nao invento."
+    nome, comando = buscar_comando(pergunta)
+    if not comando:
+        return "Agente 5 Supervisor: assunto nao encontrado no manual."
+
+    nivel = nivel_atual()
+    if not pode_mostrar(comando, nivel):
+        return (
+            f"Agente 5 Supervisor: {nome} existe, mas esta no nivel "
+            f"{comando.get('nivel', 1)}. Nivel atual: {nivel}."
+        )
+
+    professor = import_module("01_sistema.agentes.agente2_professor.agente2")
+    return professor.responder(pergunta, nivel)
