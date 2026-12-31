@@ -7,7 +7,6 @@ class CaixaEntradaTk:
     def __init__(
         self,
         tk_module,
-        parent,
         criar_janela,
         dimensoes_tela,
         posicao,
@@ -16,7 +15,6 @@ class CaixaEntradaTk:
         ao_enviar,
     ):
         self.tk = tk_module
-        self.parent = parent
         self.criar_janela = criar_janela
         self.dimensoes_tela = dimensoes_tela
         self.posicao = posicao
