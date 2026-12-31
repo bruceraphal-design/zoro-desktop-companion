@@ -3,7 +3,7 @@
 def main():
     """Inicializa e executa o Zoro; importar este módulo não inicia a aplicação."""
     import ctypes, importlib, json, math, os, queue, random, re, shutil, subprocess, sys, textwrap, threading, time, tkinter as tk, unicodedata, webbrowser
-    from collections import Counter, deque
+    from collections import deque
     from datetime import datetime, timedelta
     from pathlib import Path
     from urllib.parse import quote_plus
@@ -472,121 +472,26 @@ def main():
             except Exception as e: print("Erro nos lembretes:", e)
     threading.Thread(target=cerebro, name="ZoroBrain", daemon=True).start()
     
-    class SpriteManager:
-        sem_sprite = set()
-        ARQUIVO_ANIMACOES = SPRITES / "animacoes.webp"
-        TAMANHO_FOLHA = (880, 840)
-        COLUNAS_FOLHA = 4
-        LINHAS_FOLHA = 3
-        ESTADOS_FOLHA = ("walk", "run", "sword")
-    
-        @staticmethod
-        def _remover_fundo_bordas(imagem):
-            w, h = imagem.size; px = imagem.load()
-            borda = [(x,0) for x in range(w)] + [(x,h-1) for x in range(w)] + [(0,y) for y in range(h)] + [(w-1,y) for y in range(h)]
-            fundo = Counter(tuple(v//16 for v in px[x,y][:3]) for x,y in borda).most_common(1)[0][0]
-            fundo = tuple(v*16+8 for v in fundo)
-            visitado = bytearray(w*h); pilha = deque()
-            for x, y in borda:
-                if not visitado[y*w+x]: visitado[y*w+x] = 1; pilha.append((x,y))
-            while pilha:
-                x1, y1 = pilha.popleft(); r, g, b, a = px[x1,y1]
-                if a and abs(r-fundo[0]) < 36 and abs(g-fundo[1]) < 36 and abs(b-fundo[2]) < 36:
-                    px[x1,y1] = (0,0,0,0)
-                    for dx, dy in [(1,0),(-1,0),(0,1),(0,-1)]:
-                        nx, ny = x1+dx, y1+dy
-                        if 0 <= nx < w and 0 <= ny < h and not visitado[ny*w+nx]:
-                            visitado[ny*w+nx] = 1; pilha.append((nx,ny))
-            return imagem
-    
-        @staticmethod
-        def preparar_imagem(imagem):
-            imagem = imagem.convert("RGBA")
-            # Preserva antialiasing e transparência sem limiarizar o canal alpha.
-            caixa = imagem.getchannel("A").getbbox()
-            if caixa:
-                imagem = imagem.crop(caixa)
-            imagem.thumbnail((LARGURA_PERSONAGEM, ALTURA_PERSONAGEM), Image.Resampling.LANCZOS)
-            quadro = Image.new("RGBA", CANVAS_SPRITE, (0,0,0,0))
-            quadro.alpha_composite(imagem, ((CANVAS_SPRITE[0]-imagem.width)//2, CANVAS_SPRITE[1]-imagem.height))
-            return quadro
-    
-        @classmethod
-        def preparar(cls, caminho):
-            with Image.open(caminho) as original:
-                tem_alpha = original.mode in ("RGBA","LA") or (original.mode == "P" and "transparency" in original.info)
-                imagem = original.convert("RGBA")
-            if not tem_alpha:
-                imagem = cls._remover_fundo_bordas(imagem)
-            return cls.preparar_imagem(imagem)
-    
-        @classmethod
-        def carregar(cls, base):
-            cls.sem_sprite = set(); resultado = {}
-            for nome in ESTADOS_SPRITE:
-                pasta, quadros = SPRITES / nome, []
-                if pasta.is_dir():
-                    arquivos = [p for p in pasta.iterdir() if p.is_file() and p.suffix.lower() in (".png",".webp",".jpg",".jpeg")]
-                    arquivos.sort(key=lambda c: (0,int(c.stem)) if c.stem.isdigit() else (1,c.name.lower()))
-                    imagens = []
-                    for arq in arquivos:
-                        try:
-                            with Image.open(arq) as original:
-                                tem_alpha = original.mode in ("RGBA","LA") or (original.mode == "P" and "transparency" in original.info)
-                                imagem = original.convert("RGBA")
-                            if not tem_alpha:
-                                imagem = cls._remover_fundo_bordas(imagem)
-                            imagens.append(imagem)
-                        except Exception as e:
-                            print(f"Sprite ignorado ({arq.name}): {e}")
-                    if imagens:
-                        quadros = preparar_sequencia(
-                            imagens, LARGURA_PERSONAGEM, ALTURA_PERSONAGEM, CANVAS_SPRITE
-                        )
-                if quadros: resultado[nome] = quadros
-    
-            # Folha opcional: 4 quadros por estado, em 3 linhas (andar, correr, espada).
-            if cls.ARQUIVO_ANIMACOES.is_file():
-                try:
-                    with Image.open(cls.ARQUIVO_ANIMACOES) as original:
-                        folha = original.convert("RGBA")
-                    if folha.size != cls.TAMANHO_FOLHA:
-                        print(f"AVISO sprite: folha de animacoes deve medir {cls.TAMANHO_FOLHA}, recebeu {folha.size}.")
-                    else:
-                        largura = folha.width // cls.COLUNAS_FOLHA
-                        altura = folha.height // cls.LINHAS_FOLHA
-                        for linha, nome in enumerate(cls.ESTADOS_FOLHA):
-                            imagens = []
-                            for coluna in range(cls.COLUNAS_FOLHA):
-                                caixa = (coluna*largura, linha*altura, (coluna+1)*largura, (linha+1)*altura)
-                                imagens.append(folha.crop(caixa))
-                            quadros = preparar_sequencia(
-                                imagens, LARGURA_PERSONAGEM, ALTURA_PERSONAGEM, CANVAS_SPRITE,
-                                recortar_alpha=False,
-                            )
-                            if len(quadros) > 1:
-                                resultado[nome] = quadros
-                                print(f"Animacao avancada carregada: {nome} ({len(quadros)} quadros).")
-                except Exception as e:
-                    print("Aviso: folha de animacoes ignorada:", e)
-    
-            resultado.setdefault("idle", [base])
-            for nome in ESTADOS_SPRITE:
-                resultado.setdefault(nome, resultado["idle"])
-            for nome in ESTADOS_SPRITE:
-                if len(resultado[nome]) <= 1:
-                    cls.sem_sprite.add(nome)
-                    print(f"AVISO sprite: '{nome}' tem {len(resultado[nome])} quadro(s), nao e animacao real.")
-            return resultado
-    
+    GERENCIADOR_SPRITES = importlib.import_module(
+        "01_sistema.sprites"
+    ).SpriteManager(
+        SPRITES,
+        ESTADOS_SPRITE,
+        LARGURA_PERSONAGEM,
+        ALTURA_PERSONAGEM,
+        CANVAS_SPRITE,
+        Image,
+        preparar_sequencia,
+    )
+
     if ARQ_ZORO:
-        try: base = SpriteManager.preparar(ARQ_ZORO)
+        try: base = GERENCIADOR_SPRITES.preparar(ARQ_ZORO)
         except Exception as e:
             print("Erro ao abrir zoro:", e); base = Image.new("RGBA", CANVAS_SPRITE, (0,180,0,255))
     else:
         print("ERRO: nao achei zoro.png/jpg/jpeg/webp na pasta", PASTA)
         base = Image.new("RGBA", CANVAS_SPRITE, (0,180,0,255))
-    sprites = SpriteManager.carregar(base)
+    sprites = GERENCIADOR_SPRITES.carregar(base)
     
     AnimationPlayer = importlib.import_module("01_sistema.animacao").AnimationPlayer
     
@@ -1164,7 +1069,7 @@ def main():
                 tela.itemconfigure(item_sprite, image=z.foto)
             tela.coords(item_sprite, 160 + desloca_x, 330 + z.pulo_y + desloca_y)
             # O sprite avancado ja desenha o corte; o arco do Canvas e fallback.
-            if z.estado == "ATTACK" and "sword" in SpriteManager.sem_sprite:
+            if z.estado == "ATTACK" and "sword" in GERENCIADOR_SPRITES.sem_sprite:
                 inicio_corte = int((agora * 720.0) % 360)
                 if estado_mudou(_estados_canvas, item_corte, "normal"):
                     tela.itemconfigure(item_corte, state="normal")
@@ -1224,7 +1129,7 @@ def main():
     print("Chaves carregadas:", [n for n, c in (("GROQ",CHAVE_GROQ),("GEMINI",CHAVE_GEMINI),
           ("NVIDIA",CHAVE_NVIDIA),("COHERE",CHAVE_COHERE)) if chave_valida(c)] or "nenhuma")
     print("Quadros carregados:", {nome:len(q) for nome,q in sprites.items()})
-    print("Sem animacao real (0-1 quadro):", sorted(SpriteManager.sem_sprite) or "nenhum")
+    print("Sem animacao real (0-1 quadro):", sorted(GERENCIADOR_SPRITES.sem_sprite) or "nenhum")
     try:
         atualizar_ui()
         desenhar()
