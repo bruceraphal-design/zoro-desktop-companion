@@ -64,7 +64,7 @@ Esse arquivo está no `.gitignore` e não deve ser enviado ao GitHub. Nunca colo
 
 ### Pacote de animacoes corporais
 
-O carregador aceita uma folha opcional em `sprites/zoro/animacoes.webp`, com 880 x 840 pixels e fundo transparente. Ela contem quatro quadros por linha: caminhada, corrida e sequencia de espada. Quando o arquivo nao estiver presente, o Zoro continua usando os sprites das pastas existentes.
+A folha de animacoes tem 880 x 840 pixels e fundo transparente. Para instala-la sem procurar pastas manualmente, baixe o arquivo `zoro_animacoes.webp` e coloque-o em qualquer pasta dentro da pasta principal do projeto. Depois execute `python organizador.py`. O organizador cria `sprites/zoro` se necessario, valida o arquivo e copia-o para `sprites/zoro/animacoes.webp`, preservando o arquivo baixado. Ele tambem aceita o nome `animacoes.webp`. A folha contem quatro quadros por linha: caminhada, corrida e sequencia de espada. Se o pacote nao for encontrado ou nao passar na validacao, o Zoro continua usando os sprites das pastas existentes.
 
 ## Testes
 
