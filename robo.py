@@ -134,30 +134,12 @@ def main():
     def salvar_json_atomico(caminho, conteudo):
         PERSISTENCIA.salvar_json_atomico(caminho, conteudo)
     
-    class DataManager:
-        def __init__(self):
-            self.lock = threading.RLock()
-            padrao = {"notas":[],"lembretes":[],"flashcards":[],"foco_total":0,"historico":[]}
-            self.dados = carregar_json(DADOS_ARQ, padrao)
-            for chave in ("notas", "lembretes", "flashcards", "historico"):
-                valor = self.dados.get(chave)
-                if not isinstance(valor, list):
-                    self.dados[chave] = []
-                else:
-                    self.dados[chave] = [
-                        item for item in valor if isinstance(item, dict)
-                    ]
-    
-            foco_total = self.dados.get("foco_total", 0)
-            if isinstance(foco_total, bool) or not isinstance(foco_total, (int, float)):
-                self.dados["foco_total"] = 0
-            else:
-                self.dados["foco_total"] = max(0, int(foco_total))
-        def salvar(self):
-            try: salvar_json_atomico(DADOS_ARQ, self.dados)
-            except OSError as e: print("Erro ao salvar dados:", e)
-    dados_mgr = DataManager(); dados, lock = dados_mgr.dados, dados_mgr.lock
-    
+    DataManager = importlib.import_module(
+        "01_sistema.gerenciador_dados"
+    ).DataManager
+    dados_mgr = DataManager(DADOS_ARQ, carregar_json, salvar_json_atomico)
+    dados, lock = dados_mgr.dados, dados_mgr.lock
+
     config = carregar_json(CONFIG_ARQ, CONFIG_PADRAO)
     for k, v in CONFIG_PADRAO.items(): config.setdefault(k, v)
     try:
