@@ -815,7 +815,7 @@ def abrir_caixa(evento=None):
         z.pendente_apos_acordar = "TALK"; z.ir("WAKE", 0, reiniciar=True, forcar=True)
     elif z.no_chao and not z.arrastando:
         z.ir("TALK", 3.0, reiniciar=True, forcar=True)
-    falar("Fala logo.", "determinado")
+    falar("Pode falar. Estou ouvindo.", "determinado")
     caixa = tk.Toplevel(janela); caixa.overrideredirect(True); caixa.attributes("-topmost", True)
     cx = max(0, min(int(pos_x()), SW-320)); cy = int(pos_y()) + 390
     if cy + 90 > SH: cy = max(0, int(pos_y()) - 95)
@@ -879,51 +879,50 @@ def alternar_visibilidade_zoro():
 def acao_menu(estado, duracao):
     if z.no_chao and not z.arrastando: z.ir(estado, duracao, reiniciar=True, forcar=True)
 
-def menu(evento):
-    """Menu de tarefas agrupado para evitar uma lista longa e confusa."""
-    estilo = {
-        "tearoff": 0, "bg": "#17231f", "fg": "#edf7f1",
-        "activebackground": "#245b43", "activeforeground": "#ffffff",
-        "disabledforeground": "#82938a", "bd": 0, "relief": "flat",
-        "font": ("Segoe UI", 10), "activeborderwidth": 0
+_painel_tarefas = None
+
+def abrir_painel_tarefas(evento=None):
+    """Abre uma central visual de tarefas; não inicia conversa por acidente."""
+    global _painel_tarefas
+    if _painel_tarefas is not None:
+        try:
+            if _painel_tarefas.janela.winfo_exists():
+                _painel_tarefas.janela.deiconify()
+                _painel_tarefas.janela.lift()
+                _painel_tarefas.janela.focus_force()
+                return
+        except (tk.TclError, AttributeError):
+            _painel_tarefas = None
+
+    def caminhar():
+        z.direcao = random.choice((-1, 1))
+        acao_menu("WALK", 4.0)
+
+    acoes = {
+        "conversar": abrir_caixa,
+        "aulas": abrir_aulas,
+        "notas": lambda: fila.put("minhas notas"),
+        "flashcards": lambda: fila.put("revisar"),
+        "caminhar": caminhar,
+        "correr": lambda: acao_menu("RUN", 3.0),
+        "pular": lambda: z.pular(-700.0, z.direcao * 100.0),
+        "treinar": lambda: acao_menu("TRAINING", 3.0),
+        "descansar": lambda: acao_menu("SLEEP", 8.0),
+        "pausar": alternar_pausa,
+        "ocultar": ocultar_zoro,
+        "sair": fechar_programa,
     }
-    m = tk.Menu(janela, **estilo)
-
-    interacao = tk.Menu(m, **estilo)
-    interacao.add_command(label="Conversar com Zoro", command=abrir_caixa)
-    interacao.add_command(label="Abrir sala de aulas", command=abrir_aulas)
-    interacao.add_command(label="Minhas notas", command=lambda: fila.put("minhas notas"))
-    interacao.add_command(label="Revisar flashcards", command=lambda: fila.put("revisar"))
-    m.add_cascade(label="  Interação e estudos", menu=interacao)
-
-    movimentos = tk.Menu(m, **estilo)
-    movimentos.add_command(label="Caminhar", command=lambda: (setattr(z, "direcao", random.choice([-1, 1])), acao_menu("WALK", 4)))
-    movimentos.add_command(label="Correr", command=lambda: acao_menu("RUN", 3))
-    movimentos.add_command(label="Pular", command=lambda: z.pular(-700.0, z.direcao * 100.0))
-    movimentos.add_command(label="Treinar", command=lambda: acao_menu("TRAINING", 3))
-    movimentos.add_command(label="Golpe de espada", command=lambda: acao_menu("ATTACK", 1.8))
-    movimentos.add_command(label="Descansar", command=lambda: acao_menu("SLEEP", 8))
-    m.add_cascade(label="  Movimentos do Zoro", menu=movimentos)
-
-    ajustes = tk.Menu(m, **estilo)
-    ajustes.add_command(label="Pausar / continuar", command=alternar_pausa)
-    ajustes.add_command(label="Aumentar velocidade", command=lambda: (config.update(velocidade=min(2.0, config["velocidade"] + 0.25)), salvar_config()))
-    ajustes.add_command(label="Diminuir velocidade", command=lambda: (config.update(velocidade=max(0.25, config["velocidade"] - 0.25)), salvar_config()))
-    ajustes.add_command(label="Ativar/desativar animações", command=lambda: (config.update(animacoes=not config["animacoes"]), salvar_config()))
-    ajustes.add_command(label="Ativar/desativar som", command=lambda: (config.update(som=not config["som"]), salvar_config()))
-    m.add_cascade(label="  Preferências", menu=ajustes)
-
-    sistema = tk.Menu(m, **estilo)
-    sistema.add_command(label="Fechar imagem do código", command=fechar_codigo)
-    sistema.add_command(label="Iniciar com Windows", command=iniciar_windows)
-    sistema.add_command(label="Ocultar Zoro", command=ocultar_zoro)
-    sistema.add_command(label="Sair do Zoro", command=fechar_programa)
-    m.add_cascade(label="  Sistema", menu=sistema)
-
     try:
-        m.tk_popup(evento.x_root, evento.y_root)
-    finally:
-        m.grab_release()
+        modulo = importlib.import_module("01_sistema.painel_tarefas")
+        _painel_tarefas = modulo.PainelTarefas(janela, acoes)
+    except Exception as erro:
+        print("Erro ao abrir painel de tarefas:", type(erro).__name__, erro)
+        falar("Nao consegui abrir o painel de tarefas.", "bravo", 5)
+
+
+def menu(evento=None):
+    """O clique direito abre a central de tarefas, nunca a caixa de conversa."""
+    abrir_painel_tarefas(evento)
 
 gesto = {"pressionado":False,"arrastando":False,"x":0,"y":0,"ultimo_clique":0.0,"vel_mouse_x":0.0,"ultimo_x_root":0,"ultimo_t":0.0}
 def pressionar(evento):
@@ -1068,7 +1067,7 @@ class BehaviorController:
                 nome, frase, duracao = random.choice(disponiveis)
                 z.ultimas_acoes.append(frase); falar(frase); z.ir(nome, duracao, reiniciar=True)
             elif escolha == "pular": z.pular(random.choice((-560.0,-650.0)), random.uniform(-45.0,45.0))
-            z.proxima_acao = agora + random.uniform(2.0,5.0)
+            z.proxima_acao = agora + random.uniform(5.0,10.0)
 
 def atualizar_ui():
     while True:
@@ -1109,13 +1108,11 @@ def desenhar():
                 z.ir("LAND", 0, reiniciar=True, forcar=True)
                 if config["som"]: janela.bell()
             z.frame.trocar(SPRITE_DO_ESTADO.get(z.estado,"idle")); z.frame.atualizar(dt)
-        z.foto = z.frame.foto(z.direcao)
-        tela.itemconfigure(item_sprite, image=z.foto)
         desloca_x, desloca_y, angulo, escala_x, escala_y = z.frame.movimento()
         z.foto = z.frame.foto(z.direcao, angulo, escala_x, escala_y)
         tela.itemconfigure(item_sprite, image=z.foto)
         tela.coords(item_sprite, 160 + desloca_x, 330 + z.pulo_y + desloca_y)
-        if z.estado == "sword":
+        if z.estado == "ATTACK":
             inicio_corte = int((agora * 720.0) % 360)
             tela.itemconfigure(item_corte, state="normal", start=inicio_corte, extent=125)
             tela.itemconfigure(item_corte_brilho, state="normal", start=inicio_corte+8, extent=105)
