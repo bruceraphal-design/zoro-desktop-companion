@@ -696,7 +696,7 @@ class AnimationPlayer:
         if estado == self.estado and not reiniciar: return
         self.estado = estado if estado in self.clips else "idle"
         self.indice = 0; self.acumulado = 0.0; self.tempo = 0.0
-        self.terminou = False; self._cache.clear()
+        self.terminou = False
     def atualizar(self, dt):
         self.tempo += dt
         quadros = self.clips.get(self.estado, self.clips["idle"])
