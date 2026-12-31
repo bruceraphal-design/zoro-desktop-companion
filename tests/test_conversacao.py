@@ -33,6 +33,10 @@ class TestConversacao(unittest.TestCase):
         mensagens = CONVERSA.montar_mensagens([], "texto", limite_caracteres=0)
         self.assertEqual(mensagens[-1]["content"], "texto")
 
+    def test_mensagem_atual_nao_e_truncada_pelo_limite_do_historico(self):
+        mensagens = CONVERSA.montar_mensagens([], "pergunta completa", limite_caracteres=4)
+        self.assertEqual(mensagens[-1]["content"], "pergunta completa")
+
     def test_converte_assistente_para_model_no_gemini(self):
         payload = CONVERSA.para_gemini([
             {"role": "system", "content": "Regras"},
