@@ -37,7 +37,7 @@ def montar_mensagens(historico, texto, limite_turnos=6, limite_caracteres=1200):
                     "role": "assistant",
                     "content": zoro[-tamanho:],
                 })
-    mensagens.append({"role": "user", "content": str(texto).strip()[-tamanho:]})
+    mensagens.append({"role": "user", "content": str(texto).strip()})
     return mensagens
 
 
