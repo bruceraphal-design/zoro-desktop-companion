@@ -62,6 +62,10 @@ Esse arquivo está no `.gitignore` e não deve ser enviado ao GitHub. Nunca colo
 - `02_estudo/manual_python/comandos.json`: conteúdo de referência do professor.
 - `tests/`: testes automatizados.
 
+### Pacote de animacoes corporais
+
+O carregador aceita uma folha opcional em `sprites/zoro/animacoes.webp`, com 880 x 840 pixels e fundo transparente. Ela contem quatro quadros por linha: caminhada, corrida e sequencia de espada. Quando o arquivo nao estiver presente, o Zoro continua usando os sprites das pastas existentes.
+
 ## Testes
 
 Execute na raiz do projeto:
