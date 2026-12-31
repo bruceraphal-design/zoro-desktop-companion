@@ -153,6 +153,18 @@ class TestCaixaEntradaTk(unittest.TestCase):
         self.assertTrue(janelas[0].destruida)
         self.assertIsNone(dialogo.janela)
 
+    def test_fechamento_explicito_e_idempotente(self):
+        dialogo, _, janelas, eventos = self.criar_dialogo()
+        dialogo.abrir()
+
+        self.assertTrue(dialogo.fechar())
+        self.assertFalse(dialogo.fechar())
+
+        self.assertTrue(janelas[0].destruida)
+        self.assertEqual(eventos["fechou"], 1)
+        self.assertIsNone(dialogo.janela)
+        self.assertIsNone(dialogo.entrada)
+
     def test_escape_fecha_sem_enviar(self):
         dialogo, toolkit, janelas, eventos = self.criar_dialogo()
         dialogo.abrir()
