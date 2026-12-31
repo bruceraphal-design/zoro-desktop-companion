@@ -84,7 +84,8 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Extrair o modelo `Zoro` para `01_sistema/personagem.py`, com movimento, animação e transições injetados.
 - [x] Substituir testes AST por testes diretos dos módulos e verificar importação sem Tkinter/Pillow.
 - [x] Executar testes dos componentes extraídos também no Windows.
-- [ ] Separar completamente os callbacks, a janela Tk e o ciclo de vida do aplicativo.
+- [x] Separar a janela Tk e o coordenador de ciclo de vida em modulos proprios (subetapas 1.8 e 1.17).
+- [ ] Extrair completamente os callbacks restantes e a composicao do runtime de `01_sistema/aplicacao.py` (divida registrada; fora do escopo da 1.17).
 - [x] Evitar mover arquivos legados ou alterar pastas sem mapa de dependências e testes.
 
 ## 5. Fora do escopo desta etapa
