@@ -29,7 +29,7 @@ CHAVE_NVIDIA = _chaves.get("NVIDIA", "")
 CHAVE_COHERE = _chaves.get("COHERE", "")'''
 
 def eh_chave_real(valor):
-    return bool(valor) and not valor.startswith("COLA_") and len(valor) > 12
+    return isinstance(valor, str) and bool(valor) and not valor.startswith("COLA_") and len(valor) > 12
 
 def main():
     print("== ORGANIZADOR ==")
@@ -39,7 +39,7 @@ def main():
 
     # 1. Backup antes de mexer
     pasta_backup = PASTA / "backup"; pasta_backup.mkdir(exist_ok=True)
-    backup = pasta_backup / f"antes_chaves_{datetime.now().strftime('%Y%m%d_%H%M%S')}.py"
+    backup = pasta_backup / f"antes_chaves_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.py"
     shutil.copy2(ROBO, backup)
     print("1. Backup criado:", backup.name)
 
