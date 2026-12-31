@@ -126,17 +126,12 @@ def main():
     def sem_acento(texto):
         return "".join(c for c in unicodedata.normalize("NFKD", str(texto).lower()) if not unicodedata.combining(c)).strip(" ?!.")
     def carregar_json(caminho, padrao):
-        if not caminho.exists(): return json.loads(json.dumps(padrao))
-        try:
-            c = PERSISTENCIA.ler_json(caminho)
-            return c if isinstance(c, dict) else json.loads(json.dumps(padrao))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-            try:
-                backup = caminho.with_suffix(f".corrompido_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
-                shutil.copy2(caminho, backup)
-                print(f"Aviso: {caminho.name} corrompido, backup em {backup.name}")
-            except OSError: pass
-            return json.loads(json.dumps(padrao))
+        def avisar_backup(backup):
+            print(f"Aviso: {caminho.name} corrompido, backup em {backup.name}")
+
+        return PERSISTENCIA.ler_json_com_backup(
+            caminho, padrao, ao_criar_backup=avisar_backup
+        )
     def salvar_json_atomico(caminho, conteudo):
         PERSISTENCIA.salvar_json_atomico(caminho, conteudo)
     
