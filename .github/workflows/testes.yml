@@ -61,6 +61,8 @@ jobs:
         run: python -m unittest discover -s tests -p "test_caminhos.py" -v
       - name: Testar persistencia JSON
         run: python -m unittest discover -s tests -p "test_persistencia.py" -v
+      - name: Testar validacao compartilhada de chaves
+        run: python -m unittest discover -s tests -p "test_validacao.py" -v
       - name: Testar servico externo de IA sem rede real
         run: python -m unittest discover -s tests -p "test_servico_ia.py" -v
       - name: Testar AnimationPlayer independente do Tk
