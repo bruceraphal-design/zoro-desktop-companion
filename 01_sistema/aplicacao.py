@@ -2,7 +2,7 @@
 
 def main():
     """Inicializa e executa o Zoro; importar este módulo não inicia a aplicação."""
-    import importlib, json, math, os, queue, random, re, shutil, subprocess, sys, textwrap, threading, time, tkinter as tk, unicodedata, webbrowser
+    import importlib, json, os, queue, random, re, shutil, subprocess, sys, threading, time, tkinter as tk, unicodedata, webbrowser
     from datetime import datetime, timedelta
     from pathlib import Path
     from urllib.parse import quote_plus
