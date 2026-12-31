@@ -882,78 +882,22 @@ def main():
         janela.after(1200, ocultar_zoro)
     ESTADOS_TEMPORARIOS = {"HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","THINK","TALK","BLINK"}
     
-    class BehaviorController:
-        @staticmethod
-        def escolher(opcoes, pesos):
-            pares = [(o,p) for o,p in zip(opcoes,pesos) if o not in z.ultimas_acoes] or list(zip(opcoes,pesos))
-            escolha = random.choices([o for o,_ in pares], weights=[p for _,p in pares], k=1)[0]
-            z.ultimas_acoes.append(escolha); return escolha
-        @staticmethod
-        def atualizar(agora, dt, mouse_x, mouse_y):
-            if z.estado == "SLEEP": z.energia = min(1.0, z.energia + dt*0.02); z.tedio = 0.0
-            else: z.energia = max(0.0, z.energia - dt*0.002)
-            z.tedio = min(1.0, z.tedio + dt*0.01) if z.estado == "IDLE" else max(0.0, z.tedio - dt*0.05)
-            if z.frame.terminou and z.estado in ("WAKE","LAND","ATTACK","SURPRISED") and not z.arrastando:
-                if z.estado == "WAKE":
-                    proximo = z.pendente_apos_acordar or "IDLE"; z.pendente_apos_acordar = None
-                    z.ultima_interacao = agora
-                    z.ir(proximo if proximo in ("TALK","IDLE") else "IDLE", 3.0 if proximo=="TALK" else 0, forcar=True)
-                elif z.estado == "LAND" and abs(z.velocidade_x) > 60:
-                    z.direcao = 1 if z.velocidade_x > 0 else -1
-                    z.ir("RUN" if abs(z.velocidade_x) > 130 else "WALK", random.uniform(1.5,3.0), forcar=True)
-                else:
-                    z.ir("IDLE", forcar=True)
-                return
-            if z.arrastando or estado_ui["ocupado"] or z.estado in PROTEGIDOS: return
-            if texto_protegido():
-                z.ultima_interacao = agora
-                if z.estado in ("WALK","RUN"): z.ir("IDLE")
-                return
-            sem_interacao = agora - z.ultima_interacao
-            if z.no_chao and z.estado not in ("SLEEP","WAKE") and (sem_interacao > 40 or (z.energia < 0.15 and sem_interacao > 15)):
-                z.ir("SLEEP", reiniciar=True, forcar=True); return
-            if z.estado == "SLEEP":
-                if z.fim_estado:
-                    if agora >= z.fim_estado: z.ir("WAKE", 0, reiniciar=True, forcar=True)
-                elif z.energia >= 1.0:
-                    z.ir("WAKE", 0, reiniciar=True, forcar=True)
-                return
-            if z.estado in ESTADOS_TEMPORARIOS and z.fim_estado and agora >= z.fim_estado:
-                z.ir("IDLE")
-            centro_x = pos_x() + LARGURA_JANELA/2; centro_y = pos_y() + ALTURA_JANELA*0.60 + z.pulo_y
-            distancia = math.hypot(mouse_x-centro_x, mouse_y-centro_y)
-            perto = distancia < 170 and z.no_chao and z.estado not in ("DRAGGING","JUMP","FALL","LAND")
-            if perto:
-                if not z.olhando_desde: z.olhando_desde = agora
-                if agora - z.olhando_desde < 4:
-                    if z.estado in ("WALK","RUN") and agora >= z.seguir_cursor_ate: z.ir("IDLE")
-                    z.direcao = 1 if mouse_x > centro_x else -1
-                    if z.estado == "IDLE": z.proxima_acao = max(z.proxima_acao, agora+0.5)
-                    return
-                if z.estado == "IDLE" and random.random() < 0.01:
-                    z.seguir_cursor_ate = agora + random.uniform(2.0,4.0)
-                    z.direcao = 1 if mouse_x > centro_x else -1
-                    z.ir("WALK", 4.0, reiniciar=True); return
-            else: z.olhando_desde = 0.0
-            if z.estado in ("WALK","RUN") and z.fim_estado and agora >= z.fim_estado: z.ir("IDLE")
-            if z.estado == "IDLE" and agora >= z.proxima_piscada:
-                z.proxima_piscada = agora + random.uniform(3.5, 7.0)
-                if random.random() < 0.92:
-                    z.ir("BLINK", 0.16, reiniciar=True, forcar=True)
-                    return
-            if z.estado == "IDLE" and agora >= z.proxima_acao:
-                # Prioriza movimentos silenciosos; falas espontaneas ficam menos frequentes.
-                pesos = (25 + z.tedio*18, 3 + z.energia*7, 15, 8 + z.energia*7, 32 - z.tedio*12)
-                escolha = BehaviorController.escolher(("andar","correr","acao","pular","parado"), pesos)
-                if escolha == "andar": z.direcao = random.choice((-1,1)); z.ir("WALK", random.uniform(2.5,5.0), reiniciar=True)
-                elif escolha == "correr": z.direcao = random.choice((-1,1)); z.ir("RUN", random.uniform(1.5,3.0), reiniciar=True)
-                elif escolha == "acao":
-                    disponiveis = [a for a in ACOES if a[1] not in z.ultimas_acoes] or ACOES
-                    nome, frase, duracao = random.choice(disponiveis)
-                    z.ultimas_acoes.append(frase); falar(frase); z.ir(nome, duracao, reiniciar=True)
-                elif escolha == "pular": z.pular(random.choice((-560.0,-650.0)), random.uniform(-45.0,45.0))
-                z.proxima_acao = agora + random.uniform(10.0,18.0)
-    
+    ControladorComportamento = importlib.import_module(
+        "01_sistema.comportamento"
+    ).BehaviorController
+    controlador_comportamento = ControladorComportamento(
+        z,
+        estado_ui,
+        PROTEGIDOS,
+        ESTADOS_TEMPORARIOS,
+        ACOES,
+        LARGURA_JANELA,
+        ALTURA_JANELA,
+        lambda: (pos_x(), pos_y()),
+        texto_protegido,
+        falar,
+    )
+
     def atualizar_ui():
         while True:
             try: mensagem = fila_ui.get_nowait()
@@ -998,7 +942,7 @@ def main():
         ultimo_tempo = agora
         if not config["pausado"]:
             if config["animacoes"]:
-                BehaviorController.atualizar(agora, dt, janela.winfo_pointerx(), janela.winfo_pointery())
+                controlador_comportamento.atualizar(agora, dt, janela.winfo_pointerx(), janela.winfo_pointery())
                 bateu, evento_fisica = z.mov.atualizar(dt, z.estado, z.arrastando)
                 if bateu and z.estado in ("WALK","RUN"): z.direcao = bateu; z.ir("IDLE")
                 if evento_fisica == "caindo" and z.estado == "JUMP": z.ir("FALL", reiniciar=True, forcar=True)
