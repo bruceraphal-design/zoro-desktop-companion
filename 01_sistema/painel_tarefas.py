@@ -169,7 +169,7 @@ class PainelTarefas:
         self._botao(conteudo, "Consultar minhas notas", "notas")
         self._botao(conteudo, "Revisar flashcards", "flashcards")
 
-        self._secao(conteudo, "Colaboracao com IA", "Analise tecnica com dois modelos e revisao cruzada.")
+        self._secao(conteudo, "Colaboracao com IA", "Tarefas compartilhadas pelo GitHub e revisao cruzada.")
         self._botao(conteudo, "Abrir Agente Colaborador", "colaborador", True)
 
         self._secao(conteudo, "Movimentos", "Comandos rápidos para o personagem.")
