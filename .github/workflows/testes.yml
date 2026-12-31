@@ -82,3 +82,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_interacoes_tk.py" -v
       - name: Testar atalhos locais e globais sem API nativa
         run: python -m unittest discover -s tests -p "test_atalhos_tk.py" -v
+      - name: Testar coordenacao do painel sem janela real
+        run: python -m unittest discover -s tests -p "test_painel_tarefas_controller.py" -v
