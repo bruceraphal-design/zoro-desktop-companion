@@ -5,8 +5,6 @@ import threading
 import textwrap
 import unicodedata
 from datetime import datetime
-from pathlib import Path
-
 from ..caminhos import CaminhosProjeto
 
 
