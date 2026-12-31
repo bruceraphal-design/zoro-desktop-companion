@@ -1,34 +1,60 @@
-"""Agente 5: verifica se o assunto existe e coordena o encaminhamento."""
-from pathlib import Path
-import importlib
-import sys
-
-try:
-    from ..base import carregar_comandos, buscar_comando, nivel_atual, pode_mostrar
-except ImportError:
-    raiz = Path(__file__).resolve().parents[3]
-    if str(raiz) not in sys.path:
-        sys.path.insert(0, str(raiz))
-    _base = importlib.import_module("01_sistema.agentes.base")
-    carregar_comandos = _base.carregar_comandos
-    buscar_comando = _base.buscar_comando
-    nivel_atual = _base.nivel_atual
-    pode_mostrar = _base.pode_mostrar
-
+"""Agente 5: escolhe qual agente deve tratar cada solicitacao."""
 from importlib import import_module
+import unicodedata
+
+from ..base import buscar_comando, nivel_atual, pode_mostrar
+
+
+def _normalizar(texto):
+    texto = "".join(
+        caractere
+        for caractere in unicodedata.normalize("NFKD", str(texto).casefold())
+        if not unicodedata.combining(caractere)
+    )
+    return texto
+
+
+def selecionar_agente(pergunta):
+    texto = _normalizar(pergunta)
+    if any(palavra in texto for palavra in ("corrigir", "corrige", "erro", "bug", "sintaxe")):
+        return "corretor"
+    if any(palavra in texto for palavra in ("memoria", "progresso", "meu nivel", "nivel atual")):
+        return "memoria"
+    if any(palavra in texto for palavra in ("animacao", "emocao", "boneco", "movimento")):
+        return "boneco"
+    return "professor"
+
+
+def processar(pergunta, codigo=None):
+    if codigo is not None:
+        corretor = import_module("01_sistema.agentes.agente1_corretor.agente1")
+        return {"agente": "corretor", "resposta": corretor.analisar_codigo(codigo)}
+
+    agente = selecionar_agente(pergunta)
+    if agente == "corretor":
+        modulo = import_module("01_sistema.agentes.agente1_corretor.agente1")
+        resposta = modulo.responder(pergunta)
+    elif agente == "memoria":
+        modulo = import_module("01_sistema.agentes.agente4_memoria.agente4")
+        resposta = modulo.responder()
+    elif agente == "boneco":
+        resposta = (
+            "Agente 3 Boneco: a interface e as animacoes sao controladas "
+            "pelo modulo visual do robo.py."
+        )
+    else:
+        modulo = import_module("01_sistema.agentes.agente2_professor.agente2")
+        nome, comando = buscar_comando(pergunta)
+        if comando and not pode_mostrar(comando, nivel_atual()):
+            resposta = (
+                f"Agente 2 Professor: {nome} esta no nivel "
+                f"{comando.get('nivel', 1)}. Nivel atual: {nivel_atual()}."
+            )
+        else:
+            resposta = modulo.responder(pergunta, nivel_atual())
+
+    return {"agente": agente, "resposta": resposta}
 
 
 def responder(pergunta):
-    nome, comando = buscar_comando(pergunta)
-    if not comando:
-        return "Agente 5 Supervisor: assunto nao encontrado no manual."
-
-    nivel = nivel_atual()
-    if not pode_mostrar(comando, nivel):
-        return (
-            f"Agente 5 Supervisor: {nome} existe, mas esta no nivel "
-            f"{comando.get('nivel', 1)}. Nivel atual: {nivel}."
-        )
-
-    professor = import_module("01_sistema.agentes.agente2_professor.agente2")
-    return professor.responder(pergunta, nivel)
+    return processar(pergunta)["resposta"]
