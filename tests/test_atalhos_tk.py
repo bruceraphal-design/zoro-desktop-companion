@@ -19,15 +19,22 @@ class EncerrarFake:
         return self.encerrado
 
 
+class TclErrorFake(Exception):
+    pass
+
+
 class JanelaFake:
     def __init__(self):
         self.bindings = {}
         self.agendamentos = []
+        self.falhar_after = False
 
     def bind_all(self, sequencia, callback):
         self.bindings[sequencia] = callback
 
     def after(self, milissegundos, callback):
+        if self.falhar_after:
+            raise TclErrorFake("janela destruida")
         self.agendamentos.append((milissegundos, callback))
 
 
@@ -165,6 +172,17 @@ class TestControladorAtalhosTk(unittest.TestCase):
 
         self.assertTrue(any("Falha ao consultar" in item[0] for item in logs))
         self.assertEqual(janela.agendamentos[-1][0], 80)
+
+    def test_tclerror_no_after_desativa_atalho_sem_propagar(self):
+        controlador, janela, _, _, falas, logs = self.criar_controlador()
+        janela.falhar_after = True
+
+        controlador.registrar()
+
+        self.assertFalse(controlador.registrado)
+        self.assertEqual(janela.agendamentos, [])
+        self.assertEqual(falas, [])
+        self.assertTrue(any("agendamento de atalho cancelado" in item[0] for item in logs))
 
     def test_importacao_nao_carrega_tkinter_ou_pillow(self):
         with tempfile.TemporaryDirectory() as diretorio:
