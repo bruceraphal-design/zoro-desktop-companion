@@ -7,6 +7,8 @@ from types import SimpleNamespace
 class RenderizadorZoroTk:
     """Mantém o estado do frame e desenha usando dependências injetadas."""
 
+    MAX_FALHAS_CONSECUTIVAS = 5
+
     def __init__(self, contexto):
         self.contexto = SimpleNamespace(**contexto)
         self.ultimo_tempo = self.contexto.relogio()
@@ -18,6 +20,7 @@ class RenderizadorZoroTk:
         self.fps_agendado = None
         self.intervalo_frame_atual = None
         self.ultimo_tempo_frame = None
+        self.falhas_consecutivas = 0
 
     def desenhar(self):
         c = self.contexto
@@ -29,9 +32,19 @@ class RenderizadorZoroTk:
         try:
             self._desenhar_frame()
         except Exception as erro:
-            self._registrar_erro("Erro ao desenhar frame:", erro)
+            self.falhas_consecutivas += 1
+            if self.falhas_consecutivas == 1:
+                self._registrar_erro("Erro ao desenhar frame:", erro)
             if self.intervalo_frame_atual is None:
                 self._solicitar_encerramento()
+            elif self.falhas_consecutivas >= self.MAX_FALHAS_CONSECUTIVAS:
+                self._registrar_erro(
+                    "Renderização interrompida após falhas consecutivas:",
+                    self.falhas_consecutivas,
+                )
+                self._solicitar_encerramento()
+        else:
+            self.falhas_consecutivas = 0
         finally:
             self._agendar_proximo_frame()
 
