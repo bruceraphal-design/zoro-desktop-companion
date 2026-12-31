@@ -1400,7 +1400,8 @@ def desenhar():
             z.foto = nova_foto
             tela.itemconfigure(item_sprite, image=z.foto)
         tela.coords(item_sprite, 160 + desloca_x, 330 + z.pulo_y + desloca_y)
-        if z.estado == "ATTACK":
+        # O sprite avancado ja desenha o corte; o arco do Canvas e fallback.
+        if z.estado == "ATTACK" and "sword" in SpriteManager.sem_sprite:
             inicio_corte = int((agora * 720.0) % 360)
             if estado_mudou(_estados_canvas, item_corte, "normal"):
                 tela.itemconfigure(item_corte, state="normal")
