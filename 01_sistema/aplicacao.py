@@ -2,7 +2,7 @@
 
 def main():
     """Inicializa e executa o Zoro; importar este módulo não inicia a aplicação."""
-    import ctypes, importlib, json, math, os, queue, random, re, shutil, subprocess, sys, textwrap, threading, time, tkinter as tk, unicodedata, webbrowser
+    import importlib, json, math, os, queue, random, re, shutil, subprocess, sys, textwrap, threading, time, tkinter as tk, unicodedata, webbrowser
     from datetime import datetime, timedelta
     from pathlib import Path
     from urllib.parse import quote_plus
@@ -553,11 +553,13 @@ def main():
         except (AttributeError, OSError) as erro:
             print("Aviso: nao foi possivel liberar o bloqueio do Zoro:", erro)
     
+    controlador_atalhos = None
+
     def fechar_programa():
-        nonlocal _ATALHO_REGISTRADO
         if encerrar.is_set(): return
         encerrar.set(); salvar_config()
-        _ATALHO_REGISTRADO = False
+        if controlador_atalhos is not None:
+            controlador_atalhos.desativar()
         _liberar_instancia_unica()
         try: interface.fechar()
         except tk.TclError: pass
@@ -759,47 +761,19 @@ def main():
         time.monotonic,
     )
     controlador_gestos.registrar(interface)
-    janela.bind_all("<Control-Shift-q>", lambda _e: fechar_programa())
-    janela.bind_all("<Control-Shift-p>", lambda _e: alternar_pausa())
-    _ATALHO_REGISTRADO = False
-    _ATALHO_ESTAVA_PRESSIONADO = False
-    
-    def _verificar_atalho_global():
-        nonlocal _ATALHO_ESTAVA_PRESSIONADO
-        if not _ATALHO_REGISTRADO or encerrar.is_set():
-            return
-        try:
-            user32 = ctypes.windll.user32
-            ctrl = bool(user32.GetAsyncKeyState(0x11) & 0x8000)
-            alt = bool(user32.GetAsyncKeyState(0x12) & 0x8000)
-            tecla_z = bool(user32.GetAsyncKeyState(0x5A) & 0x8000)
-            pressionado = ctrl and alt and tecla_z
-            if pressionado and not _ATALHO_ESTAVA_PRESSIONADO:
-                alternar_visibilidade_zoro()
-            _ATALHO_ESTAVA_PRESSIONADO = pressionado
-        except (AttributeError, OSError) as erro:
-            print("Falha ao consultar atalho global:", erro)
-        if not encerrar.is_set():
-            janela.after(80, _verificar_atalho_global)
-    
-    def _registrar_atalho_global():
-        nonlocal _ATALHO_REGISTRADO
-        if os.name != "nt":
-            print("Atalho global disponível apenas no Windows.")
-            return
-        try:
-            # Consulta Ctrl+Alt+Z diretamente, sem registrar uma combinação que
-            # possa conflitar com outro programa ou depender da fila de mensagens.
-            _ATALHO_REGISTRADO = True
-            janela.after(80, _verificar_atalho_global)
-            falar("Aulas: Ctrl + Alt + Z", "feliz", 5)
-            print("Atalho global de aulas ativo: Ctrl + Alt + Z")
-        except (AttributeError, OSError) as erro:
-            falar("Nao consegui ativar o atalho de aulas.", "bravo", 7)
-            print("Nao foi possivel ativar atalho global:", erro)
-    
-    interface.registrar_fechamento(fechar_programa)
-    janela.after(300, _registrar_atalho_global)
+    ControladorAtalhosTk = importlib.import_module(
+        "01_sistema.atalhos_tk"
+    ).ControladorAtalhosTk
+    controlador_atalhos = ControladorAtalhosTk(
+        janela,
+        fechar_programa,
+        alternar_pausa,
+        alternar_visibilidade_zoro,
+        encerrar,
+        falar,
+        os.name,
+    )
+    controlador_atalhos.registrar()
     # A inicialização automática do Windows deve depender de uma ação explícita
     # do usuário. Não agendar iniciar_windows() durante a inicialização do programa.
     if "--background" in sys.argv:
