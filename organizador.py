@@ -4,7 +4,7 @@ Faz: backup -> tira chaves do robo.py -> chaves_locais.json -> .gitignore
      -> instala animacoes -> README.md -> procura chave vazada -> compila o projeto.
 Nao apaga nada e pode rodar de novo sem quebrar.
 """
-import json, py_compile, re, shutil
+import json, py_compile, re, shutil, subprocess
 from datetime import datetime
 from pathlib import Path
 
@@ -94,6 +94,103 @@ def instalar_pacote_animacoes():
         print("   Nao foi possivel instalar as animacoes:", erro)
         return False
 
+
+def executar_git(argumentos):
+    """Executa Git sem shell e devolve o resultado sem esconder erros."""
+    return subprocess.run(
+        ["git", *argumentos],
+        cwd=PASTA,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+
+
+def recuperar_robo_se_necessario():
+    """
+    Recupera somente robo.py quando:
+    - o arquivo local nao compila;
+    - a branch atual nao e main;
+    - a versao remota da mesma branch existe e compila;
+    - nao ha alteracao staged para robo.py.
+    O arquivo local e copiado para backup antes da recuperacao.
+    """
+    print("\n== RECUPERACAO SEGURA PELO GITHUB ==")
+
+    raiz = executar_git(["rev-parse", "--show-toplevel"])
+    if raiz.returncode != 0:
+        print("   Git nao encontrado ou pasta fora de um repositorio. Nada alterado.")
+        return False
+
+    branch = executar_git(["branch", "--show-current"])
+    nome_branch = branch.stdout.strip()
+    if branch.returncode != 0 or not nome_branch:
+        print("   Nao foi possivel identificar a branch. Nada alterado.")
+        return False
+    if nome_branch.lower() == "main":
+        print("   Branch main detectada. Recuperacao automatica bloqueada.")
+        return False
+
+    try:
+        codigo_local = ROBO.read_text(encoding="utf-8")
+        compile(codigo_local, str(ROBO), "exec")
+        print("   robo.py local compila. Nenhuma recuperacao necessaria.")
+        return False
+    except (OSError, SyntaxError, UnicodeError) as erro_local:
+        print("   robo.py local apresenta erro:", erro_local)
+
+    staged = executar_git(["diff", "--cached", "--quiet", "--", "robo.py"])
+    if staged.returncode == 1:
+        print("   Existem alteracoes staged em robo.py. Parei para evitar conflito.")
+        return False
+    if staged.returncode not in (0,):
+        print("   Nao consegui verificar o indice Git. Nada alterado.")
+        return False
+
+    remoto = executar_git(["remote", "get-url", "origin"])
+    if remoto.returncode != 0 or not remoto.stdout.strip():
+        print("   Remoto origin nao configurado. Nada alterado.")
+        return False
+
+    busca = executar_git(["fetch", "origin", nome_branch])
+    if busca.returncode != 0:
+        print("   Falha ao consultar GitHub:", busca.stderr.strip())
+        return False
+
+    remoto_codigo = executar_git(["show", f"origin/{nome_branch}:robo.py"])
+    if remoto_codigo.returncode != 0 or not remoto_codigo.stdout:
+        print("   robo.py nao foi encontrado na branch remota. Nada alterado.")
+        return False
+
+    try:
+        compile(remoto_codigo.stdout, "robo.py (GitHub)", "exec")
+    except SyntaxError as erro_remoto:
+        print("   A versao remota tambem tem erro de sintaxe:", erro_remoto)
+        print("   Nada foi substituido.")
+        return False
+
+    pasta_backup = PASTA / "backup"
+    pasta_backup.mkdir(exist_ok=True)
+    nome_backup = f"robo_antes_recuperacao_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.py"
+    arquivo_backup = pasta_backup / nome_backup
+    shutil.copy2(ROBO, arquivo_backup)
+
+    ROBO.write_text(remoto_codigo.stdout, encoding="utf-8", newline="")
+    try:
+        compile(ROBO.read_text(encoding="utf-8"), str(ROBO), "exec")
+    except (SyntaxError, OSError) as erro_final:
+        shutil.copy2(arquivo_backup, ROBO)
+        print("   Validacao apos recuperacao falhou; backup restaurado:", erro_final)
+        return False
+
+    print("   robo.py recuperado da branch:", nome_branch)
+    print("   Backup do arquivo anterior:", arquivo_backup.relative_to(PASTA))
+    print("   Nenhum outro arquivo foi substituido.")
+    return True
+
+
 def main():
     print("== ORGANIZADOR ==")
     print("0. Preparando pastas e pacote de animacoes do Zoro...")
@@ -107,6 +204,10 @@ def main():
     backup = pasta_backup / f"antes_chaves_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.py"
     shutil.copy2(ROBO, backup)
     print("1. Backup criado:", backup.name)
+
+    # Recupera robo.py apenas se estiver quebrado e a versao remota passar na sintaxe.
+    recuperar_robo_se_necessario()
+    codigo = ROBO.read_text(encoding="utf-8")
 
     # 2. Le chaves que ja existem no arquivo local, pra nao perder
     chaves = {}
