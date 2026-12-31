@@ -4,7 +4,7 @@ Faz: backup -> tira chaves do robo.py -> chaves_locais.json -> .gitignore
      -> instala animacoes -> README.md -> procura chave vazada -> compila o projeto.
 Nao apaga nada e pode rodar de novo sem quebrar.
 """
-import argparse, hashlib, json, py_compile, re, shutil, subprocess, sys
+import argparse, hashlib, json, py_compile, re, shutil, subprocess, sys, zipfile
 from datetime import datetime
 from pathlib import Path
 
@@ -358,10 +358,130 @@ def restaurar_organizacao_pastas(manifesto_path, raiz=PASTA):
     return len(restaurados)
 
 
+
+# O pacote e criado localmente para revisao; nunca transmite arquivos pela rede.
+DIRETORIOS_EXCLUIDOS_PACOTE = {
+    ".git", ".venv", "venv", "env", "__pycache__", ".pytest_cache",
+    ".mypy_cache", ".ruff_cache", ".sprite_cache", "node_modules",
+    "backup", "backups", ".limpador_quarentena", "relatorios_limpador",
+    "logs", "log", "entregas_revisao",
+}
+NOMES_EXCLUIDOS_PACOTE = {
+    ".env", ".env.local", ".env.production", "chaves_locais.json",
+    "config.json", "robo_dados.json", "observador.json", "memoria.json",
+}
+EXTENSOES_TEXTO_PACOTE = {
+    ".py", ".pyw", ".txt", ".md", ".json", ".toml", ".ini", ".cfg",
+    ".yaml", ".yml", ".html", ".css", ".js", ".ts", ".tsx", ".jsx",
+    ".bat", ".ps1", ".sh", ".xml", ".csv", ".gitignore",
+}
+PADROES_SEGREDO_PACOTE = (
+    re.compile(r"gsk_[A-Za-z0-9]{10,}"),
+    re.compile(r"AIza[A-Za-z0-9_-]{10,}"),
+    re.compile(r"nvapi-[A-Za-z0-9_-]{10,}"),
+    re.compile(r"sk-[A-Za-z0-9]{20,}"),
+)
+
+
+def arquivo_seguro_para_pacote(caminho, raiz):
+    """Bloqueia segredos, dados locais, caches e artefatos gerados."""
+    relativo = caminho.relative_to(raiz)
+    partes = relativo.parts
+    if any(parte in DIRETORIOS_EXCLUIDOS_PACOTE for parte in partes[:-1]):
+        return False, "diretorio_local_ou_gerado"
+    nome = caminho.name.lower()
+    if nome in NOMES_EXCLUIDOS_PACOTE or nome.startswith(".env."):
+        return False, "arquivo_sensivel"
+    if caminho.is_symlink() or not caminho.is_file():
+        return False, "link_ou_nao_arquivo"
+    if caminho.suffix.lower() in EXTENSOES_TEXTO_PACOTE:
+        try:
+            texto = caminho.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            return False, "falha_leitura"
+        if any(padrao.search(texto) for padrao in PADROES_SEGREDO_PACOTE):
+            return False, "possivel_chave_api"
+    return True, "incluido"
+
+
+def preparar_pacote_revisao(raiz=PASTA, pasta_saida=None):
+    """
+    Cria ZIP com arquivos do projeto aptos para revisao e inventario SHA-256.
+    Nao move, altera ou envia os arquivos originais.
+    """
+    raiz = Path(raiz).resolve()
+    if pasta_saida is None:
+        pasta_saida = raiz / "entregas_revisao"
+    else:
+        pasta_saida = Path(pasta_saida).resolve()
+    if pasta_saida == raiz or raiz not in pasta_saida.parents:
+        raise ValueError("A pasta de entrega precisa ficar dentro do projeto, em local separado.")
+
+    pasta_saida.mkdir(parents=True, exist_ok=True)
+    nome = f"pacote_revisao_zoro_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.zip"
+    destino_zip = pasta_saida / nome
+    inventario = []
+    incluidos = []
+
+    for caminho in sorted(raiz.rglob("*")):
+        if not caminho.is_file() or caminho.is_symlink():
+            continue
+        try:
+            relativo = caminho.relative_to(raiz)
+        except ValueError:
+            continue
+        if pasta_saida == caminho or pasta_saida in caminho.parents:
+            continue
+        seguro, motivo = arquivo_seguro_para_pacote(caminho, raiz)
+        item = {
+            "arquivo": relativo.as_posix(),
+            "tamanho_bytes": caminho.stat().st_size,
+            "sha256": _sha256(caminho),
+            "status": motivo,
+        }
+        inventario.append(item)
+        if seguro:
+            incluidos.append((caminho, relativo.as_posix()))
+
+    relatorio = {
+        "versao": 1,
+        "criado_em": datetime.now().isoformat(),
+        "projeto": raiz.name,
+        "arquivos_incluidos": len(incluidos),
+        "arquivos_excluidos": len(inventario) - len(incluidos),
+        "inventario": inventario,
+        "seguranca": (
+            "Pacote local. Nenhum envio pela rede foi realizado. "
+            "Chaves, configuracoes locais, caches, logs, backups e quarentena foram excluidos."
+        ),
+    }
+
+    try:
+        with zipfile.ZipFile(destino_zip, "w", compression=zipfile.ZIP_DEFLATED) as pacote:
+            for caminho, relativo in incluidos:
+                pacote.write(caminho, arcname=f"projeto/{relativo}")
+            pacote.writestr(
+                "RELATORIO_AUDITORIA.json",
+                json.dumps(relatorio, ensure_ascii=False, indent=2),
+            )
+    except Exception:
+        if destino_zip.exists():
+            destino_zip.unlink()
+        raise
+
+    return {
+        "pacote": destino_zip,
+        "incluidos": len(incluidos),
+        "excluidos": len(inventario) - len(incluidos),
+        "relatorio": relatorio,
+    }
+
+
 def executar_comando_organizacao():
     parser = argparse.ArgumentParser(description="Organizador seguro do projeto Zoro.")
     sub = parser.add_subparsers(dest="comando", required=True)
     sub.add_parser("organizar-pastas", help="Mostra o plano; use --aplicar para mover pastas.")
+    sub.add_parser("preparar-pacote-revisao", help="Cria um ZIP seguro com os arquivos do projeto para revisao.")
     restaurar = sub.add_parser("restaurar-pastas", help="Restaura uma organizacao anterior.")
     restaurar.add_argument("--manifesto", required=True)
     args, extras = parser.parse_known_args()
@@ -383,6 +503,12 @@ def executar_comando_organizacao():
             return 2
         manifesto = aplicar_organizacao_pastas()
         print("Organizacao concluida. Manifesto:", manifesto.relative_to(PASTA))
+        return 0
+    if args.comando == "preparar-pacote-revisao":
+        resultado = preparar_pacote_revisao()
+        print("Pacote de revisao criado:", resultado["pacote"].relative_to(PASTA))
+        print(f"Arquivos incluidos: {resultado['incluidos']} | excluidos por seguranca: {resultado['excluidos']}")
+        print("Nenhum original foi movido ou alterado. Anexe o ZIP desta pasta na conversa.")
         return 0
     if args.comando == "organizar-pastas":
         print("== PLANO DE ORGANIZACAO (SIMULACAO) ==")
