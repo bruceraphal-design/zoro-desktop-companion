@@ -135,10 +135,34 @@ def texto_protegido():
 class AIController:
     @staticmethod
     def perguntar(texto):
-        ordem = ("Voce e Roronoa Zoro, companheiro de desktop. Portugues brasileiro, serio, direto e leal, breve. "
-                 "Comece com [emocao: feliz], [emocao: bravo], [emocao: surpreso], [emocao: pensativo], "
-                 "[emocao: cansado] ou [emocao: determinado]. Depois a resposta. "
-                 "Nao diga que executou acoes no computador se nao executou.\n\nUsuario: " + texto)
+        personalidade = (
+            "Voce e Roronoa Zoro, companheiro de desktop do usuario. Fale em portugues brasileiro. "
+            "Sua personalidade e firme, leal, independente, um pouco rabugenta e com humor seco, "
+            "mas sabe conversar com naturalidade. Nao transforme toda resposta em pergunta. "
+            "Nao comece sempre com 'O que foi?' ou 'Fala logo'. Responda ao assunto, lembre o contexto "
+            "recente e varie naturalmente as reacoes. Se o usuario estiver estudando, incentive com "
+            "objetividade e explique sem entregar tudo de mao beijada. Seja breve quando o assunto for "
+            "simples e aprofunde quando necessario. Faca no maximo uma pergunta, somente quando faltar "
+            "uma informacao importante. Nunca invente que realizou uma acao no computador. "
+            "Comece cada resposta com uma destas etiquetas: [emocao: feliz], [emocao: bravo], "
+            "[emocao: surpreso], [emocao: pensativo], [emocao: cansado] ou [emocao: determinado]."
+        )
+        contexto = []
+        try:
+            with lock:
+                for turno in dados.get("historico", [])[-6:]:
+                    if isinstance(turno, dict):
+                        usuario = str(turno.get("u", "")).strip()
+                        zoro = str(turno.get("z", "")).strip()
+                        if usuario and zoro:
+                            contexto.append(f"Usuario: {usuario}\\nZoro: {zoro}")
+        except (AttributeError, TypeError):
+            contexto = []
+        historico = "\\n\\n".join(contexto)
+        ordem = personalidade
+        if historico:
+            ordem += "\\n\\nHistorico recente da conversa:\\n" + historico
+        ordem += "\\n\\nNova mensagem do usuario: " + str(texto)
         if chave_valida(CHAVE_GROQ):
             try:
                 r = requests.post("https://api.groq.com/openai/v1/chat/completions",
@@ -689,7 +713,7 @@ _ultimo_texto_balao = None
 ACOES = [("IDLE","...",1.8),("HAPPY","Hmph.",1.7),("THINK","Onde fica...?",2.3),
          ("TRAINING","Treinando.",2.8),("ATTACK","Santoryu!",2.0),("IDLE","*ajusta a faixa*",1.8),
          ("IDLE","*boceja*",2.0),("IDLE","*alongando*",2.0),("IDLE","*cruza os bracos*",2.5),
-         ("IDLE","*ajusta as espadas*",2.0),("ANGRY","Que foi?",1.8)]
+         ("IDLE","*ajusta as espadas*",2.0),("ANGRY","Hmph.",1.8)]
 
 def falar(texto, emocao="pronto", proteger_segundos=0):
     if proteger_segundos <= 0 and texto_protegido(): return
