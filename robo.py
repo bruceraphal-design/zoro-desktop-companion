@@ -974,7 +974,7 @@ def soltar(_e):
         else: z.ir("LAND", 0, reiniciar=True, forcar=True)
         falar("Hmph.", "bravo"); gesto["ultimo_clique"] = 0.0; return
     if agora - gesto["ultimo_clique"] < 0.35:
-        gesto["ultimo_clique"] = 0.0; abrir_caixa()
+        gesto["ultimo_clique"] = 0.0; abrir_painel_tarefas()
     else:
         gesto["ultimo_clique"] = agora
 
