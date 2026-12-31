@@ -73,7 +73,7 @@ def carregar_json(caminho, padrao):
     try:
         c = json.loads(caminho.read_text(encoding="utf-8"))
         return c if isinstance(c, dict) else json.loads(json.dumps(padrao))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         try:
             backup = caminho.with_suffix(f".corrompido_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json")
             shutil.copy2(caminho, backup)
