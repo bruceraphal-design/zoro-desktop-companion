@@ -1258,9 +1258,8 @@ def _registrar_atalho_global():
 
 janela.protocol("WM_DELETE_WINDOW", fechar_programa)
 janela.after(300, _registrar_atalho_global)
-# Registra a inicialização automática uma vez: depois de entrar no Windows,
-# o processo fica em segundo plano e Ctrl+Alt+Z restaura/oculta o personagem.
-janela.after(900, iniciar_windows)
+# A inicialização automática do Windows deve depender de uma ação explícita
+# do usuário. Não agendar iniciar_windows() durante a inicialização do programa.
 if "--background" in sys.argv:
     janela.after(1200, ocultar_zoro)
 ESTADOS_TEMPORARIOS = {"HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","THINK","TALK","BLINK"}
