@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import quote_plus
 import requests
 from PIL import Image, ImageDraw, ImageFont, ImageTk
+from sprite_utils import preparar_sequencia
 
 def _carregar_chaves():
     _arq = Path(__file__).resolve().parent / "chaves_locais.json"
@@ -578,9 +579,21 @@ class SpriteManager:
             if pasta.is_dir():
                 arquivos = [p for p in pasta.iterdir() if p.is_file() and p.suffix.lower() in (".png",".webp",".jpg",".jpeg")]
                 arquivos.sort(key=lambda c: (0,int(c.stem)) if c.stem.isdigit() else (1,c.name.lower()))
+                imagens = []
                 for arq in arquivos:
-                    try: quadros.append(cls.preparar(arq))
-                    except Exception as e: print(f"Sprite ignorado ({arq.name}): {e}")
+                    try:
+                        with Image.open(arq) as original:
+                            tem_alpha = original.mode in ("RGBA","LA") or (original.mode == "P" and "transparency" in original.info)
+                            imagem = original.convert("RGBA")
+                        if not tem_alpha:
+                            imagem = cls._remover_fundo_bordas(imagem)
+                        imagens.append(imagem)
+                    except Exception as e:
+                        print(f"Sprite ignorado ({arq.name}): {e}")
+                if imagens:
+                    quadros = preparar_sequencia(
+                        imagens, LARGURA_PERSONAGEM, ALTURA_PERSONAGEM, CANVAS_SPRITE
+                    )
             if quadros: resultado[nome] = quadros
 
         # Folha opcional: 4 quadros por estado, em 3 linhas (andar, correr, espada).
@@ -594,10 +607,13 @@ class SpriteManager:
                     largura = folha.width // cls.COLUNAS_FOLHA
                     altura = folha.height // cls.LINHAS_FOLHA
                     for linha, nome in enumerate(cls.ESTADOS_FOLHA):
-                        quadros = []
+                        imagens = []
                         for coluna in range(cls.COLUNAS_FOLHA):
                             caixa = (coluna*largura, linha*altura, (coluna+1)*largura, (linha+1)*altura)
-                            quadros.append(cls.preparar_imagem(folha.crop(caixa)))
+                            imagens.append(folha.crop(caixa))
+                        quadros = preparar_sequencia(
+                            imagens, LARGURA_PERSONAGEM, ALTURA_PERSONAGEM, CANVAS_SPRITE
+                        )
                         if len(quadros) > 1:
                             resultado[nome] = quadros
                             print(f"Animacao avancada carregada: {nome} ({len(quadros)} quadros).")
