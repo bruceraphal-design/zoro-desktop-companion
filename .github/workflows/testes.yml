@@ -80,3 +80,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_visualizador_codigo_tk.py" -v
       - name: Testar gestos do personagem sem janela real
         run: python -m unittest discover -s tests -p "test_interacoes_tk.py" -v
+      - name: Testar atalhos locais e globais sem API nativa
+        run: python -m unittest discover -s tests -p "test_atalhos_tk.py" -v
