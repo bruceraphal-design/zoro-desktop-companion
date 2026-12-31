@@ -241,7 +241,7 @@ def exercicio_para(chave, comando):
 
 
 class JanelaAulas:
-    def __init__(self, master, manual_path, progresso_path, nivel=5, on_state=None):
+    def __init__(self, master, manual_path, progresso_path, nivel=5, on_state=None, topico=None):
         self.master = master
         self.manual_path = Path(manual_path)
         self.progresso_path = Path(progresso_path)
@@ -254,9 +254,10 @@ class JanelaAulas:
         ]
         self.aulas.sort(key=lambda par: (int(par[1].get("nivel", 1) or 1),
                                          str(par[1].get("assunto", "")), par[0]))
+        topico_inicial = topico or self.progresso.get("ultima_aula")
         self.indice = next(
             (i for i, (nome, _) in enumerate(self.aulas)
-             if nome == self.progresso.get("ultima_aula")), 0
+             if nome == topico_inicial), 0
         )
         self.resposta_visivel = False
         self._montar()
@@ -567,6 +568,14 @@ class JanelaAulas:
         self.estado_zoro.configure(text="BOM TRABALHO", fg=VERDE)
         self.on_state("happy")
         self.exibir_aula()
+
+    def selecionar(self, topico):
+        for indice, (nome, _) in enumerate(self.aulas):
+            if nome == topico:
+                self.indice = indice
+                self.exibir_aula()
+                return True
+        return False
 
     def anterior(self):
         if self.indice > 0:
