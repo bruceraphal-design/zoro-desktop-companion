@@ -174,6 +174,14 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Executar os testes específicos no Windows.
 - [ ] Revisar o ciclo completo de vida e encerramento da janela sem iniciar o aplicativo.
 
+### 1.15 — Fila de eventos da interface
+- [x] Extrair o consumo da fila `fila_ui` para `01_sistema/eventos_ui.py`.
+- [x] Injetar fila, estado visual, personagem, sinal de encerramento, agendamento e callbacks.
+- [x] Preservar atualização de estado, proteção temporária, abertura de aulas, visualização de código e mapa de ações.
+- [x] Testar fila vazia, mensagens, ações protegidas, personagem no ar/arrastando, falhas de visualização e encerramento.
+- [x] Executar os testes específicos no Windows.
+- [ ] Separar o desenho do personagem e os elementos do Canvas do ciclo principal da aplicação.
+
 ### Direção principal das dependências
 
 ```text
@@ -416,3 +424,11 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - CI push [53047671146](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53047671146): sucesso nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
 - A suíte completa executou 223 testes, com 2 skips esperados. O Windows executou os 7 testes específicos de visibilidade.
 - O aplicativo não foi iniciado; a revisão visual e do ciclo de vida real permanece pendente.
+### 2026-12-31 — Subetapa 1.15
+
+- Extraído o consumo da fila de eventos para `01_sistema/eventos_ui.py`; `aplicacao.py` injeta fila, estado visual, personagem, sinal de encerramento, agendamento e callbacks.
+- Preservados atualização do estado visual, tempo de proteção, abertura de aulas, exibição de código, mapa de emoções/ações e proteção de estados do personagem.
+- Testes usam fila, personagem, relógio e agendador simulados; cobrem mensagens, ações, proteção, falhas, encerramento e importação sem Tkinter/Pillow.
+- CI push [53048010838](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53048010838): sucesso nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 231 testes, com 2 skips esperados. O Windows executou também os 8 testes específicos do consumidor de eventos.
+- O desenho do personagem e os elementos do Canvas permanecem no ciclo principal; nenhuma janela real foi aberta.
