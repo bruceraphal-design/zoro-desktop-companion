@@ -1,4 +1,18 @@
-"""Agente Colaborador: comunicacao sob demanda entre OpenAI e Claude."""
-from .servico import ColaboradorError, executar_colaboracao, formatar_relatorio
+"""Agente Colaborador: tarefas e respostas compartilhadas via GitHub Issues."""
+from .servico import (
+    ColaboradorError,
+    carregar_relatorio,
+    criar_tarefa,
+    formatar_relatorio,
+    listar_tarefas,
+    verificar_conexao,
+)
 
-__all__ = ["ColaboradorError", "executar_colaboracao", "formatar_relatorio"]
+__all__ = [
+    "ColaboradorError",
+    "carregar_relatorio",
+    "criar_tarefa",
+    "formatar_relatorio",
+    "listar_tarefas",
+    "verificar_conexao",
+]
