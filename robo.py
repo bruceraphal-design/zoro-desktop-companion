@@ -14,6 +14,7 @@ def main():
     from animation_timing import calcular_agendamento_frame, intervalo_frame, limitar_delta_tempo
     from canvas_cache import estado_mudou, coordenadas_mudaram
     from physics_math import integrar_gravidade, integrar_velocidade_alvo
+    CAMINHOS = importlib.import_module("01_sistema.caminhos").CaminhosProjeto(Path(__file__).resolve().parent)
     
     # Mantem o identificador vivo durante toda a execucao do Zoro.
     _MUTEX_ZORO = None
@@ -48,7 +49,7 @@ def main():
         sys.exit(0)
     
     def _carregar_chaves():
-        _arq = Path(__file__).resolve().parent / "chaves_locais.json"
+        _arq = CAMINHOS.chaves
         try:
             _dados = json.loads(_arq.read_text(encoding="utf-8"))
             return _dados if isinstance(_dados, dict) else {}
@@ -61,14 +62,10 @@ def main():
     CHAVE_COHERE = _chaves.get("COHERE", "")
     def chave_valida(c): return bool(c) and not str(c).startswith("COLA_")
     
-    PASTA = Path(__file__).resolve().parent
-    SPRITES = PASTA / "sprites" / "zoro"
-    DADOS_ARQ, CONFIG_ARQ = PASTA / "robo_dados.json", PASTA / "config.json"
-    def achar_manual():
-        for pasta in (PASTA/"02_estudo"/"manual_python", PASTA/"manual", PASTA/"manual_python", PASTA/"02_estudo"):
-            if (pasta/"comandos.json").is_file(): return pasta
-        return PASTA / "02_estudo" / "manual_python"
-    MANUAL_PASTA = achar_manual()
+    PASTA = CAMINHOS.raiz
+    SPRITES = CAMINHOS.sprites
+    DADOS_ARQ, CONFIG_ARQ = CAMINHOS.dados, CAMINHOS.config
+    MANUAL_PASTA = CAMINHOS.localizar_manual()
     MANUAL_ARQ = MANUAL_PASTA / "comandos.json"
     try:
         SERVICOS_AGENTES = importlib.import_module("01_sistema.agentes.base")
@@ -88,7 +85,7 @@ def main():
     OBSERVADOR_ARQ = MANUAL_PASTA / "observador.json"
     MEMORIA_ARQ = MANUAL_PASTA / "memoria.json"
     PROGRESSO_AULAS_ARQ = MANUAL_PASTA / "progresso_aulas.json"
-    ARQ_ZORO = next((PASTA/n for n in ("zoro.png","zoro.jpg","zoro.jpeg","zoro.webp") if (PASTA/n).is_file()), None)
+    ARQ_ZORO = CAMINHOS.localizar_imagem_personagem()
     LARGURA_JANELA, ALTURA_JANELA = 320, 480
     LARGURA_PERSONAGEM, ALTURA_PERSONAGEM = 260, 340
     CANVAS_SPRITE = (280, 360)
