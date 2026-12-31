@@ -42,7 +42,7 @@ def _normalizar_termo(texto):
         for caractere in unicodedata.normalize("NFKD", str(texto).casefold())
         if not unicodedata.combining(caractere)
     )
-    return re.sub(r"\\s+", "_", texto).strip(" _?!.")
+    return re.sub(r"\s+", "_", texto).strip(" _?!.")
 
 
 def buscar_comando(termo):
