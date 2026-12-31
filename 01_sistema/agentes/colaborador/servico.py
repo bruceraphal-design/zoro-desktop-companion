@@ -10,7 +10,7 @@ import subprocess
 from pathlib import Path
 
 
-REPOSITORIO = "bruceraphal-design/zoro-desktop-companion"
+ROOT = Path(__file__).resolve().parents[3]\nREPOSITORIO = "bruceraphal-design/zoro-desktop-companion"
 PREFIXO_TITULO = "[Zoro Colaboracao]"
 MAX_TAREFA_CHARS = 10000
 MAX_ARQUIVOS = 30
@@ -85,7 +85,7 @@ def verificar_conexao():
 
 def validar_arquivos_contexto(caminhos, raiz=None):
     """Valida caminhos para referenciar arquivos; nao le nem envia seus conteudos."""
-    base = Path(raiz or Path.cwd()).resolve()
+    base = Path(raiz or ROOT).resolve()
     informados = list(caminhos or [])
     if len(informados) > MAX_ARQUIVOS:
         raise ColaboradorError("Selecione no maximo 30 arquivos de contexto.")
