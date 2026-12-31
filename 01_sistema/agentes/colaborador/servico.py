@@ -28,7 +28,7 @@ EXTENSOES_TEXTO = {
 }
 PARTES_BLOQUEADAS = {
     ".git", ".venv", "venv", "env", "backup", "backups", "logs",
-    "dados", "node_modules", "__pycache__", ".limpador_quarentena",
+    "dados", "config", "node_modules", "__pycache__", ".limpador_quarentena",
 }
 NOMES_BLOQUEADOS = {
     ".env", "chaves_locais.json", "config.json", "colaborador.json",
