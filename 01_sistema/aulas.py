@@ -6,6 +6,7 @@ import unicodedata
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
+
 from .persistencia import (
     ler_json as _ler_json_compartilhado,
     salvar_json_atomico as _salvar_json_atomico_compartilhado,
