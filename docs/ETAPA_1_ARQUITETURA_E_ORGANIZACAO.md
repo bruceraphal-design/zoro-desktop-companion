@@ -140,6 +140,15 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Executar a suíte Python e os testes específicos no Windows.
 - [ ] Extrair atalhos de teclado, monitoramento do atalho global e coordenação do painel de tarefas.
 
+### 1.11 — Atalhos locais e globais
+- [x] Extrair os atalhos locais e o monitoramento de Ctrl+Alt+Z para `01_sistema/atalhos_tk.py`.
+- [x] Injetar janela, callbacks, sinal de encerramento, nome do sistema, consulta de teclas e logger.
+- [x] Preservar os atalhos locais Ctrl+Shift+Q e Ctrl+Shift+P e a consulta global em intervalo de 80 ms no Windows.
+- [x] Interromper o monitoramento ao encerrar ou desativar o controlador.
+- [x] Testar combinações, transição de pressionamento, erro de consulta, encerramento e importação isolada sem API nativa.
+- [x] Executar a suíte Python e os testes específicos no Windows.
+- [ ] Extrair a coordenação de abertura do painel e o mapa de ações da aplicação.
+
 ### Direção principal das dependências
 
 ```text
@@ -343,3 +352,13 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - CI push [53046345481](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53046345481): sucesso nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
 - A suíte completa executou 192 testes, com 2 skips esperados. O Windows também executou os 8 testes específicos do controlador.
 - Atalhos de teclado, atalho global e coordenação do painel de tarefas continuam pendentes. Nenhuma janela real foi aberta.
+### 2026-12-31 — Subetapa 1.11
+
+- Extraído o controlador de atalhos para `01_sistema/atalhos_tk.py`; `aplicacao.py` injeta janela, callbacks, sinal de encerramento e nome do sistema.
+- Preservados Ctrl+Shift+Q para encerrar, Ctrl+Shift+P para pausar e Ctrl+Alt+Z para alternar a visibilidade no Windows.
+- A consulta de teclas usa provedor injetável nos testes; a API nativa do Windows só é carregada quando o monitoramento global é acionado.
+- O controlador para de consultar teclas quando o aplicativo encerra ou quando é desativado.
+- Testes simulam janela, estado de encerramento e teclas; cobrem ativação, transição de pressionamento, liberação, repetição, falha de consulta e importação isolada.
+- CI push [53046717901](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53046717901): sucesso nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 200 testes, com 2 skips esperados. O Windows executou também os 8 testes específicos de atalhos.
+- A coordenação do painel de tarefas e o mapa de ações ainda permanecem em `aplicacao.py`; nenhuma janela real foi aberta.
