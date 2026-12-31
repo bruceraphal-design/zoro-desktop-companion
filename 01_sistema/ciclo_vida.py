@@ -1,9 +1,9 @@
-"""Coordena o encerramento previsível dos recursos do aplicativo."""
+"""Coordena o encerramento previsivel dos recursos do aplicativo."""
 import threading
 
 
 class CicloVidaAplicacao:
-    """Executa a limpeza uma única vez, mesmo após falha na inicialização."""
+    """Executa a limpeza uma vez e sincroniza chamadas concorrentes."""
 
     def __init__(self, sinal_encerramento, registrar_log=print):
         if not hasattr(sinal_encerramento, "set") or not hasattr(sinal_encerramento, "is_set"):
@@ -13,6 +13,8 @@ class CicloVidaAplicacao:
         self._lock = threading.RLock()
         self._limpezas = []
         self._encerrando = False
+        self._encerramento_concluido = threading.Event()
+        self._thread_encerramento = None
 
     @property
     def encerrando(self):
@@ -20,15 +22,13 @@ class CicloVidaAplicacao:
             return self._encerrando
 
     def registrar_limpeza(self, callback, prioridade=0):
-        """Registra uma limpeza; prioridades maiores são executadas primeiro."""
+        """Registra limpeza; se o ciclo ja terminou, executa imediatamente."""
         if not callable(callback):
-            raise TypeError("A limpeza precisa ser chamável.")
+            raise TypeError("A limpeza precisa ser chamavel.")
 
-        executar_agora = False
         with self._lock:
-            if self._encerrando:
-                executar_agora = True
-            else:
+            executar_agora = self._encerrando
+            if not executar_agora:
                 self._limpezas.append((int(prioridade), callback))
 
         if executar_agora:
@@ -37,11 +37,28 @@ class CicloVidaAplicacao:
     def registrar_limpeza_antes_de_ativar(
         self, callback_limpeza, ativar, prioridade=0
     ):
-        """Registra a limpeza antes de ativar um recurso que pode falhar."""
+        """Registra a limpeza e impede ativacao se o encerramento ja comecou.
+
+        A ativacao ocorre sob o mesmo lock usado por encerrar(): uma chamada
+        concorrente de encerramento aguarda a ativacao terminar. Se a ativacao
+        falhar, a limpeza permanece registrada para a rotina de encerramento.
+        """
+        if not callable(callback_limpeza):
+            raise TypeError("A limpeza precisa ser chamavel.")
         if not callable(ativar):
             raise TypeError("A ativacao precisa ser chamavel.")
-        self.registrar_limpeza(callback_limpeza, prioridade)
-        ativar()
+
+        with self._lock:
+            if self._encerrando:
+                executar_limpeza = True
+            else:
+                self._limpezas.append((int(prioridade), callback_limpeza))
+                ativar()
+                return True
+
+        if executar_limpeza:
+            self._executar_limpeza(callback_limpeza)
+        return False
 
     def _executar_limpeza(self, callback):
         try:
@@ -53,21 +70,36 @@ class CicloVidaAplicacao:
                 pass
 
     def encerrar(self):
-        """Sinaliza o encerramento e executa cada limpeza uma única vez."""
+        """A primeira chamada executa a limpeza; concorrentes aguardam sua conclusao."""
+        thread_atual = threading.get_ident()
         with self._lock:
             if self._encerrando:
-                return False
+                if self._thread_encerramento == thread_atual:
+                    return False
+                aguardar = True
+                limpezas = []
+            else:
+                self._encerrando = True
+                self._thread_encerramento = thread_atual
+                self.sinal_encerramento.set()
+                limpezas = sorted(
+                    self._limpezas,
+                    key=lambda item: item[0],
+                    reverse=True,
+                )
+                self._limpezas.clear()
+                aguardar = False
 
-            self._encerrando = True
-            self.sinal_encerramento.set()
-            limpezas = sorted(
-                self._limpezas,
-                key=lambda item: item[0],
-                reverse=True,
-            )
-            self._limpezas.clear()
+        if aguardar:
+            self._encerramento_concluido.wait()
+            return False
 
-        for _, callback in limpezas:
-            self._executar_limpeza(callback)
+        try:
+            for _, callback in limpezas:
+                self._executar_limpeza(callback)
+        finally:
+            with self._lock:
+                self._thread_encerramento = None
+            self._encerramento_concluido.set()
 
         return True
