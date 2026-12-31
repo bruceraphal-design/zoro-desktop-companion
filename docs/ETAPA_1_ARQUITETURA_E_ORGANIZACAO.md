@@ -53,9 +53,9 @@ Não foram encontrados imports diretos de `robo` nos arquivos pesquisados do rep
 Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a divisão final de `robo.py` em módulos especializados.
 
 ### 1.2 — Mapa de dependências
-- [ ] Mapear imports, chamadas e dependências entre interface, domínio, persistência, agentes e serviços.
-- [ ] Identificar ciclos, duplicações, dependências de estado global e APIs internas usadas por outros módulos.
-- [ ] Definir interfaces de comunicação antes de mover código.
+- [x] Mapear imports, chamadas e dependências entre interface, domínio, persistência, agentes e serviços.
+- [x] Identificar ciclos, duplicações, dependências de estado global e APIs internas usadas por outros módulos.
+- [x] Definir interfaces de comunicação antes de mover código; fronteiras e contratos propostos registrados abaixo.
 
 ### 1.3 — Separação de configuração e caminhos
 - [ ] Centralizar resolução de caminhos e configuração sem leitura/escrita automática durante importação.
@@ -91,6 +91,88 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 6. CI passa em Python 3.10, 3.11, 3.12 e Windows.
 7. O diff é limitado à Etapa 1 e a documentação registra riscos e limitações.
 8. O aplicativo não é iniciado no notebook do usuário durante esta etapa.
+
+
+## 8. Mapa de dependências — subetapa 1.2
+
+### Direção principal das dependências
+
+```text
+robo.py / main()  (composition root e ciclo de vida)
+  ├── utilitários puros: animation_timing, canvas_cache, physics_math
+  ├── sprites: sprite_utils + Pillow
+  ├── agentes/base.py  (manual, nível e observações)
+  ├── agente5_supervisor
+  │     ├── agente1_corretor ─┐
+  │     ├── agente2_professor ├── agentes/base.py
+  │     └── agente4_memoria ──┘
+  ├── conversacao.py e memoria_conversa.py
+  ├── aulas.py  (recebe janela, caminhos e callback)
+  └── painel_tarefas.py  (recebe janela e mapa de callbacks)
+          └── colaborador/interface.py
+                  └── colaborador/servico.py
+                          └── GitHub CLI (gh)
+```
+
+O diagrama representa os caminhos ativos observados, não todas as referências possíveis do repositório. Parte das dependências é carregada dinamicamente por `importlib`.
+
+### Responsabilidades e fronteiras observadas
+
+| Módulo | Papel real | Contrato atual |
+|---|---|---|
+| `robo.py` | Composição do aplicativo, estado do personagem, interface, comandos e worker | `main()` inicia runtime; callbacks internos são passados aos painéis |
+| `01_sistema/agentes/base.py` | Busca do manual, nível, observações e JSON | Funções de serviço com caminhos globais definidos no módulo |
+| `agente5_supervisor/agente5.py` | Classificação e roteamento | Retorna agente/resposta; carrega outros agentes dinamicamente |
+| `agente1_corretor`, `agente2_professor`, `agente4_memoria` | Serviços especializados | Importam funções de `base.py`; não precisam da janela Tk |
+| `agente3_boneco` | Prepara texto de exemplo | Não é chamado pelo Supervisor atual; o Supervisor responde com texto fixo sobre animação |
+| `conversacao.py` | Montagem/normalização de mensagens | Funções independentes da interface |
+| `memoria_conversa.py` | Validação de confirmação e contagem de histórico | Funções puras |
+| `aulas.py` | Interface de aula, simulador e progresso | Construtor recebe janela, caminhos, nível e callback |
+| `painel_tarefas.py` | Interface de ações | Construtor recebe janela e dicionário de callbacks |
+| `colaborador/interface.py` | Interface assíncrona da colaboração | Usa fila/thread e delega operações ao serviço |
+| `colaborador/servico.py` | Validação de arquivos, Issues e relatórios | Chama `gh` somente quando funções são acionadas |
+| `runtime_guard.py` | Mutex nativo Windows | Funções explícitas de adquirir/liberar |
+| utilitários de animação/física/cache | Cálculos e cache sem interface | Funções independentes e já cobertas por testes específicos |
+
+### Fluxos de chamada confirmados
+
+1. Conversa: `executar_tarefa()` → `comando_local()` → `responder_agentes()` → `responder_python()` → provedor de IA, conforme a primeira resposta disponível.
+2. O Supervisor só recebe pedidos de corretor, memória e boneco. O ensino do manual é resolvido separadamente por `responder_python()`; portanto, o Professor não é o roteador único.
+3. A sala de aulas é carregada sob demanda e recebe a janela principal, caminhos do manual/progresso e callback de estado.
+4. O painel recebe um dicionário de ações; a UI não importa `robo.py`. Essa injeção de callbacks é uma fronteira útil a preservar.
+5. A interface do Colaborador delega à camada `servico.py`; o serviço não inicia modelos de IA e executa o CLI somente em chamadas explícitas.
+
+### Persistência e duplicações
+
+| Estado | Responsável atual | Arquivo |
+|---|---|---|
+| Notas, lembretes, flashcards e histórico | `DataManager` em `robo.py` | `robo_dados.json` |
+| Preferências do personagem | `robo.py` | `config.json` |
+| Nível do aluno | `agentes/base.py` | `02_estudo/manual_python/memoria.json` |
+| Dificuldades/consultas | `agentes/base.py` | `02_estudo/manual_python/observador.json` |
+| Aulas e tentativas | `aulas.py` | `02_estudo/manual_python/progresso_aulas.json` |
+| Conteúdo do manual | `base.py` e `aulas.py` | `02_estudo/manual_python/comandos.json` |
+
+Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo.py`, `_ler_json`/`_salvar_json` em `base.py` e `ler_json`/`salvar_json` em `aulas.py`). Elas têm tratamento de erro e garantias diferentes. A próxima camada de persistência deve preservar contratos e caminhos existentes; não consolidar arquivos de dados sem migração explícita.
+
+### Riscos e dívidas técnicas encontrados
+
+- `robo.py` continua sendo um monólito: a subetapa 1.1 isolou o ciclo de vida, mas não reduziu as responsabilidades nem o tamanho do arquivo.
+- `responder_python()` duplica busca do manual, nível e observador que também existem em `base.py`.
+- `controle_agentes.py` altera `sys.path` durante importação; agentes 1–4 têm fallback semelhante quando importados fora do pacote.
+- `observador.py` e a pasta/pacote `observador/` coexistem com o mesmo nome, criando ambiguidade de resolução e compatibilidade.
+- Há diretórios legados `agente1/` a `agente5/` na raiz e agentes ativos em `01_sistema/agentes/`; não remover nem mover sem análise de referências.
+- Não foi encontrado ciclo de importação estático entre os módulos ativos inspecionados. Como há imports dinâmicos, isso não prova ausência de todos os ciclos em runtime.
+- Os módulos visuais importam Tkinter no topo, mas instanciam janelas somente quando seus construtores são chamados. A importação segura desses módulos ainda precisa de teste específico.
+- A persistência é distribuída e alguns módulos mantêm caminhos globais, o que dificulta testes paralelos e injeção de dependências.
+
+### Fronteiras propostas para as próximas subetapas
+
+1. Criar um módulo de caminhos/configuração sem I/O no import; fornecer caminhos explicitamente aos serviços.
+2. Criar uma camada de persistência com leitura validada e gravação atômica, preservando os arquivos e formatos atuais.
+3. Extrair primeiro lógica pura (cálculo, estado e transformação) antes de mover widgets Tkinter.
+4. Manter UI dependente de contratos/callbacks, nunca fazer módulos de domínio importarem a janela principal.
+5. Só depois avaliar migração de agentes e diretórios legados, com testes de compatibilidade.
 
 ## 7. Registro de execução
 
