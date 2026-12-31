@@ -11,6 +11,9 @@ on:
       - etapa/**
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: testes-${{ github.ref }}
   cancel-in-progress: true
