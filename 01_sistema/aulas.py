@@ -443,14 +443,18 @@ class JanelaAulas:
             area.create_text(620, 98, text="NÃO", fill=AMARELO)
             area.create_rectangle(65, 118, 260, 158, fill="#214b3b", outline=VERDE)
             area.create_rectangle(520, 118, 715, 158, fill="#4b4024", outline=AMARELO)
-            area.create_text(162, 138, text="Executa o bloco", fill=TEXTO)
-            area.create_text(617, 138, text="Testa outro / else", fill=TEXTO)
+            area.create_text(162, 138, text='if total >= 60:\\nprint("desconto")',
+                             fill=TEXTO, font=("Consolas", 9), justify="center")
+            area.create_text(617, 138, text='else:\\nprint("sem desconto")',
+                             fill=TEXTO, font=("Consolas", 9), justify="center")
         elif chave in ("while", "for", "range", "while_true_break"):
             area.create_oval(300, 28, 500, 78, fill=PAINEL_CLARO, outline=AZUL, width=2)
-            area.create_text(400, 53, text="Condição / próximo item", fill=TEXTO)
+            area.create_text(400, 53, text="while n > 0:", fill=TEXTO,
+                             font=("Consolas", 11))
             area.create_line(400, 78, 400, 112, fill=VERDE, arrow="last", width=2)
             area.create_rectangle(300, 115, 500, 155, fill="#214b3b", outline=VERDE)
-            area.create_text(400, 135, text="Executa o bloco", fill=TEXTO)
+            area.create_text(400, 135, text="print(n)   |   n -= 1", fill=TEXTO,
+                             font=("Consolas", 9))
             area.create_arc(235, 28, 565, 172, start=20, extent=320,
                             style="arc", outline=AMARELO, width=2)
             area.create_text(120, 145, text="Repete enquanto\nhouver condição",
@@ -460,14 +464,18 @@ class JanelaAulas:
                 x = 115 + i * 190
                 area.create_rectangle(x, 65, x + 150, 115,
                                       fill=PAINEL_CLARO, outline=AZUL, width=2)
-                area.create_text(x + 75, 90, text=valor, fill=TEXTO)
-                area.create_text(x + 75, 132, text=f"posição {i}", fill=SUAVE)
+                area.create_text(x + 75, 90, text=f"frutas[{i}]", fill=SUAVE)
+                area.create_text(x + 75, 108, text=f'"{valor}"', fill=TEXTO,
+                                 font=("Consolas", 10))
+                area.create_text(x + 75, 145, text=f"índice {i}", fill=SUAVE)
         else:
             area.create_rectangle(250, 50, 530, 110, fill=PAINEL_CLARO,
                                   outline=AZUL, width=2)
-            area.create_text(390, 80, text="Nome da variável  →  valor",
-                             fill=TEXTO, font=FONTE)
-            area.create_text(390, 140, text="O código consulta ou atualiza esse valor.",
+            area.create_text(390, 68, text="idade = 18",
+                             fill=TEXTO, font=("Consolas", 13))
+            area.create_text(390, 98, text="idade  →  18",
+                             fill=VERDE, font=("Consolas", 13))
+            area.create_text(390, 140, text="O nome aponta para o valor guardado.",
                              fill=SUAVE, font=("Segoe UI", 10))
 
     def _linha_a_linha(self, codigo):
@@ -557,8 +565,16 @@ class JanelaAulas:
         )
         concluidas = sum(1 for item in self.progresso.get("aulas", {}).values()
                          if isinstance(item, dict) and item.get("concluida"))
+        status_aula = (
+            "concluída" if registro.get("concluida")
+            else "em andamento" if registro.get("aberta")
+            else "ainda não estudada"
+        )
         self.progresso_label.configure(
-            text=f"Progresso: {concluidas} de {len(self.aulas)} aulas concluídas"
+            text=f"Progresso: {concluidas} de {len(self.aulas)} concluídas"
+                 f"  |  Esta aula: {status_aula}"
+                 f"  |  Tentativas: {registro.get('tentativas', 0)}"
+                 f"  |  Acertos: {registro.get('acertos', 0)}"
         )
         self.barra["value"] = 100 * concluidas / max(1, len(self.aulas))
         self._secao("1. Entenda o conceito")
