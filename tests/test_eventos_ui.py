@@ -149,6 +149,22 @@ class TestControladorEventosUI(unittest.TestCase):
         self.assertEqual(len(logs), 1)
         self.assertIn("Erro ao mostrar imagem do codigo:", logs[0][0])
 
+    def test_falha_no_logger_nao_interrompe_fila_ou_reagendamento(self):
+        controlador, fila, estado, _, _, agendamentos, *_ = self.criar_controlador()
+        controlador.registrar_log = lambda *_args: (_ for _ in ()).throw(
+            RuntimeError("logger indisponivel")
+        )
+        controlador.abrir_aulas = lambda _topico: (_ for _ in ()).throw(
+            RuntimeError("janela indisponivel")
+        )
+        fila.put({"aulas": "while"})
+        fila.put({"texto": "fila continua"})
+
+        controlador.atualizar()
+
+        self.assertEqual(estado["texto"], "fila continua")
+        self.assertEqual(len(agendamentos), 1)
+
     def test_nao_agenda_nova_leitura_ao_encerrar(self):
         controlador, _, _, _, encerrar, agendamentos, *_ = self.criar_controlador()
         encerrar.encerrado = True
