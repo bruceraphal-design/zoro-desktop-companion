@@ -90,3 +90,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_visibilidade_tk.py" -v
       - name: Testar consumidor da fila de eventos UI
         run: python -m unittest discover -s tests -p "test_eventos_ui.py" -v
+      - name: Testar renderizador com Canvas falso
+        run: python -m unittest discover -s tests -p "test_renderizador_tk.py" -v
