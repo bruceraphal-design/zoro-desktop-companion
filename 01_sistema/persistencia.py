@@ -1,4 +1,4 @@
-"""Primitivas de persistencia JSON; politicas de fallback pertencem aos chamadores."""
+"""Primitivas JSON e recuperacao do runtime; demais fallbacks ficam nos chamadores."""
 import json
 import shutil
 from datetime import datetime
@@ -21,6 +21,7 @@ def salvar_json_atomico(caminho, conteudo):
         encoding="utf-8",
     )
     temporario.replace(arquivo)
+
 
 def _copiar_padrao(padrao):
     return json.loads(json.dumps(padrao))
