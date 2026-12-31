@@ -566,6 +566,14 @@ class AnimationPlayer:
             tamanho = (max(1, int(largura * escala_x)), max(1, int(altura * escala_y)))
             imagem = quadro.resize(tamanho, Image.Resampling.BICUBIC)
             imagem = imagem.rotate(angulo, resample=Image.Resampling.BICUBIC, expand=False)
+            if imagem.width > largura or imagem.height > altura:
+                esquerda = max(0, (imagem.width-largura)//2)
+                topo = max(0, imagem.height-altura)
+                imagem = imagem.crop((
+                    esquerda, topo,
+                    min(imagem.width, esquerda+largura),
+                    min(imagem.height, topo+altura)
+                ))
             quadro_pose = Image.new("RGBA", quadro.size, (0, 0, 0, 0))
             quadro_pose.alpha_composite(imagem, ((largura-imagem.width)//2, altura-imagem.height))
             if direcao == 1:
