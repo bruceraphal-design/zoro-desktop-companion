@@ -165,6 +165,20 @@ class TestCaixaEntradaTk(unittest.TestCase):
         self.assertIsNone(dialogo.janela)
         self.assertIsNone(dialogo.entrada)
 
+    def test_callback_de_fechamento_e_notificado_se_destroy_falhar(self):
+        dialogo, _, janelas, eventos = self.criar_dialogo()
+        dialogo.abrir()
+
+        def falhar():
+            raise RuntimeError("falha simulada ao destruir")
+
+        janelas[0].destroy = falhar
+        with self.assertRaisesRegex(RuntimeError, "falha simulada"):
+            dialogo.fechar()
+
+        self.assertEqual(eventos["fechou"], 1)
+        self.assertIsNone(dialogo.janela)
+
     def test_escape_fecha_sem_enviar(self):
         dialogo, toolkit, janelas, eventos = self.criar_dialogo()
         dialogo.abrir()
