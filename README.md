@@ -7,6 +7,9 @@ Companheiro de desktop desenvolvido em Python. O projeto combina uma interface T
 - Personagem animado com estados e movimentação.
 - Consulta a um manual local de Python, respeitando o nível de aprendizado.
 - Agentes separados para correção, ensino, apresentação, memória e supervisão.
+- Sala de aulas independente, com código destacado, diagramas, saída simulada e exercícios.
+- Progresso de aprendizagem salvo localmente, sem enviar dados pessoais ao GitHub.
+- Atalho global Ctrl + Alt + Z no Windows enquanto o Zoro estiver aberto.
 - Registro local de assuntos estudados e dificuldades recorrentes.
 - Notas, lembretes, sessões de foco e flashcards.
 
@@ -27,6 +30,8 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 python robo.py
 ```
+
+Também é possível iniciar sem abrir o VS Code executando `Iniciar_Zoro.bat` na pasta do projeto. O atalho global `Ctrl + Alt + Z` abre a sala de aulas enquanto o Zoro estiver em execução. Para iniciar automaticamente com o Windows, use a opção correspondente no menu do personagem.
 
 Se o PowerShell bloquear a ativação do ambiente virtual, também é possível instalar as dependências com `python -m pip install -r requirements.txt` e iniciar com `python robo.py`.
 
@@ -50,6 +55,7 @@ Esse arquivo está no `.gitignore` e não deve ser enviado ao GitHub. Nunca colo
 - `robo.py`: inicialização e interface desktop.
 - `organizador.py`: verificações e preparação local do projeto.
 - `01_sistema/agentes/base.py`: serviços compartilhados de manual, nível e observação.
+- `01_sistema/aulas.py`: janela de aulas, diagramas e progresso local.
 - `01_sistema/agentes/`: agentes especializados.
 - `02_estudo/manual_python/comandos.json`: conteúdo de referência do professor.
 - `tests/`: testes automatizados.
