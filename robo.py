@@ -56,10 +56,18 @@ CANVAS_SPRITE = (280, 360)
 FPS_MAXIMO = 30
 FUNDO_TRANSPARENTE = "#FF00FF"
 CONFIG_PADRAO = {"velocidade":1.0,"fps":30,"animacoes":True,"som":False,"pausado":False}
-ANIMACOES = {"idle":(0.24,True),"walk":(0.13,True),"run":(0.085,True),"jump":(0.105,False),
- "fall":(0.12,True),"land":(0.09,False),"sleep":(0.48,True),"wake":(0.12,False),
- "think":(0.25,True),"happy":(0.12,True),"angry":(0.15,True),"surprised":(0.11,False),"blink":(0.12,False),
- "training":(0.12,True),"sword":(0.12,False)}
+# Registro central: (duracao_por_frame, repetir, estado_apos_concluir).
+ANIMATION_REGISTRY = {
+ "idle": (0.34, True, None), "walk": (0.16, True, None),
+ "run": (0.105, True, None), "jump": (0.13, False, "fall"),
+ "fall": (0.16, True, None), "land": (0.12, False, "idle"),
+ "sleep": (0.55, True, None), "wake": (0.16, False, "idle"),
+ "think": (0.30, True, None), "happy": (0.18, True, None),
+ "angry": (0.20, True, None), "surprised": (0.16, False, "idle"),
+ "blink": (0.12, False, "idle"), "training": (0.19, False, "idle"),
+ "sword": (0.11, False, "idle"),
+}
+ANIMACOES = ANIMATION_REGISTRY
 ESTADOS_SPRITE = tuple(ANIMACOES)
 SPRITE_DO_ESTADO = {"IDLE":"idle","WALK":"walk","RUN":"run","JUMP":"jump","FALL":"fall","LAND":"land",
  "SLEEP":"sleep","WAKE":"wake","THINK":"think","HAPPY":"happy","ANGRY":"angry","SURPRISED":"surprised",
@@ -544,14 +552,11 @@ class SpriteManager:
     @staticmethod
     def preparar_imagem(imagem):
         imagem = imagem.convert("RGBA")
-        alpha = imagem.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
-        imagem.putalpha(alpha)
+        # Preserva antialiasing e transparência sem limiarizar o canal alpha.
         caixa = imagem.getchannel("A").getbbox()
         if caixa:
             imagem = imagem.crop(caixa)
         imagem.thumbnail((LARGURA_PERSONAGEM, ALTURA_PERSONAGEM), Image.Resampling.LANCZOS)
-        alpha = imagem.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
-        imagem.putalpha(alpha)
         quadro = Image.new("RGBA", CANVAS_SPRITE, (0,0,0,0))
         quadro.alpha_composite(imagem, ((CANVAS_SPRITE[0]-imagem.width)//2, CANVAS_SPRITE[1]-imagem.height))
         return quadro
@@ -632,7 +637,7 @@ class AnimationPlayer:
         self.tempo += dt
         quadros = self.clips.get(self.estado, self.clips["idle"])
         if len(quadros) <= 1: self.indice = 0; self.terminou = True; return
-        intervalo, loop = ANIMACOES.get(self.estado, (0.16, True))
+        intervalo, loop, _ = ANIMATION_REGISTRY.get(self.estado, (0.16, True, None))
         self.acumulado += dt
         while self.acumulado >= intervalo:
             self.acumulado -= intervalo
@@ -692,26 +697,25 @@ class AnimationPlayer:
         quadros = self.clips.get(self.estado, self.clips["idle"])
         quadro = quadros[min(self.indice, len(quadros)-1)]
         angulo = round(float(angulo), 1)
-        escala_x = max(0.80, min(1.20, float(escala_x)))
-        escala_y = max(0.80, min(1.20, float(escala_y)))
-        chave = (id(quadro), direcao, angulo, round(escala_x, 3), round(escala_y, 3))
+        # Escala uniforme: impede sprites esticados ou esmagados.
+        escala = max(0.92, min(1.08, (float(escala_x) + float(escala_y)) / 2.0))
+        chave = (id(quadro), direcao, round(float(angulo), 1), round(escala, 3))
         if chave not in self._cache:
             imagem = quadro.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direcao == 1 else quadro
             largura, altura = imagem.size
-            nova_largura = max(1, round(largura * escala_x))
-            nova_altura = max(1, round(altura * escala_y))
+            nova_largura = max(1, round(largura * escala))
+            nova_altura = max(1, round(altura * escala))
             if nova_largura != largura or nova_altura != altura:
-                imagem = imagem.resize((nova_largura, nova_altura), Image.Resampling.NEAREST)
+                imagem = imagem.resize((nova_largura, nova_altura), Image.Resampling.LANCZOS)
                 quadro_pose = Image.new("RGBA", CANVAS_SPRITE, (0, 0, 0, 0))
-                quadro_pose.paste(
+                quadro_pose.alpha_composite(
                     imagem,
                     ((CANVAS_SPRITE[0] - nova_largura) // 2,
-                     CANVAS_SPRITE[1] - nova_altura),
-                    imagem
+                     CANVAS_SPRITE[1] - nova_altura)
                 )
                 imagem = quadro_pose
             if angulo:
-                imagem = imagem.rotate(angulo, resample=Image.Resampling.NEAREST, expand=False)
+                imagem = imagem.rotate(float(angulo), resample=Image.Resampling.BICUBIC, expand=False)
             self._cache[chave] = ImageTk.PhotoImage(imagem)
             if len(self._cache) > 96:
                 self._cache.clear()
@@ -1247,6 +1251,10 @@ def desenhar():
                 z.ir("LAND", 0, reiniciar=True, forcar=True)
                 if config["som"]: janela.bell()
             z.frame.trocar(SPRITE_DO_ESTADO.get(z.estado,"idle")); z.frame.atualizar(dt)
+            if z.frame.terminou:
+                _, _, proximo = ANIMATION_REGISTRY.get(z.frame.estado, (0.16, False, "idle"))
+                if proximo and z.estado not in ("JUMP", "FALL"):
+                    z.ir(proximo.upper(), reiniciar=True, forcar=True)
         desloca_x, desloca_y, angulo, escala_x, escala_y = z.frame.movimento()
         z.foto = z.frame.foto(z.direcao, angulo, escala_x, escala_y)
         tela.itemconfigure(item_sprite, image=z.foto)
