@@ -24,7 +24,7 @@ PASTA_QUARENTENA = RAIZ / ".limpador_quarentena"
 
 DIRETORIOS_PROTEGIDOS = {
     ".git", ".venv", "venv", "env", "backup", "backups",
-    ".limpador_quarentena", "node_modules",
+    ".limpador_quarentena", "relatorios_limpador", "node_modules",
 }
 ARQUIVOS_PROTEGIDOS = {
     ".env", "chaves_locais.json", "config.json", "robo_dados.json",
@@ -57,6 +57,10 @@ def caminho_protegido(caminho: Path, raiz: Path = RAIZ) -> bool:
     if not partes:
         return True
     if any(parte in DIRETORIOS_PROTEGIDOS for parte in partes[:-1]):
+        return True
+    # Sprites sao carregados dinamicamente por pasta/estado; ausencia de referencia textual
+    # nao prova que um quadro esteja sem uso. Nunca oferecer esses arquivos para quarentena.
+    if "sprites" in partes[:-1]:
         return True
     if caminho.name in ARQUIVOS_PROTEGIDOS:
         return True
