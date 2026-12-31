@@ -277,6 +277,8 @@ class TestRenderizadorZoroTk(unittest.TestCase):
 
     def test_frame_bem_sucedido_reinicia_contador_de_falhas(self):
         renderizador, _, _, _, comportamento, _, _ = self.criar_renderizador()
+        logs = []
+        renderizador.contexto.registrar_log = lambda *args: logs.append(args)
         comportamento.atualizar = lambda *_args: (_ for _ in ()).throw(
             RuntimeError("falha temporaria")
         )
@@ -287,6 +289,7 @@ class TestRenderizadorZoroTk(unittest.TestCase):
         renderizador.desenhar()
 
         self.assertEqual(renderizador.falhas_consecutivas, 0)
+        self.assertEqual(len(logs), 1)
 
     def test_falha_ao_agendar_frame_solicita_encerramento_coordenado(self):
         renderizador, janela, _, _, _, _, _ = self.criar_renderizador()
