@@ -674,32 +674,23 @@ def main():
             print("Falha ao configurar inicializacao:", e); falar("Nao consegui configurar.", "bravo", 10)
     def alternar_pausa(): config["pausado"] = not config["pausado"]; salvar_config()
     
+    ControladorVisibilidadeTk = importlib.import_module(
+        "01_sistema.visibilidade_tk"
+    ).ControladorVisibilidadeTk
+    controlador_visibilidade = ControladorVisibilidadeTk(
+        janela,
+        tk.TclError,
+    )
+
     def ocultar_zoro():
-        """Esconde a janela sem encerrar o processo nem o atalho global."""
-        try:
-            janela.withdraw()
-        except tk.TclError:
-            pass
-    
+        controlador_visibilidade.ocultar()
+
     def mostrar_zoro():
-        """Restaura o Zoro a partir do estado oculto."""
-        try:
-            janela.deiconify()
-            janela.attributes("-topmost", True)
-            janela.lift()
-            janela.focus_force()
-        except tk.TclError as erro:
-            print("Não consegui mostrar o Zoro:", erro)
-    
+        controlador_visibilidade.mostrar()
+
     def alternar_visibilidade_zoro():
-        try:
-            if janela.state() == "withdrawn":
-                mostrar_zoro()
-            else:
-                ocultar_zoro()
-        except tk.TclError as erro:
-            print("Falha ao alternar visibilidade do Zoro:", erro)
-    
+        controlador_visibilidade.alternar()
+
     def acao_menu(estado, duracao):
         if z.no_chao and not z.arrastando: z.ir(estado, duracao, reiniciar=True, forcar=True)
     
