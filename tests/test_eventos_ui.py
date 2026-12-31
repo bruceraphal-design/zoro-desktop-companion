@@ -155,7 +155,7 @@ class TestControladorEventosUI(unittest.TestCase):
         self.assertEqual(agendamentos, [])
 
     def test_mapeia_acoes_de_humor_e_estado(self):
-        controlador, fila, _, z, _, _, _, _, _, _ = self.criar_controlador()
+        controlador, fila, _, z, _, _, _, _, _, _ = self.criar_controlador(protegidos={"JUMP"})
         for acao, esperado in (
             ("think", "THINK"),
             ("feliz", "HAPPY"),
