@@ -6,7 +6,7 @@ def main():
     from datetime import datetime, timedelta
     from pathlib import Path
     from urllib.parse import quote_plus
-    from PIL import Image, ImageDraw, ImageFont, ImageTk
+    from PIL import Image, ImageFont, ImageTk
     from sprite_utils import preparar_sequencia
     from runtime_guard import adquirir_mutex_windows
     from animation_timing import calcular_agendamento_frame, intervalo_frame, limitar_delta_tempo
