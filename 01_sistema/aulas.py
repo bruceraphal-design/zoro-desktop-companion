@@ -2,6 +2,7 @@
 import ast
 import json
 import re
+import unicodedata
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
@@ -485,12 +486,19 @@ class JanelaAulas:
         tk.Label(quadro, text=pergunta, bg=PAINEL, fg=TEXTO,
                  font=("Segoe UI Semibold", 11), wraplength=780,
                  justify="left").pack(anchor="w")
+        entrada = tk.Entry(quadro, font=FONTE, bg="#0c121b", fg=TEXTO,
+                            insertbackground=TEXTO, relief="flat")
+        entrada.pack(fill="x", pady=(10, 0), ipady=7)
+        feedback = tk.Label(quadro, text="", bg=PAINEL, fg=SUAVE,
+                            font=FONTE, justify="left", wraplength=780)
+        feedback.pack(anchor="w", pady=(6, 0))
+        tk.Button(quadro, text="Conferir resposta", command=lambda: self._corrigir_exercicio(
+            chave, entrada, resposta, explicacao, feedback),
+            bg="#245d49", fg="white", relief="flat",
+            padx=12, pady=6).pack(anchor="w", pady=(8, 0))
         tk.Button(quadro, text="Ver resposta", command=lambda: self._mostrar_resposta(
             quadro, resposta, explicacao), bg=PAINEL_CLARO, fg=TEXTO,
-            relief="flat", padx=12, pady=6).pack(anchor="w", pady=(10, 0))
-        tk.Button(quadro, text="Tentei resolver", command=lambda: self._registrar_tentativa(
-            chave), bg="#245d49", fg="white", relief="flat",
-            padx=12, pady=6).pack(anchor="w", pady=(8, 0))
+            relief="flat", padx=12, pady=6).pack(anchor="w", pady=(8, 0))
 
     def _mostrar_resposta(self, quadro, resposta, explicacao):
         if self.resposta_visivel:
@@ -502,12 +510,29 @@ class JanelaAulas:
                      anchor="w", fill="x", pady=(8, 0))
         self.estado_zoro.configure(text="EXPLICANDO", fg=AZUL)
 
-    def _registrar_tentativa(self, chave):
+    def _corrigir_exercicio(self, chave, entrada, resposta, explicacao, feedback):
+        digitada = unicodedata.normalize("NFKD", entrada.get().casefold())
+        digitada = "".join(c for c in digitada if not unicodedata.combining(c)).strip()
+        esperada = unicodedata.normalize("NFKD", resposta.casefold())
+        esperada = "".join(c for c in esperada if not unicodedata.combining(c)).strip()
         registro = self._registro(chave)
         registro["tentativas"] = int(registro.get("tentativas", 0)) + 1
+        correta = bool(digitada) and (
+            digitada == esperada or esperada in digitada
+            or (esperada.split()[-1].isdigit()
+                and esperada.split()[-1] in re.findall(r"\\d+", digitada))
+        )
+        if correta:
+            registro["acertos"] = int(registro.get("acertos", 0)) + 1
+            feedback.configure(text="Resposta correta. " + explicacao, fg=VERDE)
+            self.estado_zoro.configure(text="ACERTOU", fg=VERDE)
+            self.on_state("happy")
+        else:
+            feedback.configure(text="Ainda não. Revise o exemplo e tente novamente. "
+                                    "Você também pode revelar a resposta.", fg=AMARELO)
+            self.estado_zoro.configure(text="TREINAMENTO", fg=AMARELO)
+            self.on_state("training")
         self._salvar()
-        self.estado_zoro.configure(text="TREINAMENTO", fg=AMARELO)
-        self.on_state("training")
 
     def exibir_aula(self):
         if not self.aulas:
