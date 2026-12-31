@@ -56,6 +56,7 @@ Esse arquivo está no `.gitignore` e não deve ser enviado ao GitHub. Nunca colo
 - `organizador.py`: verificações e preparação local do projeto.
 - `01_sistema/agentes/base.py`: serviços compartilhados de manual, nível e observação.
 - `01_sistema/conversacao.py`: contexto estruturado, histórico limitado e adaptação de mensagens para provedores de IA. Também normaliza etiquetas de emoção para estados conhecidos do personagem e aplica limites seguros ao contexto.
+- `01_sistema/memoria_conversa.py`: conta interações e protege a limpeza do histórico com confirmação explícita e prazo de 30 segundos; notas e flashcards ficam preservados.
 - `01_sistema/aulas.py`: janela de aulas, diagramas e progresso local.
 - `01_sistema/agentes/`: agentes especializados.
 - `02_estudo/manual_python/comandos.json`: conteúdo de referência do professor.
