@@ -71,6 +71,16 @@ def explicar_linha(linha):
         return "Define uma função reutilizável."
     if texto.startswith("return"):
         return "Devolve um resultado para quem chamou a função."
+    if ".append(" in texto:
+        return "Adiciona um novo item ao final da lista."
+    if ".remove(" in texto:
+        return "Remove da lista o item informado."
+    if ".get(" in texto:
+        return "Busca uma chave no dicionário e pode usar um valor padrão."
+    if "range(" in texto:
+        return "Gera uma sequência de números para controlar a repetição."
+    if "len(" in texto:
+        return "Obtém a quantidade de itens ou caracteres."
     if texto.endswith(":"):
         return "Abre um bloco de código. As linhas internas usam indentação."
     return "Executa esta instrução dentro do fluxo do programa."
@@ -248,6 +258,8 @@ class JanelaAulas:
         self.progresso_path = Path(progresso_path)
         self.on_state = on_state or (lambda estado: None)
         self.progresso = ler_json(self.progresso_path, {"aulas": {}, "ultima_aula": ""})
+        if not isinstance(self.progresso.get("aulas"), dict):
+            self.progresso["aulas"] = {}
         comandos = ler_json(self.manual_path, {})
         self.aulas = [
             (nome, item) for nome, item in comandos.items()
@@ -269,8 +281,11 @@ class JanelaAulas:
 
     def _registro(self, nome):
         aulas = self.progresso.setdefault("aulas", {})
-        item = aulas.setdefault(nome, {"aberta": False, "concluida": False,
-                                       "tentativas": 0, "acertos": 0})
+        item = aulas.get(nome)
+        if not isinstance(item, dict):
+            item = {"aberta": False, "concluida": False,
+                    "tentativas": 0, "acertos": 0}
+            aulas[nome] = item
         return item
 
     def _montar(self):
@@ -341,6 +356,9 @@ class JanelaAulas:
         tk.Label(lateral, text="Aula separada do balão.\nO personagem continua\nlivre na área de trabalho.",
                  bg=PAINEL, fg=SUAVE, font=("Segoe UI", 9),
                  wraplength=125, justify="center").pack(pady=8)
+        tk.Button(lateral, text="Meu progresso", command=self.mostrar_progresso,
+                  bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
+                  relief="flat", padx=8, pady=7).pack(fill="x", pady=(16, 4))
 
         rodape = tk.Frame(self.janela, bg=PAINEL, padx=18, pady=12)
         rodape.grid(row=2, column=0, sticky="ew")
@@ -610,6 +628,47 @@ class JanelaAulas:
         self.estado_zoro.configure(text="BOM TRABALHO", fg=VERDE)
         self.on_state("happy")
         self.exibir_aula()
+
+    def mostrar_progresso(self):
+        janela = tk.Toplevel(self.janela)
+        janela.title("Zoro | Meu progresso")
+        janela.geometry("560x620")
+        janela.configure(bg=FUNDO)
+        tk.Label(janela, text="MEU PROGRESSO", bg=FUNDO, fg=VERDE,
+                 font=FONTE_TITULO).pack(anchor="w", padx=18, pady=16)
+        area = tk.Frame(janela, bg=FUNDO)
+        area.pack(fill="both", expand=True, padx=18, pady=(0, 18))
+        canvas = tk.Canvas(area, bg=FUNDO, highlightthickness=0)
+        barra = ttk.Scrollbar(area, orient="vertical", command=canvas.yview)
+        lista = tk.Frame(canvas, bg=FUNDO)
+        janela_lista = canvas.create_window((0, 0), window=lista, anchor="nw")
+        lista.bind("<Configure>", lambda _e: canvas.configure(
+            scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda evento: canvas.itemconfigure(
+            janela_lista, width=evento.width))
+        canvas.configure(yscrollcommand=barra.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        barra.pack(side="right", fill="y")
+        for nome, comando in self.aulas:
+            registro = self._registro(nome)
+            status = ("CONCLUÍDA" if registro.get("concluida")
+                      else "EM ANDAMENTO" if registro.get("aberta")
+                      else "NÃO ESTUDADA")
+            linha = tk.Frame(lista, bg=PAINEL, padx=12, pady=9)
+            linha.pack(fill="x", pady=3)
+            tk.Label(linha, text=nome.replace("_", " ").title(),
+                     bg=PAINEL, fg=TEXTO, font=("Segoe UI Semibold", 10)
+                     ).pack(anchor="w")
+            detalhe = (f"{status}  |  Nível {comando.get('nivel', 1)}  |  "
+                       f"Tentativas {registro.get('tentativas', 0)}  |  "
+                       f"Acertos {registro.get('acertos', 0)}")
+            tk.Label(linha, text=detalhe, bg=PAINEL, fg=SUAVE,
+                     font=("Segoe UI", 9)).pack(anchor="w")
+            tk.Button(linha, text="Abrir aula",
+                      command=lambda assunto=nome: (
+                          janela.destroy(), self.selecionar(assunto)
+                      ), bg=PAINEL_CLARO, fg=TEXTO,
+                      relief="flat").pack(anchor="e", pady=(5, 0))
 
     def selecionar(self, topico):
         for indice, (nome, _) in enumerate(self.aulas):
