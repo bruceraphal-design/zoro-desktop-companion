@@ -2,7 +2,7 @@
 from PIL import Image
 
 
-def preparar_sequencia(imagens, largura_alvo, altura_alvo, canvas):
+def preparar_sequencia(imagens, largura_alvo, altura_alvo, canvas, recortar_alpha=True):
     """Prepara uma sequencia usando uma escala comum e alinhamento inferior.
 
     Cada quadro mantem sua proporcao original. A escala e calculada pelo maior
@@ -13,7 +13,13 @@ def preparar_sequencia(imagens, largura_alvo, altura_alvo, canvas):
     for imagem in imagens:
         rgba = imagem.convert("RGBA")
         caixa = rgba.getchannel("A").getbbox()
-        recortadas.append(rgba.crop(caixa) if caixa else None)
+        if caixa is None:
+            recortadas.append(None)
+        else:
+            # Folhas em celulas fixas podem conter brilho/sombra semitransparente
+            # ate as bordas. Nelas, cortar pelo alpha desloca o personagem entre
+            # quadros; preservar a celula inteira mantem a mesma ancora espacial.
+            recortadas.append(rgba.crop(caixa) if recortar_alpha else rgba)
 
     visiveis = [imagem for imagem in recortadas if imagem is not None]
     if not visiveis:
