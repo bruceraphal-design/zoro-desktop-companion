@@ -477,8 +477,9 @@ def main():
     
     AnimationPlayer = importlib.import_module("01_sistema.animacao").AnimationPlayer
     
-    janela = tk.Tk(); janela.overrideredirect(True); janela.attributes("-topmost", True)
-    janela.attributes("-transparentcolor", FUNDO_TRANSPARENTE); janela.configure(bg=FUNDO_TRANSPARENTE)
+    InterfaceTk = importlib.import_module("01_sistema.interface_tk").InterfaceTk
+    interface = InterfaceTk(tk)
+    janela = interface.criar_janela(FUNDO_TRANSPARENTE)
     SW, SH = janela.winfo_screenwidth(), janela.winfo_screenheight()
     
     MovementController = importlib.import_module("01_sistema.movimento").MovementController
@@ -506,8 +507,7 @@ def main():
     def pos_x(): return z.mov.x
     def pos_y(): return z.mov.y
     
-    tela = tk.Canvas(janela, width=LARGURA_JANELA, height=ALTURA_JANELA, bg=FUNDO_TRANSPARENTE, highlightthickness=0)
-    tela.pack()
+    tela = interface.criar_canvas(LARGURA_JANELA, ALTURA_JANELA, FUNDO_TRANSPARENTE)
     item_sombra = tela.create_oval(70,452,250,466, fill="#333333", outline="", stipple="gray50")
     item_sprite = tela.create_image(160,330)
     item_corte = tela.create_arc(45, 95, 275, 335, start=20, extent=115,
@@ -559,7 +559,7 @@ def main():
         encerrar.set(); salvar_config()
         _ATALHO_REGISTRADO = False
         _liberar_instancia_unica()
-        try: janela.destroy()
+        try: interface.fechar()
         except tk.TclError: pass
     
     janela_codigo = None; foto_codigo = None; _geracao_codigo = 0
@@ -1006,7 +1006,7 @@ def main():
     try:
         atualizar_ui()
         desenhar()
-        janela.mainloop()
+        interface.executar()
     finally:
         encerrar.set()
         _liberar_instancia_unica()
