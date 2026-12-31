@@ -833,7 +833,7 @@ def iniciar_windows():
         startup.mkdir(parents=True, exist_ok=True)
         executavel = Path(sys.executable); pythonw = executavel.with_name("pythonw.exe")
         interpretador = pythonw if pythonw.exists() else executavel
-        (startup / "Zoro.bat").write_text(f'@echo off\ncd /d "{PASTA}"\n"{interpretador}" "{Path(__file__).resolve()}"\n', encoding="utf-8")
+        (startup / "Zoro.bat").write_text(f'@echo off\ncd /d "{PASTA}"\nstart "" "{interpretador}" "{Path(__file__).resolve()}" --background\n', encoding="utf-8")
         falar("Vou iniciar com o Windows.", "feliz", 10)
     except OSError as e:
         print("Falha ao configurar inicializacao:", e); falar("Nao consegui configurar.", "bravo", 10)
@@ -989,6 +989,8 @@ janela.after(300, _registrar_atalho_global)
 # Registra a inicialização automática uma vez: depois de entrar no Windows,
 # o processo fica em segundo plano e Ctrl+Alt+Z restaura/oculta o personagem.
 janela.after(900, iniciar_windows)
+if "--background" in sys.argv:
+    janela.after(1200, ocultar_zoro)
 ESTADOS_TEMPORARIOS = {"HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","THINK","TALK"}
 
 class BehaviorController:
