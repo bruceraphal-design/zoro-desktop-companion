@@ -176,10 +176,14 @@ def responder_python(tarefa):
     termo = sem_acento(tarefa)
     for prefixo in ("o que e ","como usar ","como usa ","me ensina ","me explica ","explica ","ensina "):
         if termo.startswith(prefixo): termo = termo[len(prefixo):].strip(" ?!."); break
-    nome = cmd = None
-    for n, d in sorted(comandos.items(), key=lambda item: -len(item[0])):
-        if termo == sem_acento(n) or re.search(r"(?<![a-z0-9_])" + re.escape(sem_acento(n)) + r"(?![a-z0-9_])", termo):
-            nome, cmd = n, d; break
+    if SERVICOS_AGENTES is not None:
+        nome, cmd = SERVICOS_AGENTES.buscar_comando(termo)
+    else:
+        nome = cmd = None
+        for n, d in sorted(comandos.items(), key=lambda item: -len(item[0])):
+            if termo == sem_acento(n) or re.search(r"(?<![a-z0-9_])" + re.escape(sem_acento(n)) + r"(?![a-z0-9_])", termo):
+                nome, cmd = n, d
+                break
     if not cmd or not isinstance(cmd, dict): return None
     obs = carregar_json(OBSERVADOR_ARQ, {})
     aviso = ""
