@@ -1,6 +1,5 @@
 """Servicos compartilhados pelos agentes do Zoro."""
 import json
-import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -64,7 +63,11 @@ def pode_mostrar(comando, nivel=None):
         nivel_comando = int(comando.get("nivel", 1))
     except (TypeError, ValueError):
         return False
-    return nivel_comando <= (nivel_atual() if nivel is None else nivel)
+    try:
+        nivel_usuario = nivel_atual() if nivel is None else int(nivel)
+    except (TypeError, ValueError):
+        return False
+    return nivel_comando <= nivel_usuario
 
 
 def consultar_observacao(chave):
