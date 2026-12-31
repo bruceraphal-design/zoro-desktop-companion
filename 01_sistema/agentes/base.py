@@ -8,6 +8,7 @@ import threading
 import textwrap
 import unicodedata
 from datetime import datetime
+from json import JSONDecodeError
 from ..caminhos import CaminhosProjeto
 
 
@@ -23,7 +24,7 @@ _LOCK = threading.RLock()
 def _ler_json(caminho, padrao):
     try:
         return _ler_json_compartilhado(caminho)
-    except (OSError, UnicodeDecodeError, ValueError):
+    except (OSError, UnicodeDecodeError, JSONDecodeError):
         return padrao.copy() if isinstance(padrao, dict) else padrao
 
 
