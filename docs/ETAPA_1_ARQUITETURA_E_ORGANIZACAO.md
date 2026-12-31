@@ -75,28 +75,6 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Preservar ordem dos provedores, endpoints, modelos, timeouts, tratamento de falhas, autenticação e comportamento offline.
 - [x] Manter interfaces visuais dependentes de contratos/callbacks, sem executar chamadas de rede diretamente nos widgets.
 
-### 1.8 — Fronteira da interface Tk
-- [x] Extrair criação da janela, canvas, fechamento e mainloop para `01_sistema/interface_tk.py`.
-- [x] Centralizar criação de janelas auxiliares, bindings do canvas e protocolo de fechamento.
-- [x] Injetar o toolkit Tk no serviço, sem importar tkinter durante a importação do módulo.
-- [x] Testar a fronteira com toolkit falso, sem abrir janela real.
-- [x] Executar os testes da interface também no Windows.
-- [ ] Extrair menus, atalhos e callbacks visuais restantes sem mudar o comportamento da UI.
-
-### 1.9 — Diálogo de entrada
-- [x] Extrair a caixa de entrada e o visualizador de código para `01_sistema/dialogos_tk.py`.
-- [x] Injetar criação de janela, dimensões, posição, fontes, renderização de imagem e callbacks.
-- [x] Testar envio, Escape, fechamento, foco, duplicidade, limites de tela e temporizador de geração com widgets falsos.
-- [x] Executar testes dos diálogos no Windows.
-- [ ] Extrair menus e callbacks visuais restantes.
-
-### 1.7 — Ponto de entrada e runtime
-- [x] Reduzir `robo.py` a um ponto de entrada mínimo.
-- [x] Mover a composição do runtime para `01_sistema/aplicacao.py`, mantendo `main()` explícito.
-- [x] Preservar referências ao arquivo de entrada real (`robo.py`) para abrir o código e montar comandos de inicialização.
-- [x] Testar importação segura tanto do ponto de entrada quanto do módulo de aplicação.
-- [ ] Concluir a separação dos eventos, menus e callbacks visuais restantes sem alterar o comportamento.
-
 ### 1.6 — Organização do núcleo e da interface
 - [x] Extrair `AnimationPlayer` para `01_sistema/animacao.py`, com dependências de imagem injetadas.
 - [x] Extrair `SpriteManager` para `01_sistema/sprites.py`, com diretório, estados, dimensões, imagem e preparador de sequência injetados.
@@ -131,6 +109,28 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 
 
 ## 7. Mapa de dependências — subetapa 1.2
+
+### 1.7 — Ponto de entrada e runtime
+- [x] Reduzir `robo.py` a um ponto de entrada mínimo.
+- [x] Mover a composição do runtime para `01_sistema/aplicacao.py`, mantendo `main()` explícito.
+- [x] Preservar referências ao arquivo de entrada real (`robo.py`) para abrir o código e montar comandos de inicialização.
+- [x] Testar importação segura tanto do ponto de entrada quanto do módulo de aplicação.
+- [ ] Concluir a separação dos eventos, menus e callbacks visuais restantes sem alterar o comportamento.
+
+### 1.8 — Fronteira da interface Tk
+- [x] Extrair criação da janela, canvas, fechamento e mainloop para `01_sistema/interface_tk.py`.
+- [x] Centralizar criação de janelas auxiliares, bindings do canvas e protocolo de fechamento.
+- [x] Injetar o toolkit Tk no serviço, sem importar tkinter durante a importação do módulo.
+- [x] Testar a fronteira com toolkit falso, sem abrir janela real.
+- [x] Executar os testes da interface também no Windows.
+- [ ] Extrair menus, atalhos e callbacks visuais restantes sem mudar o comportamento da UI.
+
+### 1.9 — Diálogo de entrada
+- [x] Extrair a caixa de entrada e o visualizador de código para `01_sistema/dialogos_tk.py`.
+- [x] Injetar criação de janela, dimensões, posição, fontes, renderização de imagem e callbacks.
+- [x] Testar envio, Escape, fechamento, foco, duplicidade, limites de tela e temporizador de geração com widgets falsos.
+- [x] Executar testes dos diálogos no Windows.
+- [ ] Extrair menus e callbacks visuais restantes.
 
 ### Direção principal das dependências
 
