@@ -6,6 +6,8 @@ on:
       - main
       - melhorias/**
       - feature/**
+      - stage0/**
+      - etapa/**
   pull_request:
 
 concurrency:
@@ -47,3 +49,5 @@ jobs:
         run: python -m compileall -q .
       - name: Testar mutex nativo do Windows
         run: python -m unittest discover -s tests -p "test_runtime_guard.py" -v
+      - name: Testar politica de inicializacao do Windows
+        run: python -m unittest discover -s tests -p "test_startup_policy.py" -v
