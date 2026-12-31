@@ -7,11 +7,15 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-MANUAL_DIR = ROOT / "02_estudo" / "manual_python"
-MANUAL_FILE = MANUAL_DIR / "comandos.json"
-MEMORY_FILE = MANUAL_DIR / "memoria.json"
-OBSERVER_FILE = MANUAL_DIR / "observador.json"
+from ..caminhos import CaminhosProjeto
+
+
+CAMINHOS = CaminhosProjeto.do_projeto()
+ROOT = CAMINHOS.raiz
+MANUAL_DIR = CAMINHOS.manual_padrao
+MANUAL_FILE = CAMINHOS.arquivo_manual_padrao
+MEMORY_FILE = CAMINHOS.arquivo_memoria_padrao
+OBSERVER_FILE = CAMINHOS.arquivo_observador_padrao
 _LOCK = threading.RLock()
 
 
