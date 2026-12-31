@@ -78,3 +78,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_dialogos_tk.py" -v
       - name: Testar visualizador de codigo sem janela real
         run: python -m unittest discover -s tests -p "test_visualizador_codigo_tk.py" -v
+      - name: Testar gestos do personagem sem janela real
+        run: python -m unittest discover -s tests -p "test_interacoes_tk.py" -v
