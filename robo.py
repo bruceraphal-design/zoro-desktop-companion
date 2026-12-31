@@ -15,6 +15,7 @@ def main():
     from canvas_cache import estado_mudou, coordenadas_mudaram
     from physics_math import integrar_gravidade, integrar_velocidade_alvo
     CAMINHOS = importlib.import_module("01_sistema.caminhos").CaminhosProjeto(Path(__file__).resolve().parent)
+    PERSISTENCIA = importlib.import_module("01_sistema.persistencia")
     
     # Mantem o identificador vivo durante toda a execucao do Zoro.
     _MUTEX_ZORO = None
@@ -127,7 +128,7 @@ def main():
     def carregar_json(caminho, padrao):
         if not caminho.exists(): return json.loads(json.dumps(padrao))
         try:
-            c = json.loads(caminho.read_text(encoding="utf-8"))
+            c = PERSISTENCIA.ler_json(caminho)
             return c if isinstance(c, dict) else json.loads(json.dumps(padrao))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError):
             try:
@@ -137,10 +138,7 @@ def main():
             except OSError: pass
             return json.loads(json.dumps(padrao))
     def salvar_json_atomico(caminho, conteudo):
-        caminho.parent.mkdir(parents=True, exist_ok=True)
-        tmp = caminho.with_suffix(caminho.suffix + ".tmp")
-        tmp.write_text(json.dumps(conteudo, ensure_ascii=False, indent=2), encoding="utf-8")
-        tmp.replace(caminho)
+        PERSISTENCIA.salvar_json_atomico(caminho, conteudo)
     
     class DataManager:
         def __init__(self):
