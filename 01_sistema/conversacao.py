@@ -74,7 +74,7 @@ def separar_emocao(resposta, padrao="determinado"):
     import re
 
     texto = str(resposta or "").strip()
-    encontrados = re.findall(r"\\[emocao:\\s*([^\\]]+)\\]", texto, flags=re.IGNORECASE)
+    encontrados = re.findall(r"\[emocao:\s*([^\]]+)\]", texto, flags=re.IGNORECASE)
     emocao = EMOCOES_VALIDAS.get(encontrados[0].strip().lower(), padrao) if encontrados else padrao
-    texto = re.sub(r"\\[emocao:\\s*[^\\]]+\\]", "", texto, flags=re.IGNORECASE).strip()
+    texto = re.sub(r"\[emocao:\s*[^\]]+\]", "", texto, flags=re.IGNORECASE).strip()
     return emocao, texto
