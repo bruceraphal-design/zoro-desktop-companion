@@ -85,7 +85,7 @@ class TestControladorGestos(unittest.TestCase):
         controlador.soltar()
 
         self.assertFalse(personagem.arrastando)
-        self.assertEqual(personagem.mov.velocidade_x, 70.0)
+        self.assertAlmostEqual(personagem.mov.velocidade_x, 70.0)
         self.assertEqual(personagem.transicoes[-1][0], "FALL")
         self.assertEqual(falas[-1], ("Hmph.", "bravo"))
         self.assertEqual(menus, [])
