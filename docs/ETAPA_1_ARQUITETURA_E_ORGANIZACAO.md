@@ -483,5 +483,12 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - O log final do renderizador inclui a ultima excecao; o teste de recuperacao captura o log para manter a saida da suite limpa.
 - A composicao do runtime continua concentrada em `01_sistema/aplicacao.py` (872 linhas no levantamento): a separacao completa de callbacks, janela Tk e composicao **nao foi concluida**. Extrair o roteador/composicao permanece como divida registrada, fora desta rodada.
 - A validacao visual real, medicao de CPU/RAM e verificacao de comportamento no Windows 10 permanecem pendentes e devem ser executadas por Raphael no notebook.
-- CI push [53056542446](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53056542446) e pull_request [53056546985](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53056546985), no head `4b795cd7abae65c9fe07cfaaf63dbdb696f151ca`: sucesso em Python 3.10, 3.11, 3.12 e Windows.
-- A suíte completa executou 265 testes, com 2 skips esperados. O job Windows também aprovou todos os testes específicos da plataforma.
+- CI pull_request [53057079339](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53057079339), no head `0b65c76dd64407fba36438394a12c6fb4ea95d03`: sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- Após o ajuste de descarte de janelas auxiliares, a suíte completa executou 267 testes, com 2 skips esperados. O job Windows também aprovou os testes específicos da plataforma.
+
+
+### 2026-12-31 — Ajustes finais após revisão independente
+- `InterfaceTk.criar_janela_auxiliar()` registra um evento `<Destroy>` e remove a própria janela da lista quando ela é destruída; eventos de destruição dos widgets filhos são ignorados.
+- Adicionados dois testes: remoção após destruição da janela auxiliar e preservação da referência quando apenas um widget filho é destruído.
+- Cabeçalho atualizado: implementação e revisão técnica concluídas, aguardando validação visual/de desempenho por Raphael e decisão de integração da pilha. A Etapa 1 não foi declarada concluída antes dessa validação.
+- CI pull_request [53057079339](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53057079339): quatro jobs aprovados (Python 3.10, 3.11, 3.12 e Windows); suíte completa: 267 testes, 2 skips esperados.
