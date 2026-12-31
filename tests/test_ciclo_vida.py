@@ -52,6 +52,31 @@ class TestCicloVidaAplicacao(unittest.TestCase):
         ciclo.registrar_limpeza(lambda: chamadas.append("tardia"))
         self.assertEqual(chamadas, ["tardia"])
 
+    def test_ativacao_parcial_falha_mas_limpeza_ja_esta_registrada(self):
+        evento = threading.Event()
+        chamadas = []
+        ciclo = CicloVidaAplicacao(evento)
+
+        class RecursoFake:
+            def ativar(self):
+                chamadas.append("ativar")
+                raise RuntimeError("falha durante registro")
+
+            def desativar(self):
+                chamadas.append("desativar")
+
+        recurso = RecursoFake()
+        with self.assertRaisesRegex(RuntimeError, "falha durante registro"):
+            ciclo.registrar_limpeza_antes_de_ativar(
+                recurso.desativar,
+                recurso.ativar,
+                prioridade=110,
+            )
+
+        ciclo.encerrar()
+        self.assertEqual(chamadas, ["ativar", "desativar"])
+        self.assertTrue(evento.is_set())
+
     def test_rejeita_limpeza_invalida(self):
         ciclo = CicloVidaAplicacao(threading.Event())
         with self.assertRaises(TypeError):
