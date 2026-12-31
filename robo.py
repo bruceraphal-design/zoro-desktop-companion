@@ -925,11 +925,24 @@ def falar(texto, emocao="pronto", proteger_segundos=0):
     estado_ui["texto"] = texto; estado_ui["emocao"] = emocao; z.ultima_interacao = time.monotonic()
     if proteger_segundos > 0:
         estado_ui["proteger_ate"] = time.monotonic() + proteger_segundos
+def _liberar_instancia_unica():
+    global _MUTEX_ZORO, _KERNEL32_ZORO
+    if _MUTEX_ZORO is None:
+        return
+    from runtime_guard import liberar_mutex_windows
+    handle, kernel32 = _MUTEX_ZORO, _KERNEL32_ZORO
+    _MUTEX_ZORO = None; _KERNEL32_ZORO = None
+    try:
+        liberar_mutex_windows(handle, kernel32)
+    except (AttributeError, OSError) as erro:
+        print("Aviso: nao foi possivel liberar o bloqueio do Zoro:", erro)
+
 def fechar_programa():
     global _ATALHO_REGISTRADO
     if encerrar.is_set(): return
     encerrar.set(); salvar_config()
     _ATALHO_REGISTRADO = False
+    _liberar_instancia_unica()
     try: janela.destroy()
     except tk.TclError: pass
 
