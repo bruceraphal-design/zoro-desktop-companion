@@ -19,8 +19,8 @@ EXAMPLE_CONFIG_FILE = ROOT / "config" / "colaborador.example.json"
 HISTORY_DIR = ROOT / "dados" / "colaborador"
 HISTORY_FILE = HISTORY_DIR / "historico.json"
 MAX_TASK_CHARS = 10000
-MAX_FILE_BYTES = 100000
-MAX_CONTEXT_BYTES = 250000
+MAX_FILE_BYTES = 50000
+MAX_CONTEXT_BYTES = 60000
 MAX_HISTORY_RUNS = 20
 EXTENSOES_TEXTO = {
     ".py", ".md", ".txt", ".json", ".toml", ".yaml", ".yml",
@@ -98,7 +98,7 @@ def carregar_arquivos_contexto(caminhos, raiz=None):
             raise ColaboradorError(f"Arquivo excede o limite de 100 KB: {caminho.name}")
         total += tamanho
         if total > MAX_CONTEXT_BYTES:
-            raise ColaboradorError("O contexto selecionado excede o limite total de 250 KB.")
+            raise ColaboradorError("O contexto selecionado excede o limite total de 60 KB.")
         try:
             conteudo = caminho.read_text(encoding="utf-8")
         except (OSError, UnicodeError) as erro:
