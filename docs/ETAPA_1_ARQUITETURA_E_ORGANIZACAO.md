@@ -77,10 +77,11 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 
 ### 1.8 — Fronteira da interface Tk
 - [x] Extrair criação da janela, canvas, fechamento e mainloop para `01_sistema/interface_tk.py`.
+- [x] Centralizar criação de janelas auxiliares, bindings do canvas e protocolo de fechamento.
 - [x] Injetar o toolkit Tk no serviço, sem importar tkinter durante a importação do módulo.
 - [x] Testar a fronteira com toolkit falso, sem abrir janela real.
 - [x] Executar os testes da interface também no Windows.
-- [ ] Extrair bindings de eventos, menus e janelas auxiliares sem mudar o comportamento da UI.
+- [ ] Extrair menus, diálogos e callbacks visuais restantes sem mudar o comportamento da UI.
 
 ### 1.7 — Ponto de entrada e runtime
 - [x] Reduzir `robo.py` a um ponto de entrada mínimo.
@@ -298,10 +299,10 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 
 ### 2026-12-31 — Subetapa 1.8
 
-- Criado `01_sistema/interface_tk.py` para criação/configuração da janela principal, criação do canvas, encerramento e execução do mainloop.
+- Criado `01_sistema/interface_tk.py` para criação/configuração da janela principal, canvas, janelas auxiliares, bindings do canvas, protocolo de fechamento e mainloop.
 - O módulo recebe o toolkit Tk por injeção e não importa tkinter durante a importação.
-- `aplicacao.py` continua mantendo as referências `janela` e `tela` para preservar os callbacks existentes, mas delega criação e ciclo de vida básicos ao serviço.
-- Adicionado teste com toolkit falso para validar transparência, topmost, dimensões do canvas, fechamento e início explícito do loop.
-- CI push [53028876266](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53028876266) e pull request [53028881489](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53028881489): sucesso em Python 3.10, 3.11, 3.12 e Windows.
-- A suíte completa executou 169 testes, com 2 skips esperados.
-- A interface ainda mantém bindings, menus e janelas auxiliares dentro de `aplicacao.py`; não houve execução visual do aplicativo.
+- `aplicacao.py` delega criação/fechamento da janela, criação do canvas, criação de Toplevels, bindings do canvas e mainloop; mantém referências locais para preservar os callbacks existentes.
+- Testes com toolkit falso validam transparência, topmost, dimensões, janelas auxiliares, bindings, fechamento e início explícito do loop.
+- CI push [53029147449](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53029147449) e pull request [53029152096](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53029152096): sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 172 testes, com 2 skips esperados.
+- Menus, diálogos e callbacks visuais ainda permanecem em `aplicacao.py`; não houve execução visual do aplicativo.
