@@ -48,14 +48,14 @@ FUNDO_TRANSPARENTE = "#FF00FF"
 CONFIG_PADRAO = {"velocidade":1.0,"fps":30,"animacoes":True,"som":False,"pausado":False}
 ANIMACOES = {"idle":(0.24,True),"walk":(0.095,True),"run":(0.075,True),"jump":(0.105,False),
  "fall":(0.12,True),"land":(0.09,False),"sleep":(0.48,True),"wake":(0.12,False),
- "think":(0.25,True),"happy":(0.12,True),"angry":(0.15,True),"surprised":(0.11,False),
+ "think":(0.25,True),"happy":(0.12,True),"angry":(0.15,True),"surprised":(0.11,False),"blink":(0.12,False),
  "training":(0.12,True),"sword":(0.10,False)}
 ESTADOS_SPRITE = tuple(ANIMACOES)
 SPRITE_DO_ESTADO = {"IDLE":"idle","WALK":"walk","RUN":"run","JUMP":"jump","FALL":"fall","LAND":"land",
  "SLEEP":"sleep","WAKE":"wake","THINK":"think","HAPPY":"happy","ANGRY":"angry","SURPRISED":"surprised",
- "TRAINING":"training","ATTACK":"sword","DRAGGING":"surprised","TALK":"idle"}
+ "TRAINING":"training","ATTACK":"sword","BLINK":"blink","DRAGGING":"surprised","TALK":"idle"}
 TRANSICOES = {
- "IDLE":{"WALK","RUN","JUMP","SLEEP","THINK","HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","DRAGGING","TALK","IDLE"},
+ "IDLE":{"WALK","RUN","JUMP","SLEEP","THINK","HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","DRAGGING","TALK","BLINK","IDLE"},
  "WALK":{"IDLE","RUN","JUMP","DRAGGING","WALK","THINK","HAPPY","TALK"},
  "RUN":{"IDLE","WALK","JUMP","DRAGGING","RUN","TALK"},
  "JUMP":{"FALL","DRAGGING"}, "FALL":{"LAND","DRAGGING"},
@@ -641,6 +641,7 @@ class Zoro:
         self.arrastando = False; self.foto = None; self.olhando_desde = 0.0
         self.ultimas_acoes = deque(maxlen=3)
         self.energia = 0.8; self.tedio = 0.0; self.seguir_cursor_ate = 0.0
+        self.proxima_piscada = agora + random.uniform(3.5, 6.5)
         self.pendente_apos_acordar = None
     @property
     def direcao(self): return self.mov.direcao
@@ -1001,7 +1002,7 @@ janela.after(300, _registrar_atalho_global)
 janela.after(900, iniciar_windows)
 if "--background" in sys.argv:
     janela.after(1200, ocultar_zoro)
-ESTADOS_TEMPORARIOS = {"HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","THINK","TALK"}
+ESTADOS_TEMPORARIOS = {"HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","THINK","TALK","BLINK"}
 
 class BehaviorController:
     @staticmethod
@@ -1057,6 +1058,11 @@ class BehaviorController:
                 z.ir("WALK", 4.0, reiniciar=True); return
         else: z.olhando_desde = 0.0
         if z.estado in ("WALK","RUN") and z.fim_estado and agora >= z.fim_estado: z.ir("IDLE")
+        if z.estado == "IDLE" and agora >= z.proxima_piscada:
+            z.proxima_piscada = agora + random.uniform(3.5, 7.0)
+            if random.random() < 0.92:
+                z.ir("BLINK", 0.16, reiniciar=True, forcar=True)
+                return
         if z.estado == "IDLE" and agora >= z.proxima_acao:
             pesos = (30 + z.tedio*25, 4 + z.energia*10, 30, 5 + z.energia*8, 18 - z.tedio*10)
             escolha = BehaviorController.escolher(("andar","correr","acao","pular","parado"), pesos)
