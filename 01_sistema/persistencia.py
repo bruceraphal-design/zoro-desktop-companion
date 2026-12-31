@@ -1,5 +1,7 @@
 """Primitivas de persistencia JSON; politicas de fallback pertencem aos chamadores."""
 import json
+import shutil
+from datetime import datetime
 from pathlib import Path
 
 
@@ -19,3 +21,30 @@ def salvar_json_atomico(caminho, conteudo):
         encoding="utf-8",
     )
     temporario.replace(arquivo)
+
+def ler_json_com_backup(caminho, padrao, ao_criar_backup=None):
+    """Aplica a politica legada do runtime: dict valido ou padrao profundo.
+
+    Se o arquivo existente estiver ilegivel/corrompido, tenta preservar uma copia
+    com timestamp antes de devolver o padrao. O callback opcional recebe o backup.
+    """
+    arquivo = Path(caminho)
+    copiar_padrao = lambda: json.loads(json.dumps(padrao))
+
+    if not arquivo.exists():
+        return copiar_padrao()
+
+    try:
+        dados = ler_json(arquivo)
+        return dados if isinstance(dados, dict) else copiar_padrao()
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        try:
+            backup = arquivo.with_suffix(
+                f".corrompido_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+            )
+            shutil.copy2(arquivo, backup)
+            if ao_criar_backup is not None:
+                ao_criar_backup(backup)
+        except OSError:
+            pass
+        return copiar_padrao()
