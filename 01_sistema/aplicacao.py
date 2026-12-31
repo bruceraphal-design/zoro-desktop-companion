@@ -665,38 +665,37 @@ def main():
                   )
         janela_codigo.after(45000, lambda: fechar_codigo() if _geracao_codigo == minha_geracao else None)
     
-    caixa = None
-    def abrir_caixa(evento=None):
-        nonlocal caixa
-        if caixa is not None and caixa.winfo_exists(): caixa.lift(); return
-        z.ultima_interacao = time.monotonic(); estado_ui["proteger_ate"] = 0.0
+    def preparar_caixa():
+        z.ultima_interacao = time.monotonic()
+        estado_ui["proteger_ate"] = 0.0
         if z.estado == "SLEEP":
-            z.pendente_apos_acordar = "TALK"; z.ir("WAKE", 0, reiniciar=True, forcar=True)
+            z.pendente_apos_acordar = "TALK"
+            z.ir("WAKE", 0, reiniciar=True, forcar=True)
         elif z.no_chao and not z.arrastando:
             z.ir("TALK", 3.0, reiniciar=True, forcar=True)
         falar("Pode falar. Estou ouvindo.", "determinado")
-        caixa = interface.criar_janela_auxiliar(); caixa.overrideredirect(True); caixa.attributes("-topmost", True)
-        cx = max(0, min(int(pos_x()), SW-320)); cy = int(pos_y()) + 390
-        if cy + 90 > SH: cy = max(0, int(pos_y()) - 95)
-        cy = max(0, min(cy, SH-90))
-        caixa.geometry(f"320x90+{cx}+{cy}")
-        caixa.configure(bg="white", highlightbackground="#22c55e", highlightthickness=2)
-        entrada = tk.Entry(caixa, font=("Arial",12), width=30, relief="flat")
-        entrada.pack(padx=10, pady=8); entrada.focus_set()
-        def fechar_caixa():
-            nonlocal caixa
-            if caixa is not None:
-                try: caixa.destroy()
-                except tk.TclError: pass
-                caixa = None
-            if z.estado == "TALK": z.ir("IDLE", forcar=True)
-        def enviar(_e=None):
-            texto = entrada.get().strip(); fechar_caixa()
-            if texto: fila.put(texto)
-        tk.Button(caixa, text="Enviar", command=enviar, bg="#22c55e", fg="white", relief="flat").pack()
-        entrada.bind("<Return>", enviar); entrada.bind("<Escape>", lambda _e: fechar_caixa())
-        caixa.protocol("WM_DELETE_WINDOW", fechar_caixa)
-    
+
+    def finalizar_caixa():
+        if z.estado == "TALK":
+            z.ir("IDLE", forcar=True)
+
+    def enviar_texto_caixa(texto):
+        fila.put(texto)
+
+    CaixaEntradaTk = importlib.import_module("01_sistema.dialogos_tk").CaixaEntradaTk
+    caixa_entrada = CaixaEntradaTk(
+        tk,
+        interface.criar_janela_auxiliar,
+        lambda: (SW, SH),
+        lambda: (pos_x(), pos_y()),
+        preparar_caixa,
+        finalizar_caixa,
+        enviar_texto_caixa,
+    )
+
+    def abrir_caixa(evento=None):
+        caixa_entrada.abrir()
+
     def iniciar_windows():
         try:
             startup = Path(os.getenv("APPDATA", str(Path.home()))) / "Microsoft/Windows/Start Menu/Programs/Startup"
