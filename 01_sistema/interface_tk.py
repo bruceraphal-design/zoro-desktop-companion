@@ -33,6 +33,24 @@ class InterfaceTk:
         self.canvas = canvas
         return canvas
 
+    def criar_janela_auxiliar(self):
+        if self.janela is None:
+            raise RuntimeError("Crie a janela principal antes de uma janela auxiliar.")
+        return self.tk.Toplevel(self.janela)
+
+    def registrar_eventos_canvas(self, pressionar, mover, soltar, menu):
+        if self.canvas is None:
+            raise RuntimeError("Crie o canvas antes de registrar eventos.")
+        self.canvas.bind("<Button-1>", pressionar)
+        self.canvas.bind("<B1-Motion>", mover)
+        self.canvas.bind("<ButtonRelease-1>", soltar)
+        self.canvas.bind("<Button-3>", menu)
+
+    def registrar_fechamento(self, callback):
+        if self.janela is None:
+            raise RuntimeError("Crie a janela antes de registrar o fechamento.")
+        self.janela.protocol("WM_DELETE_WINDOW", callback)
+
     def executar(self):
         if self.janela is None:
             raise RuntimeError("Crie a janela antes de iniciar o loop.")
