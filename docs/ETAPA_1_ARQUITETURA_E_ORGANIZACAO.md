@@ -132,6 +132,14 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Executar testes dos diálogos no Windows.
 - [ ] Extrair menus e callbacks visuais restantes.
 
+### 1.10 — Gestos do mouse
+- [x] Extrair arrasto, movimento, clique e clique duplo para `01_sistema/interacoes_tk.py`.
+- [x] Injetar personagem, dimensões, relógio e callbacks, sem importar Tkinter/Pillow no módulo.
+- [x] Preservar limiar de arrasto, limites da tela, velocidade de soltura, transições FALL/LAND e abertura do painel por clique duplo.
+- [x] Testar os gestos com personagem e relógio falsos.
+- [x] Executar a suíte Python e os testes específicos no Windows.
+- [ ] Extrair atalhos de teclado, monitoramento do atalho global e coordenação do painel de tarefas.
+
 ### Direção principal das dependências
 
 ```text
@@ -325,3 +333,13 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - CI push [53030324145](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53030324145) e pull request [53030334277](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53030334277): sucesso em Python 3.10, 3.11, 3.12 e Windows.
 - A suíte completa executou 184 testes, com 2 skips esperados.
 - Menus, atalhos e callbacks visuais restantes continuam em `aplicacao.py`; a caixa de entrada e o visualizador de código já foram extraídos. Nenhuma janela real foi aberta.
+### 2026-12-31 — Subetapa 1.10
+
+- Extraído o controlador de gestos para `01_sistema/interacoes_tk.py`; `aplicacao.py` instancia o serviço e entrega os callbacks à interface.
+- O módulo recebe personagem, largura da tela, largura da janela, relógio e callbacks por injeção; não importa Tkinter/Pillow.
+- Preservados arrasto, limiar mínimo de movimento, limites de tela, velocidade horizontal ao soltar, transições FALL/LAND e abertura do painel por clique duplo.
+- Testes simulam personagem, eventos e relógio; cobrem movimento abaixo do limiar, arrasto, limites, velocidade, queda, pouso, clique duplo e importação isolada.
+- A primeira CI encontrou apenas uma comparação exata inadequada de ponto flutuante no teste; substituída por `assertAlmostEqual`.
+- CI push [53046345481](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53046345481): sucesso nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 192 testes, com 2 skips esperados. O Windows também executou os 8 testes específicos do controlador.
+- Atalhos de teclado, atalho global e coordenação do painel de tarefas continuam pendentes. Nenhuma janela real foi aberta.
