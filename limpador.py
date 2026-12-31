@@ -215,17 +215,34 @@ def mover_para_quarentena(relatorio: Path, ids: set[str], raiz: Path = RAIZ) -> 
 
 
 def restaurar_quarentena(manifesto_path: Path, raiz: Path = RAIZ) -> int:
+    raiz = Path(raiz).resolve()
+    pasta_quarentena = (raiz / ".limpador_quarentena").resolve()
+    manifesto_path = Path(manifesto_path).resolve()
+    try:
+        manifesto_path.relative_to(pasta_quarentena)
+    except ValueError as erro:
+        raise ValueError("O manifesto precisa estar dentro da pasta de quarentena.") from erro
+
     manifesto = json.loads(manifesto_path.read_text(encoding="utf-8"))
-    restaurados = 0
+    pendentes = []
     for item in manifesto.get("itens", []):
         origem = (raiz / item["arquivo_quarentena"]).resolve()
         destino = (raiz / item["arquivo_original"]).resolve()
+        try:
+            origem.relative_to(pasta_quarentena)
+            destino.relative_to(raiz)
+        except ValueError as erro:
+            raise ValueError("O manifesto aponta para um caminho fora das pastas permitidas.") from erro
         if caminho_protegido(destino, raiz):
             raise ValueError(f"Destino protegido: {item['arquivo_original']}")
         if not origem.is_file() or sha256_arquivo(origem) != item["sha256"]:
             raise ValueError(f"Arquivo da quarentena ausente ou alterado: {item['arquivo_quarentena']}")
         if destino.exists():
             raise FileExistsError(f"Nao vou sobrescrever arquivo existente: {item['arquivo_original']}")
+        pendentes.append((origem, destino))
+
+    restaurados = 0
+    for origem, destino in pendentes:
         destino.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(origem), str(destino))
         restaurados += 1
