@@ -18,6 +18,3 @@ htmlcov/
 *.corrompido_*.json
 organizador_antigo.py
 
-# Historico e configuracao privada do Agente Colaborador
-config/colaborador.json
-dados/colaborador/
