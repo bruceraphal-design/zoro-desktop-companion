@@ -58,9 +58,11 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Definir interfaces de comunicação antes de mover código; fronteiras e contratos propostos registrados abaixo.
 
 ### 1.3 — Separação de configuração e caminhos
-- [ ] Centralizar resolução de caminhos e configuração sem leitura/escrita automática durante importação.
-- [ ] Injetar caminhos e configurações nos componentes que precisam deles.
-- [ ] Preservar compatibilidade dos arquivos JSON existentes.
+- [x] Centralizar caminhos de dados, configuração, chaves, sprites e manual em `01_sistema/caminhos.py`, sem leitura/escrita no import.
+- [x] Usar a classe central no ponto de entrada, nos serviços dos agentes e no serviço do Colaborador; manter a busca de manual e imagem com a ordem legada.
+- [x] Preservar os nomes, formatos e localizações dos arquivos JSON existentes.
+- [x] Testar raiz injetada, caminhos padrão, ordem de busca, ausência de criação de pastas e importação sem efeitos colaterais.
+- [x] Executar os testes de caminhos no Windows e na suíte Python.
 
 ### 1.4 — Separação de persistência e serviços
 - [ ] Isolar leitura, validação e gravação de dados.
@@ -201,3 +203,16 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - Não foi encontrado ciclo de importação estático nos módulos ativos inspecionados; imports dinâmicos ainda exigem atenção.
 - Nenhum arquivo legado foi movido ou removido. Nenhum comportamento funcional foi alterado nesta subetapa.
 - Próxima prioridade: definir caminhos/configuração explícitos e testáveis antes de consolidar persistência.
+
+### 2026-12-31 — Subetapa 1.3
+
+- Criado `01_sistema/caminhos.py` com `CaminhosProjeto`, raiz injetável e propriedades para arquivos/pastas de dados, configuração, chaves, sprites e manual.
+- A resolução de caminhos padrão não lê nem grava arquivos durante importação. A busca de manual e imagem só consulta o sistema de arquivos quando os métodos explícitos são chamados.
+- `robo.py` passou a usar o serviço central para raiz, sprites, dados, configuração, chaves, manual e imagem-base.
+- `01_sistema/agentes/base.py` e `01_sistema/agentes/colaborador/servico.py` passaram a obter a raiz e seus caminhos pelo módulo central.
+- A ordem de busca legada do manual e da imagem foi preservada. Nenhum arquivo JSON foi movido, renomeado ou migrado.
+- `tests/test_caminhos.py` cobre raiz do projeto, caminhos padrão, prioridade de manual/imagem, ausência de criação de pastas e importação sem carregar runtime.
+- CI aprovada no commit `1c4744f9872ae2766913f11cf100aa81af8b5234`: push [53023682031](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53023682031) e pull request [53023688737](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53023688737), com sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- O job Windows executou os testes de mutex, política de Startup, importação segura e resolução de caminhos.
+- Exceção documentada: `02_estudo/manual_python/controle_agentes.py` ainda mantém o bootstrap de `sys.path` para execução direta; os fallbacks dos agentes 1–4 também permanecem. Eles serão tratados depois de confirmar a forma de execução compatível.
+- O aplicativo não foi iniciado. Não houve alteração dos dados locais do usuário.
