@@ -77,6 +77,48 @@ class TestCicloVidaAplicacao(unittest.TestCase):
         self.assertEqual(chamadas, ["ativar", "desativar"])
         self.assertTrue(evento.is_set())
 
+    def test_nao_ativa_recurso_depois_do_inicio_do_encerramento(self):
+        ciclo = CicloVidaAplicacao(threading.Event())
+        ciclo.encerrar()
+        chamadas = []
+
+        resultado = ciclo.registrar_limpeza_antes_de_ativar(
+            lambda: chamadas.append("limpar"),
+            lambda: chamadas.append("ativar"),
+        )
+
+        self.assertFalse(resultado)
+        self.assertEqual(chamadas, ["limpar"])
+
+    def test_chamada_concorrente_aguarda_limpeza_terminar(self):
+        ciclo = CicloVidaAplicacao(threading.Event())
+        limpeza_iniciada = threading.Event()
+        liberar_limpeza = threading.Event()
+        segunda_concluida = threading.Event()
+
+        def limpeza():
+            limpeza_iniciada.set()
+            liberar_limpeza.wait(2)
+
+        ciclo.registrar_limpeza(limpeza)
+        primeira = threading.Thread(target=ciclo.encerrar)
+        primeira.start()
+        self.assertTrue(limpeza_iniciada.wait(1))
+
+        def encerrar_concorrente():
+            ciclo.encerrar()
+            segunda_concluida.set()
+
+        segunda = threading.Thread(target=encerrar_concorrente)
+        segunda.start()
+        self.assertFalse(segunda_concluida.wait(0.05))
+        liberar_limpeza.set()
+        primeira.join(1)
+        segunda.join(1)
+
+        self.assertTrue(segunda_concluida.is_set())
+        self.assertFalse(primeira.is_alive())
+        self.assertFalse(segunda.is_alive())
     def test_rejeita_limpeza_invalida(self):
         ciclo = CicloVidaAplicacao(threading.Event())
         with self.assertRaises(TypeError):
