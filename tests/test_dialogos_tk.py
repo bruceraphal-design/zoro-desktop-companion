@@ -157,7 +157,7 @@ class TestCaixaEntradaTk(unittest.TestCase):
         dialogo, toolkit, janelas, eventos = self.criar_dialogo()
         dialogo.abrir()
 
-        toolkit.entradas[0].bindings["<Escape>"]()
+        toolkit.entradas[0].bindings["<Escape>"](None)
 
         self.assertEqual(eventos["enviou"], [])
         self.assertEqual(eventos["fechou"], 1)
