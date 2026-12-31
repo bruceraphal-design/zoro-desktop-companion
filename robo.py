@@ -226,6 +226,28 @@ def responder_python(tarefa):
         print("Observador nao salvou:", e)
     return resposta
 
+def responder_agentes(tarefa):
+    """Encaminha pedidos especificos ao agente responsavel."""
+    if SERVICOS_AGENTES is None:
+        return None
+
+    try:
+        supervisor = importlib.import_module(
+            "01_sistema.agentes.agente5_supervisor.agente5"
+        )
+        texto = sem_acento(tarefa)
+        if texto.startswith("corrigir codigo:"):
+            codigo = tarefa.split(":", 1)[1].strip()
+            return supervisor.processar(tarefa, codigo=codigo)["resposta"]
+
+        agente = supervisor.selecionar_agente(tarefa)
+        if agente in ("corretor", "memoria", "boneco"):
+            return supervisor.processar(tarefa)["resposta"]
+    except (ImportError, KeyError, TypeError, ValueError) as erro:
+        print("Aviso: nao consegui encaminhar ao agente:", erro)
+    return None
+
+
 def abrir_programa(comando, nome):
     try: subprocess.Popen(comando); return f"[emocao: feliz] Abri {nome}."
     except Exception as e: return f"[emocao: bravo] Nao consegui abrir {nome}: {e}"
@@ -341,6 +363,8 @@ def executar_tarefa(tarefa):
     enviar_ui(ocupado=True, texto="Pensando...", emocao="pensativo", acao="think", proteger_segundos=0)
     try:
         resposta = comando_local(tarefa); eh_python = False
+        if resposta is None:
+            resposta = responder_agentes(tarefa)
         if resposta is None:
             resposta = responder_python(tarefa); eh_python = resposta is not None
         if resposta is None and sem_acento(tarefa).startswith("criar flashcards"):
