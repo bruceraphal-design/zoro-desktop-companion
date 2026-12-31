@@ -9,6 +9,7 @@ import requests
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 from sprite_utils import preparar_sequencia
 from runtime_guard import adquirir_mutex_unico
+from animation_timing import calcular_agendamento_frame, intervalo_frame, limitar_delta_tempo
 
 # Mantem o identificador vivo durante toda a execucao do Zoro.
 _MUTEX_ZORO = None
@@ -1335,10 +1336,20 @@ def atualizar_ui():
 
 ultimo_tempo = time.monotonic()
 _ultima_geometria = None
+_proximo_frame = None
+_fps_agendado = None
 def desenhar():
     global ultimo_tempo, _ultimo_texto_balao, _ultima_geometria
+    global _proximo_frame, _fps_agendado
     if encerrar.is_set(): return
-    agora = time.monotonic(); dt = min(0.05, max(0.001, agora-ultimo_tempo)); ultimo_tempo = agora
+    fps_atual = max(10, min(FPS_MAXIMO, int(config["fps"])))
+    intervalo = intervalo_frame(fps_atual)
+    if fps_atual != _fps_agendado:
+        _fps_agendado = fps_atual
+        _proximo_frame = None
+    agora = time.monotonic()
+    dt = limitar_delta_tempo(agora - ultimo_tempo, intervalo)
+    ultimo_tempo = agora
     if not config["pausado"]:
         if config["animacoes"]:
             BehaviorController.atualizar(agora, dt, janela.winfo_pointerx(), janela.winfo_pointery())
@@ -1397,7 +1408,10 @@ def desenhar():
         if geometria != _ultima_geometria:
             janela.geometry(geometria)
             _ultima_geometria = geometria
-    janela.after(round(1000/max(10,min(FPS_MAXIMO,int(config["fps"])))), desenhar)
+    atraso, _proximo_frame = calcular_agendamento_frame(
+        agora, time.monotonic(), intervalo, _proximo_frame
+    )
+    janela.after(atraso, desenhar)
 
 req = PASTA / "requirements.txt"
 if not req.exists():
