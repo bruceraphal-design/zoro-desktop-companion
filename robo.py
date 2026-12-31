@@ -91,9 +91,20 @@ class DataManager:
         self.lock = threading.RLock()
         padrao = {"notas":[],"lembretes":[],"flashcards":[],"foco_total":0,"historico":[]}
         self.dados = carregar_json(DADOS_ARQ, padrao)
-        for k, v in padrao.items():
-            if k not in self.dados or type(self.dados[k]) is not type(v):
-                self.dados[k] = list(v) if isinstance(v, list) else v
+        for chave in ("notas", "lembretes", "flashcards", "historico"):
+            valor = self.dados.get(chave)
+            if not isinstance(valor, list):
+                self.dados[chave] = []
+            else:
+                self.dados[chave] = [
+                    item for item in valor if isinstance(item, dict)
+                ]
+
+        foco_total = self.dados.get("foco_total", 0)
+        if isinstance(foco_total, bool) or not isinstance(foco_total, (int, float)):
+            self.dados["foco_total"] = 0
+        else:
+            self.dados["foco_total"] = max(0, int(foco_total))
     def salvar(self):
         try: salvar_json_atomico(DADOS_ARQ, self.dados)
         except OSError as e: print("Erro ao salvar dados:", e)
