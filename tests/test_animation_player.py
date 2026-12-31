@@ -25,6 +25,8 @@ def carregar_animation_player():
     namespace = {
         "ANIMATION_REGISTRY": {
             "idle": (0.34, True, None),
+            "walk": (0.16, True, None),
+            "run": (0.105, True, None),
             "blink": (0.12, False, "idle"),
             "land": (0.12, False, "idle"),
         },
@@ -44,6 +46,21 @@ class TestAnimationPlayer(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.AnimationPlayer = carregar_animation_player()
+
+    def test_fase_do_movimento acompanha_quadro_real(self):
+        player = self.AnimationPlayer({"idle": [object()], "walk": [object() for _ in range(4)]})
+        player.trocar("walk", reiniciar=True)
+        player.indice = 1
+        player.acumulado = 0.08
+
+        self.assertAlmostEqual(player.fase_ciclo(11.5), 3 * math.pi / 4)
+
+    def test_fase_usa_frequencia_de_reserva_sem_sprite_animado(self):
+        player = self.AnimationPlayer({"idle": [object()], "walk": [object()]})
+        player.trocar("walk", reiniciar=True)
+        player.atualizar(0.2)
+
+        self.assertAlmostEqual(player.fase_ciclo(11.5), 2.3)
 
     def test_cache_de_poses_sobrevive_a_troca_de_estado(self):
         player = self.AnimationPlayer({"idle": [object()], "blink": [object()]})
