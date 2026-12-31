@@ -245,12 +245,12 @@ A Etapa 0 só poderá ser marcada como consolidada quando:
 ## 10. Registro da revisão complementar
 
 - Branch: `stage0/fundacao-seguranca`.
-- Estado anterior à revisão complementar: seis commits à frente da base `feature/agente-colaborador`, sem divergência, cinco arquivos alterados. No estado imediatamente anterior a este registro final, a branch estava doze commits à frente da base e seis arquivos alterados.
+- Estado anterior à revisão complementar: seis commits à frente da base `feature/agente-colaborador`, sem divergência, cinco arquivos alterados. No commit `20fe6afda0acc8172819a3e3ca5d3d0dbc189c37`, a comparação mostrava treze commits à frente da base, sem divergência, e seis arquivos alterados.
 - CI do estado anterior: execução [53019710703](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53019710703), commit `6aebe4bf21d4fdb228dde66daefeed6b6b10ff9b`; Python 3.10, 3.11, 3.12 e Windows passaram.
 - Problemas adicionais encontrados: criação de `requirements.txt` durante a inicialização e arquivo de dependências com separadores `\\n` literais em uma única linha.
 - Correções nesta revisão: removida a escrita automática de dependências de `robo.py`; arquivo `requirements.txt` corrigido para duas linhas reais; testes estáticos ampliados para impedir a referência/criação automática do arquivo no escopo de inicialização e validar as dependências.
 - Commit que contém as correções de código e testes: `9edeae5a10944d07c38b0a8bb0780aa716356290`.
-- - CI da revisão complementar: execução [53021073530](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53021073530), concluída com sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- CI da revisão complementar: execução [53021306689](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53021306689), concluída com sucesso no commit `20fe6afda0acc8172819a3e3ca5d3d0dbc189c37` em Python 3.10, 3.11, 3.12 e Windows.
 - O job Windows aprovou os testes de mutex e a política de inicialização; as três versões de Python aprovaram a suíte completa.
 - O aplicativo não foi iniciado; nenhuma validação visual ou medição de desempenho no notebook foi realizada.
 - PR #8 permanece aberta, em rascunho e sem merge.
