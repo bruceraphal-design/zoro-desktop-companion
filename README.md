@@ -126,7 +126,13 @@ Para executar as verificacoes sem gerar o ZIP:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\manutencao.ps1 -SkipPackage
 ```
 
-Se houver alteracoes locais, a rotina para antes de atualizar. Proteja ou revise essas alteracoes manualmente e execute novamente.
+Para atualizar, aplicar o stash local identificado como `backup-local-zoro-antes-atualizar-organizador` sem remove-lo e depois executar as verificacoes e gerar o pacote com seus arquivos locais:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\\manutencao.ps1 -RestoreLocalBackup
+```
+
+A restauracao usa `git stash apply`, nunca `pop` ou `drop`. Se houver conflito, a rotina para e o stash original continua guardado. Se houver outras alteracoes locais, a rotina para antes de atualizar.
 
 ### Pacote completo para revisao do projeto
 
