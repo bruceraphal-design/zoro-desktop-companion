@@ -637,7 +637,7 @@ def main():
         for linha in linhas_erro:
             desenho.text((22,y), linha, font=_fonte(19), fill=(254,202,202)); y += 25
         foto_codigo = ImageTk.PhotoImage(imagem)
-        janela_codigo = tk.Toplevel(janela); janela_codigo.overrideredirect(True)
+        janela_codigo = interface.criar_janela_auxiliar(); janela_codigo.overrideredirect(True)
         janela_codigo.attributes("-topmost", True)
         altura_janela = min(altura + 44, SH - 10)
         altura_canvas = max(100, altura_janela - 42)
@@ -675,7 +675,7 @@ def main():
         elif z.no_chao and not z.arrastando:
             z.ir("TALK", 3.0, reiniciar=True, forcar=True)
         falar("Pode falar. Estou ouvindo.", "determinado")
-        caixa = tk.Toplevel(janela); caixa.overrideredirect(True); caixa.attributes("-topmost", True)
+        caixa = interface.criar_janela_auxiliar(); caixa.overrideredirect(True); caixa.attributes("-topmost", True)
         cx = max(0, min(int(pos_x()), SW-320)); cy = int(pos_y()) + 390
         if cy + 90 > SH: cy = max(0, int(pos_y()) - 95)
         cy = max(0, min(cy, SH-90))
@@ -813,8 +813,7 @@ def main():
         else:
             gesto["ultimo_clique"] = agora
     
-    tela.bind("<Button-1>", pressionar); tela.bind("<B1-Motion>", mover)
-    tela.bind("<ButtonRelease-1>", soltar); tela.bind("<Button-3>", menu)
+    interface.registrar_eventos_canvas(pressionar, mover, soltar, menu)
     janela.bind_all("<Control-Shift-q>", lambda _e: fechar_programa())
     janela.bind_all("<Control-Shift-p>", lambda _e: alternar_pausa())
     _ATALHO_REGISTRADO = False
@@ -854,7 +853,7 @@ def main():
             falar("Nao consegui ativar o atalho de aulas.", "bravo", 7)
             print("Nao foi possivel ativar atalho global:", erro)
     
-    janela.protocol("WM_DELETE_WINDOW", fechar_programa)
+    interface.registrar_fechamento(fechar_programa)
     janela.after(300, _registrar_atalho_global)
     # A inicialização automática do Windows deve depender de uma ação explícita
     # do usuário. Não agendar iniciar_windows() durante a inicialização do programa.
