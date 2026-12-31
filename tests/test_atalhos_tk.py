@@ -19,7 +19,7 @@ class EncerrarFake:
         return self.encerrado
 
 
-class TclErrorFake(Exception):
+class TclError(Exception):
     pass
 
 
@@ -34,7 +34,7 @@ class JanelaFake:
 
     def after(self, milissegundos, callback):
         if self.falhar_after:
-            raise TclErrorFake("janela destruida")
+            raise TclError("janela destruida")
         self.agendamentos.append((milissegundos, callback))
 
 
