@@ -99,7 +99,9 @@ for k, v in CONFIG_PADRAO.items(): config.setdefault(k, v)
 try:
     config["fps"] = max(10, min(FPS_MAXIMO, int(config["fps"])))
     config["velocidade"] = max(0.25, min(2.0, float(config["velocidade"])))
-    for k in ("animacoes","som","pausado"): config[k] = bool(config[k])
+    for k, valor_padrao in (("animacoes", True), ("som", False), ("pausado", False)):
+        if type(config[k]) is not bool:
+            config[k] = valor_padrao
 except (TypeError, ValueError): config.update(CONFIG_PADRAO)
 def salvar_config():
     try: salvar_json_atomico(CONFIG_ARQ, config)
