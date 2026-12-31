@@ -9,40 +9,74 @@ ROBO = ROOT / "robo.py"
 
 
 def _escopo_de_modulo(nos):
-    """Percorre instruções executáveis no escopo do módulo, sem entrar em funções/classes."""
+    """Percorre código de inicialização, sem entrar em funções ou classes."""
     for no in nos:
-        if isinstance(no, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+        if isinstance(no, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             continue
         yield no
         for filho in ast.iter_child_nodes(no):
             yield from _escopo_de_modulo([filho])
 
 
+def _chamadas_iniciar_windows_no_modulo(codigo):
+    arvore = ast.parse(codigo)
+    chamadas = [
+        no for no in _escopo_de_modulo(arvore.body)
+        if isinstance(no, ast.Call)
+    ]
+    return [
+        no for no in chamadas
+        if isinstance(no.func, ast.Name) and no.func.id == "iniciar_windows"
+    ]
+
+
+def _agendamentos_startup_no_modulo(codigo):
+    arvore = ast.parse(codigo)
+    chamadas = [
+        no for no in _escopo_de_modulo(arvore.body)
+        if isinstance(no, ast.Call)
+    ]
+    agendamentos = []
+    for chamada in chamadas:
+        if not (
+            isinstance(chamada.func, ast.Attribute)
+            and chamada.func.attr == "after"
+        ):
+            continue
+        for argumento in chamada.args:
+            if isinstance(argumento, ast.Name) and argumento.id == "iniciar_windows":
+                agendamentos.append(chamada)
+                break
+            if any(
+                isinstance(no, ast.Call)
+                and isinstance(no.func, ast.Name)
+                and no.func.id == "iniciar_windows"
+                for no in ast.walk(argumento)
+            ):
+                agendamentos.append(chamada)
+                break
+    return agendamentos
+
+
 class TestPoliticaInicializacaoWindows(unittest.TestCase):
-    def test_nao_agenda_registro_automatico_no_startup(self):
-        arvore = ast.parse(ROBO.read_text(encoding="utf-8"))
-        chamadas = [
-            no for no in _escopo_de_modulo(arvore.body)
-            if isinstance(no, ast.Call)
-        ]
+    def test_nao_registra_startup_durante_importacao(self):
+        codigo = ROBO.read_text(encoding="utf-8")
+        self.assertEqual(_chamadas_iniciar_windows_no_modulo(codigo), [])
+        self.assertEqual(_agendamentos_startup_no_modulo(codigo), [])
 
-        chamadas_diretas = [
-            no for no in chamadas
-            if isinstance(no.func, ast.Name) and no.func.id == "iniciar_windows"
-        ]
-        chamadas_agendadas = [
-            no for no in chamadas
-            if isinstance(no.func, ast.Attribute)
-            and no.func.attr == "after"
-            and any(
-                isinstance(argumento, ast.Name)
-                and argumento.id == "iniciar_windows"
-                for argumento in no.args
-            )
-        ]
+    def test_detecta_agendamento_direto(self):
+        codigo = (
+            "def iniciar_windows(): pass\n"
+            "janela.after(900, iniciar_windows)"
+        )
+        self.assertTrue(_agendamentos_startup_no_modulo(codigo))
 
-        self.assertEqual(chamadas_diretas, [])
-        self.assertEqual(chamadas_agendadas, [])
+    def test_detecta_agendamento_por_lambda(self):
+        codigo = (
+            "def iniciar_windows(): pass\n"
+            "janela.after(900, lambda: iniciar_windows())"
+        )
+        self.assertTrue(_agendamentos_startup_no_modulo(codigo))
 
 
 if __name__ == "__main__":

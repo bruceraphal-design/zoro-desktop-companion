@@ -6,6 +6,8 @@ on:
       - main
       - melhorias/**
       - feature/**
+      - stage0/**
+      - etapa/**
   pull_request:
 
 concurrency:
