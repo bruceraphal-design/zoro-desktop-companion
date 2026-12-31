@@ -108,7 +108,6 @@ class VisualizadorCodigoTk:
         dimensoes_tela,
         posicao,
         largura_janela,
-        altura_janela,
     ):
         self.tk = tk_module
         self.criar_janela = criar_janela
@@ -120,7 +119,6 @@ class VisualizadorCodigoTk:
         self.dimensoes_tela = dimensoes_tela
         self.posicao = posicao
         self.largura_janela = largura_janela
-        self.altura_janela = altura_janela
         self.janela = None
         self.foto = None
         self.geracao = 0
@@ -206,7 +204,7 @@ class VisualizadorCodigoTk:
         self.janela = janela
         janela.overrideredirect(True)
         janela.attributes("-topmost", True)
-        altura_tela, largura_tela = self.dimensoes_tela()[1], self.dimensoes_tela()[0]
+        largura_tela, altura_tela = self.dimensoes_tela()
         altura_janela = min(altura + 44, altura_tela - 10)
         altura_canvas = max(100, altura_janela - 42)
         largura_janela = largura + 20
