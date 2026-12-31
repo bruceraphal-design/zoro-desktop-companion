@@ -55,6 +55,24 @@ class TestCaminhosProjeto(unittest.TestCase):
 
         self.assertEqual(self.caminhos.localizar_manual(), primeiro)
 
+    def test_agentes_usam_a_mesma_busca_de_manual_em_raiz_temporaria(self):
+        base = import_module("01_sistema.agentes.base")
+        primeiro = self.raiz / "02_estudo" / "manual_python"
+        alternativo = self.raiz / "manual"
+        primeiro.mkdir(parents=True)
+        alternativo.mkdir(parents=True)
+        (primeiro / "comandos.json").write_text("{}", encoding="utf-8")
+        (alternativo / "comandos.json").write_text("{}", encoding="utf-8")
+
+        pasta, comandos, memoria, observador = base._resolver_arquivos_manual(
+            self.caminhos
+        )
+
+        self.assertEqual(pasta, primeiro)
+        self.assertEqual(comandos, primeiro / "comandos.json")
+        self.assertEqual(memoria, primeiro / "memoria.json")
+        self.assertEqual(observador, primeiro / "observador.json")
+
     def test_manual_ausente_retorna_caminho_padrao_sem_criar_pastas(self):
         resultado = self.caminhos.localizar_manual()
 
