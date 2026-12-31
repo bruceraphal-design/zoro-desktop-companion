@@ -52,7 +52,7 @@ class TestZoroModel(unittest.TestCase):
             animacao,
             {"WAKE", "LAND", "JUMP", "FALL"},
             {
-                "IDLE": {"TALK", "JUMP", "DRAGGING"},
+                "IDLE": {"IDLE", "TALK", "JUMP", "DRAGGING"},
                 "TALK": {"IDLE", "HAPPY"},
                 "WAKE": {"IDLE"},
             },
