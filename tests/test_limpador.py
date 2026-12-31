@@ -59,12 +59,12 @@ class TestLimpador(unittest.TestCase):
     def test_quarentena_e_restauracao_sao_reversiveis(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
-            (raiz / "sprites").mkdir()
-            alvo = raiz / "sprites" / "imagem_antiga.png"
+            (raiz / "imagens_antigas").mkdir()
+            alvo = raiz / "imagens_antigas" / "imagem_antiga.png"
             alvo.write_bytes(b"imagem")
             relatorio = gerar_relatorio(raiz)
             dados = __import__("json").loads(relatorio.read_text(encoding="utf-8"))
-            item = next(i for i in dados["itens"] if i["arquivo"] == "sprites/imagem_antiga.png")
+            item = next(i for i in dados["itens"] if i["arquivo"] == "imagens_antigas/imagem_antiga.png")
             manifesto = mover_para_quarentena(relatorio, {item["id"]}, raiz)
             self.assertFalse(alvo.exists())
             self.assertTrue(manifesto.is_file())
