@@ -1,6 +1,18 @@
-# Quem controla o que voce ve sao os AGENTES, nao a pasta
-NIVEL_ATUAL = 1
+"""Controle de liberacao por nivel usando a memoria central do Zoro."""
+from pathlib import Path
+import importlib
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+servicos = importlib.import_module("01_sistema.agentes.base")
+
+
+def nivel_atual():
+    return servicos.nivel_atual()
+
+
 def agente2_pode_mostrar(comando):
-    return comando["nivel"] <= NIVEL_ATUAL
-# Agente1 le tudo pra corrigir, mas nao ensina nivel acima
-# Agente5 le tudo pra conferir
+    return servicos.pode_mostrar(comando, nivel_atual())
