@@ -78,6 +78,9 @@ class WidgetFake:
     def itemconfigure(self, *args, **kwargs):
         self.configuracoes["item"] = (args, kwargs)
 
+    def set(self, *args):
+        self.intervalo = args
+
     def yview(self, *args):
         return args
 
