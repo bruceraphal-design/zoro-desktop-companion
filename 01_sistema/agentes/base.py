@@ -1,5 +1,6 @@
 """Servicos compartilhados pelos agentes do Zoro."""
 import json
+import threading
 from datetime import datetime
 from pathlib import Path
 
@@ -8,6 +9,7 @@ MANUAL_DIR = ROOT / "02_estudo" / "manual_python"
 MANUAL_FILE = MANUAL_DIR / "comandos.json"
 MEMORY_FILE = MANUAL_DIR / "memoria.json"
 OBSERVER_FILE = MANUAL_DIR / "observador.json"
+_LOCK = threading.RLock()
 
 
 def _ler_json(caminho, padrao):
@@ -71,11 +73,12 @@ def pode_mostrar(comando, nivel=None):
 
 
 def consultar_observacao(chave):
-    dados = _ler_json(OBSERVER_FILE, {})
-    if not isinstance(dados, dict):
-        return None
-    item = dados.get(str(chave).strip().casefold())
-    return item if isinstance(item, dict) else None
+    with _LOCK:
+        dados = _ler_json(OBSERVER_FILE, {})
+        if not isinstance(dados, dict):
+            return None
+        item = dados.get(str(chave).strip().casefold())
+        return item if isinstance(item, dict) else None
 
 
 def registrar_observacao(chave, onde_travou=""):
@@ -83,25 +86,26 @@ def registrar_observacao(chave, onde_travou=""):
     if not chave:
         return None
 
-    dados = _ler_json(OBSERVER_FILE, {})
-    if not isinstance(dados, dict):
-        dados = {}
-    item = dados.get(chave)
-    if not isinstance(item, dict):
-        item = {"vezes": 0, "onde_travou": "ainda nao sei"}
+    with _LOCK:
+        dados = _ler_json(OBSERVER_FILE, {})
+        if not isinstance(dados, dict):
+            dados = {}
+        item = dados.get(chave)
+        if not isinstance(item, dict):
+            item = {"vezes": 0, "onde_travou": "ainda nao sei"}
 
-    try:
-        vezes = max(0, int(item.get("vezes", 0)))
-    except (TypeError, ValueError):
-        vezes = 0
+        try:
+            vezes = max(0, int(item.get("vezes", 0)))
+        except (TypeError, ValueError):
+            vezes = 0
 
-    item["vezes"] = vezes + 1
-    item["ultima_vez"] = datetime.now().strftime("%d/%m %H:%M")
-    if onde_travou:
-        item["onde_travou"] = str(onde_travou)
-    elif not item.get("onde_travou"):
-        item["onde_travou"] = "ainda nao sei"
+        item["vezes"] = vezes + 1
+        item["ultima_vez"] = datetime.now().strftime("%d/%m %H:%M")
+        if onde_travou:
+            item["onde_travou"] = str(onde_travou)
+        elif not item.get("onde_travou"):
+            item["onde_travou"] = "ainda nao sei"
 
-    dados[chave] = item
-    _salvar_json(OBSERVER_FILE, dados)
-    return item
+        dados[chave] = item
+        _salvar_json(OBSERVER_FILE, dados)
+        return item
