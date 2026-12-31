@@ -76,11 +76,13 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Manter interfaces visuais dependentes de contratos/callbacks, sem executar chamadas de rede diretamente nos widgets.
 
 ### 1.6 — Organização do núcleo e da interface
-- [x] Extrair `AnimationPlayer` para `01_sistema/animacao.py`, com dependências de imagem injetadas e sem import direto de Tkinter/Pillow.
-- [x] Substituir teste baseado em extração AST por testes diretos do módulo, incluindo importação isolada.
-- [x] Executar testes do `AnimationPlayer` também no Windows.
-- [ ] Extrair os demais componentes de personagem e separar controladores de interface do ciclo de vida.
-- [ ] Evitar mover arquivos legados ou alterar pastas sem mapa de dependências e testes.
+- [x] Extrair `AnimationPlayer` para `01_sistema/animacao.py`, com dependências de imagem injetadas.
+- [x] Extrair `SpriteManager` para `01_sistema/sprites.py`, com diretório, estados, dimensões, imagem e preparador de sequência injetados.
+- [x] Extrair `MovementController` para `01_sistema/movimento.py`, com dimensões, configuração e funções de física injetadas.
+- [x] Substituir testes AST por testes diretos dos módulos e verificar importação sem Tkinter/Pillow.
+- [x] Executar testes de animação, sprites e movimento também no Windows.
+- [ ] Extrair `DataManager`, `BehaviorController` e outras responsabilidades restantes; separar completamente os controladores de interface do ciclo de vida.
+- [x] Evitar mover arquivos legados ou alterar pastas sem mapa de dependências e testes.
 
 ## 5. Fora do escopo desta etapa
 
@@ -252,12 +254,13 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 
 ### 2026-12-31 — Subetapa 1.6 (em andamento)
 
-- Extraída a classe `AnimationPlayer` de `robo.py` para `01_sistema/animacao.py`.
-- O módulo recebe registro de animações, tamanho do canvas, módulo de imagem e fábrica de PhotoImage por injeção; não importa Tkinter nem Pillow durante importação.
-- `robo.py` mantém a criação do objeto e injeta `Image` e `ImageTk.PhotoImage` após inicializar o runtime.
-- O teste antigo que extraía a classe com AST foi substituído por testes que importam o módulo diretamente.
-- Cobertos temporização, sincronização com quadros, poses de ataque, cache LRU e contrato de importação sem Tkinter/Pillow.
-- CI push aprovada no commit `a2ec166fb31202fc4146ebd8422a132feab1b235`: execução [53025903394](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53025903394), sucesso em Python 3.10, 3.11, 3.12 e Windows.
-- A revisão da PR para este commit ainda aguarda conclusão.
-- `SpriteManager`, `MovementController`, `Zoro` e `BehaviorController` permanecem em `robo.py`; a divisão do núcleo visual ainda não está concluída.
+- Extraída a classe `AnimationPlayer` de `robo.py` para `01_sistema/animacao.py`, com imagem e fábrica de PhotoImage injetadas.
+- Extraída `SpriteManager` para `01_sistema/sprites.py`; o módulo recebe diretório, estados, dimensões, módulo de imagem e preparador de sequência, sem importar Pillow/Tkinter.
+- Extraída `MovementController` para `01_sistema/movimento.py`; dimensões de tela/janela, configuração e funções físicas são injetadas.
+- `robo.py` instancia os três componentes no runtime e mantém a ligação com a interface.
+- Os testes AST foram substituídos por testes diretos dos módulos; importação isolada verifica ausência de Tkinter/Pillow.
+- Cobertos temporização, sincronização de quadros, cache LRU, recorte/fundo de sprites, ordenação de quadros, fallback de sprites, movimento, colisões, pulo e aterrissagem.
+- CI push [53026747506](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53026747506) e pull request [53026751278](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53026751278), sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- A suíte completa executou 138 testes, com 2 skips esperados; o job Windows executou também os testes dos três módulos extraídos.
+- `robo.py` passou de aproximadamente 1.470 para 1.110 linhas. Ainda permanecem `DataManager`, `Zoro` e `BehaviorController`; a separação do ciclo de vida e da interface não está concluída.
 - O aplicativo não foi iniciado.
