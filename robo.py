@@ -691,7 +691,7 @@ class AnimationPlayer:
         self.clips = clips; self.estado = "idle"; self.indice = 0
         self.acumulado = 0.0; self.tempo = 0.0
         self.terminou = False
-        # Cache LRU: limita imagens transformadas e reaproveita poses recentes.
+        # 72 poses mantem as variacoes recentes de caminhada/corrida sem cache ilimitado.
         self._cache = OrderedDict()
     def trocar(self, estado, reiniciar=False):
         if estado == self.estado and not reiniciar: return
@@ -818,7 +818,7 @@ class AnimationPlayer:
         foto = ImageTk.PhotoImage(imagem)
         self._cache[chave] = foto
         self._cache.move_to_end(chave)
-        while len(self._cache) > 48:
+        while len(self._cache) > 72:
             self._cache.popitem(last=False)
         return foto
 
