@@ -37,6 +37,12 @@ EXTENSOES_TEXTO = {
 }
 EXTENSOES_IMAGEM = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
 DIRETORIOS_CACHE = {".sprite_cache", "__pycache__", ".pytest_cache"}
+CATEGORIAS_CANDIDATAS = {
+    "cache_regeneravel_candidato",
+    "duplicado_exato_candidato",
+    "imagem_sem_referencia_candidata",
+    "codigo_sem_referencia_candidato",
+}
 
 
 def sha256_arquivo(caminho: Path) -> str:
@@ -142,7 +148,7 @@ def gerar_relatorio(raiz: Path = RAIZ) -> Path:
             "motivo": motivo,
             "sha256": sha256_arquivo(arquivo),
             "tamanho_bytes": arquivo.stat().st_size,
-            "requer_aprovacao": categoria.endswith("_candidato"),
+            "requer_aprovacao": categoria in CATEGORIAS_CANDIDATAS,
         })
 
     pasta_relatorios = raiz / "relatorios_limpador"
