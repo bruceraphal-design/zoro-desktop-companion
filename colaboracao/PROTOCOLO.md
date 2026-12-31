@@ -10,7 +10,7 @@ Nao sao usadas APIs da OpenAI ou da Anthropic, nem chaves dessas plataformas.
 
 1. O usuario cria uma tarefa pela janela do Zoro.
 2. O Zoro abre uma Issue com o prefixo `[Zoro Colaboracao]` e mostra o numero e o link.
-3. O usuario abre a mesma Issue no ChatGPT e no Claude, pedindo que cada um leia o pedido e os arquivos indicados no repositorio.
+3. O usuario abre a mesma Issue no ChatGPT e no Claude. Cada modelo deve ler os arquivos na branch `feature/agente-colaborador` (PR #7), alem do pedido e dos caminhos indicados.
 4. Cada modelo publica sua resposta como comentario na Issue, usando seu marcador.
 5. O usuario pede a cada modelo que leia a resposta do outro e faca uma revisao independente. As revisoes tambem sao comentarios separados.
 6. O usuario atualiza a lista no Zoro para ler as respostas e revisoes.
@@ -30,7 +30,7 @@ Nao edite o comentario do outro agente. Cada resposta deve ser um comentario nov
 
 Ao receber uma tarefa, o modelo deve:
 
-- Ler o corpo da Issue e consultar no repositorio os arquivos indicados.
+- Ler o corpo da Issue e consultar na branch `feature/agente-colaborador` os arquivos indicados.
 - Responder em portugues brasileiro.
 - Separar fatos observados, hipoteses, riscos, recomendacoes e testes sugeridos.
 - Apontar arquivos e trechos concretos quando possivel.
