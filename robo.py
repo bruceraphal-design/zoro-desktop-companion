@@ -1,7 +1,7 @@
 """Zoro Desktop Companion - Evolucao Avancada."""
 import ctypes, importlib, json, math, os, queue, random, re, shutil, subprocess, sys, textwrap, threading, time, tkinter as tk, unicodedata, webbrowser
 from ctypes import wintypes
-from collections import Counter, deque
+from collections import Counter, deque, OrderedDict
 from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote_plus
@@ -627,7 +627,9 @@ class AnimationPlayer:
     def __init__(self, clips):
         self.clips = clips; self.estado = "idle"; self.indice = 0
         self.acumulado = 0.0; self.tempo = 0.0
-        self.terminou = False; self._cache = {}
+        self.terminou = False
+        # Cache LRU: limita imagens transformadas e reaproveita poses recentes.
+        self._cache = OrderedDict()
     def trocar(self, estado, reiniciar=False):
         if estado == self.estado and not reiniciar: return
         self.estado = estado if estado in self.clips else "idle"
@@ -693,34 +695,44 @@ class AnimationPlayer:
         respiracao = seno(t * 3.0)
         return 0.0, respiracao * 3.5, seno(t * 1.8) * 2.2, 1.0 + abs(respiracao) * 0.006, 1.0 + respiracao * 0.03
     def foto(self, direcao, angulo=0.0, escala_x=1.0, escala_y=1.0):
-        """Aplica poses leves sem interpolação, evitando halos nas bordas."""
+        """Aplica poses quantizadas e reaproveita imagens transformadas."""
         quadros = self.clips.get(self.estado, self.clips["idle"])
         quadro = quadros[min(self.indice, len(quadros)-1)]
-        angulo = round(float(angulo), 1)
-        # Escala uniforme: impede sprites esticados ou esmagados.
+
+        # Pequenas variações visuais são agrupadas para evitar uma imagem nova
+        # em praticamente todo quadro do loop de animação.
+        angulo = round(float(angulo) / 2.0) * 2.0
         escala = max(0.92, min(1.08, (float(escala_x) + float(escala_y)) / 2.0))
-        chave = (id(quadro), direcao, round(float(angulo), 1), round(escala, 3))
-        if chave not in self._cache:
-            imagem = quadro.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direcao == 1 else quadro
-            largura, altura = imagem.size
-            nova_largura = max(1, round(largura * escala))
-            nova_altura = max(1, round(altura * escala))
-            if nova_largura != largura or nova_altura != altura:
-                imagem = imagem.resize((nova_largura, nova_altura), Image.Resampling.LANCZOS)
-                quadro_pose = Image.new("RGBA", CANVAS_SPRITE, (0, 0, 0, 0))
-                quadro_pose.alpha_composite(
-                    imagem,
-                    ((CANVAS_SPRITE[0] - nova_largura) // 2,
-                     CANVAS_SPRITE[1] - nova_altura)
-                )
-                imagem = quadro_pose
-            if angulo:
-                imagem = imagem.rotate(float(angulo), resample=Image.Resampling.BICUBIC, expand=False)
-            self._cache[chave] = ImageTk.PhotoImage(imagem)
-            if len(self._cache) > 96:
-                self._cache.clear()
-                self._cache[chave] = ImageTk.PhotoImage(imagem)
-        return self._cache[chave]
+        escala = round(escala / 0.02) * 0.02
+        chave = (id(quadro), direcao, int(angulo / 2.0), int(round(escala * 50)))
+
+        imagem_cache = self._cache.get(chave)
+        if imagem_cache is not None:
+            self._cache.move_to_end(chave)
+            return imagem_cache
+
+        imagem = quadro.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direcao == 1 else quadro
+        largura, altura = imagem.size
+        nova_largura = max(1, round(largura * escala))
+        nova_altura = max(1, round(altura * escala))
+        if nova_largura != largura or nova_altura != altura:
+            imagem = imagem.resize((nova_largura, nova_altura), Image.Resampling.BICUBIC)
+            quadro_pose = Image.new("RGBA", CANVAS_SPRITE, (0, 0, 0, 0))
+            quadro_pose.alpha_composite(
+                imagem,
+                ((CANVAS_SPRITE[0] - nova_largura) // 2,
+                 CANVAS_SPRITE[1] - nova_altura)
+            )
+            imagem = quadro_pose
+        if angulo:
+            imagem = imagem.rotate(angulo, resample=Image.Resampling.BICUBIC, expand=False)
+
+        foto = ImageTk.PhotoImage(imagem)
+        self._cache[chave] = foto
+        self._cache.move_to_end(chave)
+        while len(self._cache) > 48:
+            self._cache.popitem(last=False)
+        return foto
 
 janela = tk.Tk(); janela.overrideredirect(True); janela.attributes("-topmost", True)
 janela.attributes("-transparentcolor", FUNDO_TRANSPARENTE); janela.configure(bg=FUNDO_TRANSPARENTE)
