@@ -1,6 +1,6 @@
 {
-  "openai_model": "gpt-4.1-mini",
-  "anthropic_model": "claude-3-5-haiku-latest",
+  "openai_model": "gpt-6.2-sol",
+  "anthropic_model": "claude-sonnet-5",
   "max_output_tokens": 1200,
   "timeout_seconds": 60,
   "cross_review": true
