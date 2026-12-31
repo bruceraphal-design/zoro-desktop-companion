@@ -643,9 +643,20 @@ def mostrar_codigo(info):
     global janela_codigo, foto_codigo, _geracao_codigo
     fechar_codigo(); _geracao_codigo += 1; minha_geracao = _geracao_codigo
     largura = 520
+    codigo = str(info.get("exemplo", "")).expandtabs(4)
     linhas_codigo = []
-    for parte in str(info.get("exemplo","")).split(";"):
-        linhas_codigo += textwrap.wrap(parte.strip(), width=48, break_long_words=True) or [""]
+    for linha in codigo.splitlines() or [""]:
+        indentacao = len(linha) - len(linha.lstrip(" "))
+        conteudo = linha[indentacao:]
+        linhas = textwrap.wrap(
+            conteudo,
+            width=max(12, 48 - indentacao),
+            initial_indent=" " * indentacao,
+            subsequent_indent=" " * (indentacao + 4),
+            break_long_words=True,
+            break_on_hyphens=False,
+        )
+        linhas_codigo.extend(linhas or [""])
     linhas_erro = textwrap.wrap("Erro comum: " + str(info.get("erro_comum","")), width=52) or []
     linhas_como = textwrap.wrap("Como: " + str(info.get("como","")), width=52) or []
     altura = 150 + (len(linhas_codigo) + len(linhas_erro) + len(linhas_como)) * 26
