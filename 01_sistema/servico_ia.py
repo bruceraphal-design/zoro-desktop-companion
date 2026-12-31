@@ -4,9 +4,7 @@ O modulo nao importa requests nem realiza rede durante a importacao. O cliente H
 as chaves, o contexto de conversa e a leitura do historico sao injetados no servico.
 """
 
-
-def chave_valida(chave):
-    return bool(chave) and not str(chave).startswith("COLA_")
+from .validacao import chave_valida
 
 
 class AIController:
