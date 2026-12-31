@@ -659,6 +659,6 @@ def main():
     print("python robo.py")
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] in {"organizar-pastas", "restaurar-pastas"}:
+    if len(sys.argv) > 1 and sys.argv[1] in {"organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao"}:
         raise SystemExit(executar_comando_organizacao())
     main()
