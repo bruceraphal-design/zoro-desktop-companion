@@ -39,6 +39,15 @@ class TestAnimationPlayer(unittest.TestCase):
     def setUpClass(cls):
         cls.AnimationPlayer = carregar_animation_player()
 
+    def test_cache_de_poses_sobrevive_a_troca_de_estado(self):
+        player = self.AnimationPlayer({"idle": [object()], "blink": [object()]})
+        marcador = object()
+        player._cache["pose_idle"] = marcador
+
+        player.trocar("blink", reiniciar=True)
+
+        self.assertIs(player._cache["pose_idle"], marcador)
+
     def test_piscada_com_um_quadro_respeita_duracao(self):
         player = self.AnimationPlayer({"idle": [object()], "blink": [object()]})
         player.trocar("blink", reiniciar=True)
