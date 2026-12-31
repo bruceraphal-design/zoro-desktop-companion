@@ -52,7 +52,7 @@
     "nivel": 1,
     "serve": "Dizer o que esta dentro de if/for/while/def",
     "como": "4 espacos",
-    "exemplo": "if True:\\n    print('oi')",
+    "exemplo": "if True:\n    print('oi')",
     "erro_comum": "Misturar tab e espaco"
   },
   "contas": {
