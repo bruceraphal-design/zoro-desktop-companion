@@ -84,3 +84,5 @@ jobs:
         run: python -m unittest discover -s tests -p "test_atalhos_tk.py" -v
       - name: Testar coordenacao do painel sem janela real
         run: python -m unittest discover -s tests -p "test_painel_tarefas_controller.py" -v
+      - name: Testar interface do painel com Tk falso
+        run: python -m unittest discover -s tests -p "test_painel_tarefas.py" -v
