@@ -390,7 +390,10 @@ def arquivo_seguro_para_pacote(caminho, raiz):
     if any(parte in DIRETORIOS_EXCLUIDOS_PACOTE for parte in partes[:-1]):
         return False, "diretorio_local_ou_gerado"
     nome = caminho.name.lower()
-    if nome in NOMES_EXCLUIDOS_PACOTE or nome.startswith(".env."):
+    termos_sensiveis = ("secret", "credential", "token", "api_key", "apikey")
+    if (nome in NOMES_EXCLUIDOS_PACOTE or nome.startswith(".env.")
+            or any(termo in nome for termo in termos_sensiveis)
+            or caminho.suffix.lower() in {".key", ".pem", ".p12", ".pfx", ".sqlite", ".db"}):
         return False, "arquivo_sensivel"
     if caminho.is_symlink() or not caminho.is_file():
         return False, "link_ou_nao_arquivo"
