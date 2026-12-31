@@ -29,6 +29,10 @@ class TestConversacao(unittest.TestCase):
         self.assertEqual(len(mensagens), 6)
         self.assertTrue(all(len(item["content"]) <= 1000 for item in mensagens[1:]))
 
+    def test_limite_de_caracteres_zero_nao_envia_historico_inteiro(self):
+        mensagens = CONVERSA.montar_mensagens([], "texto", limite_caracteres=0)
+        self.assertEqual(mensagens[-1]["content"], "texto")
+
     def test_converte_assistente_para_model_no_gemini(self):
         payload = CONVERSA.para_gemini([
             {"role": "system", "content": "Regras"},
