@@ -57,8 +57,8 @@ def carregar_configuracao(caminho=None):
     if not isinstance(dados, dict):
         raise ColaboradorError("A configuracao do colaborador precisa ser um objeto JSON.")
     return {
-        "openai_model": str(dados.get("openai_model", "gpt-4.1-mini")),
-        "anthropic_model": str(dados.get("anthropic_model", "claude-3-5-haiku-latest")),
+        "openai_model": str(dados.get("openai_model", "gpt-6.2-sol")),
+        "anthropic_model": str(dados.get("anthropic_model", "claude-sonnet-5")),
         "max_output_tokens": max(256, min(3000, int(dados.get("max_output_tokens", 1200)))),
         "timeout_seconds": max(10, min(120, int(dados.get("timeout_seconds", 60)))),
         "cross_review": bool(dados.get("cross_review", True)),
@@ -149,7 +149,7 @@ def _chamar_openai(system_prompt, user_prompt, config):
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            "max_tokens": config["max_output_tokens"],
+            "max_completion_tokens": config["max_output_tokens"],
         },
         config["timeout_seconds"],
     )
@@ -170,7 +170,7 @@ def _chamar_claude(system_prompt, user_prompt, config):
         "https://api.anthropic.com/v1/messages",
         {
             "x-api-key": chave,
-            "anthropic-version": "2023-06-01",
+            "anthropic-version": "2026-10-21",
             "content-type": "application/json",
         },
         {
