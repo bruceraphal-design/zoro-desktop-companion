@@ -36,6 +36,11 @@ try:
 except ImportError as erro:
     SERVICOS_AGENTES = None
     print("Aviso: servicos dos agentes indisponiveis:", erro)
+try:
+    CONVERSA = importlib.import_module("01_sistema.conversacao")
+except ImportError as erro:
+    CONVERSA = None
+    print("Aviso: contexto estruturado indisponivel:", erro)
 OBSERVADOR_ARQ = MANUAL_PASTA / "observador.json"
 MEMORIA_ARQ = MANUAL_PASTA / "memoria.json"
 PROGRESSO_AULAS_ARQ = MANUAL_PASTA / "progresso_aulas.json"
@@ -135,70 +140,94 @@ def texto_protegido():
 class AIController:
     @staticmethod
     def perguntar(texto):
-        personalidade = (
-            "Voce e Roronoa Zoro, companheiro de desktop do usuario. Fale em portugues brasileiro. "
-            "Sua personalidade e firme, leal, independente, um pouco rabugenta e com humor seco, "
-            "mas sabe conversar com naturalidade. Nao transforme toda resposta em pergunta. "
-            "Nao comece sempre com 'O que foi?' ou 'Fala logo'. Responda ao assunto, lembre o contexto "
-            "recente e varie naturalmente as reacoes. Se o usuario estiver estudando, incentive com "
-            "objetividade e explique sem entregar tudo de mao beijada. Seja breve quando o assunto for "
-            "simples e aprofunde quando necessario. Faca no maximo uma pergunta, somente quando faltar "
-            "uma informacao importante. Nunca invente que realizou uma acao no computador. "
-            "Comece cada resposta com uma destas etiquetas: [emocao: feliz], [emocao: bravo], "
-            "[emocao: surpreso], [emocao: pensativo], [emocao: cansado] ou [emocao: determinado]."
-        )
-        contexto = []
         try:
             with lock:
-                for turno in dados.get("historico", [])[-6:]:
-                    if isinstance(turno, dict):
-                        usuario = str(turno.get("u", "")).strip()
-                        zoro = str(turno.get("z", "")).strip()
-                        if usuario and zoro:
-                            contexto.append(f"Usuario: {usuario}\nZoro: {zoro}")
+                historico = list(dados.get("historico", []))
         except (AttributeError, TypeError):
-            contexto = []
-        historico = "\n\n".join(contexto)
-        ordem = personalidade
-        if historico:
-            ordem += "\n\nHistorico recente da conversa:\n" + historico
-        ordem += "\n\nNova mensagem do usuario: " + str(texto)
+            historico = []
+
+        if CONVERSA is not None:
+            mensagens = CONVERSA.montar_mensagens(historico, texto)
+        else:
+            mensagens = [
+                {"role": "system", "content": "Voce e Zoro, companheiro de desktop. Fale em portugues brasileiro, com naturalidade e sem repetir perguntas."},
+                {"role": "user", "content": str(texto)},
+            ]
+
         if chave_valida(CHAVE_GROQ):
             try:
-                r = requests.post("https://api.groq.com/openai/v1/chat/completions",
-                    headers={"Authorization":f"Bearer {CHAVE_GROQ}"},
-                    json={"model":"openai/gpt-oss-20b","messages":[{"role":"user","content":ordem}],
-                          "temperature":0.6,"max_tokens":500}, timeout=25)
-                if not r.ok: print("Erro Groq:", r.status_code, r.text[:200])
-                r.raise_for_status(); return r.json()["choices"][0]["message"]["content"].strip()
-            except Exception as e: print("Erro Groq:", type(e).__name__)
+                r = requests.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {CHAVE_GROQ}"},
+                    json={"model": "openai/gpt-oss-20b", "messages": mensagens,
+                          "temperature": 0.6, "max_tokens": 500},
+                    timeout=25,
+                )
+                r.raise_for_status()
+                resposta = r.json().get("choices", [{}])[0].get("message", {}).get("content")
+                if isinstance(resposta, str) and resposta.strip():
+                    return resposta.strip()
+            except (requests.RequestException, ValueError, KeyError, IndexError, AttributeError) as e:
+                print("Erro Groq:", type(e).__name__)
+
         if chave_valida(CHAVE_GEMINI):
             try:
-                r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-                    headers={"x-goog-api-key":CHAVE_GEMINI},
-                    json={"contents":[{"parts":[{"text":ordem}]}]}, timeout=30)
-                if not r.ok: print("Erro Gemini:", r.status_code, r.text[:200])
-                r.raise_for_status(); return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-            except Exception as e: print("Erro Gemini:", type(e).__name__)
+                payload = (
+                    CONVERSA.para_gemini(mensagens)
+                    if CONVERSA is not None
+                    else {"contents": [{"parts": [{"text": str(texto)}]}]}
+                )
+                r = requests.post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+                    headers={"x-goog-api-key": CHAVE_GEMINI},
+                    json=payload,
+                    timeout=30,
+                )
+                r.raise_for_status()
+                candidatos = r.json().get("candidates", [])
+                partes = candidatos[0].get("content", {}).get("parts", []) if candidatos else []
+                resposta = "".join(
+                    parte.get("text", "") for parte in partes if isinstance(parte, dict)
+                ).strip()
+                if resposta:
+                    return resposta
+            except (requests.RequestException, ValueError, KeyError, IndexError, AttributeError) as e:
+                print("Erro Gemini:", type(e).__name__)
+
         if chave_valida(CHAVE_NVIDIA):
             try:
-                r = requests.post("https://integrate.api.nvidia.com/v1/chat/completions",
-                    headers={"Authorization":f"Bearer {CHAVE_NVIDIA}"},
-                    json={"model":"meta/llama-3.1-8b-instruct","messages":[{"role":"user","content":ordem}],
-                          "temperature":0.6,"max_tokens":500}, timeout=30)
-                if not r.ok: print("Erro NVIDIA:", r.status_code, r.text[:200])
-                r.raise_for_status(); return r.json()["choices"][0]["message"]["content"].strip()
-            except Exception as e: print("Erro NVIDIA:", type(e).__name__)
+                r = requests.post(
+                    "https://integrate.api.nvidia.com/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {CHAVE_NVIDIA}"},
+                    json={"model": "meta/llama-3.1-8b-instruct", "messages": mensagens,
+                          "temperature": 0.6, "max_tokens": 500},
+                    timeout=30,
+                )
+                r.raise_for_status()
+                resposta = r.json().get("choices", [{}])[0].get("message", {}).get("content")
+                if isinstance(resposta, str) and resposta.strip():
+                    return resposta.strip()
+            except (requests.RequestException, ValueError, KeyError, IndexError, AttributeError) as e:
+                print("Erro NVIDIA:", type(e).__name__)
+
         if chave_valida(CHAVE_COHERE):
             try:
-                r = requests.post("https://api.cohere.com/v2/chat",
-                    headers={"Authorization":f"Bearer {CHAVE_COHERE}"},
-                    json={"model":"command-r-08-2024","messages":[{"role":"user","content":ordem}]}, timeout=30)
-                if not r.ok: print("Erro Cohere:", r.status_code, r.text[:200])
+                r = requests.post(
+                    "https://api.cohere.com/v2/chat",
+                    headers={"Authorization": f"Bearer {CHAVE_COHERE}"},
+                    json={"model": "command-r-08-2024", "messages": mensagens},
+                    timeout=30,
+                )
                 r.raise_for_status()
-                partes = r.json()["message"]["content"]
-                return "".join(p.get("text","") for p in partes if isinstance(p, dict)).strip()
-            except Exception as e: print("Erro Cohere:", type(e).__name__)
+                partes = r.json().get("message", {}).get("content", [])
+                resposta = "".join(
+                    parte.get("text", "") for parte in partes if isinstance(parte, dict)
+                ).strip()
+                if resposta:
+                    return resposta
+            except (requests.RequestException, ValueError, KeyError, IndexError, AttributeError) as e:
+                print("Erro Cohere:", type(e).__name__)
+
         return None
 perguntar_ia = AIController.perguntar
 
