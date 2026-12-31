@@ -769,10 +769,19 @@ item_zzz = [tela.create_text(255+i*14,120, text="Z", fill="#111111",
 item_pensando = tela.create_text(270,120, text="...", font=("Arial",18,"bold"), fill="#111111", state="hidden")
 _ultimo_texto_balao = None
 
-ACOES = [("IDLE","...",1.8),("HAPPY","Hmph.",1.7),("THINK","Onde fica...?",2.3),
-         ("TRAINING","Treinando.",2.8),("ATTACK","Santoryu!",2.0),("IDLE","*ajusta a faixa*",1.8),
-         ("IDLE","*boceja*",2.0),("IDLE","*alongando*",2.0),("IDLE","*cruza os bracos*",2.5),
-         ("IDLE","*ajusta as espadas*",2.0),("ANGRY","Hmph.",1.8)]
+ACOES = [
+    ("IDLE", "*confere as espadas*", 2.0),
+    ("IDLE", "*estala o pescoco*", 1.8),
+    ("IDLE", "*cruza os bracos*", 2.4),
+    ("IDLE", "*observa o ambiente*", 2.2),
+    ("IDLE", "*faz um breve alongamento*", 2.5),
+    ("IDLE", "*boceja e esfrega os olhos*", 2.0),
+    ("HAPPY", "Nada mal.", 1.7),
+    ("THINK", "Tem algo estranho por aqui...", 2.3),
+    ("TRAINING", "Preciso treinar mais.", 2.8),
+    ("ATTACK", "Santoryu!", 2.0),
+    ("ANGRY", "Tsc. Que perda de tempo.", 1.8),
+]
 
 def falar(texto, emocao="pronto", proteger_segundos=0):
     if proteger_segundos <= 0 and texto_protegido(): return
@@ -1148,7 +1157,8 @@ class BehaviorController:
                 z.ir("BLINK", 0.16, reiniciar=True, forcar=True)
                 return
         if z.estado == "IDLE" and agora >= z.proxima_acao:
-            pesos = (30 + z.tedio*25, 4 + z.energia*10, 30, 5 + z.energia*8, 18 - z.tedio*10)
+            # Prioriza movimentos silenciosos; falas espontaneas ficam menos frequentes.
+            pesos = (25 + z.tedio*18, 3 + z.energia*7, 15, 8 + z.energia*7, 32 - z.tedio*12)
             escolha = BehaviorController.escolher(("andar","correr","acao","pular","parado"), pesos)
             if escolha == "andar": z.direcao = random.choice((-1,1)); z.ir("WALK", random.uniform(2.5,5.0), reiniciar=True)
             elif escolha == "correr": z.direcao = random.choice((-1,1)); z.ir("RUN", random.uniform(1.5,3.0), reiniciar=True)
@@ -1157,7 +1167,7 @@ class BehaviorController:
                 nome, frase, duracao = random.choice(disponiveis)
                 z.ultimas_acoes.append(frase); falar(frase); z.ir(nome, duracao, reiniciar=True)
             elif escolha == "pular": z.pular(random.choice((-560.0,-650.0)), random.uniform(-45.0,45.0))
-            z.proxima_acao = agora + random.uniform(5.0,10.0)
+            z.proxima_acao = agora + random.uniform(10.0,18.0)
 
 def atualizar_ui():
     while True:
