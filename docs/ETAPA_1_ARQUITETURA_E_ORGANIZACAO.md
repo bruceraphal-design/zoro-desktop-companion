@@ -449,7 +449,7 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - Testes usam janela, Canvas e personagem falsos; cobrem desenho, pausa, encerramento, alteração de FPS e importação sem Tkinter/Pillow.
 - A primeira CI do novo renderizador passou com 236 testes, 2 skips esperados; Windows executou os 5 testes específicos.
 - Após remover imports agora exclusivos do renderizador de `aplicacao.py`, a CI push [53048547160](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53048547160) também passou nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
-- `01_sistema/aplicacao.py` foi reduzido para 832 linhas. A inspeção visual real permanece pendente; nenhuma janela foi aberta no notebook.
+- `01_sistema/aplicacao.py` estava com 872 linhas no levantamento de fechamento da Etapa 1. A inspeção visual real permanece pendente; nenhuma janela foi aberta no notebook.
 
 
 ### 1.17 — Ciclo de vida e encerramento
@@ -469,3 +469,17 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - Renderizador e consumidor da fila registram falhas e protegem o reagendamento; falha ao agendar encerra o ciclo para evitar chamadas sobre janela destruída.
 - CI push [53052975458](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53052975458): sucesso em Python 3.10, 3.11, 3.12 e Windows; suíte Python: 252 testes, 2 skips esperados.
 - A inspeção visual real permanece pendente e não foi executada no notebook.
+
+
+### 2026-12-31 — Fechamento tecnico da subetapa 1.17 (rodada final)
+- Revisao independente confirmou a correcao dos dois achados medios: limite de falhas consecutivas do renderizador e registro da limpeza antes da ativacao dos atalhos.
+- O ciclo de vida agora impede ativacao apos o inicio do encerramento e faz chamadas concorrentes aguardarem a conclusao da rotina de limpeza.
+- A persistencia usa temporarios exclusivos no mesmo diretorio, sincroniza os dados antes da substituicao atomica e cria backups de JSON corrompido com nomes exclusivos.
+- A validacao de chaves foi centralizada em `01_sistema/validacao.py`; aplicacao e servico de IA usam a mesma regra.
+- A busca do manual foi unificada: o runtime e os agentes consultam `CaminhosProjeto.localizar_manual()`, preservando a ordem legada.
+- O workflow `.github/workflows/testes.yml` declara `permissions: contents: read`.
+- Ajustes de robustez incluem protecao do logger de eventos, tratamento de `TclError` nos agendamentos dos atalhos e notificacao de fechamento do dialogo mesmo se a destruicao da janela falhar.
+- O log final do renderizador inclui a ultima excecao; o teste de recuperacao captura o log para manter a saida da suite limpa.
+- A composicao do runtime continua concentrada em `01_sistema/aplicacao.py` (872 linhas no levantamento): a separacao completa de callbacks, janela Tk e composicao **nao foi concluida**. Extrair o roteador/composicao permanece como divida registrada, fora desta rodada.
+- A validacao visual real, medicao de CPU/RAM e verificacao de comportamento no Windows 10 permanecem pendentes e devem ser executadas por Raphael no notebook.
+- Os resultados finais de CI e a contagem consolidada de testes serao registrados apos a execucao do workflow no head desta rodada.
