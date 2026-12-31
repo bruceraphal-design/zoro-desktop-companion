@@ -58,6 +58,21 @@ class TestPersistencia(unittest.TestCase):
         self.assertEqual(backups[0].read_text(encoding="utf-8"), original)
         self.assertEqual(avisos, backups)
 
+    def test_backups_corrompidos_no_mesmo_segundo_nao_colidem(self):
+        caminho = self.raiz / "config.json"
+        original = "{invalido"
+        caminho.write_text(original, encoding="utf-8")
+
+        primeiro = PERSISTENCIA.ler_json_com_backup(caminho, {})
+        segundo = PERSISTENCIA.ler_json_com_backup(caminho, {})
+
+        backups = sorted(self.raiz.glob("config.corrompido_*.json"))
+        self.assertEqual(primeiro, {})
+        self.assertEqual(segundo, {})
+        self.assertEqual(len(backups), 2)
+        self.assertNotEqual(backups[0].name, backups[1].name)
+        self.assertTrue(all(item.read_text(encoding="utf-8") == original for item in backups))
+
     def test_json_valido_com_tipo_incorreto_usa_padrao_sem_backup(self):
         caminho = self.raiz / "config.json"
         caminho.write_text("[1, 2, 3]", encoding="utf-8")

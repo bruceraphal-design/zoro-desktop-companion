@@ -17,6 +17,17 @@ class JanelaFake:
         self.loop_iniciado = False
         self.fechada = False
         self.protocolos = []
+        self.bindings = []
+
+    def bind(self, evento, callback, add=None):
+        self.bindings.append((evento, callback, add))
+
+    def destruir_com_evento(self, widget=None):
+        self.fechada = True
+        evento = type("EventoFake", (), {"widget": widget or self})()
+        for nome, callback, _add in self.bindings:
+            if nome == "<Destroy>":
+                callback(evento)
 
     def overrideredirect(self, valor):
         self.chamadas.append(("overrideredirect", valor))
@@ -40,7 +51,7 @@ class JanelaFake:
         self.loop_iniciado = True
 
     def destroy(self):
-        self.fechada = True
+        self.destruir_com_evento()
 
 
 class CanvasFake:
@@ -58,6 +69,8 @@ class CanvasFake:
 
 
 class ToolkitFake:
+    TclError = RuntimeError
+
     def __init__(self):
         self.janela = JanelaFake()
         self.canvas = None
@@ -89,6 +102,27 @@ class TestInterfaceTk(unittest.TestCase):
         self.assertIn(("attributes", "-topmost", True), janela.chamadas)
         self.assertIn(("attributes", "-transparentcolor", "#010203"), janela.chamadas)
         self.assertIn(("configure", {"bg": "#010203"}), janela.chamadas)
+
+    def test_fechamento_limpa_janela_se_configuracao_inicial_falhar(self):
+        class JanelaComFalha(JanelaFake):
+            def attributes(self, nome, valor):
+                raise RuntimeError("falha de configuração")
+
+        class ToolkitComFalha(ToolkitFake):
+            def __init__(self):
+                self.janela = JanelaComFalha()
+                self.canvas = None
+                self.janela_auxiliar = None
+
+        toolkit = ToolkitComFalha()
+        interface = InterfaceTk(toolkit)
+
+        with self.assertRaises(RuntimeError):
+            interface.criar_janela("#010203")
+
+        self.assertIs(interface.janela, toolkit.janela)
+        interface.fechar()
+        self.assertTrue(toolkit.janela.fechada)
 
     def test_cria_canvas_com_dimensoes_e_empacota(self):
         janela = self.interface.criar_janela("#010203")
@@ -146,6 +180,49 @@ class TestInterfaceTk(unittest.TestCase):
         self.interface.fechar()
 
         self.assertTrue(janela.fechada)
+
+    def test_fecha_janelas_auxiliares_e_principal_apenas_uma_vez(self):
+        principal = self.interface.criar_janela("#010203")
+        auxiliar = self.interface.criar_janela_auxiliar()
+
+        self.assertTrue(self.interface.fechar())
+        self.assertFalse(self.interface.fechar())
+
+        self.assertTrue(auxiliar.fechada)
+        self.assertTrue(principal.fechada)
+        self.assertTrue(self.interface.fechada)
+        self.assertIsNone(self.interface.janela)
+
+    def test_remove_janela_auxiliar_da_lista_ao_ser_destruida(self):
+        self.interface.criar_janela("#010203")
+        auxiliar = self.interface.criar_janela_auxiliar()
+
+        self.assertEqual(self.interface.janelas_auxiliares, [auxiliar])
+
+        auxiliar.destroy()
+
+        self.assertEqual(self.interface.janelas_auxiliares, [])
+
+    def test_destroy_de_widget_filho_nao_remove_janela_auxiliar(self):
+        self.interface.criar_janela("#010203")
+        auxiliar = self.interface.criar_janela_auxiliar()
+        evento_filho = type("EventoFake", (), {"widget": object()})()
+
+        callbacks = [
+            callback
+            for nome, callback, _add in auxiliar.bindings
+            if nome == "<Destroy>"
+        ]
+        callbacks[0](evento_filho)
+
+        self.assertEqual(self.interface.janelas_auxiliares, [auxiliar])
+
+    def test_nao_cria_janela_auxiliar_depois_do_encerramento(self):
+        self.interface.criar_janela("#010203")
+        self.interface.fechar()
+
+        with self.assertRaises(RuntimeError):
+            self.interface.criar_janela_auxiliar()
 
     def test_exige_janela_antes_de_canvas_ou_loop(self):
         with self.assertRaises(RuntimeError):

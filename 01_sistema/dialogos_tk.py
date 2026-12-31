@@ -24,6 +24,21 @@ class CaixaEntradaTk:
         self.janela = None
         self.entrada = None
 
+    def fechar(self):
+        """Fecha a janela de entrada e limpa suas referências uma única vez."""
+        janela, self.janela = self.janela, None
+        if janela is None:
+            return False
+
+        self.entrada = None
+        try:
+            janela.destroy()
+        except self.tk.TclError:
+            pass
+        finally:
+            self.ao_fechar()
+        return True
+
     def abrir(self):
         if self.janela is not None:
             try:
@@ -66,13 +81,7 @@ class CaixaEntradaTk:
 
         def fechar():
             if self.janela is janela:
-                try:
-                    janela.destroy()
-                except self.tk.TclError:
-                    pass
-                self.janela = None
-                self.entrada = None
-                self.ao_fechar()
+                self.fechar()
 
         def enviar(_evento=None):
             texto = entrada.get().strip()

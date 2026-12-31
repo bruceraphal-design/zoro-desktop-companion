@@ -33,6 +33,7 @@ class ControladorEventosUI:
         protegidos,
         registrar_log=print,
         intervalo_ms=80,
+        solicitar_encerramento=None,
     ):
         self.fila = fila
         self.estado_ui = estado_ui
@@ -45,47 +46,74 @@ class ControladorEventosUI:
         self.protegidos = protegidos
         self.registrar_log = registrar_log
         self.intervalo_ms = intervalo_ms
+        self.solicitar_encerramento = (
+            solicitar_encerramento or self.encerrar.set
+        )
+
+    def _registrar_erro(self, mensagem, erro):
+        try:
+            self.registrar_log(mensagem, erro)
+        except Exception:
+            pass
 
     def atualizar(self):
-        while True:
-            try:
-                mensagem = self.fila.get_nowait()
-            except queue.Empty:
-                break
+        """Processa a fila e mantém o ciclo vivo diante de falhas isoladas."""
+        if self.encerrar.is_set():
+            return
 
-            acao = mensagem.pop("acao", None)
-            codigo = mensagem.pop("codigo", None)
-            aula = mensagem.pop("aulas", None)
-            segundos = mensagem.pop("proteger_segundos", None)
-            self.estado_ui.update(mensagem)
-
-            agora = self.relogio()
-            if segundos is not None:
-                self.estado_ui["proteger_ate"] = (
-                    agora + segundos if segundos > 0 else 0.0
-                )
-            self.personagem.ultima_interacao = agora
-
-            if aula:
-                self.abrir_aulas(aula)
-            if codigo:
+        try:
+            while not self.encerrar.is_set():
                 try:
-                    self.mostrar_codigo(codigo)
+                    mensagem = self.fila.get_nowait()
+                except queue.Empty:
+                    break
+
+                try:
+                    self._processar_mensagem(mensagem)
                 except Exception as erro:
-                    self.registrar_log(
-                        "Erro ao mostrar imagem do codigo:",
-                        erro,
+                    self._registrar_erro(
+                        "Erro ao processar evento da interface:", erro
                     )
+        finally:
+            self._agendar_proxima_leitura()
 
-            estado = MAPA_ACOES.get(acao)
-            z = self.personagem
-            if (
-                estado
-                and z.no_chao
-                and not z.arrastando
-                and z.estado not in self.protegidos
-            ):
-                z.ir(estado, 2.5, reiniciar=True, forcar=True)
+    def _processar_mensagem(self, mensagem):
+        acao = mensagem.pop("acao", None)
+        codigo = mensagem.pop("codigo", None)
+        aula = mensagem.pop("aulas", None)
+        segundos = mensagem.pop("proteger_segundos", None)
+        self.estado_ui.update(mensagem)
 
-        if not self.encerrar.is_set():
+        agora = self.relogio()
+        if segundos is not None:
+            self.estado_ui["proteger_ate"] = (
+                agora + segundos if segundos > 0 else 0.0
+            )
+        self.personagem.ultima_interacao = agora
+
+        if aula:
+            self.abrir_aulas(aula)
+        if codigo:
+            try:
+                self.mostrar_codigo(codigo)
+            except Exception as erro:
+                self._registrar_erro("Erro ao mostrar imagem do codigo:", erro)
+
+        estado = MAPA_ACOES.get(acao)
+        z = self.personagem
+        if (
+            estado
+            and z.no_chao
+            and not z.arrastando
+            and z.estado not in self.protegidos
+        ):
+            z.ir(estado, 2.5, reiniciar=True, forcar=True)
+
+    def _agendar_proxima_leitura(self):
+        if self.encerrar.is_set():
+            return
+        try:
             self.agendar(self.intervalo_ms, self.atualizar)
+        except Exception as erro:
+            self._registrar_erro("Falha ao reagendar eventos da interface:", erro)
+            self.solicitar_encerramento()

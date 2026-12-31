@@ -9,14 +9,18 @@ class InterfaceTk:
         self.tk = tk_module
         self.janela = None
         self.canvas = None
+        self.janelas_auxiliares = []
+        self.fechada = False
 
     def criar_janela(self, cor_transparente):
+        if self.fechada:
+            raise RuntimeError("A interface já foi encerrada.")
         janela = self.tk.Tk()
+        self.janela = janela
         janela.overrideredirect(True)
         janela.attributes("-topmost", True)
         janela.attributes("-transparentcolor", cor_transparente)
         janela.configure(bg=cor_transparente)
-        self.janela = janela
         return janela
 
     def criar_canvas(self, largura, altura, cor_transparente):
@@ -34,9 +38,27 @@ class InterfaceTk:
         return canvas
 
     def criar_janela_auxiliar(self):
-        if self.janela is None:
-            raise RuntimeError("Crie a janela principal antes de uma janela auxiliar.")
-        return self.tk.Toplevel(self.janela)
+        if self.janela is None or self.fechada:
+            raise RuntimeError("A janela principal não está disponível.")
+        auxiliar = self.tk.Toplevel(self.janela)
+        self.janelas_auxiliares.append(auxiliar)
+        auxiliar.bind(
+            "<Destroy>",
+            lambda evento, janela=auxiliar: self._remover_janela_auxiliar(
+                janela, evento
+            ),
+            add="+",
+        )
+        return auxiliar
+
+    def _remover_janela_auxiliar(self, auxiliar, evento):
+        """Libera a referencia quando a propria janela auxiliar e destruida."""
+        if getattr(evento, "widget", auxiliar) is not auxiliar:
+            return
+        try:
+            self.janelas_auxiliares.remove(auxiliar)
+        except ValueError:
+            pass
 
     def registrar_eventos_canvas(self, pressionar, mover, soltar, menu):
         if self.canvas is None:
@@ -52,10 +74,28 @@ class InterfaceTk:
         self.janela.protocol("WM_DELETE_WINDOW", callback)
 
     def executar(self):
-        if self.janela is None:
-            raise RuntimeError("Crie a janela antes de iniciar o loop.")
+        if self.janela is None or self.fechada:
+            raise RuntimeError("A janela não está disponível para iniciar o loop.")
         self.janela.mainloop()
 
     def fechar(self):
-        if self.janela is not None:
-            self.janela.destroy()
+        """Fecha janelas auxiliares e a principal sem repetir destroy()."""
+        if self.fechada:
+            return False
+
+        self.fechada = True
+        auxiliares, self.janelas_auxiliares = self.janelas_auxiliares, []
+        for auxiliar in reversed(auxiliares):
+            try:
+                auxiliar.destroy()
+            except self.tk.TclError:
+                pass
+
+        janela, self.janela = self.janela, None
+        if janela is not None:
+            try:
+                janela.destroy()
+            except self.tk.TclError:
+                pass
+        self.canvas = None
+        return True

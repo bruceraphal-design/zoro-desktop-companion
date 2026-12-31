@@ -1,7 +1,24 @@
 """Composicao do runtime e ciclo de vida do aplicativo Zoro."""
 
 def main():
-    """Inicializa e executa o Zoro; importar este módulo não inicia a aplicação."""
+    """Executa o runtime e garante a limpeza mesmo se a inicialização falhar."""
+    import importlib
+    import threading
+
+    CicloVidaAplicacao = importlib.import_module(
+        "01_sistema.ciclo_vida"
+    ).CicloVidaAplicacao
+    encerrar = threading.Event()
+    ciclo = CicloVidaAplicacao(encerrar)
+
+    try:
+        _executar(ciclo, encerrar)
+    finally:
+        ciclo.encerrar()
+
+
+def _executar(ciclo, encerrar):
+    """Inicializa os recursos do Zoro e registra sua limpeza."""
     import importlib, json, os, queue, random, re, shutil, subprocess, sys, threading, time, tkinter as tk, unicodedata, webbrowser
     from datetime import datetime, timedelta
     from pathlib import Path
@@ -15,10 +32,12 @@ def main():
     CAMINHOS = importlib.import_module("01_sistema.caminhos").CaminhosProjeto.do_projeto()
     ARQUIVO_ENTRADA = CAMINHOS.raiz / "robo.py"
     PERSISTENCIA = importlib.import_module("01_sistema.persistencia")
+    chave_valida = importlib.import_module("01_sistema.validacao").chave_valida
     
     # Mantem o identificador vivo durante toda a execucao do Zoro.
     _MUTEX_ZORO = None
     _KERNEL32_ZORO = None
+    worker_cerebro = None
     
     
     def _garantir_instancia_unica():
@@ -45,6 +64,26 @@ def main():
             print("Aviso: protecao contra instancia duplicada indisponivel:", erro)
             return True
     
+    def _liberar_instancia_unica():
+        nonlocal _MUTEX_ZORO, _KERNEL32_ZORO
+        if _MUTEX_ZORO is None:
+            return
+        if worker_cerebro is not None and worker_cerebro.is_alive():
+            print(
+                "Aviso: mutex mantido até o encerramento do processo; "
+                "o worker ainda está ativo."
+            )
+            return
+        from runtime_guard import liberar_mutex_windows
+        handle, kernel32 = _MUTEX_ZORO, _KERNEL32_ZORO
+        _MUTEX_ZORO = None; _KERNEL32_ZORO = None
+        try:
+            liberar_mutex_windows(handle, kernel32)
+        except (AttributeError, OSError) as erro:
+            print("Aviso: nao foi possivel liberar o bloqueio do Zoro:", erro)
+    
+    ciclo.registrar_limpeza(_liberar_instancia_unica, prioridade=-100)
+
     if not _garantir_instancia_unica():
         sys.exit(0)
     
@@ -60,7 +99,6 @@ def main():
     CHAVE_GEMINI = _chaves.get("GEMINI", "")
     CHAVE_NVIDIA = _chaves.get("NVIDIA", "")
     CHAVE_COHERE = _chaves.get("COHERE", "")
-    def chave_valida(c): return bool(c) and not str(c).startswith("COLA_")
     
     PASTA = CAMINHOS.raiz
     SPRITES = CAMINHOS.sprites
@@ -152,9 +190,10 @@ def main():
     def salvar_config():
         try: salvar_json_atomico(CONFIG_ARQ, config)
         except OSError as e: print("Erro ao salvar config.json:", e)
+
+    ciclo.registrar_limpeza(salvar_config, prioridade=80)
     
     fila, fila_ui = queue.Queue(), queue.Queue()
-    encerrar = threading.Event()
     estado_ui = {"texto":"Oi! Clique 2x em mim","emocao":"pronto","ocupado":False,"proteger_ate":0.0,"confirmar_limpar_historico_ate":0.0}
     def enviar_ui(**msg): fila_ui.put(msg)
     def texto_protegido():
@@ -452,7 +491,19 @@ def main():
                     enviar_ui(texto="LEMBRETE: " + str(lemb.get("texto","")), emocao="surpreso",
                               acao="surprised", proteger_segundos=30)
             except Exception as e: print("Erro nos lembretes:", e)
-    threading.Thread(target=cerebro, name="ZoroBrain", daemon=True).start()
+    worker_cerebro = threading.Thread(
+        target=cerebro,
+        name="ZoroBrain",
+        daemon=True,
+    )
+    worker_cerebro.start()
+
+    def aguardar_cerebro():
+        worker_cerebro.join(timeout=0.5)
+        if worker_cerebro.is_alive():
+            print("Aviso: worker ZoroBrain ainda está finalizando em segundo plano.")
+
+    ciclo.registrar_limpeza(aguardar_cerebro, prioridade=10)
     
     GERENCIADOR_SPRITES = importlib.import_module(
         "01_sistema.sprites"
@@ -479,6 +530,7 @@ def main():
     
     InterfaceTk = importlib.import_module("01_sistema.interface_tk").InterfaceTk
     interface = InterfaceTk(tk)
+    ciclo.registrar_limpeza(interface.fechar, prioridade=20)
     janela = interface.criar_janela(FUNDO_TRANSPARENTE)
     SW, SH = janela.winfo_screenwidth(), janela.winfo_screenheight()
     
@@ -540,29 +592,13 @@ def main():
         estado_ui["texto"] = texto; estado_ui["emocao"] = emocao; z.ultima_interacao = time.monotonic()
         if proteger_segundos > 0:
             estado_ui["proteger_ate"] = time.monotonic() + proteger_segundos
-    def _liberar_instancia_unica():
-        nonlocal _MUTEX_ZORO, _KERNEL32_ZORO
-        if _MUTEX_ZORO is None:
-            return
-        from runtime_guard import liberar_mutex_windows
-        handle, kernel32 = _MUTEX_ZORO, _KERNEL32_ZORO
-        _MUTEX_ZORO = None; _KERNEL32_ZORO = None
-        try:
-            liberar_mutex_windows(handle, kernel32)
-        except (AttributeError, OSError) as erro:
-            print("Aviso: nao foi possivel liberar o bloqueio do Zoro:", erro)
-    
     controlador_atalhos = None
 
     def fechar_programa():
-        if encerrar.is_set(): return
-        encerrar.set(); salvar_config()
-        if controlador_atalhos is not None:
-            controlador_atalhos.desativar()
-        _liberar_instancia_unica()
-        try: interface.fechar()
-        except tk.TclError: pass
-    
+        ciclo.encerrar()
+
+    interface.registrar_fechamento(fechar_programa)
+
     _janela_aulas = None
     def _fonte(tamanho, negrito=False):
         nomes = ["consolab.ttf" if negrito else "consola.ttf", "arialbd.ttf" if negrito else "arial.ttf"]
@@ -591,6 +627,7 @@ def main():
         lambda: (pos_x(), pos_y()),
         LARGURA_JANELA,
     )
+    ciclo.registrar_limpeza(visualizador_codigo.fechar, prioridade=100)
 
     def fechar_codigo():
         visualizador_codigo.fechar()
@@ -657,6 +694,7 @@ def main():
         finalizar_caixa,
         enviar_texto_caixa,
     )
+    ciclo.registrar_limpeza(caixa_entrada.fechar, prioridade=100)
 
     def abrir_caixa(evento=None):
         caixa_entrada.abrir()
@@ -739,7 +777,11 @@ def main():
         falar,
         os.name,
     )
-    controlador_atalhos.registrar()
+    ciclo.registrar_limpeza_antes_de_ativar(
+        controlador_atalhos.desativar,
+        controlador_atalhos.registrar,
+        prioridade=110,
+    )
     # A inicialização automática do Windows deve depender de uma ação explícita
     # do usuário. Não agendar iniciar_windows() durante a inicialização do programa.
     if "--background" in sys.argv:
@@ -775,6 +817,7 @@ def main():
         abrir_aulas,
         mostrar_codigo,
         PROTEGIDOS,
+        solicitar_encerramento=ciclo.encerrar,
     )
 
     RenderizadorZoroTk = importlib.import_module(
@@ -812,6 +855,8 @@ def main():
         "pos_x": pos_x,
         "pos_y": pos_y,
         "calcular_agendamento_frame": calcular_agendamento_frame,
+        "registrar_log": print,
+        "solicitar_encerramento": ciclo.encerrar,
     })
 
     print("Zoro iniciado."); print("Imagem-base:", ARQ_ZORO if ARQ_ZORO else "nao encontrada")
@@ -820,12 +865,8 @@ def main():
           ("NVIDIA",CHAVE_NVIDIA),("COHERE",CHAVE_COHERE)) if chave_valida(c)] or "nenhuma")
     print("Quadros carregados:", {nome:len(q) for nome,q in sprites.items()})
     print("Sem animacao real (0-1 quadro):", sorted(GERENCIADOR_SPRITES.sem_sprite) or "nenhum")
-    try:
-        controlador_eventos_ui.atualizar()
-        renderizador.desenhar()
-        interface.executar()
-    finally:
-        encerrar.set()
-        _liberar_instancia_unica()
+    controlador_eventos_ui.atualizar()
+    renderizador.desenhar()
+    interface.executar()
 
 

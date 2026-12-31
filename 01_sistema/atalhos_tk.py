@@ -28,16 +28,37 @@ class ControladorAtalhosTk:
         self.registrado = False
         self.tecla_estava_pressionada = False
 
+    def _registrar_log(self, *mensagem):
+        try:
+            self.registrar_log(*mensagem)
+        except Exception:
+            pass
+
+    def _agendar(self, atraso, callback):
+        try:
+            self.janela.after(atraso, callback)
+            return True
+        except Exception as erro:
+            if erro.__class__.__name__ != "TclError":
+                raise
+            self.desativar()
+            self._registrar_log("Janela Tk encerrada; agendamento de atalho cancelado.")
+            return False
+
     def registrar(self):
         self.janela.bind_all(
             "<Control-Shift-q>",
-            lambda _evento: self.fechar_programa(),
+            lambda _evento: self._executar_se_ativo(self.fechar_programa),
         )
         self.janela.bind_all(
             "<Control-Shift-p>",
-            lambda _evento: self.alternar_pausa(),
+            lambda _evento: self._executar_se_ativo(self.alternar_pausa),
         )
-        self.janela.after(300, self._registrar_atalho_global)
+        self._agendar(300, self._registrar_atalho_global)
+
+    def _executar_se_ativo(self, callback):
+        if not self.encerrar.is_set():
+            callback()
 
     def desativar(self):
         self.registrado = False
@@ -62,19 +83,22 @@ class ControladorAtalhosTk:
                 self.alternar_visibilidade()
             self.tecla_estava_pressionada = pressionado
         except (AttributeError, OSError) as erro:
-            self.registrar_log("Falha ao consultar atalho global:", erro)
+            self._registrar_log("Falha ao consultar atalho global:", erro)
         if not self.encerrar.is_set():
-            self.janela.after(80, self._verificar_atalho_global)
+            self._agendar(80, self._verificar_atalho_global)
 
     def _registrar_atalho_global(self):
+        if self.encerrar.is_set():
+            return
         if self.nome_sistema != "nt":
-            self.registrar_log("Atalho global disponível apenas no Windows.")
+            self._registrar_log("Atalho global disponível apenas no Windows.")
             return
         try:
             self.registrado = True
-            self.janela.after(80, self._verificar_atalho_global)
+            if not self._agendar(80, self._verificar_atalho_global):
+                return
             self.falar("Aulas: Ctrl + Alt + Z", "feliz", 5)
-            self.registrar_log("Atalho global de aulas ativo: Ctrl + Alt + Z")
+            self._registrar_log("Atalho global de aulas ativo: Ctrl + Alt + Z")
         except (AttributeError, OSError) as erro:
             self.falar("Nao consegui ativar atalho global.", "bravo", 7)
-            self.registrar_log("Nao foi possivel ativar atalho global:", erro)
+            self._registrar_log("Nao foi possivel ativar atalho global:", erro)

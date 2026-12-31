@@ -1,6 +1,6 @@
 # Etapa 1 — Arquitetura e organização
 
-**Estado:** em andamento. Branch isolada `stage1/arquitetura-organizacao`, criada a partir de `stage0/fundacao-seguranca`. A PR #8 da Etapa 0 permanece aberta, em rascunho e sem merge.
+**Estado:** implementação e revisão técnica da Etapa 1 concluídas na pilha de branches (PRs #8, #9 e #11), aguardando validação visual/de desempenho por Raphael no Windows 10 e decisão de integração da pilha. As PRs permanecem abertas, em rascunho e sem merge; `main` não foi alterada.
 
 ## 1. Objetivo
 
@@ -84,7 +84,8 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Extrair o modelo `Zoro` para `01_sistema/personagem.py`, com movimento, animação e transições injetados.
 - [x] Substituir testes AST por testes diretos dos módulos e verificar importação sem Tkinter/Pillow.
 - [x] Executar testes dos componentes extraídos também no Windows.
-- [ ] Separar completamente os callbacks, a janela Tk e o ciclo de vida do aplicativo.
+- [x] Separar a janela Tk e o coordenador de ciclo de vida em modulos proprios (subetapas 1.8 e 1.17).
+- [ ] Extrair completamente os callbacks restantes e a composicao do runtime de `01_sistema/aplicacao.py` (divida registrada; fora do escopo da 1.17).
 - [x] Evitar mover arquivos legados ou alterar pastas sem mapa de dependências e testes.
 
 ## 5. Fora do escopo desta etapa
@@ -449,4 +450,45 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - Testes usam janela, Canvas e personagem falsos; cobrem desenho, pausa, encerramento, alteração de FPS e importação sem Tkinter/Pillow.
 - A primeira CI do novo renderizador passou com 236 testes, 2 skips esperados; Windows executou os 5 testes específicos.
 - Após remover imports agora exclusivos do renderizador de `aplicacao.py`, a CI push [53048547160](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53048547160) também passou nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
-- `01_sistema/aplicacao.py` foi reduzido para 832 linhas. A inspeção visual real permanece pendente; nenhuma janela foi aberta no notebook.
+- `01_sistema/aplicacao.py` estava com 872 linhas no levantamento de fechamento da Etapa 1. A inspeção visual real permanece pendente; nenhuma janela foi aberta no notebook.
+
+
+### 1.17 — Ciclo de vida e encerramento
+- [x] Criar um coordenador de ciclo de vida com sinalização única e limpezas registradas por prioridade.
+- [x] Garantir limpeza também quando a inicialização falha antes do `mainloop`.
+- [x] Tornar o fechamento da interface idempotente e fechar janelas auxiliares rastreadas.
+- [x] Proteger callbacks locais pendentes contra execução após o início do encerramento.
+- [x] Registrar falhas isoladas no processamento de eventos e na renderização, mantendo reagendamento somente enquanto a aplicação estiver ativa.
+- [x] Testar coordenação, encerramento repetido, falha de limpeza, callbacks pendentes e falhas de reagendamento com objetos falsos.
+- [x] Executar a suíte completa e CI em Python 3.10, 3.11, 3.12 e Windows.
+- [ ] Fazer inspeção visual real em ambiente apropriado; não executar no notebook atual.
+
+### 2026-12-31 — Implementação inicial da subetapa 1.17
+- Criado `01_sistema/ciclo_vida.py` para sinalizar encerramento uma única vez e executar limpezas em ordem de prioridade.
+- O ponto de entrada agora envolve toda a inicialização em `try/finally`; falhas antes do `mainloop` também acionam a limpeza registrada.
+- O fechamento salva configuração, desativa atalhos, fecha diálogos/janelas auxiliares e aguarda brevemente o worker. Se ele continuar ativo, o mutex permanece retido até o encerramento do processo, evitando liberar a instância enquanto o worker ainda executa.
+- Renderizador e consumidor da fila registram falhas e protegem o reagendamento; falha ao agendar encerra o ciclo para evitar chamadas sobre janela destruída.
+- CI push [53052975458](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53052975458): sucesso em Python 3.10, 3.11, 3.12 e Windows; suíte Python: 252 testes, 2 skips esperados.
+- A inspeção visual real permanece pendente e não foi executada no notebook.
+
+
+### 2026-12-31 — Fechamento tecnico da subetapa 1.17 (rodada final)
+- Revisao independente confirmou a correcao dos dois achados medios: limite de falhas consecutivas do renderizador e registro da limpeza antes da ativacao dos atalhos.
+- O ciclo de vida agora impede ativacao apos o inicio do encerramento e faz chamadas concorrentes aguardarem a conclusao da rotina de limpeza.
+- A persistencia usa temporarios exclusivos no mesmo diretorio, sincroniza os dados antes da substituicao atomica e cria backups de JSON corrompido com nomes exclusivos.
+- A validacao de chaves foi centralizada em `01_sistema/validacao.py`; aplicacao e servico de IA usam a mesma regra.
+- A busca do manual foi unificada: o runtime e os agentes consultam `CaminhosProjeto.localizar_manual()`, preservando a ordem legada.
+- O workflow `.github/workflows/testes.yml` declara `permissions: contents: read`.
+- Ajustes de robustez incluem protecao do logger de eventos, tratamento de `TclError` nos agendamentos dos atalhos e notificacao de fechamento do dialogo mesmo se a destruicao da janela falhar.
+- O log final do renderizador inclui a ultima excecao; o teste de recuperacao captura o log para manter a saida da suite limpa.
+- A composicao do runtime continua concentrada em `01_sistema/aplicacao.py` (872 linhas no levantamento): a separacao completa de callbacks, janela Tk e composicao **nao foi concluida**. Extrair o roteador/composicao permanece como divida registrada, fora desta rodada.
+- A validacao visual real, medicao de CPU/RAM e verificacao de comportamento no Windows 10 permanecem pendentes e devem ser executadas por Raphael no notebook.
+- CI pull_request [53057079339](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53057079339), no head `0b65c76dd64407fba36438394a12c6fb4ea95d03`: sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- Após o ajuste de descarte de janelas auxiliares, a suíte completa executou 267 testes, com 2 skips esperados. O job Windows também aprovou os testes específicos da plataforma.
+
+
+### 2026-12-31 — Ajustes finais após revisão independente
+- `InterfaceTk.criar_janela_auxiliar()` registra um evento `<Destroy>` e remove a própria janela da lista quando ela é destruída; eventos de destruição dos widgets filhos são ignorados.
+- Adicionados dois testes: remoção após destruição da janela auxiliar e preservação da referência quando apenas um widget filho é destruído.
+- Cabeçalho atualizado: implementação e revisão técnica concluídas, aguardando validação visual/de desempenho por Raphael e decisão de integração da pilha. A Etapa 1 não foi declarada concluída antes dessa validação.
+- CI pull_request [53057079339](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53057079339): quatro jobs aprovados (Python 3.10, 3.11, 3.12 e Windows); suíte completa: 267 testes, 2 skips esperados.

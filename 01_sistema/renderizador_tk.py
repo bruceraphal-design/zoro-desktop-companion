@@ -7,6 +7,8 @@ from types import SimpleNamespace
 class RenderizadorZoroTk:
     """Mantém o estado do frame e desenha usando dependências injetadas."""
 
+    MAX_FALHAS_CONSECUTIVAS = 5
+
     def __init__(self, contexto):
         self.contexto = SimpleNamespace(**contexto)
         self.ultimo_tempo = self.contexto.relogio()
@@ -16,12 +18,40 @@ class RenderizadorZoroTk:
         self.coordenadas_canvas = {}
         self.proximo_frame = None
         self.fps_agendado = None
+        self.intervalo_frame_atual = None
+        self.ultimo_tempo_frame = None
+        self.falhas_consecutivas = 0
+        self.ultimo_erro = None
 
     def desenhar(self):
         c = self.contexto
         if c.encerrar.is_set():
             return
 
+        self.intervalo_frame_atual = None
+        self.ultimo_tempo_frame = None
+        try:
+            self._desenhar_frame()
+        except Exception as erro:
+            self.ultimo_erro = erro
+            self.falhas_consecutivas += 1
+            if self.falhas_consecutivas == 1:
+                self._registrar_erro("Erro ao desenhar frame:", erro)
+            if self.intervalo_frame_atual is None:
+                self._solicitar_encerramento()
+            elif self.falhas_consecutivas >= self.MAX_FALHAS_CONSECUTIVAS:
+                self._registrar_erro(
+                    "Renderização interrompida após falhas consecutivas. Último erro:",
+                    self.ultimo_erro,
+                )
+                self._solicitar_encerramento()
+        else:
+            self.falhas_consecutivas = 0
+        finally:
+            self._agendar_proximo_frame()
+
+    def _desenhar_frame(self):
+        c = self.contexto
         fps_atual = max(10, min(c.fps_maximo, int(c.config["fps"])))
         intervalo = c.intervalo_frame(fps_atual)
         if fps_atual != self.fps_agendado:
@@ -29,6 +59,8 @@ class RenderizadorZoroTk:
             self.proximo_frame = None
 
         agora = c.relogio()
+        self.ultimo_tempo_frame = agora
+        self.intervalo_frame_atual = intervalo
         dt = c.limitar_delta_tempo(agora - self.ultimo_tempo, intervalo)
         self.ultimo_tempo = agora
 
@@ -235,10 +267,36 @@ class RenderizadorZoroTk:
                 c.janela.geometry(geometria)
                 self.ultima_geometria = geometria
 
-        atraso, self.proximo_frame = c.calcular_agendamento_frame(
-            agora,
-            c.relogio(),
-            intervalo,
-            self.proximo_frame,
+    def _solicitar_encerramento(self):
+        solicitar = getattr(
+            self.contexto,
+            "solicitar_encerramento",
+            self.contexto.encerrar.set,
         )
-        c.janela.after(atraso, self.desenhar)
+        solicitar()
+
+    def _registrar_erro(self, mensagem, erro):
+        registrar_log = getattr(self.contexto, "registrar_log", print)
+        try:
+            registrar_log(mensagem, erro)
+        except Exception:
+            pass
+
+    def _agendar_proximo_frame(self):
+        c = self.contexto
+        if c.encerrar.is_set():
+            return
+        if self.intervalo_frame_atual is None or self.ultimo_tempo_frame is None:
+            return
+
+        try:
+            atraso, self.proximo_frame = c.calcular_agendamento_frame(
+                self.ultimo_tempo_frame,
+                c.relogio(),
+                self.intervalo_frame_atual,
+                self.proximo_frame,
+            )
+            c.janela.after(atraso, self.desenhar)
+        except Exception as erro:
+            self._registrar_erro("Falha ao reagendar renderização:", erro)
+            self._solicitar_encerramento()

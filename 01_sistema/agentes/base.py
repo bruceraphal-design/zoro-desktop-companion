@@ -14,10 +14,20 @@ from ..persistencia import (
 
 CAMINHOS = CaminhosProjeto.do_projeto()
 ROOT = CAMINHOS.raiz
-MANUAL_DIR = CAMINHOS.manual_padrao
-MANUAL_FILE = CAMINHOS.arquivo_manual_padrao
-MEMORY_FILE = CAMINHOS.arquivo_memoria_padrao
-OBSERVER_FILE = CAMINHOS.arquivo_observador_padrao
+def _resolver_arquivos_manual(caminhos):
+    """Resolve os arquivos do manual pela ordem de busca compartilhada."""
+    pasta = caminhos.localizar_manual()
+    return (
+        pasta,
+        pasta / "comandos.json",
+        pasta / "memoria.json",
+        pasta / "observador.json",
+    )
+
+
+MANUAL_DIR, MANUAL_FILE, MEMORY_FILE, OBSERVER_FILE = _resolver_arquivos_manual(
+    CAMINHOS
+)
 _LOCK = threading.RLock()
 
 
