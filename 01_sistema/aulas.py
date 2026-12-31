@@ -115,13 +115,26 @@ def avaliar_expressao(no, ambiente):
         esquerda = avaliar_expressao(no.left, ambiente)
         for operador, comparador in zip(no.ops, no.comparators):
             direita = avaliar_expressao(comparador, ambiente)
-            testes = {
-                ast.Eq: esquerda == direita, ast.NotEq: esquerda != direita,
-                ast.Gt: esquerda > direita, ast.GtE: esquerda >= direita,
-                ast.Lt: esquerda < direita, ast.LtE: esquerda <= direita,
-                ast.In: esquerda in direita, ast.NotIn: esquerda not in direita,
-            }
-            if not testes.get(type(operador), False):
+            tipo = type(operador)
+            if tipo is ast.Eq:
+                resultado = esquerda == direita
+            elif tipo is ast.NotEq:
+                resultado = esquerda != direita
+            elif tipo is ast.Gt:
+                resultado = esquerda > direita
+            elif tipo is ast.GtE:
+                resultado = esquerda >= direita
+            elif tipo is ast.Lt:
+                resultado = esquerda < direita
+            elif tipo is ast.LtE:
+                resultado = esquerda <= direita
+            elif tipo is ast.In:
+                resultado = esquerda in direita
+            elif tipo is ast.NotIn:
+                resultado = esquerda not in direita
+            else:
+                return False
+            if not resultado:
                 return False
             esquerda = direita
         return True
@@ -263,6 +276,17 @@ class JanelaAulas:
         self.janela.geometry("1120x820")
         self.janela.minsize(820, 620)
         self.janela.configure(bg=FUNDO)
+        estilo = ttk.Style(self.janela)
+        try:
+            estilo.theme_use("clam")
+        except tk.TclError:
+            pass
+        estilo.configure("TProgressbar", troughcolor=PAINEL_CLARO,
+                         background=VERDE, bordercolor=PAINEL_CLARO,
+                         lightcolor=VERDE, darkcolor=VERDE)
+        estilo.configure("TScrollbar", background=PAINEL_CLARO,
+                         troughcolor=FUNDO, bordercolor=FUNDO,
+                         arrowcolor=TEXTO)
         self.janela.protocol("WM_DELETE_WINDOW", self.fechar)
         self.janela.columnconfigure(0, weight=1)
         self.janela.rowconfigure(1, weight=1)
@@ -482,6 +506,7 @@ class JanelaAulas:
         registro["tentativas"] = int(registro.get("tentativas", 0)) + 1
         self._salvar()
         self.estado_zoro.configure(text="TREINAMENTO", fg=AMARELO)
+        self.on_state("training")
 
     def exibir_aula(self):
         if not self.aulas:
