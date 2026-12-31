@@ -16,6 +16,7 @@ class JanelaFake:
         self.chamadas = []
         self.loop_iniciado = False
         self.fechada = False
+        self.protocolos = []
 
     def overrideredirect(self, valor):
         self.chamadas.append(("overrideredirect", valor))
@@ -32,6 +33,9 @@ class JanelaFake:
     def winfo_screenheight(self):
         return 1080
 
+    def protocol(self, nome, callback):
+        self.protocolos.append((nome, callback))
+
     def mainloop(self):
         self.loop_iniciado = True
 
@@ -44,6 +48,10 @@ class CanvasFake:
         self.parent = parent
         self.kwargs = kwargs
         self.empacotado = False
+        self.bindings = []
+
+    def bind(self, evento, callback):
+        self.bindings.append((evento, callback))
 
     def pack(self):
         self.empacotado = True
@@ -53,9 +61,15 @@ class ToolkitFake:
     def __init__(self):
         self.janela = JanelaFake()
         self.canvas = None
+        self.janela_auxiliar = None
 
     def Tk(self):
         return self.janela
+
+    def Toplevel(self, parent):
+        self.janela_auxiliar = JanelaFake()
+        self.janela_auxiliar.parent = parent
+        return self.janela_auxiliar
 
     def Canvas(self, parent, **kwargs):
         self.canvas = CanvasFake(parent, **kwargs)
@@ -86,6 +100,38 @@ class TestInterfaceTk(unittest.TestCase):
         self.assertEqual(canvas.kwargs["height"], 480)
         self.assertEqual(canvas.kwargs["highlightthickness"], 0)
         self.assertTrue(canvas.empacotado)
+
+    def test_cria_janela_auxiliar_com_janela_principal_como_pai(self):
+        principal = self.interface.criar_janela("#010203")
+
+        auxiliar = self.interface.criar_janela_auxiliar()
+
+        self.assertIs(auxiliar, self.toolkit.janela_auxiliar)
+        self.assertIs(auxiliar.parent, principal)
+
+    def test_registra_eventos_do_canvas(self):
+        self.interface.criar_janela("#010203")
+        canvas = self.interface.criar_canvas(320, 480, "#010203")
+        callbacks = (lambda _e: None, lambda _e: None, lambda _e: None, lambda _e: None)
+
+        self.interface.registrar_eventos_canvas(*callbacks)
+
+        self.assertEqual(
+            [evento for evento, _callback in canvas.bindings],
+            ["<Button-1>", "<B1-Motion>", "<ButtonRelease-1>", "<Button-3>"],
+        )
+        self.assertEqual(
+            [callback for _evento, callback in canvas.bindings],
+            list(callbacks),
+        )
+
+    def test_registra_callback_de_fechamento_na_janela(self):
+        janela = self.interface.criar_janela("#010203")
+        callback = lambda: None
+
+        self.interface.registrar_fechamento(callback)
+
+        self.assertEqual(janela.protocolos, [("WM_DELETE_WINDOW", callback)])
 
     def test_nao_inicia_loop_ate_chamada_explicita(self):
         janela = self.interface.criar_janela("#010203")
