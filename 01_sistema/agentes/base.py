@@ -14,10 +14,10 @@ from ..persistencia import (
 
 CAMINHOS = CaminhosProjeto.do_projeto()
 ROOT = CAMINHOS.raiz
-MANUAL_DIR = CAMINHOS.manual_padrao
-MANUAL_FILE = CAMINHOS.arquivo_manual_padrao
-MEMORY_FILE = CAMINHOS.arquivo_memoria_padrao
-OBSERVER_FILE = CAMINHOS.arquivo_observador_padrao
+MANUAL_DIR = CAMINHOS.localizar_manual()
+MANUAL_FILE = MANUAL_DIR / "comandos.json"
+MEMORY_FILE = MANUAL_DIR / "memoria.json"
+OBSERVER_FILE = MANUAL_DIR / "observador.json"
 _LOCK = threading.RLock()
 
 
