@@ -252,6 +252,7 @@ class JanelaAulas:
         self.aulas = [
             (nome, item) for nome, item in comandos.items()
             if isinstance(item, dict)
+            and int(item.get("nivel", 1) or 1) <= max(1, int(nivel))
         ]
         self.aulas.sort(key=lambda par: (int(par[1].get("nivel", 1) or 1),
                                          str(par[1].get("assunto", "")), par[0]))
@@ -519,8 +520,8 @@ class JanelaAulas:
         registro["tentativas"] = int(registro.get("tentativas", 0)) + 1
         correta = bool(digitada) and (
             digitada == esperada or esperada in digitada
-            or (esperada.split()[-1].isdigit()
-                and esperada.split()[-1] in re.findall(r"\d+", digitada))
+            or (re.findall(r"\d+", esperada)
+                and re.findall(r"\d+", esperada)[0] in re.findall(r"\d+", digitada))
         )
         if correta:
             registro["acertos"] = int(registro.get("acertos", 0)) + 1
