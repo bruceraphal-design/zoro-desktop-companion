@@ -520,7 +520,7 @@ class JanelaAulas:
         correta = bool(digitada) and (
             digitada == esperada or esperada in digitada
             or (esperada.split()[-1].isdigit()
-                and esperada.split()[-1] in re.findall(r"\\d+", digitada))
+                and esperada.split()[-1] in re.findall(r"\d+", digitada))
         )
         if correta:
             registro["acertos"] = int(registro.get("acertos", 0)) + 1
