@@ -1,4 +1,4 @@
-"""Garante que o Zoro não se registre no Startup sem ação explícita."""
+"""Protege a inicialização contra registros e escritas automáticas não autorizadas."""
 import ast
 import unittest
 from pathlib import Path
@@ -63,6 +63,22 @@ class TestPoliticaInicializacaoWindows(unittest.TestCase):
         codigo = ROBO.read_text(encoding="utf-8")
         self.assertEqual(_chamadas_iniciar_windows_no_modulo(codigo), [])
         self.assertEqual(_agendamentos_startup_no_modulo(codigo), [])
+
+    def test_nao_cria_arquivo_de_dependencias_durante_inicializacao(self):
+        arvore = ast.parse(ROBO.read_text(encoding="utf-8"))
+        referencias = [
+            no for no in _escopo_de_modulo(arvore.body)
+            if isinstance(no, ast.Constant)
+            and no.value == "requirements.txt"
+        ]
+        self.assertEqual(referencias, [])
+
+    def test_arquivo_de_dependencias_tem_uma_dependencia_por_linha(self):
+        linhas = (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(
+            linhas,
+            ["Pillow>=10.0,<13.0", "requests>=2.31,<3.0"],
+        )
 
     def test_detecta_agendamento_direto(self):
         codigo = (
