@@ -182,6 +182,14 @@ Esta subetapa é uma separação inicial do ciclo de vida. Ela não representa a
 - [x] Executar os testes específicos no Windows.
 - [ ] Separar o desenho do personagem e os elementos do Canvas do ciclo principal da aplicação.
 
+### 1.16 — Renderização do personagem
+- [x] Extrair o ciclo de desenho do Canvas para `01_sistema/renderizador_tk.py`.
+- [x] Injetar janela, Canvas, personagem, controlador de comportamento, configuração, itens gráficos e funções de agendamento.
+- [x] Preservar atualização de física/animação, sprite, corte de espada, sombra, balão, Zzz, indicador de pensamento, geometria e FPS.
+- [x] Testar desenho, pausa, encerramento, alteração de FPS e importação sem Tkinter/Pillow com objetos falsos.
+- [x] Executar a suíte Python e os testes específicos no Windows.
+- [ ] Fazer inspeção visual real em ambiente apropriado; não executar no notebook atual.
+
 ### Direção principal das dependências
 
 ```text
@@ -432,3 +440,13 @@ Existem três implementações de leitura/escrita JSON (`carregar_json` em `robo
 - CI push [53048010838](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53048010838): sucesso nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
 - A suíte completa executou 231 testes, com 2 skips esperados. O Windows executou também os 8 testes específicos do consumidor de eventos.
 - O desenho do personagem e os elementos do Canvas permanecem no ciclo principal; nenhuma janela real foi aberta.
+### 2026-12-31 — Subetapa 1.16
+
+- Extraído o ciclo de desenho para `01_sistema/renderizador_tk.py`; `aplicacao.py` agora monta o contexto e inicia o renderizador.
+- Injetados janela, Canvas, personagem, controlador de comportamento, configuração, itens gráficos, caches e funções de agendamento.
+- Preservados física, animação, troca de sprite, corte de espada de fallback, sombra, balão de fala, Zzz, indicador de pensamento, geometria e cálculo do próximo frame.
+- O renderizador mantém internamente o tempo anterior, texto do balão, geometria, caches de estado/coordenadas, próximo frame e FPS agendado.
+- Testes usam janela, Canvas e personagem falsos; cobrem desenho, pausa, encerramento, alteração de FPS e importação sem Tkinter/Pillow.
+- A primeira CI do novo renderizador passou com 236 testes, 2 skips esperados; Windows executou os 5 testes específicos.
+- Após remover imports agora exclusivos do renderizador de `aplicacao.py`, a CI push [53048547160](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53048547160) também passou nos quatro jobs, Python 3.10, 3.11, 3.12 e Windows.
+- `01_sistema/aplicacao.py` foi reduzido para 832 linhas. A inspeção visual real permanece pendente; nenhuma janela foi aberta no notebook.
