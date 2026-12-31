@@ -44,6 +44,14 @@ class PainelTarefas:
     def _executar(self, nome):
         acao = self.acoes.get(nome)
         self.fechar()
+        if nome == "colaborador":
+            try:
+                from .agentes.colaborador.interface import abrir
+                self.parent.after(100, lambda: abrir(self.parent))
+            except (ImportError, tk.TclError) as erro:
+                from tkinter import messagebox
+                messagebox.showerror("Agente Colaborador", str(erro))
+            return
         if acao:
             try:
                 self.parent.after(100, acao)
@@ -160,6 +168,9 @@ class PainelTarefas:
         self._botao(conteudo, "Conversar com o Zoro", "conversar")
         self._botao(conteudo, "Consultar minhas notas", "notas")
         self._botao(conteudo, "Revisar flashcards", "flashcards")
+
+        self._secao(conteudo, "Colaboracao com IA", "Analise tecnica com dois modelos e revisao cruzada.")
+        self._botao(conteudo, "Abrir Agente Colaborador", "colaborador", True)
 
         self._secao(conteudo, "Movimentos", "Comandos rápidos para o personagem.")
         self._linha_botoes(
