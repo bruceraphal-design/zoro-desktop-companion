@@ -499,49 +499,16 @@ def main():
     janela.attributes("-transparentcolor", FUNDO_TRANSPARENTE); janela.configure(bg=FUNDO_TRANSPARENTE)
     SW, SH = janela.winfo_screenwidth(), janela.winfo_screenheight()
     
-    class MovementController:
-        def __init__(self):
-            self.x = float(max(0,SW-360)); self.chao_y = float(max(0,SH-ALTURA_JANELA-40)); self.y = self.chao_y
-            self.direcao = -1; self.velocidade_x = 0.0; self.alvo_x = 0.0
-            self.pulo_y = 0.0; self.velocidade_y = 0.0; self.no_chao = True; self.velocidade_queda = 0.0
-        def atualizar(self, dt, estado, arrastando=False):
-            if arrastando:
-                self.pulo_y = 0.0; self.velocidade_y = 0.0; self.no_chao = True; self.velocidade_queda = 0.0
-                return None, None
-            base = {"WALK":95.0,"RUN":190.0}.get(estado, 0.0) * config["velocidade"]
-            self.alvo_x = self.direcao * base if estado in ("WALK","RUN") else 0.0
-            if not self.no_chao: self.alvo_x = self.velocidade_x
-            deslocamento_x, self.velocidade_x = integrar_velocidade_alvo(
-                self.velocidade_x, self.alvo_x, 8.0, dt
-            )
-            self.x += deslocamento_x
-            limite = max(0.0, SW - LARGURA_JANELA); bateu = None
-            if self.x <= 0: self.x = 0.0; self.velocidade_x = max(0.0, self.velocidade_x); bateu = 1
-            elif self.x >= limite: self.x = limite; self.velocidade_x = min(0.0, self.velocidade_x); bateu = -1
-            if self.y < self.chao_y:
-                self.y, self.velocidade_queda = integrar_gravidade(
-                    self.y, self.velocidade_queda, 1450.0, dt
-                )
-                if self.y >= self.chao_y:
-                    self.y = self.chao_y; self.velocidade_queda = 0.0
-                    return bateu, "aterrissou_janela"
-                return bateu, "caindo_janela"
-            self.velocidade_queda = 0.0
-            if not self.no_chao:
-                self.pulo_y, self.velocidade_y = integrar_gravidade(
-                    self.pulo_y, self.velocidade_y, 1450.0, dt
-                )
-                if self.pulo_y >= 0:
-                    self.pulo_y = 0.0; self.velocidade_y = 0.0; self.no_chao = True
-                    return bateu, "aterrissou"
-                if self.velocidade_y > 0: return bateu, "caindo"
-            return bateu, None
-    
+    MovementController = importlib.import_module("01_sistema.movimento").MovementController
+
     class Zoro:
         def __init__(self):
             agora = time.monotonic()
             self.estado = "IDLE"
-            self.mov = MovementController(); self.frame = AnimationPlayer(
+            self.mov = MovementController(
+                SW, SH, LARGURA_JANELA, ALTURA_JANELA, config,
+                integrar_velocidade_alvo, integrar_gravidade,
+            ); self.frame = AnimationPlayer(
                 sprites, ANIMATION_REGISTRY, CANVAS_SPRITE, Image, ImageTk.PhotoImage
             )
             self.fim_estado = 0.0; self.proxima_acao = agora + 2.0; self.ultima_interacao = agora
