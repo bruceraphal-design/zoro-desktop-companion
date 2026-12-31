@@ -159,9 +159,8 @@ class JanelaColaborador:
         self.saida.configure(state="disabled")
 
     def _executar_em_segundo_plano(self, funcao, sucesso):
-        self.criar.configure(state="disabled")
-        self.atualizar.configure(state="disabled")
-        self.abrir.configure(state="disabled")
+        for botao in (self.criar, self.atualizar, self.abrir):
+            botao.configure(state="disabled")
         self.estado.configure(text="Acessando GitHub...")
 
         def trabalho():
@@ -213,9 +212,8 @@ class JanelaColaborador:
         except queue.Empty:
             tipo = None
         if tipo:
-            self.criar.configure(state="normal")
-            self.atualizar.configure(state="normal")
-            self.abrir.configure(state="normal")
+            for botao in (self.criar, self.atualizar, self.abrir):
+                botao.configure(state="normal")
             if tipo == "erro":
                 self.estado.configure(text="Falha")
                 self._mostrar_saida(resultado)
@@ -228,9 +226,13 @@ class JanelaColaborador:
                     "Cada um deve responder como comentario na mesma Issue, "
                     "usando os marcadores descritos em colaboracao/PROTOCOLO.md."
                 )
-                self._carregar_lista(resultado["number"])
+                self._carregar_lista(
+                    [{"number": resultado["number"], "title": resultado["title"],
+                      "state": "open", "url": resultado["url"]}],
+                    selecionar_numero=resultado["number"],
+                )
             elif acao == "listar":
-                self._carregar_lista()
+                self._carregar_lista(resultado)
                 self.estado.configure(text=f"{len(resultado)} tarefa(s)")
             elif acao == "relatorio":
                 self.estado.configure(text=f"Tarefa #{resultado['number']}")
@@ -241,15 +243,18 @@ class JanelaColaborador:
         except tk.TclError:
             pass
 
-    def _carregar_lista(self, selecionar_numero=None):
-        self.itens = []
+    def _carregar_lista(self, itens, selecionar_numero=None):
+        self.itens = list(itens or [])
         self.lista.delete(0, "end")
-        # A lista e atualizada novamente pelo botao; aqui so mantemos a selecao
-        # da tarefa recem-criada para evitar uma segunda chamada de rede.
-        if selecionar_numero is not None:
-            self.itens = [{"number": selecionar_numero, "title": "Tarefa criada"}]
-            self.lista.insert("end", f"#{selecionar_numero} — Tarefa criada")
-            self.lista.selection_set(0)
+        for item in self.itens:
+            numero = item.get("number")
+            titulo = item.get("title", "Sem titulo")
+            estado = item.get("state", "")
+            self.lista.insert("end", f"#{numero} [{estado}] — {titulo}")
+            if selecionar_numero is not None and numero == selecionar_numero:
+                indice = self.lista.size() - 1
+                self.lista.selection_set(indice)
+                self.lista.see(indice)
 
 
 def abrir(parent):
