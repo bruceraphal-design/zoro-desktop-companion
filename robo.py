@@ -7,7 +7,6 @@ def main():
     from datetime import datetime, timedelta
     from pathlib import Path
     from urllib.parse import quote_plus
-    import requests
     from PIL import Image, ImageDraw, ImageFont, ImageTk
     from sprite_utils import preparar_sequencia
     from runtime_guard import adquirir_mutex_windows
@@ -179,100 +178,22 @@ def main():
     def texto_protegido():
         return time.monotonic() < estado_ui.get("proteger_ate", 0.0)
     
-    class AIController:
-        @staticmethod
-        def perguntar(texto):
-            try:
-                with lock:
-                    historico = list(dados.get("historico", []))
-            except (AttributeError, TypeError):
-                historico = []
-    
-            if CONVERSA is not None:
-                mensagens = CONVERSA.montar_mensagens(historico, texto)
-            else:
-                mensagens = [
-                    {"role": "system", "content": "Voce e Zoro, companheiro de desktop. Fale em portugues brasileiro, com naturalidade e sem repetir perguntas."},
-                    {"role": "user", "content": str(texto)},
-                ]
-    
-            if chave_valida(CHAVE_GROQ):
-                try:
-                    r = requests.post(
-                        "https://api.groq.com/openai/v1/chat/completions",
-                        headers={"Authorization": f"Bearer {CHAVE_GROQ}"},
-                        json={"model": "openai/gpt-oss-20b", "messages": mensagens,
-                              "temperature": 0.6, "max_tokens": 500},
-                        timeout=25,
-                    )
-                    r.raise_for_status()
-                    resposta = r.json().get("choices", [{}])[0].get("message", {}).get("content")
-                    if isinstance(resposta, str) and resposta.strip():
-                        return resposta.strip()
-                except (requests.RequestException, ValueError, KeyError, IndexError, AttributeError) as e:
-                    print("Erro Groq:", type(e).__name__)
-    
-            if chave_valida(CHAVE_GEMINI):
-                try:
-                    payload = (
-                        CONVERSA.para_gemini(mensagens)
-                        if CONVERSA is not None
-                        else {"contents": [{"parts": [{"text": str(texto)}]}]}
-                    )
-                    r = requests.post(
-                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-                        headers={"x-goog-api-key": CHAVE_GEMINI},
-                        json=payload,
-                        timeout=30,
-                    )
-                    r.raise_for_status()
-                    candidatos = r.json().get("candidates", [])
-                    partes = candidatos[0].get("content", {}).get("parts", []) if candidatos else []
-                    resposta = "".join(
-                        parte.get("text", "") for parte in partes if isinstance(parte, dict)
-                    ).strip()
-                    if resposta:
-                        return resposta
-                except (requests.RequestException, ValueError, KeyError, IndexError, AttributeError) as e:
-                    print("Erro Gemini:", type(e).__name__)
-    
-            if chave_valida(CHAVE_NVIDIA):
-                try:
-                    r = requests.post(
-                        "https://integrate.api.nvidia.com/v1/chat/completions",
-                        headers={"Authorization": f"Bearer {CHAVE_NVIDIA}"},
-                        json={"model": "meta/llama-3.1-8b-instruct", "messages": mensagens,
-                              "temperature": 0.6, "max_tokens": 500},
-                        timeout=30,
-                    )
-                    r.raise_for_status()
-                    resposta = r.json().get("choices", [{}])[0].get("message", {}).get("content")
-                    if isinstance(resposta, str) and resposta.strip():
-                        return resposta.strip()
-                except (requests.RequestException, ValueError, KeyError, IndexError, AttributeError) as e:
-                    print("Erro NVIDIA:", type(e).__name__)
-    
-            if chave_valida(CHAVE_COHERE):
-                try:
-                    r = requests.post(
-                        "https://api.cohere.com/v2/chat",
-                        headers={"Authorization": f"Bearer {CHAVE_COHERE}"},
-                        json={"model": "command-r-08-2024", "messages": mensagens},
-                        timeout=30,
-                    )
-                    r.raise_for_status()
-                    partes = r.json().get("message", {}).get("content", [])
-                    resposta = "".join(
-                        parte.get("text", "") for parte in partes if isinstance(parte, dict)
-                    ).strip()
-                    if resposta:
-                        return resposta
-                except (requests.RequestException, ValueError, KeyError, IndexError, AttributeError) as e:
-                    print("Erro Cohere:", type(e).__name__)
-    
-            return None
-    perguntar_ia = AIController.perguntar
-    
+    SERVICO_IA = importlib.import_module("01_sistema.servico_ia")
+
+    def obter_historico_ia():
+        try:
+            with lock:
+                return list(dados.get("historico", []))
+        except (AttributeError, TypeError):
+            return []
+
+    controlador_ia = SERVICO_IA.AIController(
+        _chaves,
+        conversa=CONVERSA,
+        obter_historico=obter_historico_ia,
+    )
+    perguntar_ia = controlador_ia.perguntar
+
     _avisou_manual = False
     def responder_python(tarefa):
         nonlocal _avisou_manual
