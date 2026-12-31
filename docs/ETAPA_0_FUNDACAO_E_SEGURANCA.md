@@ -245,7 +245,7 @@ A Etapa 0 só poderá ser marcada como consolidada quando:
 ## 10. Registro da revisão complementar
 
 - Branch: `stage0/fundacao-seguranca`.
-- Estado anterior à revisão complementar: seis commits à frente da base `feature/agente-colaborador`, sem divergência, cinco arquivos alterados. Após as quatro atualizações sequenciais desta revisão, a branch contém dez commits à frente da base e seis arquivos alterados.
+- Estado anterior à revisão complementar: seis commits à frente da base `feature/agente-colaborador`, sem divergência, cinco arquivos alterados. Após as quatro atualizações sequenciais desta revisão, a branch contém onze commits à frente da base e seis arquivos alterados.
 - CI do estado anterior: execução [53019710703](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53019710703), commit `6aebe4bf21d4fdb228dde66daefeed6b6b10ff9b`; Python 3.10, 3.11, 3.12 e Windows passaram.
 - Problemas adicionais encontrados: criação de `requirements.txt` durante a inicialização e arquivo de dependências com separadores `\\n` literais em uma única linha.
 - Correções nesta revisão: removida a escrita automática de dependências de `robo.py`; arquivo `requirements.txt` corrigido para duas linhas reais; testes estáticos ampliados para impedir a referência/criação automática do arquivo no escopo de inicialização e validar as dependências.
