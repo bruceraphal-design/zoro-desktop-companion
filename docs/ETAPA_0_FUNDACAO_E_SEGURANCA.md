@@ -1,6 +1,6 @@
 # Etapa 0 — Fundação e segurança do Zoro
 
-**Status:** em execução — não consolidada  
+**Status:** consolidação técnica na branch — PR permanece em rascunho e sem merge  
 **Data da auditoria:** 31/12/2026  
 **Branch de referência auditada:** `feature/agente-colaborador`  
 **Commit de referência:** `8fbebe497bf6200a253ed905a3d70af74e3b5680`  
@@ -45,6 +45,7 @@ Falha em qualquer critério mantém a etapa aberta. Não se deve mascarar falhas
 - Branch de referência: `feature/agente-colaborador`.
 - SHA observado da branch de referência: `8fbebe497bf6200a253ed905a3d70af74e3b5680`.
 - A PR #7 está aberta, em rascunho e não mesclada; sua base é `feature/organizacao-segura-pastas`.
+- A PR #8 desta Etapa 0 está aberta, em rascunho e não mesclada; base `feature/agente-colaborador`, head `stage0/fundacao-seguranca`.
 - PRs #1 a #7 estão abertas em rascunho no levantamento desta etapa. A PR #7 agrega uma cadeia de trabalho anterior; não deve ser tratada como se tudo já estivesse na `main`.
 
 ### CI observado no commit de referência
@@ -217,10 +218,10 @@ O workflow instala Pillow e executa `compileall` e `unittest` em Ubuntu para Pyt
 - [x] Criar branch isolada para o trabalho da Etapa 0.
 - [x] Remover inicialização automática sem consentimento e atualizar documentação.
 - [x] Adicionar teste de regressão da política de Startup (execução confirmada em Ubuntu na CI).
-- [x] Executar CI após a correção: Python 3.10, 3.11, 3.12 e Windows passaram; ampliar o job Windows para executar também o teste de Startup e repetir.
+- [x] Executar CI após a correção: Python 3.10, 3.11, 3.12 e Windows passaram; o job Windows executou também o teste de Startup. Run `53019227891`, commit `fb3480da72a6323746d4d074004648bad5528e07`.
 - [x] Revisar diff, árvore, histórico e estado da branch: dois commits, cinco arquivos, branch à frente da base sem divergência.
 - [x] Documentar fluxo de atendimento, persistência e dependências externas sem executar o Zoro.
-- [ ] Confirmar critérios de saída após a última rodada de CI e registrar decisão final.
+- [x] Confirmar critérios de saída e registrar decisão técnica; a PR continua em rascunho para revisão/aprovação humana, sem merge.
 
 ## 9. Critérios para consolidar a Etapa 0
 
@@ -234,4 +235,19 @@ A Etapa 0 só poderá ser marcada como consolidada quando:
 6. Os riscos conhecidos, não testados e limitações estiverem documentados sem afirmar validações inexistentes.
 7. O estado final da branch, os SHAs e os resultados de CI estiverem registrados.
 
-**Decisão atual:** Etapa 0 em andamento. Não iniciar a Etapa 1.
+**Decisão atual:** Etapa 0 consolidada tecnicamente na branch. Não iniciar a Etapa 1 até decisão explícita do usuário sobre a PR.
+
+## 10. Registro de validação final da Etapa 0
+
+- Branch: `stage0/fundacao-seguranca`.
+- Commit de implementação e testes validado: `fb3480da72a6323746d4d074004648bad5528e07`.
+- Execução CI: [run 53019227891](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53019227891).
+- Resultado: sucesso em Python 3.10, 3.11, 3.12 e Windows.
+- O job Windows aprovou tanto o teste de mutex quanto `test_startup_policy.py`.
+- Comparação com a base `feature/agente-colaborador`: 3 commits à frente, 0 atrás, 5 arquivos alterados; nenhum arquivo em `main`.
+- Arquivos alterados: `.github/workflows/testes.yml`, `README.md`, `docs/ETAPA_0_FUNDACAO_E_SEGURANCA.md`, `robo.py`, `tests/test_startup_policy.py`.
+- PR #8 permanece draft, aberta e não mesclada.
+- O aplicativo não foi iniciado; nenhuma validação visual ou medição de desempenho no notebook foi realizada. Isso permanece explicitamente fora do escopo seguro desta etapa.
+
+**Decisão:** os critérios técnicos da Etapa 0 estão atendidos na branch isolada. A aprovação e eventual merge da PR continuam dependendo do usuário. A Etapa 1 não começa automaticamente.
+
