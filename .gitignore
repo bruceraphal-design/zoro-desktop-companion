@@ -4,6 +4,7 @@ robo_dados.json
 config.json
 **/observador.json
 **/memoria.json
+**/progresso_aulas.json
 backup/
 backups/
 logs/
