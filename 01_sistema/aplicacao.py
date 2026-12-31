@@ -520,7 +520,6 @@ def main():
     item_zzz = [tela.create_text(255+i*14,120, text="Z", fill="#111111",
                 font=("Arial",14+i*4,"bold"), state="hidden") for i in range(3)]
     item_pensando = tela.create_text(270,120, text="...", font=("Arial",18,"bold"), fill="#111111", state="hidden")
-    _ultimo_texto_balao = None
     
     ACOES = [
         ("IDLE", "*confere as espadas*", 2.0),
@@ -778,101 +777,43 @@ def main():
         PROTEGIDOS,
     )
 
-    ultimo_tempo = time.monotonic()
-    _ultima_geometria = None
-    _estados_canvas = {}
-    _coordenadas_canvas = {}
-    _proximo_frame = None
-    _fps_agendado = None
-    def desenhar():
-        nonlocal ultimo_tempo, _ultimo_texto_balao, _ultima_geometria
-        nonlocal _proximo_frame, _fps_agendado
-        if encerrar.is_set(): return
-        fps_atual = max(10, min(FPS_MAXIMO, int(config["fps"])))
-        intervalo = intervalo_frame(fps_atual)
-        if fps_atual != _fps_agendado:
-            _fps_agendado = fps_atual
-            _proximo_frame = None
-        agora = time.monotonic()
-        dt = limitar_delta_tempo(agora - ultimo_tempo, intervalo)
-        ultimo_tempo = agora
-        if not config["pausado"]:
-            if config["animacoes"]:
-                controlador_comportamento.atualizar(agora, dt, janela.winfo_pointerx(), janela.winfo_pointery())
-                bateu, evento_fisica = z.mov.atualizar(dt, z.estado, z.arrastando)
-                if bateu and z.estado in ("WALK","RUN"): z.direcao = bateu; z.ir("IDLE")
-                if evento_fisica == "caindo" and z.estado == "JUMP": z.ir("FALL", reiniciar=True, forcar=True)
-                if evento_fisica in ("aterrissou","aterrissou_janela"):
-                    z.ir("LAND", 0, reiniciar=True, forcar=True)
-                    if config["som"]: janela.bell()
-                z.frame.trocar(SPRITE_DO_ESTADO.get(z.estado,"idle")); z.frame.atualizar(dt)
-                if z.frame.terminou:
-                    _, _, proximo = ANIMATION_REGISTRY.get(z.frame.estado, (0.16, False, "idle"))
-                    if proximo and z.estado not in ("JUMP", "FALL"):
-                        z.ir(proximo.upper(), reiniciar=True, forcar=True)
-            desloca_x, desloca_y, angulo, escala_x, escala_y = z.frame.movimento()
-            nova_foto = z.frame.foto(z.direcao, angulo, escala_x, escala_y)
-            # O Canvas só recebe outra imagem quando a pose realmente muda.
-            if nova_foto is not z.foto:
-                z.foto = nova_foto
-                tela.itemconfigure(item_sprite, image=z.foto)
-            tela.coords(item_sprite, 160 + desloca_x, 330 + z.pulo_y + desloca_y)
-            # O sprite avancado ja desenha o corte; o arco do Canvas e fallback.
-            if z.estado == "ATTACK" and "sword" in GERENCIADOR_SPRITES.sem_sprite:
-                inicio_corte = int((agora * 720.0) % 360)
-                if estado_mudou(_estados_canvas, item_corte, "normal"):
-                    tela.itemconfigure(item_corte, state="normal")
-                    tela.tag_raise(item_corte)
-                if estado_mudou(_estados_canvas, item_corte_brilho, "normal"):
-                    tela.itemconfigure(item_corte_brilho, state="normal")
-                    tela.tag_raise(item_corte_brilho)
-                tela.itemconfigure(item_corte, start=inicio_corte, extent=125)
-                tela.itemconfigure(item_corte_brilho, start=inicio_corte+8, extent=105)
-            else:
-                if estado_mudou(_estados_canvas, item_corte, "hidden"):
-                    tela.itemconfigure(item_corte, state="hidden")
-                if estado_mudou(_estados_canvas, item_corte_brilho, "hidden"):
-                    tela.itemconfigure(item_corte_brilho, state="hidden")
-            largura_sombra = max(40, 90 - abs(z.pulo_y)*0.05 - abs(desloca_y)*0.7)
-            coords_sombra = (160-largura_sombra, 452, 160+largura_sombra, 466)
-            if coordenadas_mudaram(_coordenadas_canvas, item_sombra, coords_sombra, precisao=1):
-                tela.coords(item_sombra, *coords_sombra)
-            texto = str(estado_ui["texto"] or "")
-            mostrar_balao = bool(texto) and (z.estado != "SLEEP" or texto_protegido())
-            estado_balao = "normal" if mostrar_balao else "hidden"
-            for item in (item_balao, item_bico, item_texto):
-                if estado_mudou(_estados_canvas, item, estado_balao):
-                    tela.itemconfigure(item, state=estado_balao)
-            if mostrar_balao and texto != _ultimo_texto_balao:
-                _ultimo_texto_balao = texto
-                exibido = texto[:317] + "..." if len(texto) > 320 else texto
-                linhas_texto = textwrap.wrap(exibido, width=30, break_long_words=True, break_on_hyphens=False) or [""]
-                if len(linhas_texto) > 10:
-                    linhas_texto = linhas_texto[:10]; linhas_texto[-1] = linhas_texto[-1][:27] + "..."
-                altura = 24 + len(linhas_texto)*14
-                tela.coords(item_balao, 15, 5, 305, 5+altura)
-                tela.coords(item_bico, 150, 5+altura, 170, 5+altura, 160, 22+altura)
-                tela.coords(item_texto, 160, 5+altura/2)
-                tela.itemconfigure(item_texto, text="\n".join(linhas_texto), font=("Arial",9,"bold"))
-            for i, item in enumerate(item_zzz):
-                if z.estado == "SLEEP":
-                    if estado_mudou(_estados_canvas, item, "normal"):
-                        tela.itemconfigure(item, state="normal")
-                    tela.coords(item, 255+i*14+math.sin(agora*2+i)*4, 150-((agora*18+i*22)%55))
-                elif estado_mudou(_estados_canvas, item, "hidden"):
-                    tela.itemconfigure(item, state="hidden")
-            estado_pensando = "normal" if estado_ui["ocupado"] else "hidden"
-            if estado_mudou(_estados_canvas, item_pensando, estado_pensando):
-                tela.itemconfigure(item_pensando, state=estado_pensando)
-            geometria = f"+{int(pos_x())}+{int(pos_y())}"
-            if geometria != _ultima_geometria:
-                janela.geometry(geometria)
-                _ultima_geometria = geometria
-        atraso, _proximo_frame = calcular_agendamento_frame(
-            agora, time.monotonic(), intervalo, _proximo_frame
-        )
-        janela.after(atraso, desenhar)
-    
+    RenderizadorZoroTk = importlib.import_module(
+        "01_sistema.renderizador_tk"
+    ).RenderizadorZoroTk
+    renderizador = RenderizadorZoroTk({
+        "janela": janela,
+        "tela": tela,
+        "personagem": z,
+        "config": config,
+        "fps_maximo": FPS_MAXIMO,
+        "intervalo_frame": intervalo_frame,
+        "limitar_delta_tempo": limitar_delta_tempo,
+        "relogio": time.monotonic,
+        "encerrar": encerrar,
+        "controlador_comportamento": controlador_comportamento,
+        "sprite_do_estado": SPRITE_DO_ESTADO,
+        "animation_registry": ANIMATION_REGISTRY,
+        "gerenciador_sprites": GERENCIADOR_SPRITES,
+        "estado_mudou": estado_mudou,
+        "coordenadas_mudaram": coordenadas_mudaram,
+        "itens_canvas": {
+            "sprite": item_sprite,
+            "corte": item_corte,
+            "corte_brilho": item_corte_brilho,
+            "sombra": item_sombra,
+            "balao": item_balao,
+            "bico": item_bico,
+            "texto": item_texto,
+            "zzz": item_zzz,
+            "pensando": item_pensando,
+        },
+        "estado_ui": estado_ui,
+        "texto_protegido": texto_protegido,
+        "pos_x": pos_x,
+        "pos_y": pos_y,
+        "calcular_agendamento_frame": calcular_agendamento_frame,
+    })
+
     print("Zoro iniciado."); print("Imagem-base:", ARQ_ZORO if ARQ_ZORO else "nao encontrada")
     print("Manual:", MANUAL_ARQ if MANUAL_ARQ.is_file() else f"NAO ENCONTRADO ({MANUAL_ARQ})")
     print("Chaves carregadas:", [n for n, c in (("GROQ",CHAVE_GROQ),("GEMINI",CHAVE_GEMINI),
@@ -881,7 +822,7 @@ def main():
     print("Sem animacao real (0-1 quadro):", sorted(GERENCIADOR_SPRITES.sem_sprite) or "nenhum")
     try:
         controlador_eventos_ui.atualizar()
-        desenhar()
+        renderizador.desenhar()
         interface.executar()
     finally:
         encerrar.set()
