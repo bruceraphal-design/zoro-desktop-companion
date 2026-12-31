@@ -638,15 +638,33 @@ class AnimationPlayer:
     def atualizar(self, dt):
         self.tempo += dt
         quadros = self.clips.get(self.estado, self.clips["idle"])
-        if len(quadros) <= 1: self.indice = 0; self.terminou = True; return
         intervalo, loop, _ = ANIMATION_REGISTRY.get(self.estado, (0.16, True, None))
         self.acumulado += dt
+
+        # Um quadro único ainda pode representar uma pose temporizada
+        # (como a piscada). Não a conclui no primeiro ciclo do desenho.
+        if len(quadros) <= 1:
+            self.indice = 0
+            if loop:
+                self.acumulado %= intervalo
+                self.terminou = False
+            elif self.acumulado >= intervalo:
+                self.acumulado = intervalo
+                self.terminou = True
+            return
+
         while self.acumulado >= intervalo:
             self.acumulado -= intervalo
             if self.indice + 1 >= len(quadros):
-                if loop: self.indice = 0
-                else: self.indice = len(quadros) - 1; self.terminou = True; self.acumulado = 0.0; break
-            else: self.indice += 1
+                if loop:
+                    self.indice = 0
+                else:
+                    self.indice = len(quadros) - 1
+                    self.terminou = True
+                    self.acumulado = 0.0
+                    break
+            else:
+                self.indice += 1
     def movimento(self):
         """Movimentos de apoio mais perceptiveis, sem alterar os pixels do sprite."""
         t = self.tempo
