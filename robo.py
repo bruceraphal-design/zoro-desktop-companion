@@ -3,8 +3,7 @@
 def main():
     """Inicializa e executa o Zoro; importar este módulo não inicia a aplicação."""
     import ctypes, importlib, json, math, os, queue, random, re, shutil, subprocess, sys, textwrap, threading, time, tkinter as tk, unicodedata, webbrowser
-    from collections import deque
-    from datetime import datetime, timedelta
+        from datetime import datetime, timedelta
     from pathlib import Path
     from urllib.parse import quote_plus
     from PIL import Image, ImageDraw, ImageFont, ImageTk
@@ -483,46 +482,26 @@ def main():
     
     MovementController = importlib.import_module("01_sistema.movimento").MovementController
 
-    class Zoro:
-        def __init__(self):
-            agora = time.monotonic()
-            self.estado = "IDLE"
-            self.mov = MovementController(
-                SW, SH, LARGURA_JANELA, ALTURA_JANELA, config,
-                integrar_velocidade_alvo, integrar_gravidade,
-            ); self.frame = AnimationPlayer(
-                sprites, ANIMATION_REGISTRY, CANVAS_SPRITE, Image, ImageTk.PhotoImage
-            )
-            self.fim_estado = 0.0; self.proxima_acao = agora + 2.0; self.ultima_interacao = agora
-            self.arrastando = False; self.foto = None; self.olhando_desde = 0.0
-            self.ultimas_acoes = deque(maxlen=3)
-            self.energia = 0.8; self.tedio = 0.0; self.seguir_cursor_ate = 0.0
-            self.proxima_piscada = agora + random.uniform(3.5, 6.5)
-            self.pendente_apos_acordar = None
-        @property
-        def direcao(self): return self.mov.direcao
-        @direcao.setter
-        def direcao(self, v): self.mov.direcao = v
-        @property
-        def no_chao(self): return self.mov.no_chao and self.mov.y >= self.mov.chao_y
-        @property
-        def pulo_y(self): return self.mov.pulo_y
-        @property
-        def velocidade_x(self): return self.mov.velocidade_x
-        def ir(self, novo, duracao=0.0, reiniciar=False, forcar=False):
-            if self.estado in PROTEGIDOS and novo != "DRAGGING" and not forcar:
-                if self.estado == "WAKE": self.pendente_apos_acordar = novo
-                return False
-            if not forcar and novo not in TRANSICOES.get(self.estado, {novo}): return False
-            if novo != self.estado or reiniciar:
-                self.estado = novo
-                self.frame.trocar(SPRITE_DO_ESTADO.get(novo,"idle"), reiniciar=True)
-            self.fim_estado = time.monotonic() + duracao if duracao > 0 else 0.0
-            return True
-        def pular(self, forca=-620.0, impulso=0.0):
-            if self.no_chao and self.ir("JUMP", reiniciar=True):
-                self.mov.velocidade_y = forca; self.mov.no_chao = False; self.mov.velocidade_x += impulso
-    z = Zoro()
+    Zoro = importlib.import_module("01_sistema.personagem").Zoro
+    movimento_personagem = MovementController(
+        SW,
+        SH,
+        LARGURA_JANELA,
+        ALTURA_JANELA,
+        config,
+        integrar_velocidade_alvo,
+        integrar_gravidade,
+    )
+    animacao_personagem = AnimationPlayer(
+        sprites, ANIMATION_REGISTRY, CANVAS_SPRITE, Image, ImageTk.PhotoImage
+    )
+    z = Zoro(
+        movimento_personagem,
+        animacao_personagem,
+        PROTEGIDOS,
+        TRANSICOES,
+        SPRITE_DO_ESTADO,
+    )
     def pos_x(): return z.mov.x
     def pos_y(): return z.mov.y
     
