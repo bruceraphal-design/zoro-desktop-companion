@@ -1455,9 +1455,6 @@ def desenhar():
     )
     janela.after(atraso, desenhar)
 
-req = PASTA / "requirements.txt"
-if not req.exists():
-    req.write_text("Pillow>=10.0\nrequests>=2.31\n", encoding="utf-8")
 print("Zoro iniciado."); print("Imagem-base:", ARQ_ZORO if ARQ_ZORO else "nao encontrada")
 print("Manual:", MANUAL_ARQ if MANUAL_ARQ.is_file() else f"NAO ENCONTRADO ({MANUAL_ARQ})")
 print("Chaves carregadas:", [n for n, c in (("GROQ",CHAVE_GROQ),("GEMINI",CHAVE_GEMINI),
