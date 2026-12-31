@@ -36,6 +36,26 @@ class TestLimpador(unittest.TestCase):
             categoria, _ = classificar(imagem, raiz, "sem referencias", {})
             self.assertEqual(categoria, "imagem_sem_referencia_candidata")
 
+
+    def test_sprites_dinamicos_sao_protegidos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            imagem = raiz / "sprites" / "zoro" / "walk" / "01.png"
+            imagem.parent.mkdir(parents=True)
+            imagem.write_bytes(b"quadro de animacao")
+            self.assertTrue(caminho_protegido(imagem, raiz))
+            categoria, _ = classificar(imagem, raiz, "sem referencias textuais", {})
+            self.assertEqual(categoria, "protegido")
+
+    def test_relatorios_nao_entram_na_auditoria_seguinte(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            relatorios = raiz / "relatorios_limpador"
+            relatorios.mkdir()
+            (relatorios / "auditoria.json").write_text("{}", encoding="utf-8")
+            from limpador import listar_arquivos
+            self.assertFalse(any("relatorios_limpador" in p.parts for p in listar_arquivos(raiz)))
+
     def test_quarentena_e_restauracao_sao_reversiveis(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
