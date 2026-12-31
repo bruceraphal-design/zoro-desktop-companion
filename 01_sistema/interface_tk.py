@@ -42,7 +42,23 @@ class InterfaceTk:
             raise RuntimeError("A janela principal não está disponível.")
         auxiliar = self.tk.Toplevel(self.janela)
         self.janelas_auxiliares.append(auxiliar)
+        auxiliar.bind(
+            "<Destroy>",
+            lambda evento, janela=auxiliar: self._remover_janela_auxiliar(
+                janela, evento
+            ),
+            add="+",
+        )
         return auxiliar
+
+    def _remover_janela_auxiliar(self, auxiliar, evento):
+        """Libera a referencia quando a propria janela auxiliar e destruida."""
+        if getattr(evento, "widget", auxiliar) is not auxiliar:
+            return
+        try:
+            self.janelas_auxiliares.remove(auxiliar)
+        except ValueError:
+            pass
 
     def registrar_eventos_canvas(self, pressionar, mover, soltar, menu):
         if self.canvas is None:
