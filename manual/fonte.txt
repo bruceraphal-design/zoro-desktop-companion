@@ -1,0 +1,5 @@
+Fonte oficial do manual:
+https://docs.python.org/tutorial/
+
+Traduzido para portugues simples, em fases.
+Fase 1 liberada. Fase 2 a 7 travadas ate voce passar na anterior.

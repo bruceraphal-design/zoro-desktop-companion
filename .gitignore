@@ -1,0 +1,13 @@
+chaves_locais.json
+.env
+robo_dados.json
+config.json
+**/observador.json
+**/memoria.json
+backup/
+backups/
+__pycache__/
+.sprite_cache/
+*.tmp
+*.corrompido_*.json
+organizador_antigo.py

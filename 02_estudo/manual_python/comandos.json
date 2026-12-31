@@ -1,0 +1,426 @@
+{
+  "print": {
+    "assunto": "Basico",
+    "nivel": 1,
+    "serve": "Mostrar algo na tela",
+    "como": "sep muda separador, end muda final",
+    "exemplo": "print('Oi','Ana')",
+    "erro_comum": "Esquecer aspas ou parenteses"
+  },
+  "input": {
+    "assunto": "Basico",
+    "nivel": 1,
+    "serve": "Perguntar ao usuario",
+    "como": "Sempre devolve texto, converta com int/float",
+    "exemplo": "nome=input('Seu nome: ')",
+    "erro_comum": "Fazer conta sem converter"
+  },
+  "variaveis": {
+    "assunto": "Basico",
+    "nivel": 1,
+    "serve": "Guardar valor com nome",
+    "como": "Direita calcula primeiro, guarda na esquerda",
+    "exemplo": "preco=10; preco=preco+5",
+    "erro_comum": "Usar antes de criar = NameError"
+  },
+  "tipos": {
+    "assunto": "Basico",
+    "nivel": 1,
+    "serve": "Saber tipo do dado",
+    "como": "int inteiro, float decimal, str texto, bool True/False, None vazio",
+    "exemplo": "print(type(3),type('oi'))",
+    "erro_comum": "Confundir '5' texto com 5 numero"
+  },
+  "conversao": {
+    "assunto": "Basico",
+    "nivel": 1,
+    "serve": "Trocar tipo",
+    "como": "int corta casas, float aceita ponto nao virgula",
+    "exemplo": "float(input().replace(',','.'))",
+    "erro_comum": "Virgula sem replace = ValueError"
+  },
+  "comentarios": {
+    "assunto": "Basico",
+    "nivel": 1,
+    "serve": "Explicar codigo",
+    "como": "# ignora o resto da linha",
+    "exemplo": "# isso e comentario",
+    "erro_comum": ""
+  },
+  "indentacao": {
+    "assunto": "Basico",
+    "nivel": 1,
+    "serve": "Dizer o que esta dentro de if/for/while/def",
+    "como": "4 espacos",
+    "exemplo": "if True:\\n    print('oi')",
+    "erro_comum": "Misturar tab e espaco"
+  },
+  "contas": {
+    "assunto": "Operadores",
+    "nivel": 1,
+    "serve": "Fazer contas",
+    "como": "+ - * / // % **",
+    "exemplo": "print(7//2,7%2,2**3)",
+    "erro_comum": "Dividir por zero"
+  },
+  "acumular": {
+    "assunto": "Operadores",
+    "nivel": 1,
+    "serve": "Atualizar variavel com ela mesma",
+    "como": "+= -= *= /=",
+    "exemplo": "total+=preco",
+    "erro_comum": "Esquecer de comecar total=0"
+  },
+  "comparacoes": {
+    "assunto": "Operadores",
+    "nivel": 2,
+    "serve": "Comparar valores",
+    "como": "== compara, = guarda, resultado True/False",
+    "exemplo": "print(x==5,x!=3)",
+    "erro_comum": "Usar = dentro do if"
+  },
+  "and_or_not": {
+    "assunto": "Operadores",
+    "nivel": 2,
+    "serve": "Juntar condicoes",
+    "como": "and os dois, or um, not inverte",
+    "exemplo": "idade>=18 and tem_ingresso",
+    "erro_comum": "op=='1' or '2' sempre verdadeiro"
+  },
+  "in_is": {
+    "assunto": "Operadores",
+    "nivel": 2,
+    "serve": "in procura dentro, is mesmo objeto",
+    "como": "is so pra None",
+    "exemplo": "print('a' in 'casa', x is None)",
+    "erro_comum": "Usar is pra comparar texto"
+  },
+  "ternario": {
+    "assunto": "Operadores",
+    "nivel": 3,
+    "serve": "Escolher em uma linha",
+    "como": "valor_sim if condicao else valor_nao",
+    "exemplo": "print('passou' if nota>=6 else 'reprovou')",
+    "erro_comum": ""
+  },
+  "morsa": {
+    "assunto": "Operadores",
+    "nivel": 4,
+    "serve": "Guardar e testar ao mesmo tempo",
+    "como": ":= desde Python 3.8",
+    "exemplo": "while (p:=input())!='fim':",
+    "erro_comum": "Avancado, nao usar na base"
+  },
+  "if_elif_else": {
+    "assunto": "Condicoes",
+    "nivel": 2,
+    "serve": "Escolher caminho",
+    "como": "Para no primeiro verdadeiro, else pega resto",
+    "exemplo": "if total>=100: print('10%') elif total>=60: print('5%') else: print('sem desconto')",
+    "erro_comum": "Testar menor antes do maior, if no lugar de elif"
+  },
+  "varios_if": {
+    "assunto": "Condicoes",
+    "nivel": 2,
+    "serve": "Perguntas independentes",
+    "como": "Cada if e testado sempre",
+    "exemplo": "if total>=100: desconto; if itens>=3: brinde",
+    "erro_comum": "Usar if solto em menu de escolha unica"
+  },
+  "match_case": {
+    "assunto": "Condicoes",
+    "nivel": 3,
+    "serve": "Escolher valores exatos",
+    "como": "Python 3.10+, case _ padrao",
+    "exemplo": "match opcao: case '1': print('banho')",
+    "erro_comum": "Versao antiga = SyntaxError"
+  },
+  "for": {
+    "assunto": "Repeticoes",
+    "nivel": 2,
+    "serve": "Repetir pra cada item",
+    "como": "Variavel recebe um item por volta",
+    "exemplo": "for letra in 'oi': print(letra)",
+    "erro_comum": "Media dentro do for"
+  },
+  "range": {
+    "assunto": "Repeticoes",
+    "nivel": 2,
+    "serve": "Gerar numeros pro for",
+    "como": "range(fim), range(inicio,fim,passo), fim nao entra",
+    "exemplo": "list(range(2,5)) # 2,3,4",
+    "erro_comum": "Achar que final aparece, esquecer +1"
+  },
+  "while": {
+    "assunto": "Repeticoes",
+    "nivel": 2,
+    "serve": "Repetir enquanto verdadeiro",
+    "como": "Algo precisa mudar a condicao",
+    "exemplo": "while n>0: print(n); n-=1",
+    "erro_comum": "Loop infinito"
+  },
+  "while_true_break": {
+    "assunto": "Repeticoes",
+    "nivel": 2,
+    "serve": "Repetir ate mandar parar",
+    "como": "break sai do laco",
+    "exemplo": "while True: nome=input().strip(); if nome: break",
+    "erro_comum": "Break fora do if certo"
+  },
+  "continue": {
+    "assunto": "Repeticoes",
+    "nivel": 2,
+    "serve": "Pular pra proxima volta",
+    "como": "Resto do bloco nao roda",
+    "exemplo": "for i in range(5): if i==2: continue",
+    "erro_comum": "Confundir com break"
+  },
+  "else_no_laco": {
+    "assunto": "Repeticoes",
+    "nivel": 3,
+    "serve": "Rodar se laco terminou sem break",
+    "como": "Util em buscas",
+    "exemplo": "for i in range(3): ... else: print('nao encontrei')",
+    "erro_comum": ""
+  },
+  "pass": {
+    "assunto": "Repeticoes",
+    "nivel": 2,
+    "serve": "Bloco vazio sem erro",
+    "como": "Nao faz nada",
+    "exemplo": "if True: pass",
+    "erro_comum": ""
+  },
+  "fstring": {
+    "assunto": "Textos",
+    "nivel": 2,
+    "serve": "Colocar valor dentro do texto",
+    "como": "f antes das aspas, :.2f duas casas",
+    "exemplo": "print(f'{nome}: R$ {preco:.2f}')",
+    "erro_comum": "Esquecer f ou :.2f"
+  },
+  "indice_fatia": {
+    "assunto": "Textos",
+    "nivel": 3,
+    "serve": "Pegar partes",
+    "como": "Comeca em 0, -1 ultimo, [inicio:fim:passo]",
+    "exemplo": "s='python'; print(s[0],s[-1],s[0:3],s[::-1])",
+    "erro_comum": "IndexError posicao nao existe"
+  },
+  "juntar_repetir": {
+    "assunto": "Textos",
+    "nivel": 3,
+    "serve": "Juntar repetir separar",
+    "como": "split separa em lista, join junta",
+    "exemplo": "partes='a,b,c'.split(',')",
+    "erro_comum": "Somar texto com numero = TypeError"
+  },
+  "listas": {
+    "assunto": "Colecoes",
+    "nivel": 3,
+    "serve": "Guardar varios itens em ordem",
+    "como": "[] append, remove, len, sorted",
+    "exemplo": "frutas=['uva']; frutas.append('caqui')",
+    "erro_comum": "Remover item que nao existe"
+  },
+  "tuplas": {
+    "assunto": "Colecoes",
+    "nivel": 3,
+    "serve": "Itens que nao mudam",
+    "como": "() desempacotar x,y=ponto",
+    "exemplo": "ponto=(3,4); x,y=ponto",
+    "erro_comum": "Tentar alterar = TypeError"
+  },
+  "conjuntos": {
+    "assunto": "Colecoes",
+    "nivel": 3,
+    "serve": "Sem repeticao",
+    "como": "set, sem ordem, vazio e set()",
+    "exemplo": "a={1,2,2,3}; print(a)",
+    "erro_comum": "{} vazio e dict, nao set"
+  },
+  "dicionarios": {
+    "assunto": "Colecoes",
+    "nivel": 3,
+    "serve": "Chave ligada a valor",
+    "como": "d[chave] busca, get nao da erro",
+    "exemplo": "pet={'nome':'Rex'}; pet.get('cor','sem cor')",
+    "erro_comum": "KeyError chave nao existe"
+  },
+  "compreensao": {
+    "assunto": "Colecoes",
+    "nivel": 4,
+    "serve": "Criar lista em uma linha",
+    "como": "[expr for item in seq if cond]",
+    "exemplo": "print([n*2 for n in range(5)])",
+    "erro_comum": "Ficar ilegivel"
+  },
+  "enumerate_zip": {
+    "assunto": "Colecoes",
+    "nivel": 3,
+    "serve": "Posicao ou duas listas juntas",
+    "como": "enumerate numero+item, zip pares",
+    "exemplo": "for i,nome in enumerate(nomes,1): print(i,nome)",
+    "erro_comum": ""
+  },
+  "def_return": {
+    "assunto": "Funcoes",
+    "nivel": 4,
+    "serve": "Dar nome a bloco reutilizavel",
+    "como": "Parametro recebe, return devolve",
+    "exemplo": "def dobro(n): return n*2",
+    "erro_comum": "Print no lugar de return"
+  },
+  "parametros": {
+    "assunto": "Funcoes",
+    "nivel": 4,
+    "serve": "Deixar funcao flexivel",
+    "como": "Padrao, *args, **kwargs",
+    "exemplo": "def oi(nome='Ana'): print(nome)",
+    "erro_comum": ""
+  },
+  "escopo": {
+    "assunto": "Funcoes",
+    "nivel": 4,
+    "serve": "Onde variavel existe",
+    "como": "Local dentro, global fora",
+    "exemplo": "global x",
+    "erro_comum": "UnboundLocalError"
+  },
+  "lambda": {
+    "assunto": "Funcoes",
+    "nivel": 4,
+    "serve": "Funcao curta",
+    "como": "lambda x: x*2",
+    "exemplo": "dobro=lambda n:n*2",
+    "erro_comum": ""
+  },
+  "try_except": {
+    "assunto": "Erros",
+    "nivel": 2,
+    "serve": "Tratar erro sem quebrar",
+    "como": "else sem erro, finally sempre",
+    "exemplo": "try: n=float(input()) except ValueError: print('so numeros')",
+    "erro_comum": "Except vazio esconde erro"
+  },
+  "raise_assert": {
+    "assunto": "Erros",
+    "nivel": 4,
+    "serve": "Criar erro de proposito",
+    "como": "raise lanca, assert confere",
+    "exemplo": "raise ValueError('idade negativa')",
+    "erro_comum": ""
+  },
+  "open_with": {
+    "assunto": "Arquivos",
+    "nivel": 4,
+    "serve": "Ler e salvar arquivos",
+    "como": "w apaga, a acrescenta, r le, with fecha",
+    "exemplo": "with open('nota.txt','w',encoding='utf-8') as a: a.write('oi')",
+    "erro_comum": "Esquecer encoding utf-8"
+  },
+  "import": {
+    "assunto": "Arquivos",
+    "nivel": 3,
+    "serve": "Trazer modulo",
+    "como": "import math, from datetime import datetime",
+    "exemplo": "import math; print(math.pi)",
+    "erro_comum": "ModuleNotFoundError"
+  },
+  "math": {
+    "assunto": "Bibliotecas",
+    "nivel": 4,
+    "serve": "Contas especiais",
+    "como": "sqrt raiz, ceil cima, floor baixo",
+    "exemplo": "math.sqrt(9)",
+    "erro_comum": ""
+  },
+  "random": {
+    "assunto": "Bibliotecas",
+    "nivel": 4,
+    "serve": "Sortear",
+    "como": "choice escolhe, randint inclui limites",
+    "exemplo": "random.randint(1,6)",
+    "erro_comum": ""
+  },
+  "datetime_time": {
+    "assunto": "Bibliotecas",
+    "nivel": 4,
+    "serve": "Data hora pausa",
+    "como": "strftime formata",
+    "exemplo": "datetime.now().strftime('%d/%m/%Y')",
+    "erro_comum": "sleep trava janela"
+  },
+  "tkinter": {
+    "assunto": "Bibliotecas",
+    "nivel": 5,
+    "serve": "Janela e botao",
+    "como": "mainloop mantem aberta, after no lugar de sleep",
+    "exemplo": "tk.Label(janela,text='Oi!').pack()",
+    "erro_comum": "time.sleep trava"
+  },
+  "venv_pip": {
+    "assunto": "Bibliotecas",
+    "nivel": 5,
+    "serve": "Instalar biblioteca separada",
+    "como": "Comando do terminal, nao do Python",
+    "exemplo": "python -m venv .venv",
+    "erro_comum": "Rodar pip dentro do codigo"
+  },
+  "erros_comuns": {
+    "assunto": "Erros",
+    "nivel": 1,
+    "serve": "Syntax, Indentation, Name, Type, Value, ZeroDivision, Index, Key, Attribute, ModuleNotFound",
+    "como": "Confira linha indicada e anterior, 4 espacos, converta tipo, try/except",
+    "exemplo": "except ValueError:",
+    "erro_comum": ""
+  },
+  "metodos_str": {
+    "assunto": "Metodos",
+    "nivel": 3,
+    "serve": "strip lower upper replace split join title capitalize find count startswith endswith",
+    "como": "Texto nao muda, metodo devolve novo",
+    "exemplo": "nome.strip().lower()",
+    "erro_comum": "Achar que strip muda variavel sozinho"
+  },
+  "metodos_list": {
+    "assunto": "Metodos",
+    "nivel": 3,
+    "serve": "append extend insert pop remove sort reverse clear copy count index",
+    "como": "sort ordena a propria, sorted cria nova",
+    "exemplo": "lista.append(x)",
+    "erro_comum": ""
+  },
+  "metodos_dict": {
+    "assunto": "Metodos",
+    "nivel": 3,
+    "serve": "get keys values items pop update setdefault",
+    "como": "get sem erro",
+    "exemplo": "pet.get('nome')",
+    "erro_comum": ""
+  },
+  "metodos_set": {
+    "assunto": "Metodos",
+    "nivel": 4,
+    "serve": "add discard remove union intersection difference",
+    "como": "discard sem erro, remove com erro",
+    "exemplo": "a.union(b)",
+    "erro_comum": ""
+  },
+  "funcoes_nativas": {
+    "assunto": "Nativas",
+    "nivel": 3,
+    "serve": "print input int float str bool list dict set tuple len type range sum min max sorted round abs enumerate zip open",
+    "como": "268 fichas no guia de comandos",
+    "exemplo": "print(len('oi'),sum([1,2]))",
+    "erro_comum": ""
+  },
+  "palavras_reservadas": {
+    "assunto": "Nativas",
+    "nivel": 2,
+    "serve": "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield",
+    "como": "Nao usar como nome de variavel",
+    "exemplo": "if, for, while",
+    "erro_comum": "Criar variavel chamada print/if"
+  }
+}
