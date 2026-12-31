@@ -117,7 +117,7 @@ def recuperar_robo_se_necessario():
     - nao ha alteracao staged para robo.py.
     O arquivo local e copiado para backup antes da recuperacao.
     """
-    print("\\n== RECUPERACAO SEGURA PELO GITHUB ==")
+    print("\n== RECUPERACAO SEGURA PELO GITHUB ==")
 
     raiz = executar_git(["rev-parse", "--show-toplevel"])
     if raiz.returncode != 0:
