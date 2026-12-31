@@ -1,25 +1,33 @@
-"""Interface Tkinter leve para iniciar colaboracoes sob demanda."""
+"""Interface leve para colaboracao por GitHub Issues, sem chamadas a modelos."""
 import queue
 import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from .servico import ColaboradorError, executar_colaboracao, formatar_relatorio
+from .servico import (
+    ColaboradorError,
+    carregar_relatorio,
+    criar_tarefa,
+    formatar_relatorio,
+    listar_tarefas,
+)
 
 
 class JanelaColaborador:
     def __init__(self, parent):
         self.parent = parent
         self.fila = queue.Queue()
+        self.itens = []
         self.janela = tk.Toplevel(parent)
         self.janela.title("Zoro | Agente Colaborador")
-        self.janela.geometry("760x680")
-        self.janela.minsize(560, 480)
+        self.janela.geometry("790x720")
+        self.janela.minsize(580, 500)
         self.janela.configure(bg="#101a14")
         self.janela.attributes("-topmost", True)
         self.janela.protocol("WM_DELETE_WINDOW", self.fechar)
         self._montar()
         self.janela.after(120, self._verificar_fila)
+        self.janela.after(250, self.atualizar_lista)
 
     def fechar(self):
         try:
@@ -37,63 +45,93 @@ class JanelaColaborador:
         ).pack(anchor="w")
         tk.Label(
             topo,
-            text="ChatGPT e Claude analisam a tarefa e revisam as respostas um do outro.",
+            text="Tarefas e respostas compartilhadas pelo GitHub. Sem APIs pagas de IA.",
             bg="#18271e", fg="#a9beaf",
-            font=("Segoe UI", 9), wraplength=700, justify="left"
+            font=("Segoe UI", 9), wraplength=730, justify="left"
         ).pack(anchor="w", pady=(4, 0))
 
         corpo = tk.Frame(self.janela, bg="#101a14", padx=16, pady=12)
         corpo.pack(fill="both", expand=True)
 
         tk.Label(
-            corpo, text="Tarefa", bg="#101a14", fg="#dce9df",
+            corpo, text="Nova tarefa", bg="#101a14", fg="#dce9df",
             font=("Segoe UI", 10, "bold")
         ).pack(anchor="w")
         self.tarefa = tk.Text(
             corpo, height=5, wrap="word", bg="#1a2a20", fg="#f1f7f2",
             insertbackground="white", relief="flat", padx=9, pady=8
         )
-        self.tarefa.pack(fill="x", pady=(5, 10))
+        self.tarefa.pack(fill="x", pady=(5, 8))
         self.tarefa.insert(
             "1.0",
-            "Analise o pedido, identifique riscos e apresente uma proposta tecnica."
+            "Analise a tarefa, consulte os arquivos indicados e apresente "
+            "uma proposta tecnica com riscos e testes necessarios."
         )
 
         tk.Label(
             corpo,
             text="Arquivos de contexto (opcional; um caminho relativo por linha)",
-            bg="#101a14", fg="#dce9df",
-            font=("Segoe UI", 9, "bold")
+            bg="#101a14", fg="#dce9df", font=("Segoe UI", 9, "bold")
         ).pack(anchor="w")
         self.arquivos = tk.Text(
-            corpo, height=3, wrap="none", bg="#1a2a20", fg="#f1f7f2",
+            corpo, height=2, wrap="none", bg="#1a2a20", fg="#f1f7f2",
             insertbackground="white", relief="flat", padx=9, pady=7
         )
         self.arquivos.pack(fill="x", pady=(5, 8))
         tk.Label(
             corpo,
-            text="Somente arquivos de texto selecionados por voce, dentro do projeto. "
-                 "Chaves, configuracoes locais e arquivos grandes sao bloqueados.",
+            text="Os caminhos sao publicados na Issue. O conteudo dos arquivos nao e enviado pelo Zoro.",
             bg="#101a14", fg="#9eb4a5", font=("Segoe UI", 8),
-            wraplength=700, justify="left"
+            wraplength=730, justify="left"
         ).pack(anchor="w")
 
         linha = tk.Frame(corpo, bg="#101a14")
-        linha.pack(fill="x", pady=10)
-        self.executar = tk.Button(
-            linha, text="Iniciar colaboracao", command=self.iniciar,
+        linha.pack(fill="x", pady=9)
+        self.criar = tk.Button(
+            linha, text="Criar tarefa no GitHub", command=self.iniciar_criacao,
             bg="#245b40", fg="white", activebackground="#347b58",
-            relief="flat", padx=14, pady=9, font=("Segoe UI", 10, "bold")
+            relief="flat", padx=13, pady=8, font=("Segoe UI", 9, "bold")
         )
-        self.executar.pack(side="left")
+        self.criar.pack(side="left")
+        self.atualizar = tk.Button(
+            linha, text="Atualizar tarefas", command=self.atualizar_lista,
+            bg="#1a2a20", fg="#f1f7f2", activebackground="#294334",
+            relief="flat", padx=13, pady=8, font=("Segoe UI", 9, "bold")
+        )
+        self.atualizar.pack(side="left", padx=7)
         self.estado = tk.Label(
-            linha, text="Aguardando tarefa", bg="#101a14",
+            linha, text="Aguardando", bg="#101a14",
             fg="#9eb4a5", font=("Segoe UI", 9)
         )
-        self.estado.pack(side="left", padx=12)
+        self.estado.pack(side="left", padx=8)
 
         tk.Label(
-            corpo, text="Relatorio", bg="#101a14", fg="#dce9df",
+            corpo, text="Tarefas existentes", bg="#101a14", fg="#dce9df",
+            font=("Segoe UI", 10, "bold")
+        ).pack(anchor="w")
+        lista_area = tk.Frame(corpo, bg="#101a14")
+        lista_area.pack(fill="x", pady=(5, 8))
+        barra_lista = ttk.Scrollbar(lista_area, orient="vertical")
+        self.lista = tk.Listbox(
+            lista_area, height=5, bg="#1a2a20", fg="#f1f7f2",
+            selectbackground="#245b40", relief="flat",
+            yscrollcommand=barra_lista.set, exportselection=False
+        )
+        barra_lista.configure(command=self.lista.yview)
+        self.lista.pack(side="left", fill="both", expand=True)
+        barra_lista.pack(side="right", fill="y")
+        self.lista.bind("<Double-Button-1>", lambda _evento: self.abrir_selecionada())
+
+        self.abrir = tk.Button(
+            corpo, text="Ler respostas da tarefa selecionada",
+            command=self.abrir_selecionada,
+            bg="#245b40", fg="white", activebackground="#347b58",
+            relief="flat", padx=13, pady=8, font=("Segoe UI", 9, "bold")
+        )
+        self.abrir.pack(anchor="w", pady=(0, 8))
+
+        tk.Label(
+            corpo, text="Relatorio e respostas", bg="#101a14", fg="#dce9df",
             font=("Segoe UI", 10, "bold")
         ).pack(anchor="w")
         area = tk.Frame(corpo, bg="#101a14")
@@ -107,12 +145,12 @@ class JanelaColaborador:
         barra.configure(command=self.saida.yview)
         barra.pack(side="right", fill="y")
         self.saida.pack(side="left", fill="both", expand=True)
-        self.saida.insert(
-            "1.0",
-            "A colaboracao usa as APIs oficiais e pode gerar custos. "
-            "Configure OPENAI_API_KEY e ANTHROPIC_API_KEY no Windows antes de iniciar."
+        self._mostrar_saida(
+            "1. Instale GitHub CLI e autentique com 'gh auth login'.\n"
+            "2. Crie uma tarefa nesta janela.\n"
+            "3. Abra a Issue no ChatGPT e no Claude; cada um responde nela.\n"
+            "4. Atualize as tarefas e leia as respostas aqui."
         )
-        self.saida.configure(state="disabled")
 
     def _mostrar_saida(self, texto):
         self.saida.configure(state="normal")
@@ -120,54 +158,100 @@ class JanelaColaborador:
         self.saida.insert("1.0", texto)
         self.saida.configure(state="disabled")
 
-    def iniciar(self):
+    def _executar_em_segundo_plano(self, funcao, sucesso):
+        self.criar.configure(state="disabled")
+        self.atualizar.configure(state="disabled")
+        self.abrir.configure(state="disabled")
+        self.estado.configure(text="Acessando GitHub...")
+
+        def trabalho():
+            try:
+                resultado = funcao()
+                self.fila.put(("ok", sucesso, resultado))
+            except (ColaboradorError, OSError, ValueError) as erro:
+                self.fila.put(("erro", None, str(erro)))
+            except Exception as erro:
+                self.fila.put((
+                    "erro", None,
+                    f"Falha inesperada ({type(erro).__name__}). Tente novamente."
+                ))
+
+        threading.Thread(target=trabalho, daemon=True).start()
+
+    def iniciar_criacao(self):
         tarefa = self.tarefa.get("1.0", "end").strip()
         arquivos = [
-            linha.strip() for linha in self.arquivos.get("1.0", "end").splitlines()
+            linha.strip()
+            for linha in self.arquivos.get("1.0", "end").splitlines()
             if linha.strip()
         ]
         if not tarefa:
             messagebox.showwarning("Agente Colaborador", "Escreva uma tarefa.")
             return
-        self.executar.configure(state="disabled")
-        self.estado.configure(text="Consultando as duas APIs...")
-        self._mostrar_saida(
-            "A tarefa foi enviada. As respostas podem demorar dependendo da conexao."
+        self._executar_em_segundo_plano(
+            lambda: criar_tarefa(tarefa, arquivos),
+            "criar",
         )
 
-        def trabalho():
-            try:
-                resultado = executar_colaboracao(tarefa, arquivos=arquivos)
-                self.fila.put(("ok", formatar_relatorio(resultado)))
-            except (ColaboradorError, OSError, ValueError) as erro:
-                self.fila.put(("erro", str(erro)))
-            except Exception as erro:
-                self.fila.put((
-                    "erro",
-                    f"Falha inesperada ({type(erro).__name__}). "
-                    "Consulte a configuracao e tente novamente."
-                ))
+    def atualizar_lista(self):
+        self._executar_em_segundo_plano(listar_tarefas, "listar")
 
-        threading.Thread(target=trabalho, daemon=True).start()
+    def abrir_selecionada(self):
+        selecao = self.lista.curselection()
+        if not selecao:
+            messagebox.showinfo("Agente Colaborador", "Selecione uma tarefa.")
+            return
+        numero = self.itens[selecao[0]]["number"]
+        self._executar_em_segundo_plano(
+            lambda: carregar_relatorio(numero),
+            "relatorio",
+        )
 
     def _verificar_fila(self):
         try:
-            tipo, texto = self.fila.get_nowait()
+            tipo, acao, resultado = self.fila.get_nowait()
         except queue.Empty:
             tipo = None
         if tipo:
-            self.executar.configure(state="normal")
-            self.estado.configure(
-                text="Concluido" if tipo == "ok" else "Falha na colaboracao"
-            )
-            self._mostrar_saida(texto)
+            self.criar.configure(state="normal")
+            self.atualizar.configure(state="normal")
+            self.abrir.configure(state="normal")
+            if tipo == "erro":
+                self.estado.configure(text="Falha")
+                self._mostrar_saida(resultado)
+            elif acao == "criar":
+                self.estado.configure(text="Tarefa criada")
+                self._mostrar_saida(
+                    f"Tarefa criada no GitHub: #{resultado['number']}\n"
+                    f"{resultado['url']}\n\n"
+                    "Agora acione ChatGPT e Claude separadamente. "
+                    "Cada um deve responder como comentario na mesma Issue, "
+                    "usando os marcadores descritos em colaboracao/PROTOCOLO.md."
+                )
+                self._carregar_lista(resultado["number"])
+            elif acao == "listar":
+                self._carregar_lista()
+                self.estado.configure(text=f"{len(resultado)} tarefa(s)")
+            elif acao == "relatorio":
+                self.estado.configure(text=f"Tarefa #{resultado['number']}")
+                self._mostrar_saida(formatar_relatorio(resultado))
         try:
             if self.janela.winfo_exists():
                 self.janela.after(120, self._verificar_fila)
         except tk.TclError:
             pass
 
+    def _carregar_lista(self, selecionar_numero=None):
+        self.itens = []
+        self.lista.delete(0, "end")
+        # A lista e atualizada novamente pelo botao; aqui so mantemos a selecao
+        # da tarefa recem-criada para evitar uma segunda chamada de rede.
+        if selecionar_numero is not None:
+            self.itens = [{"number": selecionar_numero, "title": "Tarefa criada"}]
+            self.lista.insert("end", f"#{selecionar_numero} — Tarefa criada")
+            self.lista.selection_set(0)
+
 
 def abrir(parent):
-    """Abre a janela sem iniciar chamadas de API automaticamente."""
+    """Abre a janela sem iniciar chamadas a modelos."""
     return JanelaColaborador(parent)
