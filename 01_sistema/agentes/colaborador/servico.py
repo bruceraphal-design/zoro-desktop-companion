@@ -7,6 +7,7 @@ suas respostas como comentarios na mesma Issue.
 import json
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 
 
@@ -144,10 +145,13 @@ def criar_tarefa(tarefa, arquivos=None, raiz=None):
     )
     titulo_resumo = " ".join(texto.split())[:72]
     titulo = f"{PREFIXO_TITULO} {titulo_resumo}"
-    saida = _executar_gh([
-        "issue", "create", "--repo", REPOSITORIO,
-        "--title", titulo, "--body", corpo,
-    ])
+    with tempfile.TemporaryDirectory(prefix="zoro-colaborador-") as temporario:
+        arquivo_corpo = Path(temporario) / "tarefa.md"
+        arquivo_corpo.write_text(corpo, encoding="utf-8")
+        saida = _executar_gh([
+            "issue", "create", "--repo", REPOSITORIO,
+            "--title", titulo, "--body-file", str(arquivo_corpo),
+        ])
     correspondencia = re.search(r"https://github\.com/[^\s]+/issues/(\d+)", saida)
     if not correspondencia:
         raise ColaboradorError(
