@@ -703,52 +703,28 @@ def main():
     def acao_menu(estado, duracao):
         if z.no_chao and not z.arrastando: z.ir(estado, duracao, reiniciar=True, forcar=True)
     
-    _painel_tarefas = None
-    
+    ControladorPainelTarefas = importlib.import_module(
+        "01_sistema.painel_tarefas_controller"
+    ).ControladorPainelTarefas
+    controlador_painel = ControladorPainelTarefas(
+        janela,
+        z,
+        abrir_caixa,
+        abrir_aulas,
+        fila,
+        acao_menu,
+        alternar_pausa,
+        ocultar_zoro,
+        fechar_programa,
+        random.choice,
+        falar,
+        tk.TclError,
+    )
+
     def abrir_painel_tarefas(evento=None):
-        """Abre uma central visual de tarefas; não inicia conversa por acidente."""
-        nonlocal _painel_tarefas
-        if _painel_tarefas is not None:
-            try:
-                if _painel_tarefas.janela.winfo_exists():
-                    _painel_tarefas.janela.deiconify()
-                    _painel_tarefas.janela.lift()
-                    _painel_tarefas.janela.focus_force()
-                    return
-            except (tk.TclError, AttributeError):
-                _painel_tarefas = None
-    
-        def caminhar():
-            z.direcao = random.choice((-1, 1))
-            acao_menu("WALK", 4.0)
-    
-        acoes = {
-            "conversar": abrir_caixa,
-            "aulas": abrir_aulas,
-            "notas": lambda: fila.put("minhas notas"),
-            "flashcards": lambda: fila.put("revisar"),
-            "caminhar": caminhar,
-            "correr": lambda: acao_menu("RUN", 3.0),
-            "pular": lambda: z.pular(-700.0, z.direcao * 100.0),
-            "treinar": lambda: acao_menu("TRAINING", 3.0),
-            "espada": lambda: acao_menu("ATTACK", 1.5),
-            "descansar": lambda: acao_menu("SLEEP", 8.0),
-            "pausar": alternar_pausa,
-            "ocultar": ocultar_zoro,
-            "sair": fechar_programa,
-        }
-        try:
-            modulo = importlib.import_module("01_sistema.painel_tarefas")
-            _painel_tarefas = modulo.PainelTarefas(janela, acoes)
-        except Exception as erro:
-            print("Erro ao abrir painel de tarefas:", type(erro).__name__, erro)
-            falar("Nao consegui abrir o painel de tarefas.", "bravo", 5)
-    
-    
-    def menu(evento=None):
-        """O clique direito abre a central de tarefas, nunca a caixa de conversa."""
-        abrir_painel_tarefas(evento)
-    
+        """Abre ou restaura a central de tarefas."""
+        controlador_painel.abrir(evento)
+
     ControladorGestos = importlib.import_module(
         "01_sistema.interacoes_tk"
     ).ControladorGestos
