@@ -485,9 +485,22 @@ def executar_comando_organizacao():
     sub = parser.add_subparsers(dest="comando", required=True)
     sub.add_parser("organizar-pastas", help="Mostra o plano; use --aplicar para mover pastas.")
     sub.add_parser("preparar-pacote-revisao", help="Cria um ZIP seguro com os arquivos do projeto para revisao.")
+    caminhos = sub.add_parser("caminhos", help="Diagnostico de caminhos somente leitura (Zoro Path Assistant).")
+    caminhos.add_argument("buscar", nargs="?", help="Nome de arquivo ou pasta para localizar na raiz do projeto.")
     restaurar = sub.add_parser("restaurar-pastas", help="Restaura uma organizacao anterior.")
     restaurar.add_argument("--manifesto", required=True)
     args, extras = parser.parse_known_args()
+    if args.comando == "caminhos":
+        if extras:
+            parser.error("Argumentos adicionais invalidos.")
+        from importlib import import_module
+        assistente = import_module("01_sistema.assistente_caminhos")
+        diagnostico = assistente.diagnosticar()
+        encontrados = ()
+        if args.buscar and diagnostico["raiz_projeto"]:
+            encontrados = assistente.localizar(args.buscar, diagnostico["raiz_projeto"])
+        print(assistente.formatar(diagnostico, encontrados))
+        return 0 if diagnostico["raiz_projeto"] else 1
     if extras:
         if args.comando != "organizar-pastas" or extras != ["--aplicar"]:
             parser.error("Argumentos adicionais invalidos.")
@@ -659,6 +672,6 @@ def main():
     print("python robo.py")
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] in {"organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao"}:
+    if len(sys.argv) > 1 and sys.argv[1] in {"organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao", "caminhos"}:
         raise SystemExit(executar_comando_organizacao())
     main()
