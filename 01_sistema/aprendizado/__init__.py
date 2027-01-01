@@ -1,10 +1,13 @@
 """Nucleo de dominio e persistencia do sistema de aprendizagem do Zoro."""
 from .modelo import (
     CriterioDominio,
+    CriterioDificuldade,
     EstadoTopico,
     EvidenciaAprendizado,
     ProgressoTopico,
     registrar_evidencia,
+    revisao_vencida,
+    habilidades_com_dificuldade,
 )
 from .avaliador import ResultadoAvaliacao, avaliar_tentativa
 from .repositorio import (
@@ -15,6 +18,7 @@ from .repositorio import (
 
 __all__ = [
     "CriterioDominio",
+    "CriterioDificuldade",
     "DadosAprendizadoInvalidos",
     "EstadoTopico",
     "EvidenciaAprendizado",
@@ -24,4 +28,6 @@ __all__ = [
     "RepositorioAprendizado",
     "migrar_dados_legados",
     "registrar_evidencia",
+    "revisao_vencida",
+    "habilidades_com_dificuldade",
 ]
