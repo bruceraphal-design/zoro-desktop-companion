@@ -419,6 +419,9 @@ class JanelaAulas:
         tk.Label(lateral, text="Aula separada do balão.\nO personagem continua\nlivre na área de trabalho.",
                  bg=PAINEL, fg=SUAVE, font=("Segoe UI", 9),
                  wraplength=125, justify="center").pack(pady=8)
+        tk.Button(lateral, text="Sessão mista", command=self.mostrar_sessao_mista,
+                  bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
+                  relief="flat", padx=8, pady=7).pack(fill="x", pady=(10, 4))
         tk.Button(lateral, text="Meu progresso", command=self.mostrar_progresso,
                   bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
                   relief="flat", padx=8, pady=7).pack(fill="x", pady=(16, 4))
@@ -790,6 +793,107 @@ class JanelaAulas:
         self._atualizar_lista_aulas(nome)
         self.exibir_aula()
 
+    def mostrar_sessao_mista(self):
+        fila = list(self.servico.fila_estudo_mista())
+        janela = tk.Toplevel(self.janela)
+        janela.title("Zoro | Sessão mista")
+        janela.geometry("600x430")
+        janela.minsize(480, 360)
+        janela.configure(bg=FUNDO)
+        janela.transient(self.janela)
+        janela.protocol("WM_DELETE_WINDOW", janela.destroy)
+        janela.bind("<Escape>", lambda _evento: janela.destroy())
+        janela.columnconfigure(0, weight=1)
+        janela.rowconfigure(2, weight=1)
+
+        titulo = tk.Label(
+            janela, text="PRÁTICA INTERCALADA", bg=FUNDO, fg=VERDE,
+            font=("Segoe UI Semibold", 15)
+        )
+        titulo.grid(row=0, column=0, sticky="w", padx=18, pady=(16, 6))
+        progresso_label = tk.Label(
+            janela, text="", bg=FUNDO, fg=SUAVE, font=FONTE
+        )
+        progresso_label.grid(row=1, column=0, sticky="w", padx=18)
+        conteudo = tk.Frame(janela, bg=PAINEL, padx=16, pady=16)
+        conteudo.grid(row=2, column=0, sticky="nsew", padx=18, pady=12)
+        conteudo.columnconfigure(0, weight=1)
+        enunciado = tk.Label(
+            conteudo, text="", bg=PAINEL, fg=TEXTO,
+            font=("Segoe UI Semibold", 11), wraplength=520, justify="left"
+        )
+        enunciado.grid(row=0, column=0, sticky="w")
+        entrada = tk.Entry(
+            conteudo, font=FONTE, bg="#0c121b", fg=TEXTO,
+            insertbackground=TEXTO, relief="flat"
+        )
+        entrada.grid(row=1, column=0, sticky="ew", pady=(14, 8), ipady=7)
+        feedback = tk.Label(
+            conteudo, text="", bg=PAINEL, fg=SUAVE,
+            font=FONTE, wraplength=520, justify="left"
+        )
+        feedback.grid(row=2, column=0, sticky="w", pady=8)
+        botao = tk.Button(
+            conteudo, text="Conferir e continuar", bg="#245d49",
+            fg="white", relief="flat", padx=12, pady=7
+        )
+        botao.grid(row=3, column=0, sticky="w", pady=(8, 0))
+        indice = {"valor": 0, "respondida": False}
+
+        def mostrar_item():
+            if indice["valor"] >= len(fila):
+                progresso_label.configure(text=f"Sessão concluída: {len(fila)} itens.")
+                enunciado.configure(text="Você terminou a sessão. A pausa não reduz seu progresso.")
+                entrada.grid_remove()
+                botao.configure(state="disabled")
+                feedback.configure(text="As respostas foram registradas no histórico.")
+                return
+            item = fila[indice["valor"]]
+            progresso_label.configure(
+                text=f"Item {indice['valor'] + 1} de {len(fila)}  |  "
+                     f"{item['tipo'].title()}  |  {item['topico_id']}"
+            )
+            enunciado.configure(text=item["questao"]["enunciado"])
+            entrada.delete(0, "end")
+            entrada.grid()
+            feedback.configure(text="")
+            indice["respondida"] = False
+            botao.configure(text="Conferir resposta", state="normal")
+
+        def responder():
+            if indice["valor"] >= len(fila):
+                return
+            if not indice["respondida"]:
+                item = fila[indice["valor"]]
+                resultado = self.servico.avaliar(
+                    item["topico_id"], item["questao"], entrada.get(),
+                    transferencia=item.get("transferencia", False),
+                )
+                indice["respondida"] = True
+                status = {
+                    "correta": "Correto.",
+                    "quase": "Quase: confira o detalhe indicado.",
+                    "assistida": "Tentativa assistida.",
+                    "guiada": "Reflexão registrada.",
+                    "incorreta": "Ainda não. Revise o conceito.",
+                }.get(resultado.status, resultado.status)
+                feedback.configure(text=f"{status} {resultado.explicacao}", fg=VERDE if resultado.correta else AMARELO)
+                botao.configure(text="Próximo item")
+                return
+            indice["valor"] += 1
+            mostrar_item()
+
+        botao.configure(command=responder)
+        if fila:
+            mostrar_item()
+        else:
+            enunciado.configure(text="Não há itens recomendados agora. Continue no seu ritmo.")
+            progresso_label.configure(text="Fila vazia")
+            entrada.grid_remove()
+            botao.configure(state="disabled")
+        janela.bind("<Return>", lambda _evento: botao.invoke())
+        botao.focus_set()
+
     def mostrar_progresso(self):
         from .aprendizado.painel import montar_dados_painel
 
@@ -914,6 +1018,44 @@ class JanelaAulas:
                         bg=PAINEL, fg=AMARELO, font=FONTE,
                         padx=12, pady=8, anchor="w"
                     ).pack(fill="x", pady=2)
+
+            secao("Estimativa gradual por habilidade")
+            if not dados["dominio_habilidades"]:
+                tk.Label(
+                    lista, text="Ainda não há evidências independentes suficientes.",
+                    bg=PAINEL, fg=SUAVE, font=FONTE, padx=12, pady=8
+                ).pack(fill="x")
+            else:
+                for habilidade, probabilidade in sorted(dados["dominio_habilidades"].items()):
+                    tk.Label(
+                        lista, text=f"{habilidade}: {probabilidade:.0%} (estimativa, não é domínio oficial)",
+                        bg=PAINEL, fg=TEXTO, font=FONTE, padx=12, pady=5
+                    ).pack(fill="x")
+
+            constancia = dados["constancia"]
+            ultima = (
+                constancia["ultima_atividade"].strftime("%d/%m/%Y")
+                if constancia["ultima_atividade"] else "ainda sem atividade"
+            )
+            secao("Constância sem punição")
+            tk.Label(
+                lista,
+                text=f"Dias com atividade registrada: {constancia['dias_estudados']}  |  Última atividade: {ultima}",
+                bg=PAINEL, fg=SUAVE, font=FONTE, padx=12, pady=8
+            ).pack(fill="x")
+
+            secao("Questões em análise")
+            if not dados["questoes_problematicas"]:
+                tk.Label(
+                    lista, text="Nenhuma questão sinalizada.",
+                    bg=PAINEL, fg=SUAVE, font=FONTE, padx=12, pady=8
+                ).pack(fill="x")
+            else:
+                tk.Label(
+                    lista,
+                    text=f"{len(dados['questoes_problematicas'])} questão(ões) pausada(s) após erros recorrentes.",
+                    bg=PAINEL, fg=AMARELO, font=FONTE, padx=12, pady=8
+                ).pack(fill="x")
 
             secao("Habilidades que precisam de reforço")
             if not dados["dificuldades"]:
