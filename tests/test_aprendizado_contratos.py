@@ -106,13 +106,13 @@ class TestContratosEtapa2(unittest.TestCase):
 
     def test_servico_central_consulta_taxonomia_de_erros(self):
         import tempfile
-        from pathlib import Path
-        servico = SERVICO(
-            ROOT / "02_estudo" / "manual_python" / "comandos.json",
-            Path(tempfile.mkdtemp()) / "progresso.json",
-        )
-        erro = servico.buscar_erro_python("NameError")
-        self.assertEqual(erro["nome"], "NameError")
+        with tempfile.TemporaryDirectory() as pasta:
+            servico = SERVICO(
+                ROOT / "02_estudo" / "manual_python" / "comandos.json",
+                Path(pasta) / "progresso.json",
+            )
+            erro = servico.buscar_erro_python("NameError")
+            self.assertEqual(erro["nome"], "NameError")
 
     def test_catalogo_e_esquema_tem_ids_pre_requisitos_e_tipos_coerentes(self):
         caminho = ROOT / "02_estudo" / "manual_python" / "comandos.json"
