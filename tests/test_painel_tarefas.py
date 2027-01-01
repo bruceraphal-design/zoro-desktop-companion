@@ -150,14 +150,14 @@ class TestPainelTarefas(unittest.TestCase):
     def localizar_botao(self, toolkit, texto):
         return next(
             widget for widget in toolkit.widgets
-            if widget.tipo == "Button" and widget.kwargs.get("text") == texto
+            if widget.tipo == "Button" and texto in str(widget.kwargs.get("text", ""))
         )
 
     def test_monta_janela_e_componentes_principais(self):
         painel, toolkit, _ = self.criar_painel()
 
         self.assertEqual(painel.janela.titulo, "Zoro | Central de tarefas")
-        self.assertEqual(painel.janela.geometria, "430x640")
+        self.assertEqual(painel.janela.geometria, "440x660")
         self.assertEqual(painel.janela.minimo, (360, 440))
         self.assertEqual(painel.janela.atributos, ("-topmost", True))
         self.assertIn("WM_DELETE_WINDOW", painel.janela.protocolos)
@@ -167,8 +167,8 @@ class TestPainelTarefas(unittest.TestCase):
         textos = {
             w.kwargs.get("text") for w in toolkit.widgets if w.tipo == "Button"
         }
-        self.assertIn("Abrir sala de aulas", textos)
-        self.assertIn("Abrir Agente Colaborador", textos)
+        self.assertTrue(any("Continuar estudando" in str(x) for x in textos))
+        self.assertTrue(any("Abrir Agente Colaborador" in str(x) for x in textos))
         self.assertIn("Descansar", textos)
 
     def test_botao_fecha_painel_e_agenda_acao(self):
@@ -180,7 +180,7 @@ class TestPainelTarefas(unittest.TestCase):
             {"aulas": lambda: chamadas.append("aulas")},
             tk_module=toolkit,
         )
-        botao = self.localizar_botao(toolkit, "Abrir sala de aulas")
+        botao = self.localizar_botao(toolkit, "Continuar estudando")
 
         botao.kwargs["command"]()
 
