@@ -24,8 +24,16 @@ def montar_mapa_trilha(catalogo, progressos, recomendacao, hoje):
         elif progresso.estado == EstadoTopico.DOMINADO:
             estado, motivo = "dominado", "Critério objetivo de domínio cumprido."
         elif faltantes:
+            nomes_faltantes = [
+                str(
+                    catalogo.get(requisito, {}).get("titulo")
+                    or catalogo.get(requisito, {}).get("assunto")
+                    or requisito
+                )
+                for requisito in faltantes
+            ]
             estado = "bloqueado"
-            motivo = "Domine primeiro: " + ", ".join(faltantes) + "."
+            motivo = "Domine primeiro: " + ", ".join(nomes_faltantes) + "."
         elif progresso.estado == EstadoTopico.PRATICANDO:
             estado, motivo = "praticando", "Há tentativas registradas; continue consolidando."
         elif topico_id in proximos:
