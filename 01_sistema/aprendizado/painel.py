@@ -1,0 +1,71 @@
+"""Projecao leve do progresso central para a tela de acompanhamento.""" 
+from .modelo import EstadoTopico, ProgressoTopico
+
+
+ESTADOS_PAINEL = (
+    EstadoTopico.NAO_INICIADO,
+    EstadoTopico.ESTUDANDO,
+    EstadoTopico.ESTUDADO,
+    EstadoTopico.PRATICANDO,
+    EstadoTopico.DOMINADO,
+)
+
+
+def montar_dados_painel(servico):
+    """Monta dados de apresentacao sem ler JSON legado ou alterar progresso."""
+    recomendacao = servico.recomendacao()
+    progressos = servico.carregar_progressos()
+    contagens = {estado.value: 0 for estado in ESTADOS_PAINEL}
+    por_estado = {estado.value: [] for estado in ESTADOS_PAINEL}
+    topicos = {}
+
+    for topico_id, comando in servico.catalogo.items():
+        progresso = progressos.get(topico_id, ProgressoTopico(topico_id))
+        estado = progresso.estado.value
+        contagens[estado] += 1
+        item = {
+            "id": topico_id,
+            "nome": str(comando.get("assunto") or topico_id.replace("_", " ").title()),
+            "nivel": comando.get("nivel", 1),
+            "estado": estado,
+            "tentativas": len(progresso.evidencias),
+            "acertos": sum(evidencia.correta for evidencia in progresso.evidencias),
+        }
+        topicos[topico_id] = item
+        por_estado[estado].append(item)
+
+    revisoes = []
+    for topico_id in recomendacao.topicos_revisao:
+        progresso = progressos.get(topico_id, ProgressoTopico(topico_id))
+        item = topicos[topico_id]
+        if progresso.proxima_revisao is not None:
+            revisoes.append({
+                "id": topico_id,
+                "nome": item["nome"],
+                "data": progresso.proxima_revisao,
+            })
+
+    dificuldades = [
+        {
+            "id": topico_id,
+            "nome": topicos[topico_id]["nome"],
+            "habilidades": tuple(habilidades),
+        }
+        for topico_id, habilidades in recomendacao.dificuldades
+        if topico_id in topicos
+    ]
+
+    proximo_id = (
+        recomendacao.proximos_topicos[0]
+        if recomendacao.proximos_topicos else None
+    )
+    return {
+        "nivel": recomendacao.nivel_atual,
+        "total_topicos": len(servico.catalogo),
+        "dominados": contagens[EstadoTopico.DOMINADO.value],
+        "contagens": contagens,
+        "por_estado": por_estado,
+        "revisoes": revisoes,
+        "dificuldades": dificuldades,
+        "proximo_topico": topicos.get(proximo_id),
+    }
