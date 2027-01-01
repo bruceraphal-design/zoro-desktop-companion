@@ -88,7 +88,7 @@ class TestFeedbackDosExercicios(unittest.TestCase):
         total = tela.servico.usar_dica.call_count
         tela._mostrar_dica("if_elif_else", {"id": "q1"}, dicas, estado, feedback, controle)
         self.assertEqual(tela.servico.usar_dica.call_count, total)
-        self.assertIn("três pistas", feedback.configure.call_args.kwargs["text"])
+        self.assertIn("todas as pistas", feedback.configure.call_args.kwargs["text"])
 
     def test_gabarito_e_revelado_uma_unica_vez_e_marca_tentativa_assistida(self):
         tela = Harness(SimpleNamespace(explicacao="Explicação do gabarito."))
@@ -106,7 +106,7 @@ class TestFeedbackDosExercicios(unittest.TestCase):
         )
         label.assert_called_once()
         self.assertTrue(revelacao["feita"])
-        self.assertIn("Gabarito revelado", feedback.configure.call_args.kwargs["text"])
+        self.assertIn("já está logo acima", feedback.configure.call_args.kwargs["text"])
         tela._atualizar_lista_aulas.assert_called_once_with("if_elif_else")
 
     def test_contestacao_vazia_nao_registra_e_contestacao_valida_registra(self):
