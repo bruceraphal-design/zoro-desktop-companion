@@ -734,43 +734,192 @@ class JanelaAulas:
         self.exibir_aula()
 
     def mostrar_progresso(self):
+        from .aprendizado.painel import montar_dados_painel
+
         janela = tk.Toplevel(self.janela)
         janela.title("Zoro | Meu progresso")
-        janela.geometry("560x620")
+        janela.geometry("720x700")
+        janela.minsize(560, 480)
         janela.configure(bg=FUNDO)
-        tk.Label(janela, text="MEU PROGRESSO", bg=FUNDO, fg=VERDE,
-                 font=FONTE_TITULO).pack(anchor="w", padx=18, pady=16)
+        janela.transient(self.janela)
+        janela.protocol("WM_DELETE_WINDOW", janela.destroy)
+        janela.bind("<Escape>", lambda _evento: janela.destroy())
+        janela.bind("<Control-r>", lambda _evento: atualizar())
+        janela.columnconfigure(0, weight=1)
+        janela.rowconfigure(1, weight=1)
+
+        topo = tk.Frame(janela, bg=FUNDO, padx=20, pady=16)
+        topo.grid(row=0, column=0, sticky="ew")
+        tk.Label(
+            topo, text="MEU PROGRESSO", bg=FUNDO, fg=VERDE,
+            font=FONTE_TITULO
+        ).pack(anchor="w")
+        resumo_label = tk.Label(
+            topo, text="", bg=FUNDO, fg=SUAVE, font=FONTE,
+            justify="left"
+        )
+        resumo_label.pack(anchor="w", pady=(5, 0))
+
         area = tk.Frame(janela, bg=FUNDO)
-        area.pack(fill="both", expand=True, padx=18, pady=(0, 18))
+        area.grid(row=1, column=0, sticky="nsew", padx=18, pady=(0, 10))
+        area.columnconfigure(0, weight=1)
+        area.rowconfigure(0, weight=1)
         canvas = tk.Canvas(area, bg=FUNDO, highlightthickness=0)
         barra = ttk.Scrollbar(area, orient="vertical", command=canvas.yview)
         lista = tk.Frame(canvas, bg=FUNDO)
         janela_lista = canvas.create_window((0, 0), window=lista, anchor="nw")
-        lista.bind("<Configure>", lambda _e: canvas.configure(
-            scrollregion=canvas.bbox("all")))
-        canvas.bind("<Configure>", lambda evento: canvas.itemconfigure(
-            janela_lista, width=evento.width))
+        lista.bind(
+            "<Configure>",
+            lambda _evento: canvas.configure(scrollregion=canvas.bbox("all"))
+        )
+        canvas.bind(
+            "<Configure>",
+            lambda evento: canvas.itemconfigure(janela_lista, width=evento.width)
+        )
         canvas.configure(yscrollcommand=barra.set)
-        canvas.pack(side="left", fill="both", expand=True)
-        barra.pack(side="right", fill="y")
-        for nome, comando in self.aulas:
-            registro = self._registro(nome)
-            status = registro["estado"].replace("_", " ").upper()
-            linha = tk.Frame(lista, bg=PAINEL, padx=12, pady=9)
-            linha.pack(fill="x", pady=3)
-            tk.Label(linha, text=nome.replace("_", " ").title(),
-                     bg=PAINEL, fg=TEXTO, font=("Segoe UI Semibold", 10)
-                     ).pack(anchor="w")
-            detalhe = (f"{status}  |  Nível {comando.get('nivel', 1)}  |  "
-                       f"Tentativas {registro.get('tentativas', 0)}  |  "
-                       f"Acertos {registro.get('acertos', 0)}")
-            tk.Label(linha, text=detalhe, bg=PAINEL, fg=SUAVE,
-                     font=("Segoe UI", 9)).pack(anchor="w")
-            tk.Button(linha, text="Abrir aula",
-                      command=lambda assunto=nome: (
-                          janela.destroy(), self.selecionar(assunto)
-                      ), bg=PAINEL_CLARO, fg=TEXTO,
-                      relief="flat").pack(anchor="e", pady=(5, 0))
+        canvas.grid(row=0, column=0, sticky="nsew")
+        barra.grid(row=0, column=1, sticky="ns")
+
+        rodape = tk.Frame(janela, bg=PAINEL, padx=18, pady=10)
+        rodape.grid(row=2, column=0, sticky="ew")
+        botao_atualizar = tk.Button(
+            rodape, text="Atualizar", command=lambda: atualizar(),
+            bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
+            relief="flat", padx=14, pady=7
+        )
+        botao_atualizar.pack(side="left")
+        botao_fechar = tk.Button(
+            rodape, text="Fechar", command=janela.destroy,
+            bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
+            relief="flat", padx=14, pady=7
+        )
+        botao_fechar.pack(side="right")
+        for botao in (botao_atualizar, botao_fechar):
+            botao.bind("<Return>", lambda evento: evento.widget.invoke())
+            botao.bind("<KP_Enter>", lambda evento: evento.widget.invoke())
+
+        def secao(titulo):
+            tk.Label(
+                lista, text=titulo, bg=FUNDO, fg=VERDE,
+                font=("Segoe UI Semibold", 11)
+            ).pack(anchor="w", pady=(13, 5))
+
+        def atualizar():
+            for filho in lista.winfo_children():
+                filho.destroy()
+            dados = montar_dados_painel(self.servico)
+            resumo_label.configure(
+                text=f"Nível demonstrado: {dados['nivel']}   |   "
+                     f"Dominados: {dados['dominados']} de {dados['total_topicos']}"
+            )
+
+            secao("Resumo por estado")
+            nomes_estados = (
+                ("nao_iniciado", "Não iniciado"),
+                ("estudando", "Estudando"),
+                ("estudado", "Estudado"),
+                ("praticando", "Praticando"),
+                ("dominado", "Dominado"),
+            )
+            resumo = tk.Frame(lista, bg=PAINEL, padx=12, pady=10)
+            resumo.pack(fill="x")
+            for estado, rotulo in nomes_estados:
+                tk.Label(
+                    resumo,
+                    text=f"{rotulo}: {dados['contagens'][estado]}",
+                    bg=PAINEL, fg=TEXTO, font=FONTE
+                ).pack(anchor="w", pady=1)
+
+            secao("Próximo tópico recomendado")
+            proximo = dados["proximo_topico"]
+            texto_proximo = (
+                f"{proximo['nome']}  |  Nível {proximo['nivel']}"
+                if proximo else "Nenhum novo tópico está liberado no momento."
+            )
+            tk.Label(
+                lista, text=texto_proximo, bg=PAINEL, fg=TEXTO,
+                font=FONTE, justify="left", padx=12, pady=10
+            ).pack(fill="x")
+
+            secao("Revisões vencidas")
+            if not dados["revisoes"]:
+                tk.Label(
+                    lista, text="Nenhuma revisão vencida.",
+                    bg=PAINEL, fg=SUAVE, font=FONTE,
+                    padx=12, pady=10
+                ).pack(fill="x")
+            else:
+                for revisao in dados["revisoes"]:
+                    tk.Label(
+                        lista,
+                        text=f"{revisao['nome']}  |  Revisão desde "
+                             f"{revisao['data'].strftime('%d/%m/%Y')}",
+                        bg=PAINEL, fg=AMARELO, font=FONTE,
+                        padx=12, pady=8, anchor="w"
+                    ).pack(fill="x", pady=2)
+
+            secao("Habilidades que precisam de reforço")
+            if not dados["dificuldades"]:
+                tk.Label(
+                    lista, text="Ainda não há dificuldades recorrentes identificadas.",
+                    bg=PAINEL, fg=SUAVE, font=FONTE,
+                    padx=12, pady=10, wraplength=620, justify="left"
+                ).pack(fill="x")
+            else:
+                for dificuldade in dados["dificuldades"]:
+                    tk.Label(
+                        lista,
+                        text=f"{dificuldade['nome']}: "
+                             f"{', '.join(dificuldade['habilidades'])}",
+                        bg=PAINEL, fg=AMARELO, font=FONTE,
+                        padx=12, pady=8, anchor="w", wraplength=620,
+                        justify="left"
+                    ).pack(fill="x", pady=2)
+
+            secao("Tópicos por estado")
+            for estado, rotulo in nomes_estados:
+                topicos = dados["por_estado"][estado]
+                if not topicos:
+                    continue
+                tk.Label(
+                    lista, text=rotulo, bg=FUNDO, fg=SUAVE,
+                    font=("Segoe UI Semibold", 10)
+                ).pack(anchor="w", pady=(7, 3))
+                for topico in topicos:
+                    linha = tk.Frame(lista, bg=PAINEL, padx=10, pady=8)
+                    linha.pack(fill="x", pady=2)
+                    tk.Label(
+                        linha,
+                        text=f"{topico['nome']}  |  Nível {topico['nivel']}\n"
+                             f"Tentativas: {topico['tentativas']}  |  "
+                             f"Acertos: {topico['acertos']}",
+                        bg=PAINEL, fg=TEXTO, font=("Segoe UI", 9),
+                        justify="left"
+                    ).pack(side="left", fill="x", expand=True)
+                    liberado = self.servico.topico_liberado(topico["id"])
+                    botao = tk.Button(
+                        linha, text="Abrir aula" if liberado else "Bloqueado",
+                        state="normal" if liberado else "disabled",
+                        command=lambda nome=topico["id"]: abrir_topico(nome),
+                        bg=PAINEL_CLARO, fg=TEXTO, relief="flat",
+                        padx=9, pady=5
+                    )
+                    botao.pack(side="right", padx=(8, 0))
+                    if liberado:
+                        botao.bind(
+                            "<Return>", lambda evento: evento.widget.invoke()
+                        )
+                        botao.bind(
+                            "<KP_Enter>", lambda evento: evento.widget.invoke()
+                        )
+
+        def abrir_topico(topico_id):
+            self._atualizar_lista_aulas(topico_id)
+            if self.selecionar(topico_id):
+                janela.destroy()
+
+        atualizar()
+        botao_atualizar.focus_set()
 
     def selecionar(self, topico):
         for indice, (nome, _) in enumerate(self.aulas):
