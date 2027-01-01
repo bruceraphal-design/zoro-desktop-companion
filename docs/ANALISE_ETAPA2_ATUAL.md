@@ -1,42 +1,64 @@
 # Análise atual — programa e Etapa 2
 
-Data: 2027-01-01. Head publicado: `c4144d8` (PR #15, Draft, sem merge).
-Suíte reproduzida nesta análise: **513 testes, 1 skip, OK**.
+Data: 2027-01-01. Head publicado: `0f0a19b` (PR #15, Draft, sem merge).
 
-## Estado real
+## Estado da remoção do avatar
 
-- Etapa 2 tecnicamente fechada e refeita camada por camada: sistema de
-  aprendizagem com evidência independente, domínio (5 evidências, ≥80% na
-  janela recente, ≥3 questões, ≥2 dias), revisão adaptativa, Oficina de
-  Consertos, base de 59 tópicos e 246 exercícios, telas simples com uma
-  aula de cada vez.
-- Avatar/boneco removido por decisão do Raphael: programa abre direto na
-  Central de tarefas, sem janela extra. Painel dentro do VS Code
-  (`python organizador.py vscode`) usa o mesmo núcleo e o mesmo progresso.
-- Organização: nenhum arquivo de código acima de 508 linhas; raiz limpa;
-  referências a avatar no código ativo são só comentários, limpeza de
-  config antiga e proteção da pasta local `avatar_modelo/`.
+A decisão do Raphael é manter o Zoro sem personagem visual. No commit
+`0f0a19b` foram removidos **46 arquivos rastreados** exclusivos do
+avatar procedural/Live2D, incluindo palco, casca Tauri, vendor, agente
+visual, módulos de animação/movimento/renderização e testes específicos.
 
-## O que funciona (provado por teste)
+O workflow Windows foi ajustado para não executar os testes removidos.
+O controlador genérico de visibilidade da janela
+(`01_sistema/visibilidade_tk.py`) e seu teste foram preservados. Os
+atalhos e a visibilidade da Central continuam sob responsabilidade da
+aplicação principal.
 
-Aprendizagem, avaliador, domínio/revisão, recomendação, persistência,
-Oficina, comandos e menu item a item, organizador/limpador em simulação,
-acompanhar ao vivo, ponte do painel VS Code sem gabarito no payload.
+README e `docs/REMOCAO_AVATAR.md` foram corrigidos: não há substituto 3D
+aprovado nem tarefa de avatar futuro em andamento. Arquivos locais
+ignorados, modelos/SDKs pessoais e stash protegido não foram tocados.
 
-## O que falta
+## CI — ainda pendente
 
-1. **Revisão geral do Raphael no PC** — regra dele: só pula etapa com
-   revisão dele. Painel VS Code nascendo à direita, tema e atualização ao
-   vivo só se provam no notebook dele.
-2. **ChatGPT apagar os 70 arquivos antigos do avatar no Git** e ajustar a
-   CI: no head publicado eles ainda existem no repositório, só não são
-   mais usados pelo programa. Até lá, quem clonar vê resíduo.
-3. Depois da revisão: corrigir achados, plano de merge da pilha com
-   README de portfólio para aprovação separada, então Etapa 3.
+A última execução disponível é a do head anterior `b57ab28`,
+workflow `#53183342083`. Ela **falhou**: 627 testes, 4 falhas, 3 erros e
+1 skip no job Python 3.12; Python 3.10 também falhou e Python 3.11 foi
+cancelado. O job Windows passou, mas ainda executava os testes antigos
+do avatar.
 
-## Riscos honestos
+Não há execução de CI associada ao novo head `0f0a19b` até esta análise.
+Portanto, a limpeza foi publicada, mas não está aprovada por CI. A suíte
+completa precisa ser executada novamente em Python 3.10, 3.11, 3.12 e
+Windows antes do acesso de validação do Raphael.
 
-- CI verde não prova interface real no Windows 10/4 GB do Raphael.
-- Avaliador por AST pode recusar solução equivalente; resíduo conhecido.
-- Pilha de PRs grande e antiga: merge exige plano e aprovação, não pressa.
-- Nada de avatar novo nem Etapa 3 antes da revisão dele no PC.
+## Revisão independente do painel VS Code
+
+- `01_sistema/ponte_vscode.py` usa o mesmo `ServicoAprendizado` e o
+  mesmo arquivo de progresso do programa principal; não duplica a lógica
+  pedagógica.
+- O payload de `aula` envia enunciados e metadados dos exercícios, mas
+  não envia `resposta_esperada`. O teste
+  `test_aula_sem_resposta_esperada` confirma isso.
+- A resposta esperada só é devolvida pelo comando explícito `revelar`,
+  depois de registrar a revelação no serviço de aprendizagem.
+- `vscode-zoro/extension.js` inicia a ponte Python por processo local e
+  pipe JSON por linha; não usa rede nem envia chaves.
+
+## Funcionalidades centrais a preservar
+
+Aprendizagem, aulas, progresso, avaliador, domínio/revisão, recomendação,
+persistência, Oficina de Consertos, comandos, Central de tarefas,
+diálogos, notas, flashcards, atalhos e painel VS Code.
+
+## Próxima ação
+
+Ludo deve disparar uma nova execução de CI para o head `0f0a19b` e
+publicar o resultado de cada job. Se algum teste falhar, corrigir antes
+de Raphael atualizar o PC e iniciar a revisão manual.
+
+## Limites
+
+Não iniciar Etapa 3, não criar avatar novo, não fazer merge, não alterar
+`main`, não fechar PR #3 e não tocar no stash protegido nem em dados,
+modelos ou SDKs locais do Raphael.
