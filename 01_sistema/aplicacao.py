@@ -25,14 +25,9 @@ def _executar(ciclo, encerrar):
     from urllib.parse import quote_plus
     from PIL import Image, ImageDraw, ImageFont, ImageTk
     from runtime_guard import adquirir_mutex_windows
-    from animation_timing import calcular_agendamento_frame, intervalo_frame, limitar_delta_tempo
-    from canvas_cache import estado_mudou, coordenadas_mudaram
-    from physics_math import integrar_gravidade, integrar_velocidade_alvo
     from .aplicacao_constantes import (
-        ALTURA_JANELA, ALTURA_PERSONAGEM, ANIMACOES, ANIMATION_REGISTRY,
-        CONFIG_PADRAO, FPS_MAXIMO,
-        FUNDO_TRANSPARENTE, LARGURA_JANELA, LARGURA_PERSONAGEM, PROTEGIDOS,
-        ANIMACAO_DO_ESTADO, TRANSICOES, carregar_chaves, sem_acento,
+        ALTURA_JANELA, CONFIG_PADRAO, FPS_MAXIMO,
+        LARGURA_JANELA, carregar_chaves, sem_acento,
         validar_config,
     )
     CAMINHOS = importlib.import_module("01_sistema.caminhos").CaminhosProjeto.do_projeto()
@@ -135,8 +130,6 @@ def _executar(ciclo, encerrar):
             SERVICOS_AGENTES.configurar_servico_aprendizado(SERVICO_APRENDIZADO)
     except (OSError, ValueError, TypeError) as erro:
         print("Aviso: sistema central de aprendizagem indisponivel:", erro)
-    LARGURA_JANELA, ALTURA_JANELA = 320, 480
-    LARGURA_PERSONAGEM, ALTURA_PERSONAGEM = 260, 340
     def carregar_json(caminho, padrao):
         def avisar_backup(backup):
             print(f"Aviso: {caminho.name} corrompido, backup em {backup.name}")
@@ -161,7 +154,7 @@ def _executar(ciclo, encerrar):
     ciclo.registrar_limpeza(salvar_config, prioridade=80)
     
     fila, fila_ui = queue.Queue(), queue.Queue()
-    estado_ui = {"texto":"Oi! Clique duas vezes em mim para abrir o menu.","emocao":"pronto","ocupado":False,"proteger_ate":0.0,"confirmar_limpar_historico_ate":0.0}
+    estado_ui = {"texto":"Oi! Escolha uma atividade na Central de tarefas.","emocao":"pronto","ocupado":False,"proteger_ate":0.0,"confirmar_limpar_historico_ate":0.0}
     def enviar_ui(**msg): fila_ui.put(msg)
     def texto_protegido():
         return time.monotonic() < estado_ui.get("proteger_ate", 0.0)
@@ -223,78 +216,19 @@ def _executar(ciclo, encerrar):
 
     ciclo.registrar_limpeza(aguardar_cerebro, prioridade=10)
     
-    AnimationPlayer = importlib.import_module("01_sistema.animacao").AnimationPlayer
-    
     InterfaceTk = importlib.import_module("01_sistema.interface_tk").InterfaceTk
     interface = InterfaceTk(tk)
     ciclo.registrar_limpeza(interface.fechar, prioridade=20)
-    janela = interface.criar_janela(FUNDO_TRANSPARENTE)
+    # Sem avatar/boneco (decisao do Raphael, 2027-01-01): a janela raiz
+    # fica oculta e o programa abre direto na Central de tarefas.
+    janela = interface.criar_janela_oculta()
     SW, SH = janela.winfo_screenwidth(), janela.winfo_screenheight()
-    
-    MovementController = importlib.import_module("01_sistema.movimento").MovementController
-
-    Zoro = importlib.import_module("01_sistema.personagem").Zoro
-    movimento_personagem = MovementController(
-        SW,
-        SH,
-        LARGURA_JANELA,
-        ALTURA_JANELA,
-        config,
-        integrar_velocidade_alvo,
-        integrar_gravidade,
-    )
-    animacao_personagem = AnimationPlayer(ANIMATION_REGISTRY)
-    z = Zoro(
-        movimento_personagem,
-        animacao_personagem,
-        PROTEGIDOS,
-        TRANSICOES,
-        ANIMACAO_DO_ESTADO,
-    )
-    def pos_x(): return z.mov.x
-    def pos_y(): return z.mov.y
-    
-    tela = interface.criar_canvas(LARGURA_JANELA, ALTURA_JANELA, FUNDO_TRANSPARENTE)
-    item_sombra = tela.create_oval(70,452,250,466, fill="#333333", outline="", stipple="gray50")
-    item_corte = tela.create_arc(45, 95, 275, 335, start=20, extent=115,
-                                 style="arc", outline="#d8f5ff", width=7, state="hidden")
-    item_corte_brilho = tela.create_arc(60, 115, 260, 315, start=20, extent=115,
-                                        style="arc", outline="#f8e7a1", width=3, state="hidden")
-    item_balao = tela.create_rectangle(25,5,295,60, fill="white", outline="#22c55e", width=2)
-    item_bico = tela.create_polygon(150,60,170,60,160,77, fill="white", outline="#22c55e")
-    item_texto = tela.create_text(160,32, text="", width=240, font=("Arial",10,"bold"), fill="#111111")
-    item_zzz = [tela.create_text(255+i*14,120, text="Z", fill="#111111",
-                font=("Arial",14+i*4,"bold"), state="hidden") for i in range(3)]
-    item_pensando = tela.create_text(270,120, text="...", font=("Arial",18,"bold"), fill="#111111", state="hidden")
-    # Avatar vivo vetorial: reserva se o Live2D nao estiver disponivel.
-    avatar_vivo = importlib.import_module("01_sistema.avatar_vivo").criar_avatar(
-        tela, [item_balao, item_bico, item_texto, item_pensando, *item_zzz])
-    # Avatar Live2D: DESLIGADO por padrao (decisao do Raphael: janela
-    # separada so pro avatar ocupa tela). So abre com avatar_live2d=true
-    # na config; desligado, nenhuma janela de navegador abre.
-    avatar_live2d = importlib.import_module(
-        "01_sistema.avatar_integrado").AvatarIntegrado(
-            raiz=PASTA, config=config)
-    avatar_live2d.iniciar()
-    ciclo.registrar_limpeza(avatar_live2d.fechar, prioridade=30)
-    
-    ACOES = [
-        ("IDLE", "*confere as espadas*", 2.0),
-        ("IDLE", "*estala o pescoco*", 1.8),
-        ("IDLE", "*cruza os bracos*", 2.4),
-        ("IDLE", "*observa o ambiente*", 2.2),
-        ("IDLE", "*faz um breve alongamento*", 2.5),
-        ("IDLE", "*boceja e esfrega os olhos*", 2.0),
-        ("HAPPY", "Nada mal.", 1.7),
-        ("THINK", "Tem algo estranho por aqui...", 2.3),
-        ("TRAINING", "Preciso treinar mais.", 2.8),
-        ("ATTACK", "Santoryu!", 2.0),
-        ("ANGRY", "Tsc. Que perda de tempo.", 1.8),
-    ]
+    def pos_x(): return max(0, SW - LARGURA_JANELA - 24)
+    def pos_y(): return 24
     
     def falar(texto, emocao="pronto", proteger_segundos=0):
         if proteger_segundos <= 0 and texto_protegido(): return
-        estado_ui["texto"] = texto; estado_ui["emocao"] = emocao; z.ultima_interacao = time.monotonic()
+        estado_ui["texto"] = texto; estado_ui["emocao"] = emocao
         if proteger_segundos > 0:
             estado_ui["proteger_ate"] = time.monotonic() + proteger_segundos
     controlador_atalhos = None
@@ -376,18 +310,11 @@ def _executar(ciclo, encerrar):
         visualizador_codigo.mostrar(info)
 
     def preparar_caixa():
-        z.ultima_interacao = time.monotonic()
         estado_ui["proteger_ate"] = 0.0
-        if z.estado == "SLEEP":
-            z.pendente_apos_acordar = "TALK"
-            z.ir("WAKE", 0, reiniciar=True, forcar=True)
-        elif z.no_chao and not z.arrastando:
-            z.ir("TALK", 3.0, reiniciar=True, forcar=True)
         falar("Pode falar. Estou ouvindo.", "determinado")
 
     def finalizar_caixa():
-        if z.estado == "TALK":
-            z.ir("IDLE", forcar=True)
+        pass
 
     def enviar_texto_caixa(texto):
         fila.put(texto)
@@ -419,50 +346,13 @@ def _executar(ciclo, encerrar):
             print("Falha ao configurar inicializacao:", e); falar("Nao consegui configurar.", "bravo", 10)
     def alternar_pausa(): config["pausado"] = not config["pausado"]; salvar_config()
     
-    ControladorVisibilidadeTk = importlib.import_module(
-        "01_sistema.visibilidade_tk"
-    ).ControladorVisibilidadeTk
-    controlador_visibilidade = ControladorVisibilidadeTk(
-        janela,
-        tk.TclError,
-    )
-
-    def ocultar_zoro():
-        controlador_visibilidade.ocultar()
-        avatar_live2d.ocultar()
-
-    def mostrar_zoro():
-        controlador_visibilidade.mostrar()
-        avatar_live2d.mostrar()
-
-    def alternar_visibilidade_zoro():
-        controlador_visibilidade.alternar()
-        try:
-            if janela.state() == "withdrawn":
-                avatar_live2d.ocultar()
-            else:
-                avatar_live2d.mostrar()
-        except tk.TclError:
-            pass
-
-    def acao_menu(estado, duracao):
-        if z.no_chao and not z.arrastando: z.ir(estado, duracao, reiniciar=True, forcar=True)
     
     ControladorPainelTarefas = importlib.import_module(
         "01_sistema.painel_tarefas_controller"
     ).ControladorPainelTarefas
     controlador_painel = ControladorPainelTarefas(
-        janela,
-        z,
-        abrir_caixa,
-        abrir_aulas,
-        fila,
-        acao_menu,
-        alternar_pausa,
-        ocultar_zoro,
-        fechar_programa,
-        random.choice,
-        falar,
+        janela, abrir_caixa, abrir_aulas, fila, alternar_pausa,
+        lambda: controlador_painel.fechar(), fechar_programa, falar,
         tk.TclError,
     )
 
@@ -470,21 +360,15 @@ def _executar(ciclo, encerrar):
         """Abre ou restaura a central de tarefas."""
         controlador_painel.abrir(evento)
 
-    ControladorGestos = importlib.import_module(
-        "01_sistema.interacoes_tk"
-    ).ControladorGestos
-    controlador_gestos = ControladorGestos(
-        z,
-        lambda: SW,
-        LARGURA_JANELA,
-        falar,
-        abrir_painel_tarefas,
-        time.monotonic,
-    )
-    controlador_gestos.registrar(interface)
     ControladorAtalhosTk = importlib.import_module(
         "01_sistema.atalhos_tk"
     ).ControladorAtalhosTk
+    def alternar_visibilidade_zoro():
+        if controlador_painel.visivel():
+            controlador_painel.fechar()
+        else:
+            abrir_painel_tarefas()
+
     controlador_atalhos = ControladorAtalhosTk(
         janela,
         fechar_programa,
@@ -502,88 +386,25 @@ def _executar(ciclo, encerrar):
     # A inicialização automática do Windows deve depender de uma ação explícita
     # do usuário. Não agendar iniciar_windows() durante a inicialização do programa.
     if "--background" in sys.argv:
-        janela.after(1200, ocultar_zoro)
-    ESTADOS_TEMPORARIOS = {"HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","THINK","TALK","BLINK"}
+        pass  # segundo plano: central fechada ate Ctrl+Alt+Z
     
-    ControladorComportamento = importlib.import_module(
-        "01_sistema.comportamento"
-    ).BehaviorController
-    controlador_comportamento = ControladorComportamento(
-        z,
-        estado_ui,
-        PROTEGIDOS,
-        ESTADOS_TEMPORARIOS,
-        ACOES,
-        LARGURA_JANELA,
-        ALTURA_JANELA,
-        lambda: (pos_x(), pos_y()),
-        texto_protegido,
-        falar,
-    )
-
     ControladorEventosUI = importlib.import_module(
         "01_sistema.eventos_ui"
     ).ControladorEventosUI
     controlador_eventos_ui = ControladorEventosUI(
-        fila_ui,
-        estado_ui,
-        z,
-        encerrar,
-        janela.after,
-        time.monotonic,
-        abrir_aulas,
-        mostrar_codigo,
-        PROTEGIDOS,
+        fila_ui, estado_ui, encerrar, janela.after, time.monotonic,
+        abrir_aulas, mostrar_codigo,
         solicitar_encerramento=ciclo.encerrar,
         abrir_painel=abrir_painel_tarefas,
     )
 
-    RenderizadorZoroTk = importlib.import_module(
-        "01_sistema.renderizador_tk"
-    ).RenderizadorZoroTk
-    renderizador = RenderizadorZoroTk({
-        "janela": janela,
-        "tela": tela,
-        "personagem": z,
-        "config": config,
-        "fps_maximo": FPS_MAXIMO,
-        "intervalo_frame": intervalo_frame,
-        "limitar_delta_tempo": limitar_delta_tempo,
-        "relogio": time.monotonic,
-        "encerrar": encerrar,
-        "controlador_comportamento": controlador_comportamento,
-        "animacao_do_estado": ANIMACAO_DO_ESTADO,
-        "animation_registry": ANIMATION_REGISTRY,
-        "estado_mudou": estado_mudou,
-        "coordenadas_mudaram": coordenadas_mudaram,
-        "itens_canvas": {
-            "corte": item_corte,
-            "corte_brilho": item_corte_brilho,
-            "sombra": item_sombra,
-            "balao": item_balao,
-            "bico": item_bico,
-            "texto": item_texto,
-            "zzz": item_zzz,
-            "pensando": item_pensando,
-        },
-        "estado_ui": estado_ui, "avatar_vivo": avatar_vivo,
-        "avatar_live2d": avatar_live2d,
-        "texto_protegido": texto_protegido,
-        "pos_x": pos_x,
-        "pos_y": pos_y,
-        "calcular_agendamento_frame": calcular_agendamento_frame,
-        "registrar_log": print,
-        "solicitar_encerramento": ciclo.encerrar,
-    })
-
     print("Zoro iniciado.")
-    print("Personagem:", "avatar Live2D" if avatar_live2d.ativo
-          else "avatar vivo vetorial (reserva)")
     print("Manual:", MANUAL_ARQ if MANUAL_ARQ.is_file() else f"NAO ENCONTRADO ({MANUAL_ARQ})")
     print("Chaves carregadas:", [n for n, c in (("GROQ",CHAVE_GROQ),("GEMINI",CHAVE_GEMINI),
           ("NVIDIA",CHAVE_NVIDIA),("COHERE",CHAVE_COHERE)) if chave_valida(c)] or "nenhuma")
     controlador_eventos_ui.atualizar()
-    renderizador.desenhar()
+    if "--background" not in sys.argv:
+        abrir_painel_tarefas()
     interface.executar()
 
 

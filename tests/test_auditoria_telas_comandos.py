@@ -456,12 +456,10 @@ class TestTextoParaTelas(unittest.TestCase):
         fila.put({"painel": True})
         abertas, paineis = [], []
         controlador = EVENTOS(
-            fila, {}, SimpleNamespace(ultima_interacao=0, no_chao=True,
-                                     arrastando=False, estado="IDLE",
-                                     ir=lambda *a, **k: None),
+            fila, {},
             SimpleNamespace(is_set=lambda: False, set=lambda: None),
             lambda _ms, _cb: None, lambda: 1.0,
-            abertas.append, lambda _c: None, set(),
+            abertas.append, lambda _c: None,
             abrir_painel=lambda: paineis.append(True))
         controlador.atualizar()
         self.assertEqual(abertas, [None])

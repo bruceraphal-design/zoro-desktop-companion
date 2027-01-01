@@ -50,7 +50,7 @@ def limitar_posicao(x, y, largura, altura, largura_tela, altura_tela, margem=8):
 
 def posicao_caixa_conversa(posicao_x, posicao_y, largura_tela, altura_tela,
                            largura=420, altura=150):
-    """Caixa de conversa abaixo do personagem, ou acima se nao couber."""
+    """Caixa de conversa posicionada na tela sem sair dos limites."""
     x = int(posicao_x)
     y = int(posicao_y) + 390
     if y + altura > altura_tela:

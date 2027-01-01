@@ -1,10 +1,10 @@
 # Zoro Desktop Companion
 
-Companheiro de desktop desenvolvido em Python. O projeto combina uma interface Tkinter, avatar vivo vetorial animado em tempo real, integração opcional com provedores de IA e ferramentas de apoio ao estudo.
+Companheiro de desktop desenvolvido em Python. O projeto combina uma interface Tkinter (Central de tarefas), integração opcional com provedores de IA e ferramentas de apoio ao estudo.
 
 ## Funcionalidades
 
-- Personagem animado com estados e movimentação.
+- Central de tarefas direta: jornada de aprendizagem, conversa e revisão.
 - Consulta a um manual local de Python, respeitando o nível de aprendizado.
 - Agentes separados para correção, ensino, apresentação, memória e supervisão.
 - Sala de aulas independente, com código destacado, diagramas, saída simulada e exercícios.
@@ -31,7 +31,7 @@ pip install -r requirements.txt
 python robo.py
 ```
 
-Também é possível iniciar sem abrir o VS Code executando `Iniciar_Zoro.bat` na pasta do projeto. Enquanto o Zoro estiver em execução, `Ctrl + Alt + Z` alterna entre mostrar e ocultar o personagem. Clique com o botão direito ou dê dois cliques no Zoro para abrir a Central de Tarefas, onde ficam conversa, sala de aulas, notas, flashcards e comandos de movimento. Pressione `Esc` para fechar a Central de Tarefas. A configuração de inicialização automática com o Windows ainda não está disponível nesta versão. O Zoro não cria atalhos na pasta Startup automaticamente.
+Também é possível iniciar sem abrir o VS Code executando `Iniciar_Zoro.bat` na pasta do projeto. Enquanto o Zoro estiver em execução, O programa abre direto na Central de Tarefas, onde ficam jornada de aprendizagem, conversa, sala de aulas, notas e flashcards. `Ctrl + Alt + Z` alterna entre mostrar e ocultar a Central. Pressione `Esc` para fechar a Central de Tarefas. A configuração de inicialização automática com o Windows ainda não está disponível nesta versão. O Zoro não cria atalhos na pasta Startup automaticamente.
 
 Se o PowerShell bloquear a ativação do ambiente virtual, também é possível instalar as dependências com `python -m pip install -r requirements.txt` e iniciar com `python robo.py`.
 
@@ -71,25 +71,21 @@ Esse arquivo está no `.gitignore` e não deve ser enviado ao GitHub. Nunca colo
 - `robo.py`: inicialização e interface desktop.
 - `organizador.py`: verificações e preparação local do projeto.
 - `01_sistema/agentes/base.py`: serviços compartilhados de manual, nível e observação.
-- `01_sistema/conversacao.py`: contexto estruturado, histórico limitado e adaptação de mensagens para provedores de IA. Também normaliza etiquetas de emoção para estados conhecidos do personagem e aplica limites seguros ao contexto.
+- `01_sistema/conversacao.py`: contexto estruturado, histórico limitado e adaptação de mensagens para provedores de IA. Também normaliza etiquetas de emoção e aplica limites seguros ao contexto.
 - `01_sistema/memoria_conversa.py`: conta interações e protege a limpeza do histórico com confirmação explícita e prazo de 30 segundos; notas e flashcards ficam preservados.
 - `01_sistema/aulas.py`: janela de aulas, diagramas e progresso local.
 - `01_sistema/agentes/`: agentes especializados.
 - `02_estudo/manual_python/comandos.json`: conteúdo de referência do professor.
 - `tests/`: testes automatizados.
 
-### Personagem (avatar vivo)
+### Sem avatar (recomeço limpo)
 
-O personagem do programa e o avatar vivo vetorial, sem janela separada.
-O modelo Live2D profissional e opcional e vem DESLIGADO por padrao
-(decisao do Raphael: janela so pro avatar ocupa tela): so abre se
-`"avatar_live2d": true` no `config.json` (com modelo/SDK instalados em
-`avatar_modelo/` via `python organizador.py avatar instalar`) ou pelo
-comando manual `python organizador.py avatar`. Desligado, o personagem e o avatar vivo
-vetorial (`01_sistema/avatar_vivo.py`) de reserva: respira, pisca, segue o
-mouse com os olhos, mexe a boca ao falar e muda de expressao por estado,
-sem imagens nem sprites. Veja `docs/AVATAR_REALISTA.md` e
-`avatar_modelo/README.md`.
+Por decisão do Raphael com o ChatGPT (2027-01-01), avatar e boneco
+foram removidos do programa: sem personagem desenhado, sem janela
+Live2D, sem comandos de movimento. O programa abre direto na Central
+de tarefas. Um futuro avatar 3D realista começa do zero, sem herdar
+código antigo. Modelo/SDK que estiverem no PC do usuário não são
+apagados nem versionados. Veja `docs/REMOCAO_AVATAR.md`.
 
 ## Documentos
 
@@ -99,7 +95,7 @@ sem imagens nem sprites. Veja `docs/AVATAR_REALISTA.md` e
 - `docs/REVISAO_GERAL_ETAPA2.md` e `docs/INVENTARIO_FUNCOES_ETAPA_2.md`:
   revisão de comandos/funções e inventário.
 - `docs/RECICLAGEM_REFERENCIAS_2_10.md`: referências recicladas na 2.10.
-- `docs/AVATAR_REALISTA.md`: estudo e caminho do avatar.
+- `docs/REMOCAO_AVATAR.md`: remoção do avatar/boneco e ponto de partida limpo.
 - `docs/ORGANIZACAO_GERAL.md`: relatório da geral de organização.
 - `colaboracao/PROTOCOLO.md` e `colaboracao/ESTEIRA_ETAPA2.md`: como a
   equipe trabalha e a esteira da Etapa 2.
@@ -146,7 +142,7 @@ Esse comando apenas simula os movimentos. Para aplicar, depois de revisar o plan
 python organizador.py organizar-pastas --aplicar
 ```
 
-A aplicacao exige a confirmacao exata `ORGANIZAR PASTAS DO ZORO` e grava um manifesto em `backup/`. Para reverter, use `python organizador.py restaurar-pastas --manifesto backup/manifesto_organizacao_[data].json`. Os agentes antigos vao para `arquivo/legado/agentes/`; exercicios e projetos vao para `02_estudo/`. O manual da raiz, logs, codigos principais e `avatar_modelo/` permanecem nos caminhos atuais.
+A aplicacao exige a confirmacao exata `ORGANIZAR PASTAS DO ZORO` e grava um manifesto em `backup/`. Para reverter, use `python organizador.py restaurar-pastas --manifesto backup/manifesto_organizacao_[data].json`. Os agentes antigos vao para `arquivo/legado/agentes/`; exercicios e projetos vao para `02_estudo/`. O manual da raiz, logs e codigos principais permanecem nos caminhos atuais.
 
 
 ### Manutencao automatica

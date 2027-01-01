@@ -431,9 +431,6 @@ def executar_comando_organizacao():
     caminhos.add_argument("buscar", nargs="?", help="Nome de arquivo ou pasta para localizar na raiz do projeto.")
     sub.add_parser("abrir", help="Faz tudo sozinho: diagnostica, encerra Zoro antigo, atualiza se limpo e abre o Zoro.")
     sub.add_parser("acompanhar", help="Abre o Zoro e reinicia sozinho a cada mudanca (salvar ou git pull). Ctrl+C para.")
-    avatar = sub.add_parser("avatar", help="Diagnostica o palco Live2D (modelo/SDK) e abre quando pronto.")
-    avatar.add_argument("acao", nargs="?", choices=["instalar"], help="instalar: descompacta os ZIPs baixados e guarda nas pastas certas.")
-    avatar.add_argument("--so-diagnostico", action="store_true", help="So mostra o diagnostico, sem abrir janela.")
     restaurar = sub.add_parser("restaurar-pastas", help="Restaura uma organizacao anterior.")
     restaurar.add_argument("--manifesto", required=True)
     args, extras = parser.parse_known_args()
@@ -442,21 +439,6 @@ def executar_comando_organizacao():
             parser.error("Argumentos adicionais invalidos.")
         from importlib import import_module
         return import_module("01_sistema.acompanhar_ao_vivo").acompanhar()
-    if args.comando == "avatar":
-        if extras:
-            parser.error("Argumentos adicionais invalidos.")
-        from importlib import import_module
-        live2d = import_module("01_sistema.avatar_live2d")
-        if getattr(args, "acao", None) == "instalar":
-            return live2d.instalar_avatar()
-        if args.so_diagnostico:
-            diag = live2d.detectar()
-            print(live2d.formatar_diagnostico(diag))
-            print(live2d.formatar_casca(live2d.detectar_casca()))
-            ultimo = live2d.ultimo_erro_avatar()
-            print("Ultimo erro do palco: " + (ultimo or "nenhum registrado"))
-            return 0 if diag.pronto else 1
-        return live2d.abrir_palco()
     if args.comando == "abrir":
         if extras:
             parser.error("Argumentos adicionais invalidos.")
@@ -583,7 +565,7 @@ def main():
     if not readme.is_file():
         readme.write_text(
             "# Zoro Desktop Companion\n\n"
-            "Companheiro de desktop em Python (Tkinter + Pillow): avatar vivo vetorial, "
+            "Companheiro de desktop em Python (Tkinter + Pillow): Central de tarefas, "
             "conversa por IA, professor de Python com manual de comandos, observador que "
             "guarda onde o usuario travou, notas, lembretes, foco e flashcards.\n\n"
             "## Como rodar\n\n"
@@ -644,7 +626,7 @@ def main():
 if __name__ == "__main__":
     comandos = {
         "organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao",
-        "caminhos", "abrir", "acompanhar", "avatar",
+        "caminhos", "abrir", "acompanhar",
     }
     if len(sys.argv) == 1:
         print("Uso: python organizador.py <comando>")

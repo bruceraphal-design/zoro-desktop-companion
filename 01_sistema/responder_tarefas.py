@@ -110,7 +110,7 @@ class ResponderTarefas:
                 return supervisor.processar(tarefa, codigo=codigo)["resposta"]
     
             agente = supervisor.selecionar_agente(tarefa)
-            if agente in ("corretor", "memoria", "boneco"):
+            if agente in ("corretor", "memoria"):
                 return supervisor.processar(tarefa)["resposta"]
         except (ImportError, KeyError, TypeError, ValueError) as erro:
             print("Aviso: nao consegui encaminhar ao agente:", erro)

@@ -1,4 +1,4 @@
-"""Revisao geral (parte do Ludo): fiacao do menu, avatar e seguranca."""
+"""Revisao geral (parte do Ludo): fiacao do menu e seguranca."""
 import importlib
 import re
 import unittest
@@ -12,14 +12,11 @@ CONTROLADOR = importlib.import_module(
 
 
 def _controlador():
-    personagem = MagicMock()
-    personagem.direcao = 1
     return CONTROLADOR(
-        parent=MagicMock(), personagem=personagem,
+        parent=MagicMock(),
         abrir_conversa=MagicMock(), abrir_aulas=MagicMock(),
-        fila=MagicMock(), acao_personagem=MagicMock(),
-        alternar_pausa=MagicMock(), ocultar_personagem=MagicMock(),
-        fechar_programa=MagicMock(), escolher=lambda opcoes: 1,
+        fila=MagicMock(), alternar_pausa=MagicMock(),
+        ocultar=MagicMock(), fechar_programa=MagicMock(),
         falar=MagicMock(), erro_interface=Exception,
     )
 
@@ -56,11 +53,15 @@ class TestLimpezaPreAvatar(unittest.TestCase):
         self.assertFalse((ROOT / "01_sistema" / "sprites.py").exists())
         self.assertFalse((ROOT / "sprite_utils.py").exists())
 
-    def test_avatar_modelo_preparado_e_ignorado(self):
-        self.assertTrue((ROOT / "avatar_modelo" / "README.md").is_file())
+    def test_sem_avatar_ou_boneco_no_programa(self):
+        # Decisao do Raphael (2027-01-01): recomeço limpo pro futuro 3D.
+        for caminho in ("avatar_modelo", "01_sistema/avatar_vivo.py",
+                        "01_sistema/avatar_live2d.py",
+                        "01_sistema/personagem.py",
+                        "01_sistema/renderizador_tk.py"):
+            self.assertFalse((ROOT / caminho).exists(), caminho)
         ignorados = (ROOT / ".gitignore").read_text(encoding="utf-8")
-        self.assertIn("avatar_modelo/*", ignorados)
-        self.assertIn("!avatar_modelo/README.md", ignorados)
+        self.assertIn("avatar_modelo/", ignorados)
 
 
 class TestSegurancaLocal(unittest.TestCase):

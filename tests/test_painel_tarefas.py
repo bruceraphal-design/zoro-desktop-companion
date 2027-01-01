@@ -169,7 +169,7 @@ class TestPainelTarefas(unittest.TestCase):
         }
         self.assertTrue(any("Começar jornada de aprendizagem" in str(x) for x in textos))
         self.assertTrue(any("Abrir Agente Colaborador" in str(x) for x in textos))
-        self.assertIn("Descansar", textos)
+        self.assertNotIn("Descansar", textos)
 
     def test_botao_fecha_painel_e_agenda_acao(self):
         chamadas = []

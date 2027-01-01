@@ -18,6 +18,10 @@ class JanelaFake:
         self.fechada = False
         self.protocolos = []
         self.bindings = []
+        self.oculta = False
+
+    def withdraw(self):
+        self.oculta = True
 
     def bind(self, evento, callback, add=None):
         self.bindings.append((evento, callback, add))
@@ -94,73 +98,20 @@ class TestInterfaceTk(unittest.TestCase):
         self.toolkit = ToolkitFake()
         self.interface = InterfaceTk(self.toolkit)
 
-    def test_cria_janela_com_transparencia_e_topmost(self):
-        janela = self.interface.criar_janela("#010203")
-
-        self.assertIs(janela, self.toolkit.janela)
-        self.assertIn(("overrideredirect", True), janela.chamadas)
-        self.assertIn(("attributes", "-topmost", True), janela.chamadas)
-        self.assertIn(("attributes", "-transparentcolor", "#010203"), janela.chamadas)
-        self.assertIn(("configure", {"bg": "#010203"}), janela.chamadas)
-
-    def test_fechamento_limpa_janela_se_configuracao_inicial_falhar(self):
-        class JanelaComFalha(JanelaFake):
-            def attributes(self, nome, valor):
-                raise RuntimeError("falha de configuração")
-
-        class ToolkitComFalha(ToolkitFake):
-            def __init__(self):
-                self.janela = JanelaComFalha()
-                self.canvas = None
-                self.janela_auxiliar = None
-
-        toolkit = ToolkitComFalha()
-        interface = InterfaceTk(toolkit)
-
-        with self.assertRaises(RuntimeError):
-            interface.criar_janela("#010203")
-
-        self.assertIs(interface.janela, toolkit.janela)
-        interface.fechar()
-        self.assertTrue(toolkit.janela.fechada)
-
-    def test_cria_canvas_com_dimensoes_e_empacota(self):
-        janela = self.interface.criar_janela("#010203")
-
-        canvas = self.interface.criar_canvas(320, 480, "#010203")
-
-        self.assertIs(canvas.parent, janela)
-        self.assertEqual(canvas.kwargs["width"], 320)
-        self.assertEqual(canvas.kwargs["height"], 480)
-        self.assertEqual(canvas.kwargs["highlightthickness"], 0)
-        self.assertTrue(canvas.empacotado)
+    def test_cria_janela_oculta_sem_boneco(self):
+        janela = self.interface.criar_janela_oculta()
+        self.assertTrue(janela.oculta)
 
     def test_cria_janela_auxiliar_com_janela_principal_como_pai(self):
-        principal = self.interface.criar_janela("#010203")
+        principal = self.interface.criar_janela_oculta()
 
         auxiliar = self.interface.criar_janela_auxiliar()
 
         self.assertIs(auxiliar, self.toolkit.janela_auxiliar)
         self.assertIs(auxiliar.parent, principal)
 
-    def test_registra_eventos_do_canvas(self):
-        self.interface.criar_janela("#010203")
-        canvas = self.interface.criar_canvas(320, 480, "#010203")
-        callbacks = (lambda _e: None, lambda _e: None, lambda _e: None, lambda _e: None)
-
-        self.interface.registrar_eventos_canvas(*callbacks)
-
-        self.assertEqual(
-            [evento for evento, _callback in canvas.bindings],
-            ["<Button-1>", "<B1-Motion>", "<ButtonRelease-1>", "<Button-3>", "<Button-2>"],
-        )
-        self.assertEqual(
-            [callback for _evento, callback in canvas.bindings],
-            list(callbacks) + [callbacks[3]],
-        )
-
     def test_registra_callback_de_fechamento_na_janela(self):
-        janela = self.interface.criar_janela("#010203")
+        janela = self.interface.criar_janela_oculta()
         callback = lambda: None
 
         self.interface.registrar_fechamento(callback)
@@ -168,21 +119,21 @@ class TestInterfaceTk(unittest.TestCase):
         self.assertEqual(janela.protocolos, [("WM_DELETE_WINDOW", callback)])
 
     def test_nao_inicia_loop_ate_chamada_explicita(self):
-        janela = self.interface.criar_janela("#010203")
+        janela = self.interface.criar_janela_oculta()
 
         self.assertFalse(janela.loop_iniciado)
         self.interface.executar()
         self.assertTrue(janela.loop_iniciado)
 
     def test_fecha_janela_por_metodo_proprio(self):
-        janela = self.interface.criar_janela("#010203")
+        janela = self.interface.criar_janela_oculta()
 
         self.interface.fechar()
 
         self.assertTrue(janela.fechada)
 
     def test_fecha_janelas_auxiliares_e_principal_apenas_uma_vez(self):
-        principal = self.interface.criar_janela("#010203")
+        principal = self.interface.criar_janela_oculta()
         auxiliar = self.interface.criar_janela_auxiliar()
 
         self.assertTrue(self.interface.fechar())
@@ -194,7 +145,7 @@ class TestInterfaceTk(unittest.TestCase):
         self.assertIsNone(self.interface.janela)
 
     def test_remove_janela_auxiliar_da_lista_ao_ser_destruida(self):
-        self.interface.criar_janela("#010203")
+        self.interface.criar_janela_oculta()
         auxiliar = self.interface.criar_janela_auxiliar()
 
         self.assertEqual(self.interface.janelas_auxiliares, [auxiliar])
@@ -204,7 +155,7 @@ class TestInterfaceTk(unittest.TestCase):
         self.assertEqual(self.interface.janelas_auxiliares, [])
 
     def test_destroy_de_widget_filho_nao_remove_janela_auxiliar(self):
-        self.interface.criar_janela("#010203")
+        self.interface.criar_janela_oculta()
         auxiliar = self.interface.criar_janela_auxiliar()
         evento_filho = type("EventoFake", (), {"widget": object()})()
 
@@ -218,15 +169,15 @@ class TestInterfaceTk(unittest.TestCase):
         self.assertEqual(self.interface.janelas_auxiliares, [auxiliar])
 
     def test_nao_cria_janela_auxiliar_depois_do_encerramento(self):
-        self.interface.criar_janela("#010203")
+        self.interface.criar_janela_oculta()
         self.interface.fechar()
 
         with self.assertRaises(RuntimeError):
             self.interface.criar_janela_auxiliar()
 
-    def test_exige_janela_antes_de_canvas_ou_loop(self):
+    def test_exige_janela_antes_de_loop(self):
         with self.assertRaises(RuntimeError):
-            self.interface.criar_canvas(320, 480, "#010203")
+            self.interface.criar_janela_auxiliar()
         with self.assertRaises(RuntimeError):
             self.interface.executar()
 

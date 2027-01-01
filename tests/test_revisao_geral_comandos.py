@@ -13,7 +13,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "01_sistema"))
 COMANDOS = importlib.import_module("01_sistema.comandos_locais").ComandosLocais
 ATALHOS = importlib.import_module("01_sistema.atalhos_tk").ControladorAtalhosTk
-GESTOS = importlib.import_module("01_sistema.interacoes_tk").ControladorGestos
 
 
 def _comandos():
@@ -175,14 +174,6 @@ class TestAtalhosEMenuDireito(unittest.TestCase):
         bindings["<Control-Shift-q>"](None); bindings["<Control-Shift-p>"](None)
         self.assertEqual(chamadas, ["fechar", "pausa"])
 
-    def test_botao_direito_e_clique_duplo_abrem_menu(self):
-        abrir = MagicMock()
-        gestos = GESTOS(MagicMock(), lambda: 1920, 200, MagicMock(), abrir, lambda: 10.0)
-        interface = MagicMock()
-        gestos.registrar(interface)
-        args = interface.registrar_eventos_canvas.call_args[0]
-        args[3](MagicMock())  # callback do botao direito
-        abrir.assert_called_once()
 
 
 def _tem_referencia_ast(arvores, nome):
@@ -243,7 +234,7 @@ if __name__ == "__main__":
 class TestInicializacaoRuntime(unittest.TestCase):
     def test_constantes_do_runtime_existem(self):
         constantes = importlib.import_module("01_sistema.aplicacao_constantes")
-        for nome in ("ALTURA_JANELA", "ALTURA_PERSONAGEM", "LARGURA_JANELA", "LARGURA_PERSONAGEM"):
+        for nome in ("ALTURA_JANELA", "LARGURA_JANELA"):
             self.assertIsInstance(getattr(constantes, nome), int, nome)
 
 

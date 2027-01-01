@@ -24,7 +24,7 @@ class TestCaminhosProjeto(unittest.TestCase):
         self.assertEqual(CaminhosProjeto.do_projeto().raiz, ROOT)
 
     def test_caminhos_padrao_sao_resolvidos_sem_misturar_dados(self):
-        self.assertEqual(self.caminhos.avatar_modelo, self.raiz / "avatar_modelo")
+        self.assertFalse(hasattr(self.caminhos, "avatar_modelo"))
         self.assertEqual(self.caminhos.dados, self.raiz / "robo_dados.json")
         self.assertEqual(self.caminhos.config, self.raiz / "config.json")
         self.assertEqual(self.caminhos.chaves, self.raiz / "chaves_locais.json")

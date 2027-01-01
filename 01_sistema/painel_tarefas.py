@@ -228,17 +228,7 @@ class PainelTarefas:
 
         self._botao(conteudo, "Abrir Agente Colaborador", "colaborador", icone="🤝", subtitulo="Trabalho em equipe pelo GitHub")
 
-        self._secao(conteudo, "Personagem")
-        self._linha_botoes(
-            conteudo,
-            (("Caminhar", "caminhar"), ("Correr", "correr"), ("Pular", "pular"))
-        )
-        self._linha_botoes(
-            conteudo,
-            (("Treinar", "treinar"), ("Espada", "espada"),
-             ("Descansar", "descansar"))
-        )
-
+        self._secao(conteudo, "Programa")
         self._linha_botoes(
             conteudo,
             (("Pausar", "pausar"), ("Ocultar", "ocultar"), ("Sair", "sair"))
@@ -247,7 +237,7 @@ class PainelTarefas:
         rodape = self.tk.Frame(self.janela, bg=CORES["painel"], padx=12, pady=8)
         rodape.pack(fill="x")
         self.tk.Label(
-            rodape, text="Clique duplo no Zoro abre este painel · Ctrl+Alt+Z mostra/oculta.",
+            rodape, text="Ctrl+Alt+Z mostra/oculta esta central.",
             bg=CORES["painel"], fg=CORES["secundario"],
             font=("Segoe UI", 8)
         ).pack(anchor="center")

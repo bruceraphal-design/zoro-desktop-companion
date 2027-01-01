@@ -22,11 +22,6 @@ class CaminhosProjeto:
         return cls(Path(__file__).absolute().parents[1])
 
     @property
-    def avatar_modelo(self):
-        """Encaixe do modelo Live2D do usuario (nunca versionado)."""
-        return self.raiz / "avatar_modelo"
-
-    @property
     def dados(self):
         return self.raiz / "robo_dados.json"
 

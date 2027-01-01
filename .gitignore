@@ -19,13 +19,5 @@ htmlcov/
 organizador_antigo.py
 
 referencias_estudo.json
-# Modelo/SDK Live2D do usuario: licenca propria, nunca versionar
-avatar_modelo/*
-!avatar_modelo/README.md
-!avatar_modelo/palco/
-!avatar_modelo/palco/**
-!avatar_modelo/casca/
-!avatar_modelo/casca/**
-avatar_modelo/casca/node_modules/
-avatar_modelo/casca/src-tauri/target/
-avatar_modelo/casca/src-tauri/gen/
+# Pasta local antiga do usuario (modelo/SDK): nunca versionar nem apagar
+avatar_modelo/

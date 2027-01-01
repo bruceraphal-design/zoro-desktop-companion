@@ -5,7 +5,7 @@ import unittest
 BASE = importlib.import_module("01_sistema.agentes.base")
 CORRETOR = importlib.import_module("01_sistema.agentes.agente1_corretor.agente1")
 PROFESSOR = importlib.import_module("01_sistema.agentes.agente2_professor.agente2")
-BONECO = importlib.import_module("01_sistema.agentes.agente3_boneco.agente3")
+EXEMPLOS = importlib.import_module("01_sistema.agentes.agente3_exemplos.agente3")
 SUPERVISOR = importlib.import_module("01_sistema.agentes.agente5_supervisor.agente5")
 
 
@@ -20,11 +20,11 @@ class TestAgentes(unittest.TestCase):
         }
         self.buscar_original = {
             modulo: modulo.buscar_comando
-            for modulo in (CORRETOR, PROFESSOR, BONECO, SUPERVISOR)
+            for modulo in (CORRETOR, PROFESSOR, EXEMPLOS, SUPERVISOR)
         }
         self.nivel_original = {
             modulo: modulo.nivel_atual
-            for modulo in (PROFESSOR, BONECO)
+            for modulo in (PROFESSOR, EXEMPLOS)
         }
         for modulo in self.buscar_original:
             modulo.buscar_comando = lambda termo, item=self.comando: ("if_elif_else", item)
@@ -67,8 +67,8 @@ class TestAgentes(unittest.TestCase):
     def test_professor_respeita_nivel(self):
         self.assertIn("Ainda nao", PROFESSOR.responder("if_elif_else"))
 
-    def test_boneco_respeita_nivel(self):
-        self.assertIn("nao posso mostrar", BONECO.responder("if_elif_else"))
+    def test_exemplos_respeita_nivel(self):
+        self.assertIn("nao posso mostrar", EXEMPLOS.responder("if_elif_else"))
 
     def test_supervisor_rota_correcao_para_corretor(self):
         self.assertEqual(SUPERVISOR.selecionar_agente("corrigir meu codigo"), "corretor")

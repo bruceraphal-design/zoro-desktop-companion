@@ -1,4 +1,4 @@
-"""Gerenciamento e validacao dos dados operacionais do personagem."""
+"""Gerenciamento e validacao dos dados operacionais do programa."""
 import threading
 
 
