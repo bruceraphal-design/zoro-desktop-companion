@@ -447,21 +447,27 @@ def _sem_resposta(texto, exercicio):
                 r"(?<!\w)" + re.escape(resposta[:-2]) + r"(?!\w)",
                 "____", resultado, flags=re.IGNORECASE,
             )
-        if re.fullmatch(r"[\wÀ-ÿ]+", resposta):
-            # Sem acento tambem vaza: "Não" aparece como "nao" no catalogo.
-            padrao = "".join(
-                "[%s%s]" % (re.escape(letra), re.escape(
-                    "".join(c for c in unicodedata.normalize("NFKD", letra)
-                            if not unicodedata.combining(c))))
-                if unicodedata.normalize("NFKD", letra) != letra
-                else re.escape(letra)
-                for letra in resposta
-            )
+        palavras = re.findall(r"[\wÀ-ÿ]+", resposta)
+        if palavras:
+            # Variantes como "dois-pontos" tambem podem aparecer como
+            # "dois pontos" na dica: normalize os separadores entre palavras.
+            partes = []
+            for palavra in palavras:
+                partes.append("".join(
+                    "[%s%s]" % (re.escape(letra), re.escape(
+                        "".join(c for c in unicodedata.normalize("NFKD", letra)
+                                if not unicodedata.combining(c))))
+                    if unicodedata.normalize("NFKD", letra) != letra
+                    else re.escape(letra)
+                    for letra in palavra
+                ))
+            padrao = r"[\W_]+".join(partes)
             resultado = re.sub(
                 r"(?<!\w)" + padrao + r"(?!\w)",
                 "____", resultado, flags=re.IGNORECASE,
             )
-        elif len(resposta) >= 2:
+        else:
+            # Tambem cobre respostas simbolicas curtas, como "#" e "==".
             resultado = re.sub(
                 re.escape(resposta), "____", resultado, flags=re.IGNORECASE,
             )
