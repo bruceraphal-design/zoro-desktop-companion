@@ -75,8 +75,21 @@ class SpriteManager:
                         pilha.append((nx, ny))
         return imagem
 
+    @staticmethod
+    def _binarizar_alpha(imagem, limiar=128):
+        """Alpha parcial mistura com a cor transparente e cria contorno rosa.
+
+        A janela usa cor transparente solida; pixels semitransparentes da
+        borda do sprite viram franja colorida. Binarizar elimina a franja.
+        """
+        alpha = imagem.getchannel("A").point(
+            lambda valor: 255 if valor >= limiar else 0
+        )
+        imagem.putalpha(alpha)
+        return imagem
+
     def preparar_imagem(self, imagem):
-        imagem = imagem.convert("RGBA")
+        imagem = self._binarizar_alpha(imagem.convert("RGBA"))
         caixa = imagem.getchannel("A").getbbox()
         if caixa:
             imagem = imagem.crop(caixa)
