@@ -896,7 +896,7 @@ class JanelaAulas:
                         bg=PAINEL, fg=TEXTO, font=("Segoe UI", 9),
                         justify="left"
                     ).pack(side="left", fill="x", expand=True)
-                    liberado = self.servico.topico_liberado(topico["id"])
+                    liberado = topico["liberado"]
                     botao = tk.Button(
                         linha, text="Abrir aula" if liberado else "Bloqueado",
                         state="normal" if liberado else "disabled",
