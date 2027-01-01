@@ -53,16 +53,30 @@ def validar_catalogo(catalogo):
             raise CatalogoAprendizadoInvalido(
                 f"pre_requisitos de {topico_id} deve ser uma lista."
             )
+        if any(not isinstance(item, str) or not item.strip() for item in requisitos):
+            raise CatalogoAprendizadoInvalido(
+                f"pre-requisito invalido no topico {topico_id}."
+            )
         if len(requisitos) != len(set(requisitos)):
             raise CatalogoAprendizadoInvalido(
                 f"pre-requisito duplicado no topico {topico_id}."
             )
         for requisito in requisitos:
-            if not isinstance(requisito, str) or requisito not in catalogo:
+            if requisito not in catalogo:
                 raise CatalogoAprendizadoInvalido(
                     f"pre-requisito inexistente em {topico_id}: {requisito!r}."
                 )
-            if catalogo[requisito].get("nivel", 0) > nivel:
+            topico_requisito = catalogo[requisito]
+            if not isinstance(topico_requisito, Mapping):
+                raise CatalogoAprendizadoInvalido(
+                    f"topico usado como pre-requisito e invalido: {requisito}."
+                )
+            nivel_requisito = topico_requisito.get("nivel", 0)
+            if isinstance(nivel_requisito, bool) or not isinstance(nivel_requisito, int):
+                raise CatalogoAprendizadoInvalido(
+                    f"nivel invalido no pre-requisito {requisito}."
+                )
+            if nivel_requisito > nivel:
                 raise CatalogoAprendizadoInvalido(
                     f"pre-requisito {requisito} esta em nivel superior a {topico_id}."
                 )

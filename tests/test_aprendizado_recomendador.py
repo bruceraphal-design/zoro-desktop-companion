@@ -117,6 +117,19 @@ class TestRecomendadorAprendizado(unittest.TestCase):
         with self.assertRaises(R.CatalogoAprendizadoInvalido):
             R.validar_catalogo(catalogo)
 
+    def test_pre_requisito_com_tipo_invalido_e_recusado(self):
+        catalogo = {"a": {"nivel": 1, "pre_requisitos": [["b"]]}}
+        with self.assertRaises(R.CatalogoAprendizadoInvalido):
+            R.validar_catalogo(catalogo)
+
+    def test_pre_requisito_que_aponta_para_topico_invalido_e_recusado(self):
+        catalogo = {
+            "a": {"nivel": 1, "pre_requisitos": ["b"]},
+            "b": None,
+        }
+        with self.assertRaises(R.CatalogoAprendizadoInvalido):
+            R.validar_catalogo(catalogo)
+
     def test_ciclo_e_recusado(self):
         catalogo = {
             "a": {"nivel": 1, "pre_requisitos": ["b"]},
