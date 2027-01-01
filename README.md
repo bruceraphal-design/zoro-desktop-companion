@@ -84,7 +84,7 @@ Arquivos de memória, configuração, observação e dados pessoais são locais 
 
 ### Assistente de caminhos (somente leitura)
 
-Para localizar arquivos, conferir o Python usado ou diagnosticar imports sem digitar varios comandos no PowerShell, execute `Assistente_Caminhos.bat` na pasta do projeto. O atalho usa primeiro o Python do ambiente `.venv`; se ele nao existir, tenta Python 3.12 e depois o comando `python`.
+Para localizar arquivos, conferir o Python usado ou diagnosticar imports sem digitar varios comandos no PowerShell, execute `Assistente_Caminhos.bat` na pasta do projeto. O atalho abre um menu interativo: basta escolher a opcao e informar o nome do arquivo ou modulo. Ele usa primeiro o Python do ambiente `.venv`; se ele nao existir, tenta Python 3.12 e depois o comando `python`.
 
 Tambem e possivel chamar pelo terminal:
 
