@@ -52,21 +52,19 @@ instalado (modelo/SDK do usuário não estão no repositório).
 5. `manual/` (fases antigas) e utilitários da raiz permanecem nos
    caminhos atuais, como o README já documentava.
 
-## Pendente e por quê
+## Estado final da organização
 
-- Deleções já aprovadas aguardando publicação pelo canal de escrita:
-  sprites/imagens do Zoro (49 arquivos), motor de sprites e seus testes,
-  e agora os caminhos antigos dos movimentos acima (`agente1`–`agente5`,
-  `exercicios/`, `projetos/`, `logs/erros.log` na raiz antiga). O conteúdo
-  novo já está nos lugares certos; falta só o `git rm` dos caminhos
-  antigos, que o conector de publicação não faz em lote.
-- `.github/workflows/testes.yml`: ajuste de nome de etapa de CI aguardando
-  publicação (o canal de escrita não altera workflows).
-- Documentos históricos das Etapas 0/1 citam `sprite_utils.py`: mantidos
-  como registro da época, sem reescrever história.
-- Achado da geral: `python organizador.py` sem subcomando ainda roda o
-  modo antigo de preparação, que reescreve o `robo.py` para ler
-  `chaves_locais.json` e cria backup — efeito colateral surpreendente
-  para quem só queria ajuda. Recomendado: sem subcomando, mostrar ajuda
-  e não alterar nada. Não corrigido nesta geral para não mexer no
-  comportamento sem decisão do Raphael/ChatGPT.
+- Removidos do Git os caminhos antigos `agente1/`–`agente5/`,
+  `exercicios/`, `projetos/` e `logs/erros.log`. As cópias dos agentes
+  permanecem em `arquivo/legado/agentes/`; os materiais de estudo permanecem
+  em `02_estudo/`. O histórico Git preserva os arquivos anteriores.
+- Os 49 arquivos legados de sprites/imagens e o motor de sprites já haviam
+  sido removidos em commit anterior, conforme a lista aprovada.
+- `.github/workflows/testes.yml` já aponta o teste Windows para
+  `test_avatar_vivo.py`; não havia ajuste adicional pendente nesse arquivo.
+- Documentos históricos das Etapas 0/1 citam `sprite_utils.py`: menções
+  mantidas como registro da época, sem reescrever a história.
+- A execução de `python organizador.py` sem subcomando agora mostra ajuda e
+  termina sem alterar arquivos. Comando desconhecido também é rejeitado sem
+  executar o modo legado. Há teste de regressão que verifica ausência de
+  backup, criação de chaves e alterações em `robo.py`/`.gitignore`.
