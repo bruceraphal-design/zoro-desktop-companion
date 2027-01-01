@@ -69,6 +69,11 @@ def progresso_para_registro(progresso):
     return {
         "estado": progresso.estado.value,
         "inicio_ciclo_dominio": progresso.inicio_ciclo_dominio,
+        "proxima_revisao": (
+            progresso.proxima_revisao.isoformat()
+            if progresso.proxima_revisao is not None else None
+        ),
+        "indice_intervalo_revisao": progresso.indice_intervalo_revisao,
         "evidencias": [
             {
                 "topico_id": item.topico_id,
@@ -112,6 +117,11 @@ def registro_para_progresso(topico_id, registro):
             estado=EstadoTopico(registro["estado"]),
             evidencias=evidencias,
             inicio_ciclo_dominio=registro.get("inicio_ciclo_dominio", 0),
+            proxima_revisao=(
+                date.fromisoformat(registro["proxima_revisao"])
+                if registro.get("proxima_revisao") is not None else None
+            ),
+            indice_intervalo_revisao=registro.get("indice_intervalo_revisao", 0),
         )
     except (KeyError, TypeError, ValueError) as erro:
         raise DadosAprendizadoInvalidos(
