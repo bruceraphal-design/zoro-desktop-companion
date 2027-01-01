@@ -8,6 +8,7 @@ import zipfile
 from pathlib import Path
 
 live2d = importlib.import_module("01_sistema.avatar_live2d")
+integrado_mod = importlib.import_module("01_sistema.avatar_integrado")
 
 
 def montar_raiz(tmp, com_modelo=False, com_sdk=False, com_palco=True):
@@ -206,6 +207,103 @@ class TestInstalarAvatar(unittest.TestCase):
     def test_sem_zip_retorna_1(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(live2d.instalar_avatar(Path(tmp), [Path(tmp)], abrir=False), 1)
+
+
+class ProcessoFalso:
+    def __init__(self):
+        self.encerrado = False
+        self.terminado = False
+
+    def poll(self):
+        return 0 if self.encerrado else None
+
+    def terminate(self):
+        self.terminado = True
+        self.encerrado = True
+
+
+class TestAvatarIntegrado(unittest.TestCase):
+    def _integrado(self, raiz, config=None, processo=None, logs=None,
+                   palco_aberto=False, comandos=None):
+        return integrado_mod.AvatarIntegrado(
+            raiz=raiz,
+            config=config if config is not None else {},
+            abrir_janela=lambda url: processo or ProcessoFalso(),
+            registrar_log=(logs.append if logs is not None else lambda *a: None),
+            casca_fn=lambda raiz: {"tipo": "navegador", "executavel": None,
+                                   "detalhe": "teste"},
+            palco_aberto_fn=lambda: palco_aberto,
+            enviar_comando=(comandos.append if comandos is not None else None),
+        )
+
+    def test_sem_modelo_nao_ativa_e_avisa_em_portugues(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            logs = []
+            integrado = self._integrado(montar_raiz(tmp), logs=logs)
+            self.assertFalse(integrado.iniciar())
+            self.assertFalse(integrado.ativo)
+            self.assertIn("procedural", " ".join(logs))
+            self.assertIn("avatar instalar", " ".join(logs))
+
+    def test_desativado_na_configuracao(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
+            integrado = self._integrado(raiz, config={"avatar_live2d": False})
+            self.assertFalse(integrado.iniciar())
+            self.assertIn("desativado", integrado.motivo)
+
+    def test_inicia_sincroniza_estado_fala_e_fecha_junto(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
+            processo = ProcessoFalso()
+            integrado = self._integrado(raiz, processo=processo)
+            self.assertTrue(integrado.iniciar())
+            self.assertTrue(integrado.iniciar())  # sem duplicar palco
+            self.assertTrue(integrado.sincronizar(
+                "TALK", texto="Oi, vamos estudar Python!",
+                emocao="feliz"))
+            foto = integrado.ponte.foto()
+            self.assertEqual(foto["estado"], "HAPPY")
+            self.assertEqual(foto["texto"], "Oi, vamos estudar Python!")
+            self.assertGreater(foto["falar"], 0)
+            # Ocupado vira pensando; texto repetido nao refala.
+            integrado.sincronizar("IDLE", texto="Oi, vamos estudar Python!",
+                                  ocupado=True)
+            foto = integrado.ponte.foto()
+            self.assertEqual(foto["estado"], "THINK")
+            self.assertEqual(foto["falar"], 0.0)
+            integrado.fechar()
+            self.assertTrue(processo.terminado)
+            self.assertFalse(integrado.ativo)
+            integrado.fechar()  # idempotente
+
+    def test_fechar_palco_nao_derruba_e_sincronizar_avisa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
+            processo = ProcessoFalso()
+            logs = []
+            integrado = self._integrado(raiz, processo=processo, logs=logs)
+            self.assertTrue(integrado.iniciar())
+            processo.encerrado = True  # Raphael fechou a janela do avatar
+            self.assertFalse(integrado.sincronizar("IDLE"))
+            self.assertFalse(integrado.ativo)
+            self.assertIn("continua aberto", " ".join(logs))
+
+    def test_palco_ja_aberto_e_reaproveitado_sem_duplicar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
+            comandos = []
+            integrado = self._integrado(raiz, palco_aberto=True,
+                                        comandos=comandos)
+            self.assertTrue(integrado.iniciar())
+            self.assertTrue(integrado.remoto)
+            integrado.sincronizar("SLEEP")
+            integrado.ocultar()
+            self.assertEqual(comandos[0], {"tipo": "estado",
+                                           "estado": "SLEEP"})
+            self.assertEqual(comandos[1], {"tipo": "ocultar"})
+            integrado.fechar()  # nao fecha o palco que nao abriu
+            self.assertFalse(integrado.ativo)
 
 
 if __name__ == "__main__":

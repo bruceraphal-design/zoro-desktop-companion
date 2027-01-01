@@ -61,6 +61,19 @@ abre a janela do avatar na melhor casca disponível. Sem modelo/SDK, ele só mos
 — o programa segue normal, sem personagem quebrado.
 Só diagnóstico, sem abrir janela: `python organizador.py avatar --so-diagnostico`
 
+### 4. No programa principal (automático)
+
+Com modelo e SDK instalados, não precisa abrir o palco na mão: ao abrir o
+Zoro (`python robo.py` ou `python organizador.py abrir`/`acompanhar`), o
+avatar Live2D abre junto e vira o personagem — o avatar procedural fica
+escondido. Ele recebe em tempo real o estado do personagem (pensando,
+ensinando, dormindo, erro, feliz) e a fala do balão com lip-sync por
+vogal, acompanha mostrar/ocultar o Zoro e fecha junto quando o Zoro fecha.
+Fechar a janela do avatar não derruba o Zoro: o personagem procedural volta.
+Se um palco já estiver aberto (ex.: pelo comando acima), o programa
+reaproveita esse palco em vez de duplicar. Para desligar e usar só o
+procedural, coloque `"avatar_live2d": false` no `config.json`.
+
 ## Como funciona
 
 - **Palco** (`palco/index.html` + `palco.js` + `palco.css`): fundo

@@ -56,3 +56,17 @@ olhos e cabeça seguem o mouse nos dois sentidos, boca mexe ao falar e
 fecha depois, expressões por estado (feliz sorri, dormindo fecha os
 olhos), desenho reaproveita itens, ocultar/mostrar funciona e custo por
 frame abaixo de 1 ms. Validação visual final é do Raphael no notebook.
+
+## Live2D ligado ao programa principal
+
+Com modelo+SDK instalados pelo usuário em `avatar_modelo/`, o personagem do
+programa é o modelo Live2D: `AvatarIntegrado`
+(`01_sistema/avatar_integrado.py`) abre o palco junto com o Zoro, esconde o
+procedural e sincroniza estado/expressão/fala a cada frame (com
+deduplicação; ocupado vira pensando, emoção do balão vira expressão, texto
+novo vira fala com lip-sync por vogal). Fechar o Zoro fecha o palco; fechar
+o palco devolve o procedural sem derrubar o programa; palco já aberto na
+porta fixa é reaproveitado, sem duplicar no modo acompanhar. Sem
+modelo/SDK, com falha ou com `"avatar_live2d": false` no `config.json`, o
+programa segue com o procedural e aviso claro em pt-BR. Testes sem tela em
+`tests/test_avatar_live2d.py` (decisão, ponte, fechamento, reaproveitamento).

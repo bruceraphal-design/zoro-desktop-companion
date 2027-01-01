@@ -266,9 +266,16 @@ def _executar(ciclo, encerrar):
     item_zzz = [tela.create_text(255+i*14,120, text="Z", fill="#111111",
                 font=("Arial",14+i*4,"bold"), state="hidden") for i in range(3)]
     item_pensando = tela.create_text(270,120, text="...", font=("Arial",18,"bold"), fill="#111111", state="hidden")
-    # Avatar vivo vetorial: unico personagem, sem fallback de imagem.
+    # Avatar vivo vetorial: reserva se o Live2D nao estiver disponivel.
     avatar_vivo = importlib.import_module("01_sistema.avatar_vivo").criar_avatar(
         tela, [item_balao, item_bico, item_texto, item_pensando, *item_zzz])
+    # Avatar Live2D profissional: com modelo+SDK instalados, ele e o
+    # personagem e o procedural fica escondido (config avatar_live2d).
+    avatar_live2d = importlib.import_module(
+        "01_sistema.avatar_integrado").AvatarIntegrado(
+            raiz=PASTA, config=config)
+    avatar_live2d.iniciar()
+    ciclo.registrar_limpeza(avatar_live2d.fechar, prioridade=30)
     
     ACOES = [
         ("IDLE", "*confere as espadas*", 2.0),
@@ -421,12 +428,21 @@ def _executar(ciclo, encerrar):
 
     def ocultar_zoro():
         controlador_visibilidade.ocultar()
+        avatar_live2d.ocultar()
 
     def mostrar_zoro():
         controlador_visibilidade.mostrar()
+        avatar_live2d.mostrar()
 
     def alternar_visibilidade_zoro():
         controlador_visibilidade.alternar()
+        try:
+            if janela.state() == "withdrawn":
+                avatar_live2d.ocultar()
+            else:
+                avatar_live2d.mostrar()
+        except tk.TclError:
+            pass
 
     def acao_menu(estado, duracao):
         if z.no_chao and not z.arrastando: z.ir(estado, duracao, reiniciar=True, forcar=True)
@@ -550,6 +566,7 @@ def _executar(ciclo, encerrar):
             "pensando": item_pensando,
         },
         "estado_ui": estado_ui, "avatar_vivo": avatar_vivo,
+        "avatar_live2d": avatar_live2d,
         "texto_protegido": texto_protegido,
         "pos_x": pos_x,
         "pos_y": pos_y,
@@ -558,7 +575,9 @@ def _executar(ciclo, encerrar):
         "solicitar_encerramento": ciclo.encerrar,
     })
 
-    print("Zoro iniciado."); print("Personagem: avatar vivo vetorial")
+    print("Zoro iniciado.")
+    print("Personagem:", "avatar Live2D" if avatar_live2d.ativo
+          else "avatar vivo vetorial (reserva)")
     print("Manual:", MANUAL_ARQ if MANUAL_ARQ.is_file() else f"NAO ENCONTRADO ({MANUAL_ARQ})")
     print("Chaves carregadas:", [n for n, c in (("GROQ",CHAVE_GROQ),("GEMINI",CHAVE_GEMINI),
           ("NVIDIA",CHAVE_NVIDIA),("COHERE",CHAVE_COHERE)) if chave_valida(c)] or "nenhuma")

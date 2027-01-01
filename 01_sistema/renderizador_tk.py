@@ -109,7 +109,35 @@ class RenderizadorZoroTk:
                 c.personagem.frame.movimento()
             )
             avatar = getattr(c, "avatar_vivo", None)
-            if avatar is None:
+            live2d = getattr(c, "avatar_live2d", None)
+            usando_live2d = False
+            if live2d is not None and getattr(live2d, "ativo", False):
+                try:
+                    usando_live2d = live2d.sincronizar(
+                        c.personagem.estado,
+                        texto=str(c.estado_ui.get("texto") or ""),
+                        emocao=str(c.estado_ui.get("emocao") or ""),
+                        ocupado=bool(c.estado_ui.get("ocupado")),
+                    )
+                except Exception as erro:
+                    self._registrar_erro(
+                        "AVISO: avatar Live2D falhou; personagem "
+                        "procedural de volta:", erro)
+                    try:
+                        live2d.fechar()
+                    except Exception:
+                        pass
+                    usando_live2d = False
+            if usando_live2d:
+                # Personagem e o modelo Live2D: procedural escondido.
+                if avatar is not None and not getattr(
+                        self, "_procedural_oculto", False):
+                    self._procedural_oculto = True
+                    try:
+                        avatar.ocultar()
+                    except Exception:
+                        pass
+            elif avatar is None:
                 if not getattr(self, "_avisou_sem_avatar", False):
                     self._avisou_sem_avatar = True
                     self._registrar_erro(
@@ -117,6 +145,12 @@ class RenderizadorZoroTk:
                         "",
                     )
             else:
+                if getattr(self, "_procedural_oculto", False):
+                    self._procedural_oculto = False
+                    try:
+                        avatar.mostrar()
+                    except Exception:
+                        pass
                 try:
                     avatar.definir_estado(c.personagem.estado)
                     if c.estado_ui.get("texto") and c.personagem.estado == "TALK":
@@ -176,6 +210,12 @@ class RenderizadorZoroTk:
                 ):
                     c.tela.itemconfigure(item_corte_brilho, state="hidden")
 
+            estado_sombra = "hidden" if usando_live2d else "normal"
+            if c.estado_mudou(
+                    self.estados_canvas, c.itens_canvas["sombra"],
+                    estado_sombra):
+                c.tela.itemconfigure(
+                    c.itens_canvas["sombra"], state=estado_sombra)
             largura_sombra = max(
                 40,
                 90 - abs(c.personagem.pulo_y) * 0.05 - abs(desloca_y) * 0.7,

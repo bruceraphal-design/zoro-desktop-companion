@@ -431,6 +431,19 @@ def _abrir_janela(url, titulo="Avatar Live2D do Zoro", casca=None, raiz=None):
     return None
 
 
+def _palco_ja_aberto(porta=PORTA_CASCA, timeout=0.3):
+    """True se ja ha um palco nosso servindo na porta fixa (sem duplicar)."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(
+                "http://127.0.0.1:%d/config.json" % porta,
+                timeout=timeout) as resposta:
+            dados = json.loads(resposta.read())
+        return isinstance(dados, dict) and "modelo" in dados
+    except Exception:
+        return False
+
+
 def abrir_palco(raiz=None, ponte=None, abrir_janela=None, aguardar=True):
     """Diagnostica e, se pronto, abre o palco na melhor casca disponivel.
 
