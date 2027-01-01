@@ -129,6 +129,19 @@ class TestServicoAprendizado(unittest.TestCase):
         self.assertEqual(resultado.status, "assistida")
         self.assertFalse(resultado.progresso.evidencias[-1].independente)
 
+    def test_revelacao_persistida_contamina_retentativa_no_mesmo_dia(self):
+        questao = self.catalogo["base"]["exercicios"][0]
+        revelacao = self.servico.avaliar(
+            "base", questao, resposta="", resposta_revelada=True
+        )
+        self.assertTrue(revelacao.progresso.evidencias[-1].resposta_revelada)
+        outra_sessao = self.criar_servico()
+        outra_sessao.sessao_id = "sessao-posterior"
+        resultado = outra_sessao.avaliar("base", questao, "a")
+        self.assertEqual(resultado.status, "assistida")
+        self.assertFalse(resultado.progresso.evidencias[-1].independente)
+
+
     def test_questao_com_gabarito_alterado_e_rejeitada(self):
         questao = dict(self.catalogo["base"]["exercicios"][0])
         questao["resposta_esperada"] = "resposta_injetada"
