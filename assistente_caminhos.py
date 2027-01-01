@@ -162,6 +162,63 @@ def resumo_ambiente():
     }
 
 
+def _menu_interativo(raiz):
+    """Menu simples para uso por duplo clique no Windows."""
+    while True:
+        print("\n== O QUE VOCE PRECISA VERIFICAR? ==")
+        print("1. Encontrar um arquivo")
+        print("2. Diagnosticar um modulo Python")
+        print("3. Analisar um ModuleNotFoundError")
+        print("4. Ver caminhos e ambiente Python")
+        print("0. Sair")
+        escolha = input("Escolha: ").strip()
+
+        if escolha == "0":
+            return 0
+        if escolha == "1":
+            termo = input("Nome ou parte do caminho do arquivo: ").strip()
+            resultados = localizar_arquivo(raiz, termo)
+            if resultados:
+                for caminho in resultados:
+                    print("Encontrado:", caminho)
+            else:
+                print("Nenhum arquivo correspondente encontrado.")
+        elif escolha == "2":
+            modulo = input("Nome do modulo (ex.: aplicacao_constantes): ").strip()
+            origem = input("Arquivo que tentou importar (opcional): ").strip() or None
+            resultado = diagnosticar_importacao(raiz, modulo, origem)
+            print("Diagnostico:", resultado["status"])
+            for caminho in resultado.get("candidatos", []):
+                print("Arquivo:", caminho)
+            if resultado.get("sugestao"):
+                print("Sugestao:", resultado["sugestao"])
+        elif escolha == "3":
+            erro = input("Cole a mensagem ModuleNotFoundError: ").strip()
+            origem = input("Arquivo que tentou importar (opcional): ").strip() or None
+            resultado = classificar_erro_importacao(erro, raiz, origem)
+            print("Tipo:", resultado["tipo"])
+            if resultado.get("status"):
+                print("Diagnostico:", resultado["status"])
+            for caminho in resultado.get("candidatos", []):
+                print("Arquivo:", caminho)
+            if resultado.get("sugestao"):
+                print("Sugestao:", resultado["sugestao"])
+            elif resultado.get("mensagem"):
+                print("Mensagem:", resultado["mensagem"])
+        elif escolha == "4":
+            ambiente = resumo_ambiente()
+            print("Diretorio atual:", Path.cwd())
+            print("Raiz do projeto:", raiz)
+            print("Python:", ambiente["versao"])
+            print("Executavel:", ambiente["executavel"])
+            print("Ambiente virtual:", "sim" if ambiente["ambiente_virtual"] else "nao")
+            print("Comando PowerShell:", comando_powershell_entrar(raiz))
+        else:
+            print("Opcao invalida. Escolha 0, 1, 2, 3 ou 4.")
+
+        print("\nModo somente leitura: nenhum arquivo foi alterado.")
+
+
 def executar_diagnostico_caminhos(raiz=None, arquivo=None, modulo=None, origem=None, erro=None):
     """Imprime diagnostico somente leitura para uso pelo organizador."""
     raiz = Path(raiz).resolve() if raiz else resolver_raiz_projeto()
@@ -211,6 +268,9 @@ def executar_diagnostico_caminhos(raiz=None, arquivo=None, modulo=None, origem=N
             print("Sugestao:", diagnostico["sugestao"])
         if diagnostico["tipo"] == "erro_nao_reconhecido":
             print("Mensagem:", diagnostico["mensagem"])
+
+    if not any((arquivo, modulo, erro)) and sys.stdin.isatty():
+        return _menu_interativo(raiz)
 
     print("\nModo somente leitura: nenhum arquivo foi criado, movido, alterado ou apagado.")
     return 0
