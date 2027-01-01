@@ -1,0 +1,163 @@
+"""Avaliacao deterministica de tentativas a partir do catalogo local.
+
+Questoes conceituais abertas seguem avaliacao guiada e nunca contam como
+evidencia independente. Nenhum codigo fornecido pelo aluno e executado.
+"""
+import ast
+import re
+import unicodedata
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal, InvalidOperation
+
+from .modelo import (
+    EvidenciaAprendizado,
+    ProgressoTopico,
+    registrar_evidencia,
+)
+
+
+@dataclass(frozen=True)
+class ResultadoAvaliacao:
+    """Resultado da tentativa e feedback didatico associado."""
+
+    status: str
+    correta: bool
+    assistida: bool
+    explicacao: str
+    resposta_esperada: str
+    progresso: ProgressoTopico
+
+
+def normalizar_texto(valor):
+    """Normaliza caixa, acentos e espacos sem procurar texto dentro da resposta."""
+    texto = unicodedata.normalize("NFKD", str(valor))
+    texto = "".join(caractere for caractere in texto if not unicodedata.combining(caractere))
+    return " ".join(texto.casefold().split())
+
+
+def _numero(valor):
+    texto = str(valor).strip().replace("R$", "").strip()
+    if not re.fullmatch(r"[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)", texto):
+        raise InvalidOperation
+    return Decimal(texto.replace(",", "."))
+
+
+def _resposta_correta(tipo, resposta, esperada, tolerancia):
+    if tipo == "numero":
+        try:
+            return abs(_numero(resposta) - _numero(esperada)) <= tolerancia
+        except (InvalidOperation, TypeError, ValueError):
+            return False
+    if tipo == "codigo":
+        try:
+            aluno = ast.parse(str(resposta))
+            gabarito = ast.parse(str(esperada))
+        except (SyntaxError, ValueError, TypeError):
+            return False
+        return ast.dump(aluno, include_attributes=False) == ast.dump(
+            gabarito, include_attributes=False
+        )
+    if tipo == "saida":
+        aluno = [linha.strip() for linha in str(resposta).strip().splitlines()]
+        gabarito = [linha.strip() for linha in str(esperada).strip().splitlines()]
+        return aluno == gabarito
+    return normalizar_texto(resposta) == normalizar_texto(esperada)
+
+
+def avaliar_tentativa(
+    repositorio,
+    topico_id,
+    questao,
+    resposta,
+    sessao_id,
+    data_tentativa,
+    dica_forte=False,
+    resposta_revelada=False,
+    revisao=False,
+    tipo_resposta=None,
+    tolerancia_numerica=Decimal("0.01"),
+    autoavaliacao=None,
+):
+    """Avalia e persiste uma tentativa.
+
+    questao deve conter id, habilidade, resposta_esperada e explicacao.
+    tipo_resposta aceita texto, numero, codigo, saida ou guiada. A data e a
+    sessao sao obrigatoriamente injetadas pelo chamador para testes previsiveis.
+    """
+    campos = ("id", "habilidade", "resposta_esperada", "explicacao")
+    if not isinstance(questao, dict) or any(
+        not isinstance(questao.get(campo), str) or not questao[campo].strip()
+        for campo in campos
+    ):
+        raise ValueError("questao deve conter id, habilidade, resposta_esperada e explicacao.")
+    if not isinstance(topico_id, str) or not topico_id.strip():
+        raise ValueError("topico_id deve ser texto nao vazio.")
+    if not isinstance(sessao_id, str) or not sessao_id.strip():
+        raise ValueError("sessao_id deve ser texto nao vazio.")
+    if not isinstance(data_tentativa, date) or hasattr(data_tentativa, "hour"):
+        raise TypeError("data_tentativa deve ser datetime.date.")
+    for nome, valor in (("dica_forte", dica_forte), ("resposta_revelada", resposta_revelada),
+                        ("revisao", revisao)):
+        if not isinstance(valor, bool):
+            raise TypeError(f"{nome} deve ser bool.")
+    if autoavaliacao is not None and not isinstance(autoavaliacao, bool):
+        raise TypeError("autoavaliacao deve ser bool ou None.")
+    try:
+        tolerancia = Decimal(str(tolerancia_numerica))
+    except (InvalidOperation, TypeError, ValueError) as erro:
+        raise ValueError("tolerancia_numerica deve ser decimal nao negativo.") from erro
+    if not tolerancia.is_finite() or tolerancia < 0:
+        raise ValueError("tolerancia_numerica deve ser decimal nao negativo.")
+
+    tipo = tipo_resposta or questao.get("tipo_resposta", "texto")
+    if tipo not in {"texto", "numero", "codigo", "saida", "guiada"}:
+        raise ValueError("tipo_resposta deve ser texto, numero, codigo, saida ou guiada.")
+
+    progresso = repositorio.carregar_progresso(topico_id)
+    ja_revelada_na_sessao = any(
+        item.questao_id == questao["id"]
+        and item.sessao_id == sessao_id
+        and (item.resposta_revelada or item.avaliacao_guiada)
+        for item in progresso.evidencias
+    )
+    guiada = tipo == "guiada"
+    assistida = bool(dica_forte or resposta_revelada or ja_revelada_na_sessao or guiada)
+
+    if guiada:
+        correta = bool(autoavaliacao) if autoavaliacao is not None else False
+    else:
+        correta = _resposta_correta(
+            tipo, resposta, questao["resposta_esperada"], tolerancia
+        )
+
+    evidencia = EvidenciaAprendizado(
+        topico_id=topico_id,
+        questao_id=questao["id"],
+        habilidade_id=questao["habilidade"],
+        correta=correta,
+        data=data_tentativa,
+        sessao_id=sessao_id,
+        resposta_revelada=resposta_revelada or ja_revelada_na_sessao,
+        dica_forte=dica_forte,
+        revisao=revisao,
+        avaliacao_guiada=guiada,
+    )
+    novo_progresso = registrar_evidencia(progresso, evidencia)
+    repositorio.salvar_progresso(novo_progresso)
+
+    if guiada:
+        status = "guiada"
+    elif assistida:
+        status = "assistida"
+    else:
+        status = "correta" if correta else "incorreta"
+
+    return ResultadoAvaliacao(
+        status=status,
+        correta=correta,
+        assistida=assistida,
+        explicacao=questao["explicacao"],
+        resposta_esperada=questao["resposta_esperada"],
+        progresso=novo_progresso,
+    )
