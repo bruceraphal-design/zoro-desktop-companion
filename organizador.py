@@ -487,9 +487,15 @@ def executar_comando_organizacao():
     sub.add_parser("preparar-pacote-revisao", help="Cria um ZIP seguro com os arquivos do projeto para revisao.")
     caminhos = sub.add_parser("caminhos", help="Diagnostico de caminhos somente leitura (Zoro Path Assistant).")
     caminhos.add_argument("buscar", nargs="?", help="Nome de arquivo ou pasta para localizar na raiz do projeto.")
+    sub.add_parser("abrir", help="Faz tudo sozinho: diagnostica, encerra Zoro antigo, atualiza se limpo e abre o Zoro.")
     restaurar = sub.add_parser("restaurar-pastas", help="Restaura uma organizacao anterior.")
     restaurar.add_argument("--manifesto", required=True)
     args, extras = parser.parse_known_args()
+    if args.comando == "abrir":
+        if extras:
+            parser.error("Argumentos adicionais invalidos.")
+        from importlib import import_module
+        return import_module("01_sistema.assistente_caminhos").abrir_zoro()
     if args.comando == "caminhos":
         if extras:
             parser.error("Argumentos adicionais invalidos.")
@@ -672,6 +678,6 @@ def main():
     print("python robo.py")
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] in {"organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao", "caminhos"}:
+    if len(sys.argv) > 1 and sys.argv[1] in {"organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao", "caminhos", "abrir"}:
         raise SystemExit(executar_comando_organizacao())
     main()
