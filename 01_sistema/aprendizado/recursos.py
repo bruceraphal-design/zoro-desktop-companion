@@ -11,7 +11,7 @@ SCOPOS = {"todos", "topicos", "erros", "exercicios", "oficina"}
 PREFERENCIAS_PADRAO = {"schema_version": 1, "favoritos": [], "historico": [], "buscas": []}
 
 
-def normalizar_busca(valor):
+def _normalizar_busca(valor):
     texto = "".join(
         caractere for caractere in unicodedata.normalize("NFKD", str(valor).casefold())
         if not unicodedata.combining(caractere)
@@ -20,7 +20,7 @@ def normalizar_busca(valor):
 
 
 def _pontuar(consulta, conteudo):
-    alvo = normalizar_busca(conteudo)
+    alvo = _normalizar_busca(conteudo)
     if not alvo:
         return 0.0
     if consulta == alvo:
@@ -41,7 +41,7 @@ def _pontuar(consulta, conteudo):
 
 def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None):
     """Busca offline em tópicos, erros, exercícios e oficina; não executa código."""
-    consulta = normalizar_busca(termo)
+    consulta = _normalizar_busca(termo)
     if not consulta:
         return ()
     if escopo not in SCOPOS:
