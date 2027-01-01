@@ -1636,7 +1636,7 @@
     "erro_comum": "Print no lugar de return",
     "pre_requisitos": [
       "variaveis",
-      "parametros"
+      "tipos"
     ],
     "objetivo": "Criar uma função reutilizável que recebe dados e devolve um resultado.",
     "explicacao": "`def` cria uma função. O bloco indentado só executa quando a função é chamada. Parâmetros recebem dados; `return` encerra a função e devolve um valor para quem chamou. `print` apenas mostra algo na tela e não substitui return. Use funções para dividir um sistema em tarefas pequenas, como calcular preço, validar cadastro ou montar um resumo.",
