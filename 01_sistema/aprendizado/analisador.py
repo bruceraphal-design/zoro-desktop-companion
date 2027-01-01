@@ -33,6 +33,11 @@ def analisar_codigo(codigo, nivel=1):
         no.id for no in ast.walk(arvore)
         if isinstance(no, ast.Name) and isinstance(no.ctx, ast.Load)
     }
+    # AugAssign lê o valor anterior mesmo que o contexto AST do alvo seja Store.
+    carregados.update(
+        no.target.id for no in ast.walk(arvore)
+        if isinstance(no, ast.AugAssign) and isinstance(no.target, ast.Name)
+    )
     for no in ast.walk(arvore):
         if isinstance(no, (ast.Assign, ast.AnnAssign)):
             alvos = no.targets if isinstance(no, ast.Assign) else [no.target]
