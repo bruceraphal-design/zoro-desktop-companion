@@ -1,0 +1,46 @@
+"""Testes da busca offline e das preferências locais de estudo."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from importlib import import_module
+
+R = import_module("01_sistema.aprendizado.recursos")
+ROOT = Path(__file__).resolve().parents[1]
+CATALOGO = json.loads((ROOT / "02_estudo" / "manual_python" / "comandos.json").read_text(encoding="utf-8"))
+
+
+class TestBuscaLocal(unittest.TestCase):
+    def test_busca_por_topico_aceita_acentos_e_erro_de_digitacao(self):
+        resultados = R.buscar_recursos(CATALOGO, "expressoes regulare", escopo="topicos")
+        self.assertTrue(resultados)
+        self.assertEqual(resultados[0]["id"], "expressoes_regulares")
+
+    def test_busca_encontra_exercicios_e_erros(self):
+        exercicios = R.buscar_recursos(CATALOGO, "telefone", escopo="exercicios")
+        erros = R.buscar_recursos(CATALOGO, "NameEror", escopo="erros")
+        self.assertTrue(any(item["topico_id"] == "expressoes_regulares" for item in exercicios))
+        self.assertTrue(any(item["id"] == "NameError" for item in erros))
+
+    def test_busca_vazia_e_escopo_invalido(self):
+        self.assertEqual(R.buscar_recursos(CATALOGO, "   "), ())
+        with self.assertRaises(ValueError):
+            R.buscar_recursos(CATALOGO, "if", escopo="internet")
+
+    def test_favoritos_historico_e_buscas_sao_locais_e_limitados(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "referencias_estudo.json"
+            self.assertTrue(R.alternar_favorito(caminho, "topico:if"))
+            self.assertFalse(R.alternar_favorito(caminho, "topico:if"))
+            recurso = {"id": "if", "tipo": "topico", "topico_id": "if"}
+            for indice in range(25):
+                R.registrar_acesso(caminho, {**recurso, "id": f"topico_{indice}"}, f"busca {indice}")
+            dados = R.carregar_preferencias(caminho)
+            self.assertEqual(dados["favoritos"], [])
+            self.assertEqual(len(dados["historico"]), 20)
+            self.assertEqual(len(dados["buscas"]), 10)
+            self.assertEqual(json.loads(caminho.read_text(encoding="utf-8"))["schema_version"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
