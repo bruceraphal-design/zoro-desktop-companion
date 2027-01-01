@@ -64,6 +64,56 @@ class TestContratosEtapa2(unittest.TestCase):
         finally:
             BASE_AGENTES.configurar_servico_aprendizado(original)
 
+
+    def test_agentes_leem_catalogo_e_erros_pelo_servico(self):
+        catalogo = {"if_elif_else": {"assunto": "if/elif/else"}}
+
+        class ServicoFalso:
+            def __init__(self):
+                self.catalogo = catalogo
+
+            def nivel_atual(self):
+                return 4
+
+            def topico_liberado(self, topico_id):
+                return topico_id == "if_elif_else"
+
+            def buscar_erro_python(self, termo):
+                return {"nome": "NameError", "significado": "nome nao definido"}
+
+        original = BASE_AGENTES._SERVICO_APRENDIZADO
+        try:
+            BASE_AGENTES.configurar_servico_aprendizado(ServicoFalso())
+            self.assertEqual(BASE_AGENTES.carregar_comandos(), catalogo)
+            self.assertEqual(BASE_AGENTES.nivel_atual(), 4)
+            self.assertTrue(BASE_AGENTES.pode_mostrar(catalogo["if_elif_else"]))
+            self.assertEqual(
+                BASE_AGENTES.consultar_erro_python("NameError")["nome"], "NameError"
+            )
+        finally:
+            BASE_AGENTES.configurar_servico_aprendizado(original)
+
+    def test_sem_servico_agente_nao_le_catalogo_nem_libera_topico(self):
+        original = BASE_AGENTES._SERVICO_APRENDIZADO
+        try:
+            BASE_AGENTES.configurar_servico_aprendizado(None)
+            self.assertEqual(BASE_AGENTES.carregar_comandos(), {})
+            self.assertEqual(BASE_AGENTES.buscar_comando("if"), (None, None))
+            self.assertFalse(BASE_AGENTES.pode_mostrar({"nivel": 5}, nivel=5))
+            self.assertIsNone(BASE_AGENTES.consultar_erro_python("NameError"))
+        finally:
+            BASE_AGENTES.configurar_servico_aprendizado(original)
+
+    def test_servico_central_consulta_taxonomia_de_erros(self):
+        import tempfile
+        from pathlib import Path
+        servico = SERVICO(
+            ROOT / "02_estudo" / "manual_python" / "comandos.json",
+            Path(tempfile.mkdtemp()) / "progresso.json",
+        )
+        erro = servico.buscar_erro_python("NameError")
+        self.assertEqual(erro["nome"], "NameError")
+
     def test_catalogo_e_esquema_tem_ids_pre_requisitos_e_tipos_coerentes(self):
         caminho = ROOT / "02_estudo" / "manual_python" / "comandos.json"
         catalogo = json.loads(caminho.read_text(encoding="utf-8"))
