@@ -1,0 +1,155 @@
+"""Estrategias leves de pratica adaptativa, diagnostico e intercalamento.
+
+Os parametros sao fixos e explicitos; nao ha treino de modelos nem rede.
+"""
+from collections import defaultdict
+from datetime import date, datetime
+
+from .modelo import EstadoTopico, ProgressoTopico, evidencias_independentes, revisao_vencida
+
+
+BKT_INICIAL = 0.20
+BKT_CHUTE = 0.20
+BKT_DESLIZE = 0.10
+BKT_APRENDIZADO = 0.15
+RETENCAO_ALVO = 0.90
+MAX_INTERVALO_DIAS = 60
+REVISOES_DIARIAS_PADRAO = 5
+ERROS_LEECH = 3
+JANELA_LEECH = 5
+
+
+def estimar_dominio_habilidades(progressos):
+    """Aplica BKT simplificado por habilidade, usando somente evidencias independentes."""
+    probabilidades = {}
+    historico = defaultdict(list)
+    for progresso in progressos.values():
+        for evidencia in evidencias_independentes(progresso.evidencias):
+            historico[evidencia.habilidade_id].append(evidencia)
+
+    for habilidade, evidencias in historico.items():
+        probabilidade = BKT_INICIAL
+        for evidencia in sorted(evidencias, key=lambda item: (item.data, item.sessao_id)):
+            if evidencia.correta:
+                numerador = probabilidade * (1 - BKT_DESLIZE)
+                denominador = numerador + (1 - probabilidade) * BKT_CHUTE
+            else:
+                numerador = probabilidade * BKT_DESLIZE
+                denominador = numerador + (1 - probabilidade) * (1 - BKT_CHUTE)
+            posterior = numerador / denominador if denominador else probabilidade
+            probabilidade = posterior + (1 - posterior) * BKT_APRENDIZADO
+        probabilidades[habilidade] = round(probabilidade, 4)
+    return probabilidades
+
+
+def questoes_problematicas(progressos):
+    """Sinaliza questoes com 3 erros independentes entre as 5 tentativas recentes."""
+    por_questao = defaultdict(list)
+    for progresso in progressos.values():
+        for evidencia in evidencias_independentes(progresso.evidencias):
+            por_questao[(evidencia.topico_id, evidencia.questao_id)].append(evidencia)
+    problemáticas = set()
+    for chave, evidencias in por_questao.items():
+        recentes = evidencias[-JANELA_LEECH:]
+        if sum(not item.correta for item in recentes) >= ERROS_LEECH:
+            problemáticas.add(chave)
+    return frozenset(problemáticas)
+
+
+def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIARIAS_PADRAO,
+                       limite_total=12, recomendacao=None):
+    """Intercala revisao, reforco e topico novo; limita revisoes para evitar backlog."""
+    if not isinstance(hoje, date) or isinstance(hoje, datetime):
+        raise TypeError("hoje deve ser datetime.date.")
+    if type(revisoes_diarias) is not int or revisoes_diarias < 0:
+        raise ValueError("revisoes_diarias deve ser inteiro nao negativo.")
+    if type(limite_total) is not int or limite_total < 1:
+        raise ValueError("limite_total deve ser inteiro positivo.")
+
+    recomendacao = recomendacao or None
+    problemáticas = questoes_problematicas(progressos)
+    bkt = estimar_dominio_habilidades(progressos)
+    revisoes, reforcos, novos = [], [], []
+
+    for topico_id, topico in catalogo.items():
+        progresso = progressos.get(topico_id, ProgressoTopico(topico_id))
+        exercicios = topico.get("exercicios", [])
+        if not exercicios:
+            continue
+        disponiveis = [
+            item for item in exercicios
+            if (topico_id, item.get("id")) not in problemáticas
+        ]
+        if not disponiveis:
+            continue
+
+        if revisao_vencida(progresso, hoje):
+            revisoes.append({
+                "tipo": "revisao", "topico_id": topico_id,
+                "questao": disponiveis[0], "motivo": "revisao_vencida",
+            })
+        elif progresso.estado == EstadoTopico.PRATICANDO:
+            habilidades = {item.get("habilidade") for item in disponiveis}
+            fracas = [h for h in habilidades if bkt.get(h, BKT_INICIAL) < RETENCAO_ALVO]
+            if fracas or progresso.dificuldade_revisao >= 0.4:
+                alvo = next((item for item in disponiveis if item.get("habilidade") in fracas), disponiveis[0])
+                reforcos.append({
+                    "tipo": "reforco", "topico_id": topico_id,
+                    "questao": alvo, "motivo": "habilidade_em_consolidacao",
+                })
+
+    if recomendacao is not None:
+        ids_novos = recomendacao.proximos_topicos
+    else:
+        ids_novos = tuple(
+            topico_id for topico_id, topico in catalogo.items()
+            if all(
+                progressos.get(req, ProgressoTopico(req)).estado == EstadoTopico.DOMINADO
+                for req in topico.get("pre_requisitos", [])
+            )
+            and progressos.get(topico_id, ProgressoTopico(topico_id)).estado != EstadoTopico.DOMINADO
+        )
+    for topico_id in ids_novos:
+        topico = catalogo[topico_id]
+        exercicios = topico.get("exercicios", [])
+        candidato = next(
+            (item for item in exercicios if (topico_id, item.get("id")) not in problemáticas),
+            None,
+        )
+        if candidato:
+            novos.append({
+                "tipo": "novo", "topico_id": topico_id,
+                "questao": candidato, "motivo": "proximo_topico_liberado",
+            })
+
+    revisoes = revisoes[:revisoes_diarias]
+    filas = [revisoes, reforcos, novos]
+    resultado = []
+    while any(filas) and len(resultado) < limite_total:
+        for fila in filas:
+            if fila and len(resultado) < limite_total:
+                resultado.append(fila.pop(0))
+    return tuple(resultado)
+
+
+def progresso_de_constancia(progressos):
+    """Indicador gentil: dias com estudo, sem streak nem penalidade por pausa."""
+    dias = {
+        evidencia.data
+        for progresso in progressos.values()
+        for evidencia in progresso.evidencias
+    }
+    return {"dias_estudados": len(dias), "ultima_atividade": max(dias) if dias else None}
+
+
+def diagnostico_topico(catalogo, topico_id, quantidade=3):
+    """Seleciona questoes independentes para test-out; nao altera o estado do topico."""
+    if topico_id not in catalogo:
+        raise KeyError(f"topico desconhecido: {topico_id}")
+    if type(quantidade) is not int or quantidade < 1:
+        raise ValueError("quantidade deve ser inteiro positivo.")
+    questoes = [
+        item for item in catalogo[topico_id].get("exercicios", [])
+        if item.get("tipo_resposta") in {"texto", "numero", "codigo", "saida"}
+    ]
+    return tuple(questoes[:quantidade])
