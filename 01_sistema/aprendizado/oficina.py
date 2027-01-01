@@ -288,12 +288,29 @@ def gerar_variantes_do_catalogo(catalogo, topico_id):
     if not isinstance(codigo, str) or not codigo.strip():
         return ()
     try:
-        execucao = executar_codigo_isolado(codigo, ())
-    except (CodigoDesafioInvalido, SyntaxError, ValueError):
+        arvore = validar_codigo_restrito(codigo)
+    except (CodigoDesafioInvalido, SyntaxError):
         return ()
-    if not execucao.ok or not execucao.saida.strip():
+    quantidade_entradas = sum(
+        1 for no in ast.walk(arvore)
+        if isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
+        and no.func.id == "input"
+    )
+    if quantidade_entradas == 0:
         return ()
-    casos = [{"entradas": [], "saida_esperada": execucao.saida.strip()}]
+    casos = []
+    for valor in ("0", "1", "2", "3", "10", "18", "20"):
+        entradas = [valor] * quantidade_entradas
+        try:
+            execucao = executar_codigo_isolado(codigo, entradas)
+        except (CodigoDesafioInvalido, SyntaxError, ValueError):
+            continue
+        if execucao.ok and execucao.saida.strip():
+            caso = {"entradas": entradas, "saida_esperada": execucao.saida.strip()}
+            if caso not in casos:
+                casos.append(caso)
+    if len(casos) < 2:
+        return ()
     return gerar_variantes(
         codigo, topico_id, f"depuracao_{topico_id}", casos
     )
@@ -416,6 +433,8 @@ def rastrear_codigo(codigo, entradas=()):
 
 def gerar_variantes(codigo_referencia, topico_id, habilidade, testes):
     """Gera mutantes simples; só devolve variantes cujo defeito é reproduzido."""
+    if not isinstance(testes, (list, tuple)) or len(testes) < 2:
+        return ()
     operadores = (
         (">=", ">", "limite_inclusivo"),
         (" and ", " or ", "condicao_logica"),
@@ -437,8 +456,8 @@ def gerar_variantes(codigo_referencia, topico_id, habilidade, testes):
             "objetivo": f"Encontre e corrija o defeito: {nome.replace('_', ' ')}.",
             "codigo_defeituoso": defeituoso,
             "codigo_referencia": codigo_referencia,
-            "testes_visiveis": list(testes),
-            "testes_ocultos": list(testes),
+            "testes_visiveis": [testes[0]],
+            "testes_ocultos": list(testes[1:]),
             "dicas": ["Compare a condição ou operação com o objetivo.",
                       "Use os casos de teste para localizar a diferença.",
                       "Altere somente o operador incorreto."],
