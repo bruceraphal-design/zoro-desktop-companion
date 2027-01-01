@@ -1,0 +1,89 @@
+"""Valida o esquema didatico dos topicos iniciais do manual Python."""
+import ast
+import json
+import unittest
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+CAMINHO = RAIZ / "02_estudo" / "manual_python" / "comandos.json"
+
+
+class TestBaseConhecimentoInicial(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.manual = json.loads(CAMINHO.read_text(encoding="utf-8"))
+        cls.iniciais = {
+            chave: topico for chave, topico in cls.manual.items()
+            if topico.get("nivel") in (1, 2)
+        }
+
+    def test_lote_contem_os_24_topicos_dos_niveis_1_e_2(self):
+        self.assertEqual(len(self.iniciais), 24)
+
+    def test_campos_didaticos_obrigatorios_e_campos_legados(self):
+        obrigatorios = {
+            "assunto", "nivel", "serve", "como", "exemplo", "erro_comum",
+            "pre_requisitos", "objetivo", "explicacao", "exemplo_comentado",
+            "erros_comuns", "exercicios",
+        }
+        for topico_id, topico in self.iniciais.items():
+            with self.subTest(topico=topico_id):
+                self.assertTrue(obrigatorios.issubset(topico))
+                self.assertTrue(topico["objetivo"].strip())
+                self.assertTrue(topico["explicacao"].strip())
+                self.assertTrue(topico["exemplo_comentado"].strip())
+                self.assertGreaterEqual(len(topico["erros_comuns"]), 2)
+                self.assertGreaterEqual(len(topico["exercicios"]), 3)
+                for erro in topico["erros_comuns"]:
+                    self.assertTrue(erro["equivoco"].strip())
+                    self.assertTrue(erro["causa"].strip())
+
+    def test_exemplos_comentados_compilam_como_python(self):
+        for topico_id, topico in self.iniciais.items():
+            with self.subTest(topico=topico_id):
+                compile(topico["exemplo_comentado"], f"<{topico_id}>", "exec")
+
+    def test_pre_requisitos_existem_e_nao_formam_ciclos(self):
+        grafo = {
+            chave: topico["pre_requisitos"]
+            for chave, topico in self.iniciais.items()
+        }
+        for topico_id, requisitos in grafo.items():
+            for requisito in requisitos:
+                self.assertIn(requisito, self.manual)
+                self.assertLessEqual(
+                    self.manual[requisito]["nivel"], self.manual[topico_id]["nivel"]
+                )
+        visitados = set()
+        pilha = set()
+
+        def visitar(no):
+            self.assertNotIn(no, pilha, f"ciclo encontrado em {no}")
+            if no in visitados:
+                return
+            pilha.add(no)
+            for requisito in grafo[no]:
+                if requisito in grafo:
+                    visitar(requisito)
+            pilha.remove(no)
+            visitados.add(no)
+
+        for no in grafo:
+            visitar(no)
+
+    def test_ids_de_exercicios_sao_estaveis_e_unicos(self):
+        ids = []
+        for topico_id, topico in self.iniciais.items():
+            for exercicio in topico["exercicios"]:
+                for campo in (
+                    "id", "habilidade", "enunciado",
+                    "resposta_esperada", "explicacao",
+                ):
+                    self.assertTrue(exercicio[campo].strip())
+                ids.append(exercicio["id"])
+                self.assertTrue(exercicio["id"].startswith(topico_id + "_"))
+        self.assertEqual(len(ids), len(set(ids)))
+
+
+if __name__ == "__main__":
+    unittest.main()
