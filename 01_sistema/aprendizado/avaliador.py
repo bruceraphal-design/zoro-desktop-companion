@@ -153,11 +153,17 @@ def avaliar_tentativa(
     ja_revelada_na_sessao = any(
         item.questao_id == questao["id"]
         and item.sessao_id == sessao_id
-        and (item.resposta_revelada or item.avaliacao_guiada)
+        and item.resposta_revelada
+        for item in progresso.evidencias
+    )
+    ja_assistida_na_sessao = any(
+        item.questao_id == questao["id"]
+        and item.sessao_id == sessao_id
+        and (item.resposta_revelada or item.dica_forte or item.avaliacao_guiada)
         for item in progresso.evidencias
     )
     guiada = tipo == "guiada"
-    assistida = bool(dica_forte or resposta_revelada or ja_revelada_na_sessao or guiada)
+    assistida = bool(dica_forte or resposta_revelada or ja_assistida_na_sessao or guiada)
 
     if guiada:
         correta = bool(autoavaliacao) if autoavaliacao is not None else False
