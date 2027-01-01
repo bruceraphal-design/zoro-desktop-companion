@@ -4,7 +4,7 @@ import json
 import re
 import tkinter as tk
 from pathlib import Path
-from tkinter import ttk
+from tkinter import ttk, simpledialog
 
 from .persistencia import (
     ler_json as _ler_json_compartilhado,
@@ -614,6 +614,29 @@ class JanelaAulas:
             ),
             bg="#245d49", fg="white", relief="flat", padx=12, pady=6
         ).pack(anchor="w", pady=(8, 0))
+        dicas = exercicio.get("dicas", [])
+        if not isinstance(dicas, list):
+            dicas = []
+        if not dicas:
+            comando = self.servico.catalogo[chave]
+            dicas = [
+                f"Pista 1: pense no objetivo do tópico: {comando.get('objetivo', comando.get('serve', ''))}",
+                f"Pista 2: observe o exemplo comentado e procure a habilidade '{exercicio.get('habilidade', '')}'.",
+                f"Pista 3: revise o erro comum: {comando.get('erro_comum', 'confira o conceito e o formato solicitado.')}",
+            ]
+        estado_dica = {"nivel": 0}
+        tk.Button(
+            quadro, text="Pedir próxima dica",
+            command=lambda: self._mostrar_dica(
+                chave, exercicio, dicas, estado_dica, feedback
+            ),
+            bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=12, pady=6
+        ).pack(anchor="w", pady=(6, 0))
+        tk.Button(
+            quadro, text="Contestar questão",
+            command=lambda: self._contestar_questao(chave, exercicio, feedback),
+            bg=PAINEL_CLARO, fg=SUAVE, relief="flat", padx=12, pady=6
+        ).pack(anchor="w", pady=(6, 0))
         revelacao = {"feita": False}
         tk.Button(
             quadro, text="Ver resposta",
@@ -622,6 +645,32 @@ class JanelaAulas:
             ),
             bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=12, pady=6
         ).pack(anchor="w", pady=(6, 0))
+
+    def _mostrar_dica(self, chave, exercicio, dicas, estado, feedback):
+        if estado["nivel"] >= 3:
+            feedback.configure(text="Você já recebeu as três pistas. Tente responder sem pressa.", fg=SUAVE)
+            return
+        nivel = estado["nivel"] + 1
+        self.servico.usar_dica(chave, exercicio, nivel)
+        estado["nivel"] = nivel
+        feedback.configure(
+            text=f"Dica {nivel}/3: {dicas[nivel - 1]}  (esta tentativa foi registrada como assistida)",
+            fg=AZUL,
+        )
+        self._atualizar_lista_aulas(chave)
+
+    def _contestar_questao(self, chave, exercicio, feedback):
+        motivo = simpledialog.askstring(
+            "Contestar questão",
+            "O que parece incorreto ou ambíguo nesta questão?",
+            parent=self.janela,
+        )
+        if motivo and motivo.strip():
+            self.servico.registrar_contestacao(chave, exercicio, motivo)
+            feedback.configure(
+                text="Contestação registrada localmente para revisão. O gabarito não foi alterado.",
+                fg=AZUL,
+            )
 
     def _mostrar_resposta(self, chave, exercicio, quadro, feedback, revelacao):
         if revelacao["feita"]:
@@ -659,6 +708,14 @@ class JanelaAulas:
             feedback.configure(text="Resposta correta. " + resultado.explicacao, fg=VERDE)
             self.estado_zoro.configure(text="ACERTOU", fg=VERDE)
             self.on_state("happy")
+        elif resultado.status == "quase":
+            feedback.configure(
+                text="Quase! Sua resposta está próxima, mas ainda falta ajustar um detalhe. "
+                     + resultado.explicacao,
+                fg=AMARELO,
+            )
+            self.estado_zoro.configure(text="QUASE", fg=AMARELO)
+            self.on_state("training")
         elif resultado.status == "assistida":
             feedback.configure(
                 text="Tentativa registrada como assistida; não conta para domínio. "
