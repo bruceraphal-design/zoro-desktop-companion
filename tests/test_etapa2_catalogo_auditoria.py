@@ -63,6 +63,15 @@ class TestAuditoriaCatalogo(unittest.TestCase):
                 respostas_aceitas=exercicio.get("respostas_aceitas", []),
             )
         )
+        self.assertFalse(
+            AVALIADOR._resposta_correta(
+                exercicio["tipo_resposta"],
+                "10% de desconto",
+                exercicio["resposta_esperada"],
+                Decimal("0.01"),
+                respostas_aceitas=exercicio.get("respostas_aceitas", []),
+            )
+        )
 
     def test_exemplo_comentado_compila_e_tem_comentario(self):
         for topico, dados in CATALOGO.items():
