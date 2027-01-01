@@ -1101,8 +1101,8 @@ class JanelaAulas:
         janela.bind("<Control-Return>", lambda _evento: botao.invoke())
         botao.focus_set()
 
-    def mostrar_oficina(self):
-        """Abre a oficina guiada de depuracao do topico atual."""
+    def mostrar_oficina(self, desafio_id=None):
+        """Abre a oficina guiada do tópico atual ou do desafio selecionado na busca."""
         if not self.aulas:
             return
         from tkinter import messagebox
@@ -1126,7 +1126,11 @@ class JanelaAulas:
         tk.Label(janela, text="Preveja → execute → leia o erro → indique a linha → formule uma hipótese → corrija uma coisa → teste.",
                  bg=FUNDO, fg=SUAVE, wraplength=820, justify="left").grid(row=1, column=0, sticky="w", padx=16)
         seletor = ttk.Combobox(janela, state="readonly", values=[item['id'] + ' — ' + item['classe_defeito'] for item in desafios])
-        seletor.current(0)
+        indice_inicial = next(
+            (indice for indice, item in enumerate(desafios) if item["id"] == desafio_id),
+            0,
+        )
+        seletor.current(indice_inicial)
         seletor.grid(row=2, column=0, sticky="ew", padx=16, pady=8)
         objetivo = tk.Label(janela, text="", bg=PAINEL, fg=TEXTO, wraplength=800, justify="left", padx=12, pady=8)
         objetivo.grid(row=3, column=0, sticky="ew", padx=16)
@@ -1148,7 +1152,7 @@ class JanelaAulas:
         hipotese.grid(row=2, column=1, sticky="ew", pady=2)
         feedback = tk.Label(janela, text="", bg=PAINEL, fg=SUAVE, wraplength=820, justify="left", padx=12, pady=8)
         feedback.grid(row=7, column=0, sticky="ew", padx=16, pady=6)
-        atual = {"desafio": desafios[0]}
+        atual = {"desafio": desafios[indice_inicial]}
         def carregar(_evento=None):
             item = desafios[max(0, seletor.current())]
             atual["desafio"] = item
@@ -1311,7 +1315,7 @@ class JanelaAulas:
             if self.selecionar(topico_id):
                 janela.destroy()
                 if item["tipo"] == "oficina":
-                    self.mostrar_oficina()
+                    self.mostrar_oficina(item["id"])
 
         def abrir_salvo(tipo, recurso_id):
             escopos = {"topico": "topicos", "exercicio": "exercicios",
