@@ -41,7 +41,7 @@ class TestRecomendadorAprendizado(unittest.TestCase):
         raiz = Path(__file__).resolve().parents[1]
         caminho = raiz / "02_estudo" / "manual_python" / "comandos.json"
         catalogo = json.loads(caminho.read_text(encoding="utf-8"))
-        self.assertEqual(len(R.validar_catalogo(catalogo)), 58)
+        self.assertEqual(len(R.validar_catalogo(catalogo)), 59)
 
     def test_pre_requisito_precisa_estar_dominado_nao_basta_estudado(self):
         progresso = {
