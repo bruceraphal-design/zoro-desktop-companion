@@ -17,7 +17,7 @@ class TestAuditoriaCatalogo(unittest.TestCase):
     def test_contagens_e_ordem_de_pre_requisitos(self):
         self.assertEqual(len(CATALOGO), 59)
         exercicios = [e for t in CATALOGO.values() for e in t["exercicios"]]
-        self.assertEqual(len(exercicios), 245)
+        self.assertEqual(len(exercicios), 246)
         self.assertEqual(len({e["id"] for e in exercicios}), 245)
         posicao = {topico: i for i, topico in enumerate(CATALOGO)}
         for topico, dados in CATALOGO.items():
@@ -27,6 +27,32 @@ class TestAuditoriaCatalogo(unittest.TestCase):
             self.assertGreaterEqual(len(independentes), 3, topico)
             for pre in dados["pre_requisitos"]:
                 self.assertLess(posicao[pre], posicao[topico], f"{pre} depois de {topico}")
+
+    def test_exemplo_for_nao_antecipa_listas(self):
+        dados = CATALOGO["for"]
+        self.assertIn("tipos", dados["pre_requisitos"])
+        self.assertIn("variaveis", dados["pre_requisitos"])
+        self.assertNotIn("listas", dados["pre_requisitos"])
+        self.assertIn("texto = 'oi'", dados["exemplo_comentado"])
+        self.assertNotIn("servicos = [", dados["exemplo_comentado"])
+        self.assertIn("caracteres de um texto", dados["mini_projeto"])
+
+    def test_if_elif_else_tem_rastreamento_pratico(self):
+        exercicio = next(
+            item for item in CATALOGO["if_elif_else"]["exercicios"]
+            if item["id"] == "if_elif_else_05"
+        )
+        self.assertEqual(exercicio["tipo_exercicio"], "pratica")
+        self.assertEqual(exercicio["resposta_esperada"], "5% de desconto")
+        self.assertTrue(
+            AVALIADOR._resposta_correta(
+                exercicio["tipo_resposta"],
+                exercicio["resposta_esperada"],
+                exercicio["resposta_esperada"],
+                Decimal("0.01"),
+                respostas_aceitas=exercicio.get("respostas_aceitas", []),
+            )
+        )
 
     def test_exemplo_comentado_compila_e_tem_comentario(self):
         for topico, dados in CATALOGO.items():
