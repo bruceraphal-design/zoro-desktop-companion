@@ -28,6 +28,12 @@ class TestExecucaoRestrita(unittest.TestCase):
         self.assertEqual(O.traduzir_erro("NameError: x").get("nome"), "Nome não definido")
         self.assertEqual(O.traduzir_erro("ValueError: x").get("nome"), "Valor inválido")
 
+    def test_erro_de_sintaxe_vira_resultado_didatico(self):
+        desafio = O.construir_desafios({"loja": {"nivel": 1}}, "loja")[0]
+        resultado = O.testar_conserto(desafio, "if True\\n    print('oi')")
+        self.assertFalse(resultado["correto"])
+        self.assertEqual(resultado["erro"]["nome"], "Erro de sintaxe")
+
 
 class TestBaseDesafios(unittest.TestCase):
     def test_dois_desafios_por_topico_e_todos_reproduziveis(self):
