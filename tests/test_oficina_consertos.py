@@ -88,7 +88,7 @@ class TestBaseDesafios(unittest.TestCase):
         self.assertTrue(all(O.validar_desafio(item) for item in variantes))
 
     def test_formato_parsons_entrega_linhas_para_reordenar(self):
-        desafio = O.construir_desafios({"topico_1": {"nivel": 1}}, "topico_1")[0]
+        desafio = O.construir_desafios({"topico_0": {"nivel": 1}}, "topico_0")[1]
         self.assertEqual(desafio["formato"], "parsons")
         self.assertNotEqual(desafio["pecas_parsons"], desafio["codigo_referencia"].splitlines())
 
