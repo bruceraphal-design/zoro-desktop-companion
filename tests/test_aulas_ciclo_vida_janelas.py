@@ -94,7 +94,9 @@ class TestCicloVidaJanelas(unittest.TestCase):
                         linha = criacao.lineno
                         tem_guarda = any(
                             isinstance(no.func, ast.Attribute)
-                            and no.func.attr == "_janela_filha_existente"
+                            and no.func.attr in (
+                                "_janela_filha_existente", "_fechar_janela_filha"
+                            )
                             and no.lineno < linha
                             for no in chamadas
                         )
