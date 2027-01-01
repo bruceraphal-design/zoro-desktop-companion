@@ -47,6 +47,36 @@ class TestEstrategiasAdaptativas(unittest.TestCase):
         self.assertEqual(fila[0]["tipo"], "transferencia")
         self.assertTrue(fila[0]["transferencia"])
 
+    def test_sessao_mista_prefere_pratica_na_transferencia_e_conceito_no_topico_novo(self):
+        catalogo = {
+            "dominado": {"pre_requisitos": [], "exercicios": [
+                {"id": "d1", "habilidade": "if", "tipo_resposta": "texto",
+                 "tipo_exercicio": "conceito"},
+                {"id": "d2", "habilidade": "if", "tipo_resposta": "codigo",
+                 "tipo_exercicio": "pratica"},
+            ]},
+            "novo": {"pre_requisitos": [], "exercicios": [
+                {"id": "n1", "habilidade": "for", "tipo_resposta": "texto",
+                 "tipo_exercicio": "conceito"},
+                {"id": "n2", "habilidade": "for", "tipo_resposta": "codigo",
+                 "tipo_exercicio": "pratica"},
+            ]},
+        }
+        dominado = M.ProgressoTopico(
+            "dominado", estado=M.EstadoTopico.DOMINADO,
+            proxima_revisao=date(2027, 1, 20)
+        )
+        fila = E.montar_fila_mista(
+            catalogo, {"dominado": dominado}, date(2027, 1, 1),
+            limite_total=5
+        )
+        transferencia = next(item for item in fila if item["tipo"] == "transferencia")
+        novo = next(item for item in fila if item["tipo"] == "novo")
+        self.assertEqual(transferencia["questao"]["id"], "d2")
+        self.assertEqual(transferencia["tipo_exercicio"], "pratica")
+        self.assertEqual(novo["questao"]["id"], "n1")
+        self.assertEqual(novo["tipo_exercicio"], "conceito")
+
     def test_leech_exige_tres_erros_independentes_em_cinco(self):
         progresso = M.ProgressoTopico("a", evidencias=(
             evidencia("a", "q1", "if", False, 1),
