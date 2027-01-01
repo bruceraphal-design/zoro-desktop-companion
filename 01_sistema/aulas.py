@@ -1287,6 +1287,10 @@ class JanelaAulas:
             if item is not None:
                 abrir_recurso(item)
 
+        def atualizar_favorito(chave, botao):
+            ativo = alternar_favorito(self.arquivo_recursos, chave)
+            botao.configure(text="Favorito ★" if ativo else "Favoritar ☆")
+
         def executar_busca(_evento=None):
             for filho in lista.winfo_children():
                 filho.destroy()
@@ -1313,11 +1317,15 @@ class JanelaAulas:
                     bg=PAINEL, fg=TEXTO, font=FONTE, justify="left",
                     wraplength=520, anchor="w"
                 ).pack(side="left", fill="x", expand=True)
-                tk.Button(
+                botao_favorito = tk.Button(
                     linha, text="Favorito ★" if chave in preferencias["favoritos"] else "Favoritar ☆",
-                    command=lambda recurso=chave: alternar_favorito(self.arquivo_recursos, recurso),
                     bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=7, pady=5
-                ).pack(side="right", padx=(4, 0))
+                )
+                botao_favorito.configure(
+                    command=lambda recurso=chave, botao=botao_favorito:
+                    atualizar_favorito(recurso, botao)
+                )
+                botao_favorito.pack(side="right", padx=(4, 0))
                 tk.Button(
                     linha, text="Abrir" if item["tipo"] != "erro" else "Consultar",
                     command=lambda recurso=item: abrir_recurso(recurso),
@@ -1446,6 +1454,17 @@ class JanelaAulas:
             tk.Label(area, text=str(conteudo), bg=PAINEL, fg=TEXTO,
                      font=FONTE, justify="left", wraplength=590,
                      padx=10, pady=8).pack(fill="x")
+        erros = comando.get("erros_comuns", [])
+        if erros:
+            tk.Label(area, text="ERROS FREQUENTES", bg=FUNDO, fg=VERDE,
+                     font=("Segoe UI Semibold", 10)).pack(anchor="w", pady=(12, 3))
+            for erro in erros[:3]:
+                tk.Label(
+                    area, text=str(erro.get("equivoco", "")) + " — "
+                         + str(erro.get("causa", "")),
+                    bg=PAINEL, fg=SUAVE, font=("Segoe UI", 9),
+                    justify="left", wraplength=590, padx=10, pady=7
+                ).pack(fill="x", pady=2)
         tk.Button(
             area, text="Explicar exemplo linha por linha",
             command=lambda: self._mostrar_explicacao_linhas(
