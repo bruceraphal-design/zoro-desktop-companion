@@ -35,7 +35,7 @@
         "enunciado": "O que muda em print('A', 'B', sep='-')?",
         "resposta_esperada": "A-B",
         "explicacao": "sep define o texto entre os valores.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "saida"
       },
       {
         "id": "print_03",
@@ -145,7 +145,7 @@
         "enunciado": "O Python calcula primeiro qual lado em uma atribuição?",
         "resposta_esperada": "lado direito",
         "explicacao": "O resultado da expressão à direita é atribuído ao nome à esquerda.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Guardar nome do cliente, preço e quantidade de serviços em variáveis."
@@ -337,7 +337,7 @@
         "enunciado": "O que normalmente vem depois de if condição?",
         "resposta_esperada": "dois-pontos e um bloco indentado",
         "explicacao": "Os dois-pontos abrem o bloco que será identificado pela indentação.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "indentacao_03",
@@ -440,7 +440,7 @@
         "enunciado": "Onde inicializar total para somar todas as vendas de um for?",
         "resposta_esperada": "Antes do for",
         "explicacao": "Assim o total não é reiniciado em cada repetição.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "acumular_03",
@@ -536,7 +536,7 @@
         "enunciado": "Em idade >= 18 and cadastro_ativo, quantas condições precisam ser verdadeiras?",
         "resposta_esperada": "As duas",
         "explicacao": "and só resulta verdadeiro quando ambos os lados são verdadeiros.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "and_or_not_02",
@@ -647,7 +647,7 @@
         "enunciado": "O que mensagem recebe se total for 80 no exemplo de frete grátis?",
         "resposta_esperada": "Frete a calcular",
         "explicacao": "A condição total >= 100 é falsa, então o valor depois de else é escolhido.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "saida"
       },
       {
         "id": "ternario_03",
@@ -902,7 +902,7 @@
         "enunciado": "O que a variável servico recebe em cada volta?",
         "resposta_esperada": "Um item da sequência",
         "explicacao": "for entrega os elementos um por vez.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "for_02",
@@ -970,7 +970,7 @@
         "enunciado": "O que faz o terceiro argumento de range(1, 8, 2)?",
         "resposta_esperada": "Define o passo de 2 em 2",
         "explicacao": "O passo controla quanto o valor avança a cada volta.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -1005,7 +1005,7 @@
         "enunciado": "Quando a condição do while é verificada?",
         "resposta_esperada": "Antes de cada repetição",
         "explicacao": "Se começar falsa, o bloco não executa nenhuma vez.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "while_02",
@@ -1013,7 +1013,7 @@
         "enunciado": "O que evita um loop infinito em contador > 0?",
         "resposta_esperada": "Atualizar o contador dentro do laço",
         "explicacao": "A condição precisa se tornar falsa em algum momento.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "while_03",
@@ -1057,7 +1057,7 @@
         "enunciado": "O que break faz dentro do laço?",
         "resposta_esperada": "Encerra o laço imediatamente",
         "explicacao": "A execução continua depois do bloco do laço.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "while_true_break_02",
@@ -1073,7 +1073,7 @@
         "enunciado": "O que acontece se a condição do break nunca for verdadeira?",
         "resposta_esperada": "O laço continua repetindo",
         "explicacao": "while True não termina sozinho.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Criar um menu que só encerra quando a pessoa escolhe Sair."
@@ -1213,7 +1213,7 @@
         "enunciado": "O que pass faz?",
         "resposta_esperada": "Não faz nada",
         "explicacao": "É uma instrução vazia usada como marcador.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "pass_02",
@@ -1272,7 +1272,7 @@
         "enunciado": "O que :.2f faz em um valor decimal?",
         "resposta_esperada": "Mostra duas casas decimais",
         "explicacao": "A especificação .2f formata um número com duas casas.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "fstring_03",
@@ -1317,7 +1317,7 @@
         "enunciado": "Qual caractere texto[-1] acessa?",
         "resposta_esperada": "O último caractere",
         "explicacao": "Índices negativos contam a partir do final da sequência.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "indice_fatia_02",
@@ -1325,7 +1325,7 @@
         "enunciado": "Em texto[1:4], quais posições entram?",
         "resposta_esperada": "1, 2 e 3",
         "explicacao": "O início entra e o limite final 4 fica de fora.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "indice_fatia_03",
@@ -1668,7 +1668,7 @@
         "enunciado": "Para executar várias ações diferentes em cada item, compreensão ou for tradicional?",
         "resposta_esperada": "for tradicional",
         "explicacao": "O laço tradicional deixa várias instruções claras e organizadas.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -1833,7 +1833,7 @@
         "enunciado": "Em que estrutura **kwargs reúne argumentos nomeados extras?",
         "resposta_esperada": "Em um dicionário",
         "explicacao": "As chaves são os nomes dos argumentos e os valores são seus conteúdos.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -2271,7 +2271,7 @@
         "enunciado": "O que random.choice(horarios) faz?",
         "resposta_esperada": "Escolhe um elemento da sequência",
         "explicacao": "choice retorna um item escolhido da sequência.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "random_03",
@@ -2279,7 +2279,7 @@
         "enunciado": "random é indicado para gerar token de recuperação de senha?",
         "resposta_esperada": "Não, use secrets",
         "explicacao": "random é voltado a sorteios comuns e não a segurança criptográfica.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -2384,7 +2384,7 @@
         "enunciado": "Como associar uma função ao clique de um Button?",
         "resposta_esperada": "Usando o parâmetro command",
         "explicacao": "command recebe a função que será chamada quando o botão for acionado.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "tkinter_03",
@@ -2432,7 +2432,7 @@
         "enunciado": "Onde executar python -m venv .venv?",
         "resposta_esperada": "No terminal do sistema",
         "explicacao": "Esse comando administra o ambiente Python e não é sintaxe de um arquivo .py.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "venv_pip_02",
@@ -2485,7 +2485,7 @@
         "enunciado": "Qual informação a última linha do traceback costuma mostrar?",
         "resposta_esperada": "Tipo e mensagem da exceção",
         "explicacao": "Ela identifica a falha, por exemplo ValueError ou NameError.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "erros_comuns_02",
@@ -2493,7 +2493,7 @@
         "enunciado": "O que NameError normalmente indica?",
         "resposta_esperada": "Uso de um nome que não foi definido",
         "explicacao": "Confira grafia e se a variável foi criada antes do uso.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "erros_comuns_03",
@@ -2656,7 +2656,7 @@
         "enunciado": "O que pet.get('telefone', 'nao informado') devolve se telefone não existir?",
         "resposta_esperada": "nao informado",
         "explicacao": "O segundo argumento é o valor padrão para chave ausente.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "metodos_dict_02",
@@ -2956,7 +2956,7 @@
         "enunciado": "Um programa executa sem exceção, mas calcula o total errado. Que tipo de problema é?",
         "resposta_esperada": "Erro lógico",
         "explicacao": "O fluxo executa, mas a regra ou o cálculo está incorreto.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -3066,7 +3066,7 @@
         "enunciado": "Onde colocar a lógica de cálculo de preços em um projeto de pet shop?",
         "resposta_esperada": "Em um módulo próprio de regras/preços",
         "explicacao": "Separar responsabilidades facilita manutenção e testes.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "guiada"
       }
     ]
   },
