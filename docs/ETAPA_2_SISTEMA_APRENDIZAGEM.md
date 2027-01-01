@@ -39,7 +39,7 @@ Abrir uma aula registra estudo; concluir a leitura registra o estado estudado. N
 ## 3. Suficiência do catálogo após a subetapa 2.10
 
 - **59 tópicos** Python.
-- **245 exercícios:** 189 independentes e 56 guiados.
+- **246 exercícios:** 190 independentes e 56 guiados; 215 de conceito e 31 de prática.
 - Todos os 59 tópicos têm pelo menos três exercícios avaliáveis independentemente.
 - **213 exercícios de conceito** e **32 de prática**; a sessão mista usa essa classificação.
 - **118 desafios-base** da Oficina: dois por tópico.
@@ -169,7 +169,7 @@ while → while True/break → for → range → continue → pass → palavras 
 try/except → depuração → textos → coleções → funções → import/módulos →
 bibliotecas → arquivos/JSON → regex → morsa → Git → venv → classes → Tkinter),
 sem nenhum pré-requisito depois do seu tópico e sem perder tópicos ou exercícios
-(59 tópicos, 245 exercícios, mesmos ids). Cada tópico ganhou `titulo` claro,
+(59 tópicos, 246 exercícios; os 245 IDs anteriores foram preservados e o exercício prático `if_elif_else_05` foi acrescentado). Cada tópico ganhou `titulo` claro,
 as explicações de nível 1–2 foram fortalecidas em pt-BR simples (if/elif/else
 como escada de perguntas) e `erro_comum` está preenchido em todos. O mapa
 visual deriva do exemplo do próprio tópico, sem genérico de outro assunto, e a
