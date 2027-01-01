@@ -1116,7 +1116,7 @@ class JanelaAulas:
         tk.Button(botoes, text="Testar conserto", command=testar, bg="#245d49", fg="white", relief="flat", padx=12, pady=7).pack(side="left")
         for nivel in (1, 2, 3):
             tk.Button(botoes, text=f"Dica {nivel}", command=lambda n=nivel: dica(n), bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=9, pady=7).pack(side="left", padx=4)
-        tk.Button(botoes, text="Catálogo de erros", command=catalogo_erros, bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=9, pady=7).pack(side="right")
+        tk.Button(botoes, text="Catálogo de erros", command=lambda: catalogo_erros(), bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=9, pady=7).pack(side="right")
         carregar()
         janela.bind("<Control-Return>", lambda _evento: testar())
     def mostrar_progresso(self):
