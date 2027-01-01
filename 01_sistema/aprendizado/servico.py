@@ -50,7 +50,9 @@ class ServicoAprendizado:
             self.catalogo = json.loads(self.catalogo_path.read_text(encoding="utf-8-sig"))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as erro:
             raise ValueError("nao foi possivel carregar o catalogo de aprendizagem.") from erro
-        validar_catalogo(self.catalogo)
+        # Valida uma vez e guarda o grafo: recomendar nao revalida o
+        # catalogo inteiro (246 exercicios) a cada tela/acao.
+        self._grafo = validar_catalogo(self.catalogo)
 
         # Importante: migrar antes de expor metodos que gravam progresso.
         migrar_dados_legados(
@@ -74,17 +76,17 @@ class ServicoAprendizado:
         return self.repositorio.carregar_progresso(topico_id)
 
     def carregar_progressos(self):
-        documento = self.repositorio.carregar_documento()
-        from .repositorio import registro_para_progresso
-
         return {
-            topico_id: registro_para_progresso(topico_id, registro)
-            for topico_id, registro in documento["topicos"].items()
+            topico_id: progresso
+            for topico_id, progresso in self.repositorio.carregar_progressos().items()
             if topico_id in self.catalogo
         }
 
-    def recomendacao(self):
-        return recomendar_topicos(self.catalogo, self.carregar_progressos(), self.hoje())
+    def recomendacao(self, progressos=None):
+        if progressos is None:
+            progressos = self.carregar_progressos()
+        return recomendar_topicos(
+            self.catalogo, progressos, self.hoje(), grafo=self._grafo)
 
     def nivel_atual(self):
         return self.recomendacao().nivel_atual
@@ -108,14 +110,22 @@ class ServicoAprendizado:
         if not self.topico_liberado(topico_id):
             raise PermissionError(f"topico bloqueado pelos pre-requisitos: {topico_id}")
         with self.repositorio.travado():
-            progresso = abrir_topico(self.carregar_progresso(topico_id))
+            atual = self.carregar_progresso(topico_id)
+            progresso = abrir_topico(atual)
+            if progresso == atual:
+                # Ja estava aberta: exibir a aula de novo nao reescreve o
+                # arquivo de progresso inteiro no HD.
+                return atual
             return self.repositorio.salvar_progresso(progresso)
 
     def concluir_leitura(self, topico_id):
         if not self.topico_liberado(topico_id):
             raise PermissionError(f"topico bloqueado pelos pre-requisitos: {topico_id}")
         with self.repositorio.travado():
-            progresso = marcar_estudado(self.carregar_progresso(topico_id))
+            atual = self.carregar_progresso(topico_id)
+            progresso = marcar_estudado(atual)
+            if progresso == atual:
+                return atual
             return self.repositorio.salvar_progresso(progresso)
 
     def avaliar(
@@ -168,13 +178,14 @@ class ServicoAprendizado:
             or self.hoje() >= progresso.proxima_revisao
         )
 
-    def fila_estudo_mista(self, revisoes_diarias=5, limite_total=12):
-        progressos = self.carregar_progressos()
+    def fila_estudo_mista(self, revisoes_diarias=5, limite_total=12, progressos=None):
+        if progressos is None:
+            progressos = self.carregar_progressos()
         return montar_fila_mista(
             self.catalogo, progressos, self.hoje(),
             revisoes_diarias=revisoes_diarias,
             limite_total=limite_total,
-            recomendacao=self.recomendacao(),
+            recomendacao=self.recomendacao(progressos),
         )
 
     def diagnosticar(self, topico_id):
@@ -207,8 +218,9 @@ class ServicoAprendizado:
             topico_id, questao["id"], motivo, self.hoje()
         )
 
-    def indicadores_adaptativos(self):
-        progressos = self.carregar_progressos()
+    def indicadores_adaptativos(self, progressos=None):
+        if progressos is None:
+            progressos = self.carregar_progressos()
         return {
             "dominio_habilidades": estimar_dominio_habilidades(progressos),
             "questoes_problematicas": questoes_problematicas(progressos),
@@ -342,8 +354,8 @@ class ServicoAprendizado:
         return resultado
 
     def resumo(self):
-        recomendacao = self.recomendacao()
         progressos = self.carregar_progressos()
+        recomendacao = self.recomendacao(progressos)
         dominados = sum(
             progresso.estado == EstadoTopico.DOMINADO
             for progresso in progressos.values()

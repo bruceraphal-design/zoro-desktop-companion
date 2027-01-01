@@ -20,7 +20,7 @@ class PainelTarefas:
         self.acoes = acoes
         self.janela = self.tk.Toplevel(parent)
         self.janela.title("Zoro | Central de tarefas")
-        largura, altura = 440, 660
+        largura, altura = 420, 600
         try:
             tela_l = parent.winfo_screenwidth()
             tela_a = parent.winfo_screenheight()
@@ -215,10 +215,10 @@ class PainelTarefas:
         self.janela.bind("<Button-4>", self._rolar_mouse)
         self.janela.bind("<Button-5>", self._rolar_mouse)
 
-        self._secao(conteudo, "Jornada de aprendizagem", "Um passo de cada vez, com acompanhamento.")
+        self._secao(conteudo, "Estudar")
         self._botao(conteudo, "Começar jornada de aprendizagem", "aulas", True,
-                    icone="▶", subtitulo="Aula atual, exercícios e acompanhamento do seu progresso")
-        self._secao(conteudo, "Conversa", "Fale com o Zoro ou revise rapidinho.")
+                    icone="▶", subtitulo="Sua aula de agora, um passo de cada vez")
+        self._secao(conteudo, "Conversar e revisar")
         self._botao(conteudo, "Conversar com o Zoro", "conversar",
                     icone="💬", subtitulo="Pergunte qualquer coisa ao professor")
         self._botao(conteudo, "Consultar minhas notas", "notas",
@@ -228,14 +228,16 @@ class PainelTarefas:
 
         self._botao(conteudo, "Abrir Agente Colaborador", "colaborador", icone="🤝", subtitulo="Trabalho em equipe pelo GitHub")
 
-        self._secao(conteudo, "Personagem", "Movimentos e controles do Zoro.")
+        self._secao(conteudo, "Personagem")
         self._linha_botoes(
             conteudo,
             (("Caminhar", "caminhar"), ("Correr", "correr"), ("Pular", "pular"))
         )
-        self._botao(conteudo, "Treinar com as espadas", "treinar")
-        self._botao(conteudo, "Executar golpe de espada", "espada")
-        self._botao(conteudo, "Descansar", "descansar")
+        self._linha_botoes(
+            conteudo,
+            (("Treinar", "treinar"), ("Espada", "espada"),
+             ("Descansar", "descansar"))
+        )
 
         self._linha_botoes(
             conteudo,
@@ -245,7 +247,7 @@ class PainelTarefas:
         rodape = self.tk.Frame(self.janela, bg=CORES["painel"], padx=12, pady=8)
         rodape.pack(fill="x")
         self.tk.Label(
-            rodape, text="Botão direito ou clique duplo abre este painel · Ctrl+Alt+Z mostra/oculta o Zoro.",
+            rodape, text="Clique duplo no Zoro abre este painel · Ctrl+Alt+Z mostra/oculta.",
             bg=CORES["painel"], fg=CORES["secundario"],
             font=("Segoe UI", 8)
         ).pack(anchor="center")

@@ -135,25 +135,26 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         self.barra["value"] = 100 * concluidas / max(1, total_topicos)
         if topico_atual is None and self.aulas:
             topico_atual = self.aulas[self.indice][0]
-        registro = self._registro(topico_atual) if topico_atual else {
-            "estado": "nao_iniciado", "tentativas": 0, "acertos": 0
-        }
-        posicao = list(self.catalogo).index(topico_atual) + 1 if topico_atual in self.catalogo else 1
+        progresso_atual = progressos.get(topico_atual) if topico_atual else None
+        estado_atual = progresso_atual.estado.value if progresso_atual else "nao_iniciado"
+        if not hasattr(self, "_posicoes_catalogo"):
+            self._posicoes_catalogo = {n: i + 1 for i, n in enumerate(self.catalogo)}
+        posicao = self._posicoes_catalogo.get(topico_atual, 1)
         self.progresso_label.configure(
-            text=texto_jornada(posicao, total_topicos, registro["estado"], concluidas)
+            text=texto_jornada(posicao, total_topicos, estado_atual, concluidas)
         )
 
     def _atualizar_recomendacao(self, recomendacao=None):
         if not hasattr(self, "recomendacao_label"):
             return
         recomendacao = recomendacao or self.servico.recomendacao()
-        # Uma aula de cada vez: so o proximo passo, sem lista que confunde.
+        # Uma aula de cada vez: o proximo passo e esta aula. So a revisao
+        # vencida aparece, porque ela vem antes de avancar.
         if recomendacao.topicos_revisao:
-            texto = f"Revisar agora: {titulo_topico(self.catalogo, recomendacao.topicos_revisao[0])}"
-        elif recomendacao.proximos_topicos:
-            texto = f"Depois desta aula: {titulo_topico(self.catalogo, recomendacao.proximos_topicos[0])}"
+            texto = ("Antes de avançar, revise: "
+                     f"{titulo_topico(self.catalogo, recomendacao.topicos_revisao[0])}")
         else:
-            texto = "Nenhum tópico disponível."
+            texto = ""
         self.recomendacao_label.configure(text=texto)
 
     def _atualizar_rolagem(self, _evento=None):
@@ -272,7 +273,10 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
 
     def _desenho(self, chave):
         """Mapa visual derivado do exemplo deste topico; sem mapa generico."""
-        mapa = mapa_visual(self.catalogo.get(chave, {}))
+        self._mapa_cache = getattr(self, "_mapa_cache", {})
+        if chave not in self._mapa_cache:
+            self._mapa_cache[chave] = mapa_visual(self.catalogo.get(chave, {}))
+        mapa = self._mapa_cache[chave]
         if not mapa:
             return
         quadro = tk.Frame(self.conteudo, bg=PAINEL, padx=12, pady=10)
@@ -338,7 +342,10 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
             self._texto("Cuidado: " + str(comando["erro_comum"]), cor=AMARELO)
         self._secao("2. Exemplo")
         self._codigo(codigo)
-        self._texto("Saída: " + simular_saida(codigo), cor=VERDE)
+        self._saida_cache = getattr(self, "_saida_cache", {})
+        if nome not in self._saida_cache:
+            self._saida_cache[nome] = simular_saida(codigo)
+        self._texto("Saída: " + self._saida_cache[nome], cor=VERDE)
         self._desenho(nome)
         self._secao("3. Exercício")
         exercicios = comando.get("exercicios", [])

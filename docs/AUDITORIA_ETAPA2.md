@@ -12,7 +12,7 @@ execucao/conferencia computacional das respostas numero/saida/codigo e das afirm
 - Texto de frase longa com igualdade exata: 27 exercicios; adicionadas respostas_aceitas (36 exercicios com variantes no total, mesclando as 9 pre-existentes).
 - Backticks de markdown nas explicacoes de 33 topicos apareciam literais no rotulo Tk (sem renderizacao): removidos.
 - 13 exemplos 'comentados' nao tinham comentario: adicionados.
-- Dicas: catalogo nao tem campo dicas; a tela gera 3 dicas (objetivo / habilidade / erro_comum). A 3a entrega a resposta em ~20 exercicios de recordacao (ex.: erro_comum contem 'break'/'elif'/'ValueError') e a 2a ('procure a habilidade X') e vazia. Correcao e de codigo da tela (camadas 2/3), fora do catalogo: registrado, nao corrigido aqui.
+- Dicas: catalogo nao tem campo dicas; a tela gera 3 dicas (objetivo / habilidade / erro_comum). A 3a entrega a resposta em ~20 exercicios de recordacao (ex.: erro_comum contem 'break'/'elif'/'ValueError') e a 2a ('procure a habilidade X') e vazia. CORRIGIDO na camada 4 (desempenho e entrada): gerar_dicas apaga a resposta (inclusive sem acento) e a habilidade aparece legivel; provado nos 246 exercicios. Guiada idem: gabarito mostrado antes da autoavaliacao (dois passos).
 - Guiada: a tela pede autoavaliacao sem mostrar o gabarito antes (so a explicacao no feedback). Decisao de desenho, registrada.
 - Ordem/nivel: ordem da camada 1 mantida (testes fixam inicio/if/tkinter). Pre-requisitos todos antes do topico. Previsoes pontuais (indentacao usa if, erros_comuns usa try) glossadas em vez de reordenar.
 - serve/como/exemplo sem acentos em varios topicos (ficha rapida ASCII) e exemplos-fragmento com nomes indefinidos: mantidos por serem ficha de referencia; gabaritos visiveis corrigidos.

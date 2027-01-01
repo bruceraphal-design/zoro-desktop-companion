@@ -157,7 +157,7 @@ class TestPainelTarefas(unittest.TestCase):
         painel, toolkit, _ = self.criar_painel()
 
         self.assertEqual(painel.janela.titulo, "Zoro | Central de tarefas")
-        self.assertEqual(painel.janela.geometria, "440x660")
+        self.assertEqual(painel.janela.geometria, "420x600")
         self.assertEqual(painel.janela.minimo, (360, 440))
         self.assertEqual(painel.janela.atributos, ("-topmost", True))
         self.assertIn("WM_DELETE_WINDOW", painel.janela.protocolos)

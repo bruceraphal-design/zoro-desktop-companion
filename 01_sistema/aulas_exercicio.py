@@ -7,7 +7,7 @@ from pathlib import Path
 from tkinter import ttk, simpledialog
 
 from .aulas_base import *  # noqa: F401,F403 - constantes e ajudantes da sala
-from .aulas_base import mensagem_feedback, rotulo_categoria
+from .aulas_base import gerar_dicas, mensagem_feedback, rotulo_categoria
 
 
 class ExercicioMixin:
@@ -33,22 +33,42 @@ class ExercicioMixin:
         if tipo == "guiada":
             tk.Label(
                 quadro,
-                text="Esta pergunta exige reflexão. Sua autoavaliação será registrada como prática assistida.",
+                text="Pense na sua resposta primeiro. Depois compare com a "
+                     "resposta esperada e diga, com sinceridade, se entendeu.",
                 bg=PAINEL, fg=SUAVE, font=("Segoe UI", 9),
                 wraplength=780, justify="left"
             ).pack(anchor="w", pady=(5, 0))
             linha = tk.Frame(quadro, bg=PAINEL)
             linha.pack(anchor="w", pady=(10, 0))
-            tk.Button(
-                linha, text="Entendi", command=lambda: self._corrigir_exercicio(
-                    chave, exercicio, None, feedback, autoavaliacao=True
-                ), bg="#245d49", fg="white", relief="flat", padx=12, pady=6
-            ).pack(side="left")
-            tk.Button(
-                linha, text="Preciso rever", command=lambda: self._corrigir_exercicio(
-                    chave, exercicio, None, feedback, autoavaliacao=False
-                ), bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=12, pady=6
-            ).pack(side="left", padx=(8, 0))
+            # Autoavaliacao so depois de ver o gabarito: sem comparar,
+            # "Entendi" seria chute e nao ensinaria nada.
+            def comparar():
+                resposta = exercicio.get("resposta_esperada") or ""
+                explicacao = exercicio.get("explicacao") or ""
+                texto = f"Resposta esperada: {resposta}"
+                if explicacao:
+                    texto += f"\n{explicacao}"
+                tk.Label(
+                    quadro, text=texto, bg=PAINEL_CLARO, fg=VERDE,
+                    font=FONTE, wraplength=780, justify="left",
+                    padx=10, pady=10,
+                ).pack(anchor="w", fill="x", pady=(8, 0))
+                botao_comparar.configure(state="disabled")
+                tk.Button(
+                    linha, text="Entendi", command=lambda: self._corrigir_exercicio(
+                        chave, exercicio, None, feedback, autoavaliacao=True
+                    ), bg="#245d49", fg="white", relief="flat", padx=12, pady=6
+                ).pack(side="left", padx=(8, 0))
+                tk.Button(
+                    linha, text="Preciso rever", command=lambda: self._corrigir_exercicio(
+                        chave, exercicio, None, feedback, autoavaliacao=False
+                    ), bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=12, pady=6
+                ).pack(side="left", padx=(8, 0))
+            botao_comparar = tk.Button(
+                linha, text="Comparar com a resposta esperada", command=comparar,
+                bg="#245d49", fg="white", relief="flat", padx=12, pady=6
+            )
+            botao_comparar.pack(side="left")
             feedback.pack(anchor="w", pady=(8, 0))
             return
 
@@ -69,12 +89,8 @@ class ExercicioMixin:
         if not isinstance(dicas, list):
             dicas = []
         if not dicas:
-            comando = self.servico.catalogo[chave]
-            dicas = [
-                f"Pense no objetivo do tópico: {comando.get('objetivo', comando.get('serve', ''))}",
-                f"Observe o exemplo comentado e procure a habilidade '{exercicio.get('habilidade', '')}'.",
-                f"Revise o erro comum: {comando.get('erro_comum', 'confira o conceito e o formato solicitado.')}",
-            ]
+            # Dicas geradas sem entregar a resposta (ver gerar_dicas).
+            dicas = gerar_dicas(self.servico.catalogo[chave], exercicio)
         estado_dica = {"nivel": 0}
         controle_dica = {"tentou": False}
         revelacao = {"feita": False}

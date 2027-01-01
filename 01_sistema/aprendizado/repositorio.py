@@ -3,6 +3,7 @@
 O modulo preserva os arquivos legados: apenas os le, nunca os sobrescreve
 ou remove. O novo documento e gravado por substituicao atomica.
 """
+import copy
 import json
 import threading
 from contextlib import contextmanager
@@ -175,6 +176,13 @@ class RepositorioAprendizado:
     def __init__(self, caminho):
         self.caminho = Path(caminho)
         self._trava = _trava_para(self.caminho)
+        # Cache do documento validado: reler+revalidar o arquivo inteiro a
+        # cada tela/acao custa dezenas de ms quando o historico cresce
+        # (notebook modesto, HD). A chave (mtime, tamanho) detecta escrita
+        # externa; o documento em cache nunca e entregue direto ao chamador.
+        self._cache_chave = None
+        self._cache_documento = None
+        self._cache_progressos = {}
 
     @contextmanager
     def travado(self):
@@ -182,27 +190,64 @@ class RepositorioAprendizado:
         with self._trava:
             yield
 
-    def carregar_documento(self):
-        if not self.caminho.exists():
-            return documento_vazio()
+    def _chave_arquivo(self):
         try:
-            documento = ler_json(self.caminho)
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as erro:
-            raise DadosAprendizadoInvalidos(
-                "arquivo de aprendizagem ilegivel; original preservado."
-            ) from erro
-        return validar_documento(documento)
+            info = self.caminho.stat()
+        except OSError:
+            return None
+        return (info.st_mtime_ns, info.st_size)
+
+    def _guardar_cache(self, documento, progressos=None):
+        self._cache_documento = documento
+        self._cache_progressos = progressos if progressos is not None else {
+            topico_id: registro_para_progresso(topico_id, registro)
+            for topico_id, registro in documento["topicos"].items()
+        }
+        self._cache_chave = self._chave_arquivo()
+
+    def _documento_cacheado(self):
+        """Documento validado em cache; relê só se o arquivo mudou fora."""
+        chave = self._chave_arquivo()
+        if self._cache_documento is not None and chave == self._cache_chave:
+            return self._cache_documento
+        if chave is None:
+            documento = documento_vazio()
+        else:
+            try:
+                documento = ler_json(self.caminho)
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as erro:
+                raise DadosAprendizadoInvalidos(
+                    "arquivo de aprendizagem ilegivel; original preservado."
+                ) from erro
+            validar_documento(documento)
+        self._guardar_cache(documento)
+        return documento
+
+    def carregar_documento(self):
+        # Copia profunda: quem recebe pode alterar sem envenenar o cache.
+        return copy.deepcopy(self._documento_cacheado())
 
     def salvar_documento(self, documento):
         validar_documento(documento)
         salvar_json_atomico(self.caminho, documento)
+        with self._trava:
+            self._guardar_cache(copy.deepcopy(documento))
+
+    def _salvar_documento_conhecido(self, documento, progressos=None):
+        """Salva documento montado a partir do cache ja validado + um
+        registro novo valido por construcao, sem revalidar nem reconstruir
+        o historico inteiro a cada evidencia."""
+        salvar_json_atomico(self.caminho, documento)
+        self._guardar_cache(documento, progressos)
 
     def carregar_progresso(self, topico_id):
-        documento = self.carregar_documento()
-        registro = documento["topicos"].get(topico_id)
-        if registro is None:
-            return ProgressoTopico(topico_id)
-        return registro_para_progresso(topico_id, registro)
+        self._documento_cacheado()
+        return self._cache_progressos.get(topico_id) or ProgressoTopico(topico_id)
+
+    def carregar_progressos(self):
+        """Progressos ja reconstruidos (imutaveis), sem reler o arquivo."""
+        self._documento_cacheado()
+        return dict(self._cache_progressos)
 
     def registrar_contestacao(self, topico_id, questao_id, motivo, data_registro):
         """Armazena contestacao local para triagem; nao muda o gabarito."""
@@ -218,21 +263,31 @@ class RepositorioAprendizado:
             "estado": "pendente",
         }
         with self._trava:
-            documento = self.carregar_documento()
-            contestacoes = documento.setdefault("contestacoes", [])
+            atual = self._documento_cacheado()
+            contestacoes = list(atual.get("contestacoes", []))
             # Repetir a mesma contestacao pendente nao duplica o registro.
             if nova not in contestacoes:
                 contestacoes.append(nova)
-                self.salvar_documento(documento)
+                documento = {**atual, "contestacoes": contestacoes}
+                self._salvar_documento_conhecido(
+                    documento, dict(self._cache_progressos))
             return len(contestacoes)
 
     def salvar_progresso(self, progresso):
         if not isinstance(progresso, ProgressoTopico):
             raise TypeError("progresso deve ser ProgressoTopico.")
         with self._trava:
-            documento = self.carregar_documento()
-            documento["topicos"][progresso.topico_id] = progresso_para_registro(progresso)
-            self.salvar_documento(documento)
+            atual = self._documento_cacheado()
+            documento = {
+                **atual,
+                "topicos": {
+                    **atual["topicos"],
+                    progresso.topico_id: progresso_para_registro(progresso),
+                },
+            }
+            progressos = dict(self._cache_progressos)
+            progressos[progresso.topico_id] = progresso
+            self._salvar_documento_conhecido(documento, progressos)
         return progresso
 
 

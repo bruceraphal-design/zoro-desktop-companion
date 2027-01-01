@@ -13,8 +13,8 @@ ESTADOS_PAINEL = (
 
 def montar_dados_painel(servico):
     """Monta dados de apresentacao sem ler JSON legado ou alterar progresso."""
-    recomendacao = servico.recomendacao()
     progressos = servico.carregar_progressos()
+    recomendacao = servico.recomendacao()
     contagens = {estado.value: 0 for estado in ESTADOS_PAINEL}
     por_estado = {estado.value: [] for estado in ESTADOS_PAINEL}
     topicos = {}

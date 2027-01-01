@@ -1,0 +1,152 @@
+"""Camada desempenho+entrada: cache, sem reescrita a toa, dicas e guiada."""
+import importlib
+import json
+import re
+import tempfile
+import unicodedata
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+BASE = importlib.import_module("01_sistema.aulas_base")
+REPO = importlib.import_module("01_sistema.aprendizado.repositorio")
+SERVICO = importlib.import_module("01_sistema.aprendizado.servico")
+EXERCICIO = importlib.import_module("01_sistema.aulas_exercicio")
+CATALOGO = Path("02_estudo/manual_python/comandos.json")
+
+
+def tokens(texto):
+    texto = "".join(
+        c for c in unicodedata.normalize("NFKD", str(texto).lower())
+        if not unicodedata.combining(c)
+    )
+    return re.findall(r"[a-z0-9]+", texto)
+
+
+class TestCacheProgresso(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.caminho = Path(self.tmp.name) / "progresso.json"
+        self.repo = REPO.RepositorioAprendizado(self.caminho)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_segunda_leitura_nao_rele_arquivo(self):
+        self.repo.salvar_progresso(
+            REPO.ProgressoTopico("print", REPO.EstadoTopico.ESTUDANDO))
+        with patch.object(REPO, "ler_json", wraps=REPO.ler_json) as ler:
+            self.repo.carregar_progresso("print")
+            self.repo.carregar_progressos()
+            self.repo.carregar_documento()
+        ler.assert_not_called()
+
+    def test_escrita_externa_e_detectada(self):
+        self.repo.salvar_progresso(
+            REPO.ProgressoTopico("print", REPO.EstadoTopico.ESTUDANDO))
+        documento = self.repo.carregar_documento()
+        documento["topicos"]["input"] = {
+            "estado": "estudado", "evidencias": []}
+        self.caminho.write_text(json.dumps(documento), encoding="utf-8")
+        self.assertEqual(
+            self.repo.carregar_progresso("input").estado,
+            REPO.EstadoTopico.ESTUDADO,
+        )
+
+    def test_mutar_documento_recebido_nao_envenena_cache(self):
+        self.repo.salvar_progresso(
+            REPO.ProgressoTopico("print", REPO.EstadoTopico.ESTUDANDO))
+        documento = self.repo.carregar_documento()
+        documento["topicos"].clear()
+        self.assertIn("print", self.repo.carregar_progressos())
+
+
+class TestSemReescritaAtoa(unittest.TestCase):
+    def test_abrir_aula_ja_aberta_nao_reescreve_arquivo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            caminho = Path(tmp) / "progresso.json"
+            servico = SERVICO.ServicoAprendizado(CATALOGO, caminho)
+            servico.abrir("print")
+            antes = caminho.read_bytes()
+            with patch.object(
+                servico.repositorio, "salvar_progresso",
+                wraps=servico.repositorio.salvar_progresso,
+            ) as salvar:
+                servico.abrir("print")  # exibir de novo / outro exercicio
+                servico.concluir_leitura("print")
+                servico.concluir_leitura("print")
+            # So a conclusao (mudanca real) grava; reabrir/reconcluir nao.
+            self.assertEqual(salvar.call_count, 1)
+            self.assertNotEqual(caminho.read_bytes(), antes)
+
+    def test_recomendacao_nao_revalida_catalogo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            servico = SERVICO.ServicoAprendizado(
+                CATALOGO, Path(tmp) / "progresso.json")
+            with patch.object(SERVICO, "validar_catalogo") as validar:
+                servico.recomendacao()
+                servico.resumo()
+                servico.topico_liberado("print")
+            validar.assert_not_called()
+
+
+class TestDicasSemVazamento(unittest.TestCase):
+    def test_nenhuma_dica_entrega_resposta_nos_246_exercicios(self):
+        catalogo = json.loads(CATALOGO.read_text(encoding="utf-8-sig"))
+        total = 0
+        for topico_id, topico in catalogo.items():
+            for exercicio in topico.get("exercicios", []):
+                total += 1
+                resposta = tokens(exercicio.get("resposta_esperada") or "")
+                if len("".join(resposta)) < 2:
+                    continue
+                for dica in BASE.gerar_dicas(topico, exercicio):
+                    self.assertNotIn("_", dica.split("parte de ")[-1]
+                                     if "parte de " in dica else "")
+                    dt = tokens(dica)
+                    vazou = any(
+                        dt[i:i + len(resposta)] == resposta
+                        for i in range(len(dt) - len(resposta) + 1)
+                    )
+                    self.assertFalse(
+                        vazou,
+                        f"{topico_id}/{exercicio['id']}: dica entrega "
+                        f"{exercicio.get('resposta_esperada')!r}: {dica}",
+                    )
+        self.assertEqual(total, 246)
+
+
+class TestGuiadaDoisPassos(unittest.TestCase):
+    def test_autoavaliacao_so_apos_comparar_com_gabarito(self):
+        tela = object.__new__(EXERCICIO.ExercicioMixin)
+        tela.servico = MagicMock()
+        tela.servico.catalogo = {}
+        tela.conteudo = MagicMock()
+        botoes = {}
+
+        def fake_button(pai, text="", command=None, **kw):
+            botao = MagicMock()
+            botao.command = command
+            botoes[text] = botao
+            return botao
+
+        exercicio = {
+            "id": "g1", "tipo_resposta": "guiada",
+            "enunciado": "Explique.", "resposta_esperada": "Porque sim.",
+            "explicacao": "Detalhe.",
+        }
+        with patch.object(EXERCICIO.tk, "Frame", MagicMock()), \
+                patch.object(EXERCICIO.tk, "Label", MagicMock()), \
+                patch.object(EXERCICIO.tk, "Button", side_effect=fake_button):
+            tela._exercicio("print", exercicio)
+            # Antes de comparar: sem Entendi/Preciso rever.
+            self.assertIn("Comparar com a resposta esperada", botoes)
+            self.assertNotIn("Entendi", botoes)
+            botoes["Comparar com a resposta esperada"].command()
+            self.assertIn("Entendi", botoes)
+            self.assertIn("Preciso rever", botoes)
+
+
+if __name__ == "__main__":
+    unittest.main()

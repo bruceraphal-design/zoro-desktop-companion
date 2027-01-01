@@ -190,3 +190,51 @@ Lateral da sala sem textos empilhados, estado do Zoro em português
 títulos de janela com nome da aula em vez de id interno e painel de
 progresso com seções claras: Onde você está, Sua próxima aula, Revisar
 agora, Todas as aulas. Cada tela, um objetivo.
+
+## 16. Reforma camada 4 — desempenho e entrada
+
+Sem o Claude (limite dele acaba rápido): Ludo e ChatGPT seguem a reforma.
+Medições nesta máquina (mediana; no notebook com HD o ganho de leitura é
+maior), progresso vazio e progresso cheio simulado (59 tópicos × 40
+evidências, arquivo de ~976 KB):
+
+| caminho | antes | depois |
+| --- | --- | --- |
+| recomendação (vazio) | 0,89 ms | 0,34 ms |
+| abertura da sala (vazio) | 0,97 ms | 0,34 ms |
+| recomendação (cheio) | 31,9 ms | 0,79 ms |
+| carregar progressos (cheio) | 31,8 ms | 0,01 ms |
+| resumo (cheio) | 62,6 ms | 0,79 ms |
+| abertura + resumo (cheio) | 145,5 ms | 1,61 ms |
+| busca de comando inexistente | 0,63 ms | 0,14 ms |
+| contexto do professor | 0,95 ms | 0,33 ms |
+
+O que mudou, sem mudar comportamento:
+
+- O repositório guarda o documento de progresso validado em cache e só
+  relê se o arquivo mudar fora do processo (mtime+tamanho); progressos já
+  reconstruídos são reutilizados. Salvar uma evidência não revalida nem
+  reconstrói o histórico inteiro.
+- O serviço valida o catálogo uma vez na construção e guarda o grafo;
+  recomendar não revalida os 246 exercícios a cada tela.
+- Exibir uma aula já aberta (ou concluir de novo) não reescreve o arquivo
+  de progresso inteiro no HD.
+- Mapa visual e saída simulada ficam em cache por tópico; a busca dos
+  agentes usa índice normalizado montado uma vez.
+- Import frio medido: serviço de aprendizagem ~97 ms, sala de aulas
+  ~72 ms, painel ~26 ms (inclui a subida do Python); catálogo de 195 KB
+  lê e valida em ~2,4 ms na construção do serviço.
+
+Entrada mais simples: painel inicial pergunta "O que você quer fazer
+agora?", jornada em destaque com "Sua aula de agora, um passo de cada
+vez", seções sem descrição empilhada e personagem em linhas compactas
+(420×600, menos rolagem), mantendo todas as ações ligadas. Na sala, o
+cabeçalho não anuncia a próxima aula (uma de cada vez); só a revisão
+vencida aparece, porque ela vem antes de avançar.
+
+Residuais da auditoria fechados: as dicas geradas pela tela
+(`gerar_dicas`) nunca contêm a resposta esperada — nem sem acento, nem
+como `set` de `set()` — e a habilidade aparece legível, sem id interno;
+provado nos 246 exercícios. A pergunta guiada agora é em dois passos:
+primeiro "Comparar com a resposta esperada" mostra gabarito e explicação,
+só depois aparecem "Entendi"/"Preciso rever".

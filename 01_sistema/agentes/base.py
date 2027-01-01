@@ -38,9 +38,48 @@ def configurar_servico_aprendizado(servico):
     _SERVICO_APRENDIZADO = servico
 
 
+_INDICE_CATALOGO = {"catalogo_id": None, "por_identidade": {}, "busca": []}
+
+
+def _indice_catalogo():
+    """Indice normalizado do catalogo, montado uma vez por catalogo.
+
+    Sem ele, cada pergunta renormalizava os 59 topicos e comparar o
+    comando com cada topico inteiro (dict == dict) custava caro.
+    """
+    if _SERVICO_APRENDIZADO is None:
+        return {}, []
+    catalogo = getattr(_SERVICO_APRENDIZADO, "catalogo", None)
+    if not isinstance(catalogo, dict):
+        catalogo = carregar_comandos()
+        return (
+            {id(item): topico_id for topico_id, item in catalogo.items()},
+            [(nome, comando, _normalizar_termo(nome),
+              _normalizar_termo(comando.get("serve", "")))
+             for nome, comando in catalogo.items()
+             if isinstance(comando, dict)],
+        )
+    if _INDICE_CATALOGO["catalogo_id"] != id(catalogo):
+        _INDICE_CATALOGO["catalogo_id"] = id(catalogo)
+        _INDICE_CATALOGO["por_identidade"] = {
+            id(item): topico_id for topico_id, item in catalogo.items()
+        }
+        _INDICE_CATALOGO["busca"] = [
+            (nome, comando, _normalizar_termo(nome),
+             _normalizar_termo(comando.get("serve", "")))
+            for nome, comando in catalogo.items()
+            if isinstance(comando, dict)
+        ]
+    return _INDICE_CATALOGO["por_identidade"], _INDICE_CATALOGO["busca"]
+
+
 def _identificar_topico(comando):
+    por_identidade, _busca = _indice_catalogo()
+    topico_id = por_identidade.get(id(comando))
+    if topico_id is not None:
+        return topico_id
     for topico_id, item in carregar_comandos().items():
-        if item is comando or item == comando:
+        if item == comando:
             return topico_id
     return None
 
@@ -128,11 +167,8 @@ def buscar_comando(termo):
     if not termo:
         return None, None
 
-    for nome, comando in carregar_comandos().items():
-        if not isinstance(comando, dict):
-            continue
-        nome_normalizado = _normalizar_termo(nome)
-        assunto = _normalizar_termo(comando.get("serve", ""))
+    _por_identidade, busca = _indice_catalogo()
+    for nome, comando, nome_normalizado, assunto in busca:
         padrao = r"(?<![a-z0-9_])" + re.escape(nome_normalizado) + r"(?![a-z0-9_])"
         if termo == nome_normalizado or re.search(padrao, termo) or termo in assunto:
             return nome, comando

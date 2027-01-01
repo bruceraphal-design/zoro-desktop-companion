@@ -3,6 +3,7 @@ import ast
 import json
 import re
 import tkinter as tk
+import unicodedata
 from pathlib import Path
 from tkinter import ttk, simpledialog
 
@@ -423,3 +424,79 @@ def unidades_rolagem(evento):
     if numero == 5:
         return 1
     return 0
+
+
+def _sem_resposta(texto, exercicio):
+    """Apaga a resposta esperada (e variantes) de um texto de dica.
+
+    Exercicio de recordacao nao pode receber a resposta na 3a dica so
+    porque o erro comum da aula menciona a palavra certa (break, elif...).
+    """
+    resultado = str(texto or "")
+    respostas = [exercicio.get("resposta_esperada")]
+    aceitas = exercicio.get("respostas_aceitas") or []
+    if isinstance(aceitas, list):
+        respostas.extend(aceitas)
+    for resposta in respostas:
+        resposta = str(resposta or "").strip()
+        if not resposta:
+            continue
+        # "set()" tambem vaza como "set" solto no texto da dica.
+        if resposta.endswith("()"):
+            resultado = re.sub(
+                r"(?<!\w)" + re.escape(resposta[:-2]) + r"(?!\w)",
+                "____", resultado, flags=re.IGNORECASE,
+            )
+        if re.fullmatch(r"[\wÀ-ÿ]+", resposta):
+            # Sem acento tambem vaza: "Não" aparece como "nao" no catalogo.
+            padrao = "".join(
+                "[%s%s]" % (re.escape(letra), re.escape(
+                    "".join(c for c in unicodedata.normalize("NFKD", letra)
+                            if not unicodedata.combining(c))))
+                if unicodedata.normalize("NFKD", letra) != letra
+                else re.escape(letra)
+                for letra in resposta
+            )
+            resultado = re.sub(
+                r"(?<!\w)" + padrao + r"(?!\w)",
+                "____", resultado, flags=re.IGNORECASE,
+            )
+        elif len(resposta) >= 2:
+            resultado = re.sub(
+                re.escape(resposta), "____", resultado, flags=re.IGNORECASE,
+            )
+    return resultado
+
+
+def gerar_dicas(comando, exercicio):
+    """Tres dicas em camadas que orientam sem entregar a resposta.
+
+    O catalogo nao tem campo de dicas: a tela gera. Nenhuma dica pode
+    conter a resposta esperada, e a habilidade aparece em portugues
+    legivel, nunca como id interno com sublinhado.
+    """
+    comando = comando or {}
+    exercicio = exercicio or {}
+    objetivo = _sem_resposta(
+        comando.get("objetivo") or comando.get("serve") or "", exercicio
+    ).strip()
+    dica1 = (
+        f"Volte ao objetivo da aula: {objetivo}" if objetivo
+        else "Releia o conceito da aula com calma, um trecho de cada vez."
+    )
+    habilidade = _sem_resposta(
+        str(exercicio.get("habilidade") or "").replace("_", " "), exercicio
+    ).strip()
+    dica2 = (
+        f"Procure no exemplo comentado a parte de {habilidade} e compare "
+        "com o que a pergunta pede, sem copiar."
+        if habilidade and "____" not in habilidade
+        else "Compare o exemplo comentado com a pergunta: o que muda de um "
+             "para o outro?"
+    )
+    erro = _sem_resposta(comando.get("erro_comum") or "", exercicio).strip()
+    dica3 = (
+        f"Cuidado com o erro comum desta aula: {erro}" if erro
+        else "Confira sua resposta parte por parte antes de conferir de novo."
+    )
+    return [dica1, dica2, dica3]

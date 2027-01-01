@@ -132,14 +132,18 @@ def validar_catalogo(catalogo):
     return grafo
 
 
-def recomendar_topicos(catalogo, progressos, hoje):
+def recomendar_topicos(catalogo, progressos, hoje, grafo=None):
     """Calcula nivel demonstrado, revisoes vencidas e proximos topicos.
 
     Um pre-requisito so libera o proximo topico quando esta DOMINADO.
     O nivel atual e o maior nivel de um topico efetivamente dominado; sem
     dominio comprovado, o aluno permanece no nivel inicial (1).
+
+    ``grafo`` pode vir de uma validacao anterior do mesmo catalogo (o
+    servico valida uma vez na construcao); sem ele, valida aqui.
     """
-    grafo = validar_catalogo(catalogo)
+    if grafo is None:
+        grafo = validar_catalogo(catalogo)
     if not isinstance(progressos, Mapping):
         raise TypeError("progressos deve ser um mapeamento de progresso por topico.")
     if not isinstance(hoje, date) or isinstance(hoje, datetime):
