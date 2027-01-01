@@ -157,5 +157,26 @@ class TestRepositorioAprendizado(unittest.TestCase):
             REPO.validar_documento({"schema_version": 1, "topicos": [], "legado": {}})
 
 
+    def test_migracao_nao_interpreta_texto_false_como_booleano_verdadeiro(self):
+        aulas = self.escrever_json(
+            "progresso_aulas.json",
+            {"aulas": {"if": {"aberta": "false", "concluida": "false"}}},
+        )
+        documento = REPO.migrar_dados_legados(
+            self.destino, aulas, data_migracao="2027-01-03"
+        )
+        self.assertEqual(documento["topicos"]["if"]["estado"], "nao_iniciado")
+
+    def test_documento_com_evidencia_invalida_e_rejeitado(self):
+        documento = REPO.documento_vazio()
+        documento["topicos"]["if"] = {
+            "estado": "praticando",
+            "inicio_ciclo_dominio": 0,
+            "evidencias": [{"correta": "sim"}],
+        }
+        with self.assertRaises(REPO.DadosAprendizadoInvalidos):
+            REPO.validar_documento(documento)
+
+
 if __name__ == "__main__":
     unittest.main()
