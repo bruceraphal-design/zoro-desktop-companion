@@ -820,6 +820,18 @@
         "explicacao": "elif testa outra condição depois do if.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "conceito"
+      },
+      {
+        "id": "if_elif_else_05",
+        "habilidade": "rastrear_cadeia",
+        "enunciado": "Com total = 75, a cadeia testa primeiro total >= 100, depois total >= 60 e por último else. Qual mensagem aparece?",
+        "resposta_esperada": "5% de desconto",
+        "respostas_aceitas": [
+          "5% desconto"
+        ],
+        "explicacao": "75 >= 100 é falso. A segunda condição, 75 >= 60, é verdadeira; o bloco elif executa e a cadeia termina.",
+        "tipo_resposta": "texto",
+        "tipo_exercicio": "pratica"
       }
     ],
     "mini_projeto": "Criar faixas de desconto para compras de uma pequena loja.",
@@ -1203,11 +1215,13 @@
     "exemplo": "for letra in 'oi': print(letra)",
     "erro_comum": "Media dentro do for",
     "pre_requisitos": [
-      "indentacao"
+      "indentacao",
+      "tipos",
+      "variaveis"
     ],
     "objetivo": "Percorrer os elementos de uma sequência, um por vez.",
     "explicacao": "For repete para cada item de uma sequência, como passar por cada nome de uma lista. Você não precisa controlar contador nem condição de parada: o Python entrega um item por volta na variável do laço. Use for quando sabe sobre o que vai passar; use while quando a parada depende de uma condição.",
-    "exemplo_comentado": "# Mostra cada serviço cadastrado.\nservicos = ['banho', 'tosa', 'consulta']\nfor servico in servicos:\n    print(servico)",
+    "exemplo_comentado": "# Mostra cada letra de um texto.\ntexto = 'oi'\nfor letra in texto:\n    print(letra)",
     "erros_comuns": [
       {
         "equivoco": "Alterar o nome do item no meio sem motivo",
@@ -1262,7 +1276,7 @@
         "tipo_exercicio": "conceito"
       }
     ],
-    "mini_projeto": "Percorrer uma lista de serviços e exibir cada opção.",
+    "mini_projeto": "Percorrer os caracteres de um texto e exibir cada um.",
     "titulo": "For — repetir para cada item"
   },
   "range": {
