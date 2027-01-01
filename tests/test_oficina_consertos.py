@@ -13,7 +13,7 @@ class TestExecucaoRestrita(unittest.TestCase):
         self.assertTrue(resultado.rastreio)
 
     def test_permite_funcao_definida_no_proprio_desafio(self):
-        codigo = "def dobro(valor):\\n    return valor * 2\\nprint(dobro(int(input())))"
+        codigo = "def dobro(valor):\n    return valor * 2\nprint(dobro(int(input())))"
         resultado = O.executar_codigo_isolado(codigo, ["3"])
         self.assertTrue(resultado.ok)
         self.assertEqual(resultado.saida.strip(), "6")
