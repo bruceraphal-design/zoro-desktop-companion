@@ -298,7 +298,7 @@ class TestAvatarIntegrado(unittest.TestCase):
                    palco_aberto=False, comandos=None):
         return integrado_mod.AvatarIntegrado(
             raiz=raiz,
-            config=config if config is not None else {},
+            config=config if config is not None else {"avatar_live2d": True},
             abrir_janela=lambda url: processo or ProcessoFalso(),
             registrar_log=(logs.append if logs is not None else lambda *a: None),
             casca_fn=lambda raiz: {"tipo": "navegador", "executavel": None,
@@ -315,6 +315,29 @@ class TestAvatarIntegrado(unittest.TestCase):
             self.assertFalse(integrado.ativo)
             self.assertIn("procedural", " ".join(logs))
             self.assertIn("avatar instalar", " ".join(logs))
+
+    def test_desligado_por_padrao_sem_janela(self):
+        # Decisao do Raphael: janela separada so pro avatar ocupa tela.
+        # Sem ligar na config, nao abre palco nenhum.
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
+            integrado = self._integrado(raiz, config={})
+            self.assertFalse(integrado.iniciar())
+            self.assertFalse(integrado.ativo)
+            self.assertIn("desativado", integrado.motivo)
+        constantes = importlib.import_module(
+            "01_sistema.aplicacao_constantes")
+        self.assertFalse(constantes.CONFIG_PADRAO["avatar_live2d"])
+        # Config antiga salva com true: migracao desliga uma vez...
+        antiga = {"avatar_live2d": True}
+        constantes.validar_config(
+            antiga, constantes.CONFIG_PADRAO, constantes.FPS_MAXIMO)
+        self.assertFalse(antiga["avatar_live2d"])
+        # ...e religar depois e respeitado.
+        antiga["avatar_live2d"] = True
+        constantes.validar_config(
+            antiga, constantes.CONFIG_PADRAO, constantes.FPS_MAXIMO)
+        self.assertTrue(antiga["avatar_live2d"])
 
     def test_desativado_na_configuracao(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -469,7 +492,7 @@ class TestConfirmacaoPalco(unittest.TestCase):
         self.assertIn("#101820", css)          # fundo escuro, nunca branco
         self.assertIn("body.transparente", css)
         self.assertIn("/palco-confirmacao", js)
-        self.assertIn("internalModel.width", js)  # encaixe pelo tamanho original
+        self.assertIn("interno.width", js)  # encaixe pelo tamanho original
 
 
 class TestDiagnosticoAvatar(unittest.TestCase):
@@ -663,3 +686,33 @@ class TestOlhosPalco(unittest.TestCase):
         self.assertIn("olhosAplicados !== expr.olhos", js)
         self.assertIn('parametro("ParamEyeLOpen", expr.olhos)', js)
         self.assertIn('parametro("ParamEyeROpen", expr.olhos)', js)
+
+
+class TestPalcoDefensivo(unittest.TestCase):
+    def _js(self):
+        return (Path(__file__).resolve().parent.parent
+                / "avatar_modelo/palco/palco.js").read_text(encoding="utf-8")
+
+    def test_desenho_basico_antes_dos_recursos_opcionais(self):
+        js = self._js()
+        self.assertLess(js.index("app.stage.addChild(modelo)"),
+                        js.index('recurso("motion Idle"'))
+        self.assertIn("modelo.visible = true", js)
+        self.assertIn("function recurso(nome, fn)", js)
+        self.assertIn("unhandledrejection", js)
+
+    def test_expressao_e_motion_so_se_existirem(self):
+        js = self._js()
+        self.assertIn("Array.isArray(definicoes)", js)
+        self.assertIn("aplicarExpressaoArquivo(estado.expressao)", js)
+        self.assertIn("Array.isArray(idle) && idle.length", js)
+        self.assertNotIn('modelo.motion("Idle")', js)
+        self.assertNotIn("modelo.expression(estado.expressao)", js)
+
+    def test_dimensoes_e_escala_protegidas(self):
+        js = self._js()
+        self.assertIn("function dimensao(candidatos, reserva)", js)
+        self.assertIn("interno.originalWidth", js)
+        self.assertIn("isFinite(escala)", js)
+        self.assertIn("var vogal = estado.vogais[indice] || [0, 0]", js)
+        self.assertIn("Arquivo do modelo faltando", js)

@@ -269,8 +269,9 @@ def _executar(ciclo, encerrar):
     # Avatar vivo vetorial: reserva se o Live2D nao estiver disponivel.
     avatar_vivo = importlib.import_module("01_sistema.avatar_vivo").criar_avatar(
         tela, [item_balao, item_bico, item_texto, item_pensando, *item_zzz])
-    # Avatar Live2D profissional: com modelo+SDK instalados, ele e o
-    # personagem e o procedural fica escondido (config avatar_live2d).
+    # Avatar Live2D: DESLIGADO por padrao (decisao do Raphael: janela
+    # separada so pro avatar ocupa tela). So abre com avatar_live2d=true
+    # na config; desligado, nenhuma janela de navegador abre.
     avatar_live2d = importlib.import_module(
         "01_sistema.avatar_integrado").AvatarIntegrado(
             raiz=PASTA, config=config)

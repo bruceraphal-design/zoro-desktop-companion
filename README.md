@@ -80,13 +80,12 @@ Esse arquivo está no `.gitignore` e não deve ser enviado ao GitHub. Nunca colo
 
 ### Personagem (avatar vivo)
 
-Com modelo e SDK Live2D instalados em `avatar_modelo/` (modelo/SDK do
-usuario, nunca versionados; `python organizador.py avatar instalar`), o
-personagem do programa e o modelo Live2D profissional: ao abrir o Zoro, o
-palco abre junto, recebe estado/expressao/fala em tempo real (pensando,
-ensinando, falando com lip-sync por vogal, dormindo, erro, feliz) e fecha
-junto; fechar o palco nao derruba o Zoro. Sem modelo/SDK, ou com
-`"avatar_live2d": false` no `config.json`, o personagem e o avatar vivo
+O personagem do programa e o avatar vivo vetorial, sem janela separada.
+O modelo Live2D profissional e opcional e vem DESLIGADO por padrao
+(decisao do Raphael: janela so pro avatar ocupa tela): so abre se
+`"avatar_live2d": true` no `config.json` (com modelo/SDK instalados em
+`avatar_modelo/` via `python organizador.py avatar instalar`) ou pelo
+comando manual `python organizador.py avatar`. Desligado, o personagem e o avatar vivo
 vetorial (`01_sistema/avatar_vivo.py`) de reserva: respira, pisca, segue o
 mouse com os olhos, mexe a boca ao falar e muda de expressao por estado,
 sem imagens nem sprites. Veja `docs/AVATAR_REALISTA.md` e

@@ -81,7 +81,7 @@ class AvatarIntegrado:
     def iniciar(self):
         if self.ativo:
             return True
-        if not self.config.get("avatar_live2d", True):
+        if not self.config.get("avatar_live2d", False):
             self.motivo = "desativado na configuracao (avatar_live2d)"
             self._log("Avatar Live2D desativado na configuracao; "
                       "personagem procedural em uso.")

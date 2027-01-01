@@ -22,6 +22,13 @@ def carregar_chaves(caminho):
 def validar_config(config, padrao, fps_maximo):
     for chave, valor in padrao.items():
         config.setdefault(chave, valor)
+    # Migracao unica (decisao do Raphael, 2027-01-01): Live2D desligado
+    # por padrao. Config antiga salva com true nao reabre a janela; quem
+    # quiser religar depois coloca avatar_live2d=true de novo (a marca
+    # abaixo impede a migracao de desligar outra vez).
+    if config.get("avatar_live2d_migracao_desligado") is not True:
+        config["avatar_live2d"] = False
+        config["avatar_live2d_migracao_desligado"] = True
     try:
         config["fps"] = max(10, min(fps_maximo, int(config["fps"])))
         config["velocidade"] = max(0.25, min(2.0, float(config["velocidade"])))
@@ -35,7 +42,7 @@ def validar_config(config, padrao, fps_maximo):
 
 FPS_MAXIMO = 30
 FUNDO_TRANSPARENTE = "#FF00FF"
-CONFIG_PADRAO = {"velocidade":1.0,"fps":30,"animacoes":True,"som":False,"pausado":False,"avatar_live2d":True}
+CONFIG_PADRAO = {"velocidade":1.0,"fps":30,"animacoes":True,"som":False,"pausado":False,"avatar_live2d":False}
 # Registro central: (duracao_total_segundos, repetir, estado_apos_concluir).
 # Sem sprites: o tempo e o movimento corporal alimentam o avatar vivo.
 ANIMATION_REGISTRY = {

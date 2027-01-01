@@ -59,8 +59,12 @@ frame abaixo de 1 ms. Validação visual final é do Raphael no notebook.
 
 ## Live2D ligado ao programa principal
 
-Com modelo+SDK instalados pelo usuário em `avatar_modelo/`, o personagem do
-programa é o modelo Live2D: `AvatarIntegrado`
+O Live2D vem DESLIGADO por padrão (decisão do Raphael em 2027-01-01:
+janela separada só pro avatar ocupa tela e é perda de tempo). O programa
+abre só com o personagem procedural e o menu de tarefas, sem janela de
+navegador. Ligando `"avatar_live2d": true` no `config.json`, com
+modelo+SDK instalados pelo usuário em `avatar_modelo/`, o personagem do
+programa passa a ser o modelo Live2D: `AvatarIntegrado`
 (`01_sistema/avatar_integrado.py`) abre o palco junto com o Zoro, esconde o
 procedural e sincroniza estado/expressão/fala a cada frame (com
 deduplicação; ocupado vira pensando, emoção do balão vira expressão, texto
