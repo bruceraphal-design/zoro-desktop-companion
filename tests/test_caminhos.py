@@ -29,6 +29,10 @@ class TestCaminhosProjeto(unittest.TestCase):
         self.assertEqual(self.caminhos.config, self.raiz / "config.json")
         self.assertEqual(self.caminhos.chaves, self.raiz / "chaves_locais.json")
         self.assertEqual(
+            self.caminhos.arquivo_progresso_aprendizado,
+            self.raiz / "progresso_aprendizado.json",
+        )
+        self.assertEqual(
             self.caminhos.arquivo_manual_padrao,
             self.raiz / "02_estudo" / "manual_python" / "comandos.json",
         )
