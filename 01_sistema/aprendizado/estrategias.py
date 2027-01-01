@@ -1,6 +1,10 @@
 """Estrategias leves de pratica adaptativa, diagnostico e intercalamento.
 
-Os parametros sao fixos e explicitos; nao ha treino de modelos nem rede.
+Parametros BKT fixos: P(inicial)=0.20, chute=0.20, deslize=0.10 e
+aprendizado=0.15. A retencao-alvo de referencia e 90%; o reforco entra
+quando a estimativa fica abaixo de 65%. A agenda adaptativa nao e FSRS:
+usa estabilidade/dificuldade simples, intervalo maximo de 60 dias e
+retorno gradual apos erros. Nao ha treino de modelos nem rede.
 """
 from collections import defaultdict
 from datetime import date, datetime
@@ -13,7 +17,7 @@ BKT_CHUTE = 0.20
 BKT_DESLIZE = 0.10
 BKT_APRENDIZADO = 0.15
 RETENCAO_ALVO = 0.90
-LIMIAR_REFORCO_HABILIDADE = 0.65
+LIMIAR_REFORCO_HABILIDADE = RETENCAO_ALVO - 0.25
 MAX_INTERVALO_DIAS = 60
 REVISOES_DIARIAS_PADRAO = 5
 ERROS_LEECH = 3
