@@ -49,9 +49,13 @@ class TestComandosLocais(unittest.TestCase):
     def test_confirmacao_de_limpeza_e_negacao(self):
         cmd, dados = _comandos()
         dados["historico"] = [{"texto": "oi"}]
+        dados["notas"] = [{"texto": "revisar while"}]
+        dados["flashcards"] = [{"pergunta": "O que while faz?", "resposta": "Repete"}]
         self.assertIn("confirmar", cmd.executar("limpar historico"))
         self.assertIn("apagado", cmd.executar("confirmar limpar historico"))
         self.assertEqual(dados["historico"], [])
+        self.assertEqual(dados["notas"], [{"texto": "revisar while"}])
+        self.assertEqual(dados["flashcards"], [{"pergunta": "O que while faz?", "resposta": "Repete"}])
         self.assertIsNone(cmd.executar("nao abrir youtube"))
         self.assertIsNone(cmd.executar("conversa comum sem comando"))
 
@@ -135,6 +139,24 @@ class TestComandosLocaisComplementares(unittest.TestCase):
             self.assertIn("Primeiro peça", resposta)
             self.assertTrue(arquivo.exists())
             self.assertEqual(list(downloads.iterdir()), [arquivo])
+
+
+    def test_organizar_downloads_so_move_apos_pedido_e_confirmacao(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            downloads = Path(pasta) / "Downloads"
+            downloads.mkdir()
+            pdf = downloads / "aula.pdf"
+            desconhecido = downloads / "manter.xyz"
+            pdf.write_text("pdf", encoding="utf-8")
+            desconhecido.write_text("manter", encoding="utf-8")
+            cmd, _ = _comandos()
+            with patch.object(Path, "home", return_value=Path(pasta)):
+                self.assertIn("confirmar organizar", cmd.executar("organizar downloads"))
+                resposta = cmd.executar("confirmar organizar")
+            self.assertIn("1 arquivo(s) movido(s)", resposta)
+            self.assertTrue((downloads / "PDFs" / "aula.pdf").exists())
+            self.assertTrue(desconhecido.exists())
+            self.assertFalse(pdf.exists())
 
 
 class TestAtalhosEMenuDireito(unittest.TestCase):
