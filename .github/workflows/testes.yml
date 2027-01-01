@@ -59,6 +59,11 @@ jobs:
         run: python -m unittest discover -s tests -p "test_robo_import.py" -v
       - name: Testar caminhos do projeto
         run: python -m unittest discover -s tests -p "test_caminhos.py" -v
+      - name: Testar Zoro Path Assistant e comando do organizador
+        run: python -m unittest discover -s tests -p "test_assistente_caminhos.py" -v
+      - name: Validar atalho Windows do assistente
+        shell: cmd
+        run: Assistente_Caminhos.bat < NUL
       - name: Testar persistencia JSON
         run: python -m unittest discover -s tests -p "test_persistencia.py" -v
       - name: Testar validacao compartilhada de chaves
