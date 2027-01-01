@@ -78,10 +78,10 @@ procedural, coloque `"avatar_live2d": false` no `config.json`.
 
 - **Palco** (`palco/index.html` + `palco.js` + `palco.css`): fundo
   transparente, carrega o SDK Core de `../sdk/` e o modelo de `../modelo/`.
-  Renderização com PixiJS 6.5.10 + pixi-live2d-display 0.4.0 via CDN
-  (ambos licença MIT). Sem internet depois da primeira vez? Baixe os dois
-  arquivos MIT, coloque em `palco/vendor/` e troque os `src` no
-  `index.html` — o resto não muda.
+  Renderização com PixiJS 6.5.10 + pixi-live2d-display 0.4.0 locais em
+  `palco/vendor/` (ambos licença MIT, sem CDN — origem e hashes no
+  README da pasta vendor). Erro tardio depois do modelo carregado vira
+  aviso em `logs/avatar.log` e não derruba o avatar.
 - **Comportamento** (o mesmo aprovado antes, via parâmetros do modelo):
   respiração (`ParamBreath`), piscar automático do runtime, olhos e cabeça
   seguindo o mouse (`ParamEyeBallX/Y`, `ParamAngleX/Y/Z`), boca com

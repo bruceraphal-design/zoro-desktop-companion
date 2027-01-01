@@ -172,6 +172,15 @@ class AvatarIntegrado:
         """Manda estado/expressao/fala ao palco; False = palco fora do ar."""
         if not self.ativo:
             return False
+        if not self.remoto:
+            # Erro tardio depois do modelo carregado: so registra, o
+            # avatar continua (nada de voltar ao procedural por aviso).
+            aviso = self.ponte.palco_aviso()
+            if aviso:
+                registrar_erro_avatar("aviso tardio do palco: " + aviso,
+                                      self.raiz)
+                self._log("AVISO: " + aviso + " Erro registrado em "
+                          "logs/avatar.log; avatar Live2D mantido.")
         if not self.remoto and self.ponte.palco_status()[0] == "erro":
             self.ativo = False
             detalhe = self.ponte.palco_status()[1]

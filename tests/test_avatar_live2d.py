@@ -383,6 +383,52 @@ class TestAvatarIntegrado(unittest.TestCase):
             self.assertFalse(integrado.sincronizar("IDLE"))
             self.assertIn("AVISO", " ".join(logs))
             self.assertIn("modelo HTTP 404", live2d.ultimo_erro_avatar(raiz))
+    def test_aviso_tardio_nao_derruba_avatar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
+            logs = []
+            integrado = self._integrado(raiz, logs=logs)
+            self.assertTrue(integrado.iniciar())
+            integrado.ponte.registrar_palco("carregado", "")
+            integrado.ponte.registrar_palco(
+                "aviso", "Erro no palco do avatar: Script error")
+            self.assertTrue(integrado.sincronizar("IDLE"))
+            self.assertTrue(integrado.ativo)  # nao voltou ao procedural
+            self.assertIn("avatar Live2D mantido", " ".join(logs))
+            self.assertIn("Script error", live2d.ultimo_erro_avatar(raiz))
+            # Aviso consumido uma vez so; status segue carregado.
+            self.assertEqual(integrado.ponte.palco_status()[0], "carregado")
+            self.assertEqual(integrado.ponte.palco_aviso(), "")
+            integrado.fechar()
+
+    def test_bibliotecas_locais_sem_cdn(self):
+        import hashlib
+        raiz = Path(__file__).resolve().parent.parent
+        html = (raiz / "avatar_modelo/palco/index.html").read_text()
+        self.assertNotIn("http://", html)
+        self.assertNotIn("https://", html)
+        self.assertIn("vendor/pixi.min.js", html)
+        self.assertIn("vendor/cubism4.min.js", html)
+        esperado = {
+            "pixi.min.js": (460333,
+                "403f2f2ee8145fa17f60c5c89403056efe2680e5096ec2762036486914ed19c5"),
+            "cubism4.min.js": (119922,
+                "af1267e6d52759b245766c578d905bfa025b532d5c3cc727c370957c4409e21b"),
+        }
+        for nome, (tamanho, sha) in esperado.items():
+            dados = (raiz / "avatar_modelo/palco/vendor" / nome).read_bytes()
+            self.assertEqual(len(dados), tamanho, nome)
+            self.assertEqual(hashlib.sha256(dados).hexdigest(), sha, nome)
+        self.assertIn(b"v6.5.10", (raiz /
+            "avatar_modelo/palco/vendor/pixi.min.js").read_bytes()[:200])
+        for licenca in ("LICENSE-pixi.txt",
+                        "LICENSE-pixi-live2d-display.txt"):
+            self.assertIn("MIT", (raiz / "avatar_modelo/palco/vendor"
+                                  / licenca).read_text())
+        js = (raiz / "avatar_modelo/palco/palco.js").read_text()
+        self.assertIn("modeloCarregado", js)
+        self.assertIn('confirmarPalco("aviso"', js)
+
 
 
 

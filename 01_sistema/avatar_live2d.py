@@ -305,6 +305,7 @@ class PonteAvatar:
         self._versao = 0
         self._palco_status = ""      # "", "carregado" ou "erro"
         self._palco_detalhe = ""
+        self._palco_aviso = ""       # erro tardio, nao derruba o avatar
         self._palco_evento = threading.Event()
 
     def definir_estado(self, estado):
@@ -332,11 +333,25 @@ class PonteAvatar:
             self._versao += 1
 
     def registrar_palco(self, status, detalhe=""):
-        """Palco confirma carregamento do modelo (ou erro) pela ponte."""
+        """Palco confirma carregamento do modelo (ou erro) pela ponte.
+
+        "aviso" e erro tardio depois do modelo carregado: fica registrado
+        sem apagar o "carregado" e sem derrubar o avatar.
+        """
+        status = str(status or "")
         with self._trava:
-            self._palco_status = str(status or "")
-            self._palco_detalhe = str(detalhe or "")
+            if status == "aviso":
+                self._palco_aviso = str(detalhe or "")
+            else:
+                self._palco_status = status
+                self._palco_detalhe = str(detalhe or "")
         self._palco_evento.set()
+
+    def palco_aviso(self):
+        """Ultimo aviso tardio do palco (consome: devolve uma vez so)."""
+        with self._trava:
+            aviso, self._palco_aviso = self._palco_aviso, ""
+            return aviso
 
     def palco_status(self):
         with self._trava:
@@ -506,7 +521,7 @@ def diagnosticar_confirmacao(ponte, timeout=TEMPO_CONFIRMACAO_PALCO,
             "palco nao confirmou o modelo em %d segundos" % int(timeout), raiz)
         registrar("Avatar Live2D: o palco nao confirmou o carregamento do "
                   "modelo em %d segundos." % int(timeout))
-    registrar("Confira: internet para as bibliotecas do palco (CDN), "
+    registrar("Confira: bibliotecas locais em avatar_modelo/palco/vendor/, "
               "avatar_modelo/sdk/live2dcubismcore.min.js presente e modelo "
               "completo em avatar_modelo/modelo/. Diagnostico: "
               "python organizador.py avatar --so-diagnostico")

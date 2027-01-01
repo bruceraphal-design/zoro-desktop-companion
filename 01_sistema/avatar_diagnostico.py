@@ -137,7 +137,7 @@ def ler_comando_post(handler, limite):
         return cmd, 200, ""
     tipo = cmd.get("tipo")
     if caminho == "/palco-confirmacao" or tipo == "palco":
-        if cmd.get("status") not in ("carregado", "erro"):
+        if cmd.get("status") not in ("carregado", "erro", "aviso"):
             return None, 400, "status invalido"
         if not isinstance(cmd.get("detalhe", ""), str):
             return None, 400, "detalhe precisa ser texto"

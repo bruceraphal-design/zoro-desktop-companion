@@ -38,10 +38,17 @@
     confirmarPalco("erro", texto);
   }
   mostrarAviso("Carregando o avatar Live2D...");
+  // Modelo ja carregado: erro tardio (ex.: "Script error" generico) NAO
+  // derruba o avatar; vira aviso registrado no log do programa.
+  var modeloCarregado = false;
   window.addEventListener("error", function (ev) {
-    mostrarErro("Erro no palco do avatar: " + (ev.message || ev.type) +
-      "\nConfira a internet (bibliotecas do palco) e rode: " +
-      "python organizador.py avatar");
+    var detalhe = "Erro no palco do avatar: " + (ev.message || ev.type);
+    if (modeloCarregado) {
+      confirmarPalco("aviso", detalhe + " (modelo ja carregado; avatar mantido)");
+      return;
+    }
+    mostrarErro(detalhe +
+      "\nRode: python organizador.py avatar --so-diagnostico");
   });
 
   if (typeof Live2DCubismCore === "undefined") {
@@ -53,13 +60,12 @@
     return;
   }
   if (typeof PIXI === "undefined") {
-    mostrarErro("PixiJS nao carregou (CDN/internet). " +
-      "Causa provavel: sem internet ou CDN bloqueada.");
+    mostrarErro("PixiJS nao carregou do arquivo local vendor/pixi.min.js.");
     return;
   }
   if (!PIXI.live2d) {
-    mostrarErro("pixi-live2d-display nao carregou (CDN/internet). " +
-      "Causa provavel: sem internet ou CDN bloqueada.");
+    mostrarErro("pixi-live2d-display nao carregou do arquivo local " +
+      "vendor/cubism4.min.js.");
     return;
   }
 
@@ -180,7 +186,7 @@
   var relogio = setTimeout(function () {
     mostrarErro("O modelo Live2D nao carregou em 15 segundos.\n" +
       "URL tentada: " + urlModeloAtual + "\n" +
-      "Confira internet (CDN), SDK e modelo completo; rode: " +
+      "Confira SDK e modelo completo; rode: " +
       "python organizador.py avatar --so-diagnostico");
   }, 15000);
   Promise.resolve(urlDoModelo()).then(function (url) {
@@ -196,6 +202,7 @@
     return PIXI.live2d.Live2DModel.from(url, { autoInteract: false });
   }).then(function (modelo) {
     clearTimeout(relogio);
+    modeloCarregado = true;
     app.stage.addChild(modelo);
     aviso.hidden = true;
     confirmarPalco("carregado", "");
