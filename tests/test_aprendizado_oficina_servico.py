@@ -106,6 +106,15 @@ class TestOficinaNoServico(unittest.TestCase):
                 total += 1
         self.assertGreaterEqual(total, len(catalogo) * 2)
 
+    def test_topico_regex_tem_dois_desafios_de_conserto(self):
+        import importlib
+        oficina = importlib.import_module("01_sistema.aprendizado.oficina")
+        caminho = Path(__file__).resolve().parents[1] / "02_estudo" / "manual_python" / "comandos.json"
+        catalogo = json.loads(caminho.read_text(encoding="utf-8"))
+        desafios = oficina.construir_desafios(catalogo, "expressoes_regulares")
+        self.assertEqual(len(desafios), 2)
+        self.assertTrue(all(oficina.validar_desafio(item) for item in desafios))
+
     def test_taxonomia_python_e_consultavel_sem_rede(self):
         erro = self.servico.explicar_erro_python("ValueError")
         self.assertEqual(erro["nome"], "Valor inválido")
