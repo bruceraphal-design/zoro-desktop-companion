@@ -75,6 +75,11 @@ class TestOficinaNoServico(unittest.TestCase):
         self.assertTrue(resultado["correto"])
         self.assertTrue(resultado["assistida"])
         self.assertFalse(resultado["progresso"].evidencias[-1].independente)
+        outra_tentativa = self.servico.avaliar_conserto(
+            "loja", desafio["id"], desafio["codigo_referencia"]
+        )
+        self.assertTrue(outra_tentativa["assistida"])
+        self.assertFalse(outra_tentativa["progresso"].evidencias[-1].independente)
 
     def test_topico_bloqueado_nao_aceita_conserto(self):
         desafio = self.servico.listar_desafios_conserto("agenda")[0]
