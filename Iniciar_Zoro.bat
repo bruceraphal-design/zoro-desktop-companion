@@ -4,13 +4,13 @@ cd /d "%~dp0"
 
 set "PYTHONW=%~dp0.venv\Scripts\pythonw.exe"
 if exist "%PYTHONW%" (
-    start "" "%PYTHONW%" "%~dp0robo.py"
+    start "" "%PYTHONW%" "%~dp001_sistema\inicializador.py"
     exit /b 0
 )
 
 where pythonw.exe >nul 2>nul
 if not errorlevel 1 (
-    start "" pythonw.exe "%~dp0robo.py"
+    start "" pythonw.exe "%~dp001_sistema\inicializador.py"
     exit /b 0
 )
 
