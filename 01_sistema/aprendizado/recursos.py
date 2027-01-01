@@ -42,14 +42,17 @@ def _pontuar(consulta, conteudo):
 def _topicos_liberados(catalogo, progressos):
     """Topicos que a busca pode expor, sem antecipar aula futura.
 
-    Liberado e o topico ja dominado, o ja iniciado pelo aluno (so foi
-    aberto quando estava liberado) e a proxima aula da trilha: a
+    Mesmo criterio da abertura (ServicoAprendizado.topico_liberado):
+    liberado e o topico ja dominado e a proxima aula da trilha, a
     primeira, na ordem nivel/catalogo, cujos pre-requisitos estao
-    todos dominados. Sem progresso, so a primeira aula aparece; todo
-    o resto fica oculto ate ser liberado pelo progresso real.
+    todos dominados. Aula apenas iniciada nao entra so por ter sido
+    aberta um dia: se o pre-requisito perde o dominio numa revisao
+    errada, ela volta a ficar bloqueada na abertura e some da busca
+    junto, sem resultado que nao abre. Sem progresso, so a primeira
+    aula aparece; todo o resto fica oculto ate ser liberado pelo
+    progresso real.
     """
     dominados = set()
-    iniciados = set()
     if isinstance(progressos, (set, frozenset, list, tuple)):
         dominados = {item for item in progressos if isinstance(item, str)}
     elif isinstance(progressos, dict):
@@ -59,11 +62,9 @@ def _topicos_liberados(catalogo, progressos):
             valor = getattr(estado, "value", estado)
             if valor == "dominado":
                 dominados.add(topico_id)
-            elif isinstance(valor, str) and valor != "nao_iniciado":
-                iniciados.add(topico_id)
     elif progressos is not None:
         raise TypeError("progressos deve ser mapeamento de progresso por topico.")
-    liberados = (dominados | iniciados) & set(catalogo)
+    liberados = dominados & set(catalogo)
     elegiveis = [
         topico_id for topico_id, topico in catalogo.items()
         if topico_id not in dominados

@@ -63,6 +63,35 @@ class TestBuscaLocal(unittest.TestCase):
         self.assertIn(
             "comentarios", {item["topico_id"] for item in resultados})
 
+    def test_busca_usa_mesmo_criterio_de_abertura_para_aula_iniciada(self):
+        # Aula iniciada cujo pre-requisito perdeu o dominio (revisao
+        # errada) volta a ficar bloqueada na abertura; a busca nao pode
+        # continuar expondo o conteudo dela.
+        progressos = {
+            "print": {"estado": "praticando"},
+            "comentarios": {"estado": "estudando"},
+        }
+        resultados = R.buscar_recursos(
+            CATALOGO, "comentarios", escopo="todos", progressos=progressos)
+        self.assertNotIn(
+            "comentarios", {item["topico_id"] for item in resultados})
+        # Aula iniciada fora da proxima da trilha tambem nao aparece:
+        # com print dominado, a proxima e comentarios, nao variaveis.
+        progressos = {
+            "print": {"estado": "dominado"},
+            "comentarios": {"estado": "estudando"},
+            "variaveis": {"estado": "estudando"},
+        }
+        resultados = R.buscar_recursos(
+            CATALOGO, "variaveis", escopo="topicos", progressos=progressos)
+        self.assertNotIn(
+            "variaveis", {item["topico_id"] for item in resultados})
+        # A aula iniciada que e a proxima da trilha continua na busca.
+        resultados = R.buscar_recursos(
+            CATALOGO, "comentarios", escopo="topicos", progressos=progressos)
+        self.assertIn(
+            "comentarios", {item["topico_id"] for item in resultados})
+
     def test_busca_vazia_e_escopo_invalido(self):
         self.assertEqual(R.buscar_recursos(CATALOGO, "   "), ())
         with self.assertRaises(ValueError):
