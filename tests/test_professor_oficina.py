@@ -1,1 +1,45 @@
-IiIiTyBwcm9mZXNzb3IgY29uc3VsdGEgYSB0YXhvbm9taWEgbG9jYWwgZGUgZXJyb3MgZGEgb2ZpY2luYS4iIiIKaW1wb3J0IGltcG9ydGxpYgppbXBvcnQgdW5pdHRlc3QKCkJBU0UgPSBpbXBvcnRsaWIuaW1wb3J0X21vZHVsZSgiMDFfc2lzdGVtYS5hZ2VudGVzLmJhc2UiKQpQUk9GRVNTT1IgPSBpbXBvcnRsaWIuaW1wb3J0X21vZHVsZSgiMDFfc2lzdGVtYS5hZ2VudGVzLmFnZW50ZTJfcHJvZmVzc29yLmFnZW50ZTIiKQoKCgppbXBvcnQgdGVtcGZpbGUKZnJvbSBwYXRobGliIGltcG9ydCBQYXRoClJPT1QgPSBQYXRoKF9fZmlsZV9fKS5yZXNvbHZlKCkucGFyZW50c1sxXQpTRVJWSUNPID0gaW1wb3J0bGliLmltcG9ydF9tb2R1bGUoIjAxX3Npc3RlbWEuYXByZW5kaXphZG8uc2VydmljbyIpLlNlcnZpY29BcHJlbmRpemFkbwoKZGVmIF9jb25maWd1cmFyX3NlcnZpY29fcmVhbChtb2R1bG9fYmFzZSk6CiAgICBwYXN0YSA9IHRlbXBmaWxlLlRlbXBvcmFyeURpcmVjdG9yeSgpCiAgICBzZXJ2aWNvID0gU0VSVklDTyhST09UIC8gIjAyX2VzdHVkbyIgLyAibWFudWFsX3B5dGhvbiIgLyAiY29tYW5kb3MuanNvbiIsIFBhdGgocGFzdGEubmFtZSkgLyAicHJvZ3Jlc3NvLmpzb24iKQogICAgb3JpZ2luYWwgPSBtb2R1bG9fYmFzZS5fU0VSVklDT19BUFJFTkRJWkFETwogICAgbW9kdWxvX2Jhc2UuY29uZmlndXJhcl9zZXJ2aWNvX2FwcmVuZGl6YWRvKHNlcnZpY28pCiAgICByZXR1cm4gcGFzdGEsIG9yaWdpbmFsCgpjbGFzcyBUZXN0UHJvZmVzc29yT2ZpY2luYSh1bml0dGVzdC5UZXN0Q2FzZSk6CiAgICBAY2xhc3NtZXRob2QKICAgIGRlZiBzZXRVcENsYXNzKGNscyk6CiAgICAgICAgY2xzLl9wYXN0YSwgY2xzLl9vcmlnaW5hbCA9IF9jb25maWd1cmFyX3NlcnZpY29fcmVhbChCQVNFKQoKICAgIEBjbGFzc21ldGhvZAogICAgZGVmIHRlYXJEb3duQ2xhc3MoY2xzKToKICAgICAgICBCQVNFLmNvbmZpZ3VyYXJfc2Vydmljb19hcHJlbmRpemFkbyhjbHMuX29yaWdpbmFsKQogICAgICAgIGNscy5fcGFzdGEuY2xlYW51cCgpCgogICAgZGVmIHRlc3RfYmFzZV9sb2NhbGl6YV9lcnJvX3Bvcl9ub21lX3RlY25pY29fZV9leHBsaWNhY2FvKHNlbGYpOgogICAgICAgIGVycm8gPSBCQVNFLmNvbnN1bHRhcl9lcnJvX3B5dGhvbigiQ29tbyByZXNvbHZlciBOYW1lRXJyb3I/IikKICAgICAgICBzZWxmLmFzc2VydElzTm90Tm9uZShlcnJvKQogICAgICAgIHNlbGYuYXNzZXJ0RXF1YWwoZXJyb1sibm9tZSJdLCAiTm9tZSBuw6NvIGRlZmluaWRvIikKICAgICAgICBzZWxmLmFzc2VydFRydWUoZXJyb1sicHJpbWVpcm9fcGFzc28iXSkKCiAgICBkZWYgdGVzdF9wcm9mZXNzb3JfcmVzcG9uZGVfY29tX29yaWVudGFjYW9fZGVfZGVwdXJhw6fDo28oc2VsZik6CiAgICAgICAgcmVzcG9zdGEgPSBQUk9GRVNTT1IucmVzcG9uZGVyKCJFc3RvdSByZWNlYmVuZG8gVmFsdWVFcnJvciBubyBQeXRob24iKQogICAgICAgIHNlbGYuYXNzZXJ0SW4oIlZhbG9yIGludsOhbGlkbyIsIHJlc3Bvc3RhKQogICAgICAgIHNlbGYuYXNzZXJ0SW4oIlByaW1laXJvIHBhc3NvIiwgcmVzcG9zdGEpCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIHVuaXR0ZXN0Lm1haW4oKQo=
+"""O professor consulta a taxonomia local de erros da oficina."""
+import importlib
+import unittest
+
+BASE = importlib.import_module("01_sistema.agentes.base")
+PROFESSOR = importlib.import_module("01_sistema.agentes.agente2_professor.agente2")
+
+
+
+import tempfile
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+SERVICO = importlib.import_module("01_sistema.aprendizado.servico").ServicoAprendizado
+
+def _configurar_servico_real(modulo_base):
+    pasta = tempfile.TemporaryDirectory()
+    servico = SERVICO(ROOT / "02_estudo" / "manual_python" / "comandos.json", Path(pasta.name) / "progresso.json")
+    original = modulo_base._SERVICO_APRENDIZADO
+    modulo_base.configurar_servico_aprendizado(servico)
+    return pasta, original
+
+class TestProfessorOficina(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._pasta, cls._original = _configurar_servico_real(BASE)
+
+    @classmethod
+    def tearDownClass(cls):
+        BASE.configurar_servico_aprendizado(cls._original)
+        cls._pasta.cleanup()
+
+    def test_base_localiza_erro_por_nome_tecnico_e_explicacao(self):
+        erro = BASE.consultar_erro_python("Como resolver NameError?")
+        self.assertIsNotNone(erro)
+        self.assertEqual(erro["nome"], "Nome não definido")
+        self.assertTrue(erro["primeiro_passo"])
+
+    def test_professor_responde_com_orientacao_de_depuração(self):
+        resposta = PROFESSOR.responder("Estou recebendo ValueError no Python")
+        self.assertIn("Valor inválido", resposta)
+        self.assertIn("Primeiro passo", resposta)
+
+
+if __name__ == "__main__":
+    unittest.main()
