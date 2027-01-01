@@ -52,11 +52,14 @@
     );
     return;
   }
-  if (typeof PIXI === "undefined" || !PIXI.live2d) {
-    mostrarErro(
-      "Bibliotecas de renderizacao (PixiJS/pixi-live2d-display) nao carregaram.\n" +
-      "Verifique a internet ou coloque os arquivos MIT em palco/vendor/."
-    );
+  if (typeof PIXI === "undefined") {
+    mostrarErro("PixiJS nao carregou (CDN/internet). " +
+      "Causa provavel: sem internet ou CDN bloqueada.");
+    return;
+  }
+  if (!PIXI.live2d) {
+    mostrarErro("pixi-live2d-display nao carregou (CDN/internet). " +
+      "Causa provavel: sem internet ou CDN bloqueada.");
     return;
   }
 
@@ -173,9 +176,26 @@
     antialias: true
   });
 
+  var urlModeloAtual = "";
+  var relogio = setTimeout(function () {
+    mostrarErro("O modelo Live2D nao carregou em 15 segundos.\n" +
+      "URL tentada: " + urlModeloAtual + "\n" +
+      "Confira internet (CDN), SDK e modelo completo; rode: " +
+      "python organizador.py avatar --so-diagnostico");
+  }, 15000);
   Promise.resolve(urlDoModelo()).then(function (url) {
+    urlModeloAtual = url;
+    // Pre-voo: erro HTTP exato em vez de falha muda da biblioteca.
+    return fetch(url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) {
+        throw new Error("modelo retornou HTTP " + r.status + " em " + url);
+      }
+      return r.json();
+    }).then(function () { return url; });
+  }).then(function (url) {
     return PIXI.live2d.Live2DModel.from(url, { autoInteract: false });
   }).then(function (modelo) {
+    clearTimeout(relogio);
     app.stage.addChild(modelo);
     aviso.hidden = true;
     confirmarPalco("carregado", "");
@@ -297,11 +317,12 @@
     // Motion idle do modelo, se ele tiver grupo "Idle".
     try { modelo.motion("Idle"); } catch (e) { /* sem motion idle */ }
   }).catch(function (erro) {
+    clearTimeout(relogio);
     mostrarErro(
       "Nao consegui carregar o modelo Live2D.\n" +
       "Confira se avatar_modelo/modelo/ tem um *.model3.json completo\n" +
       "(moc3, texturas, physics) e rode: python organizador.py avatar\n" +
-      "Detalhe: " + erro
+      "URL: " + urlModeloAtual + "\nDetalhe: " + (erro && erro.message ? erro.message : erro)
     );
   });
 })();

@@ -343,24 +343,30 @@ class TestAvatarIntegrado(unittest.TestCase):
             self.assertFalse(integrado.ativo)
             self.assertIn("continua aberto", " ".join(logs))
 
-    def test_palco_ja_aberto_e_reaproveitado_sem_duplicar(self):
+    def test_palco_antigo_e_encerrado_e_janela_nova_abre(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
-            comandos = []
-            frente = []
-            integrado = self._integrado(raiz, palco_aberto=True,
-                                        comandos=comandos)
-            integrado._trazer_frente = lambda: frente.append(True)
+            logs = []
+            integrado = self._integrado(raiz, palco_aberto=True, logs=logs)
+            encerramentos = []
+            integrado._encerrar_antigo = lambda: encerramentos.append(True) or True
             self.assertTrue(integrado.iniciar())
-            self.assertTrue(integrado.remoto)
-            self.assertEqual(frente, [True])  # reaproveitado vem pra frente
-            integrado.sincronizar("SLEEP")
-            integrado.ocultar()
-            self.assertEqual(comandos[0], {"tipo": "estado",
-                                           "estado": "SLEEP"})
-            self.assertEqual(comandos[1], {"tipo": "ocultar"})
-            integrado.fechar()  # nao fecha o palco que nao abriu
-            self.assertFalse(integrado.ativo)
+            self.assertEqual(encerramentos, [True])  # antigo fora, sem reaproveitar
+            self.assertFalse(integrado.remoto)
+            self.assertIn("palco antigo encerrado", " ".join(logs))
+            integrado.fechar()
+
+    def test_erro_do_palco_registra_log_e_avisa(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
+            logs = []
+            integrado = self._integrado(raiz, logs=logs)
+            self.assertTrue(integrado.iniciar())
+            integrado.ponte.registrar_palco("erro", "modelo HTTP 404")
+            self.assertFalse(integrado.sincronizar("IDLE"))
+            self.assertIn("AVISO", " ".join(logs))
+            self.assertIn("modelo HTTP 404", live2d.ultimo_erro_avatar(raiz))
+
 
 
 if __name__ == "__main__":
@@ -401,3 +407,44 @@ class TestConfirmacaoPalco(unittest.TestCase):
         self.assertIn("body.transparente", css)
         self.assertIn("/palco-confirmacao", js)
         self.assertIn("internalModel.width", js)  # encaixe pelo tamanho original
+
+
+class TestDiagnosticoAvatar(unittest.TestCase):
+    def test_localiza_navegador_nas_pastas_do_windows(self):
+        import os
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "Microsoft/Edge/Application/msedge.exe"
+            exe.parent.mkdir(parents=True)
+            exe.write_bytes(b"MZ")
+            with mock.patch.dict(os.environ, {"ProgramFiles": tmp}, clear=False), \
+                    mock.patch.object(live2d.shutil, "which", return_value=None):
+                # localizar_navegador vive no modulo de diagnostico
+                diag = importlib.import_module("01_sistema.avatar_diagnostico")
+                with mock.patch.object(diag.shutil, "which", return_value=None):
+                    self.assertEqual(diag.localizar_navegador(), str(exe))
+
+    def test_sem_navegador_erro_exato_sem_aba_comum(self):
+        casca = {"tipo": "navegador", "executavel": None, "detalhe": "x"}
+        with self.assertRaises(RuntimeError) as ctx:
+            live2d._abrir_janela("http://127.0.0.1:8765/palco/index.html",
+                                 casca=casca)
+        self.assertIn("Chrome/Edge nao encontrado", str(ctx.exception))
+
+    def test_encerrar_palco_antigo_libera_a_porta(self):
+        import threading
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
+            servidor, _ = live2d.criar_servidor(raiz, porta=0)
+            porta = servidor.server_address[1]
+            threading.Thread(target=servidor.serve_forever,
+                             daemon=True).start()
+            self.assertTrue(live2d._palco_ja_aberto(porta))
+            self.assertTrue(live2d.encerrar_palco_antigo(porta))
+            self.assertFalse(live2d._palco_ja_aberto(porta))
+
+    def test_log_ultimo_erro(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(live2d.ultimo_erro_avatar(tmp), "")
+            live2d.registrar_erro_avatar("causa exata", tmp)
+            self.assertIn("causa exata", live2d.ultimo_erro_avatar(tmp))

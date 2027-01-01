@@ -17,6 +17,8 @@ palco le ``/estado.json`` do servidor local e tambem aceita ``postMessage``
 do avatar procedural: ``definir_estado``, ``falar``, ``mostrar``, ``ocultar``.
 """
 import ctypes
+import os
+import time
 import importlib.util
 import json
 import shutil
@@ -32,6 +34,14 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 RAIZ_PADRAO = Path(__file__).resolve().parent.parent
+try:
+    from .avatar_diagnostico import (  # noqa: F401
+        _palco_ja_aberto, caminho_log_avatar, encerrar_palco_antigo,
+        localizar_navegador, registrar_erro_avatar, ultimo_erro_avatar)
+except ImportError:
+    from avatar_diagnostico import (  # noqa: F401
+        _palco_ja_aberto, caminho_log_avatar, encerrar_palco_antigo,
+        localizar_navegador, registrar_erro_avatar, ultimo_erro_avatar)
 PASTA_AVATAR = "avatar_modelo"
 SDK_ESPERADO = "sdk/live2dcubismcore.min.js"
 PALCO = "palco/index.html"
@@ -44,9 +54,9 @@ MARGEM_JANELA = 16
 TITULO_JANELA = "Avatar Live2D do Zoro"
 PERFIL_NAVEGADOR = ".perfil-navegador"  # perfil proprio: nunca reaproveita aba/janela
 TEMPO_CONFIRMACAO_PALCO = 8.0  # segundos esperando o palco confirmar o modelo
+VERSAO_PALCO = 2  # identidade do servidor: palco antigo nao e reaproveitado
 
-# Lip-sync por vogal (metodo inspirado no echan, MIT): cada vogal tem uma
-# forma de boca propria (abertura, forma); consoante fecha um pouco.
+
 FORMAS_VOGAL = {
     "a": (1.0, 0.6), "e": (0.55, 1.0), "i": (0.35, 1.0),
     "o": (0.8, -0.6), "u": (0.45, -1.0),
@@ -182,11 +192,15 @@ def detectar_casca(raiz=None, tem_pywebview=None, navegador=None):
         return {"tipo": "pywebview", "executavel": None,
                 "detalhe": "pywebview transparente, sem borda, sempre no topo"}
     if navegador is None:
-        navegador = next((n for n in ("msedge", "chrome", "chromium")
-                          if shutil.which(n)), None)
-    return {"tipo": "navegador", "executavel": navegador,
-            "detalhe": "navegador em modo aplicativo no canto da tela "
-                       "(sem transparencia real: o fundo do palco aparece)"}
+        navegador = localizar_navegador()
+    if navegador:
+        detalhe = ("navegador em modo aplicativo no canto da tela (%s; "
+                   "sem transparencia real: o fundo do palco aparece)"
+                   % Path(navegador).name)
+    else:
+        detalhe = ("nenhum Chrome/Edge encontrado (PATH e pastas padrao "
+                   "do Windows); instale o Edge ou o Chrome")
+    return {"tipo": "navegador", "executavel": navegador, "detalhe": detalhe}
 
 
 def formatar_casca(casca):
@@ -381,6 +395,9 @@ def _criar_handler(raiz, ponte, diag):
                 caminho = "/palco/index.html"
             if caminho == "/estado.json":
                 return self._responder(200, ponte.foto())
+            if caminho == "/identidade.json":
+                return self._responder(200, {"palco": "zoro-live2d",
+                                             "versao": VERSAO_PALCO})
             if caminho == "/config.json":
                 return self._responder(200, {"modelo": "../" + diag.url_modelo()})
             arquivo = (base / caminho.lstrip("/")).resolve()
@@ -393,6 +410,14 @@ def _criar_handler(raiz, ponte, diag):
 
         def do_POST(self):
             caminho = unquote(urlparse(self.path).path)
+            if caminho == "/encerrar-palco":
+                # Palco antigo na porta: encerra para o novo assumir.
+                servidor = getattr(self.server, "_servidor_palco", None)
+                self._responder(200, {"ok": True})
+                if servidor is not None:
+                    threading.Thread(target=servidor.shutdown,
+                                     daemon=True).start()
+                return
             if caminho not in ("/comando", "/palco-confirmacao"):
                 return self._responder(404, {"erro": "rota desconhecida"})
             try:
@@ -425,6 +450,7 @@ def criar_servidor(raiz=None, ponte=None, diag=None, porta=0):
     diag = diag or detectar(raiz)
     servidor = ThreadingHTTPServer(
         ("127.0.0.1", porta), _criar_handler(raiz, ponte, diag))
+    servidor._servidor_palco = servidor
     return servidor, ponte
 
 
@@ -448,7 +474,9 @@ def _abrir_janela(url, titulo="Avatar Live2D do Zoro", casca=None, raiz=None):
             easy_drag=True)
         webview.start()
         return janela
-    exe = shutil.which(casca["executavel"]) if casca["executavel"] else None
+    exe = casca["executavel"]
+    if exe and not Path(exe).is_file():
+        exe = shutil.which(exe)
     if exe:
         posicao = posicao_janela(_area_trabalho_windows())
         perfil = perfil_navegador(raiz)
@@ -457,20 +485,24 @@ def _abrir_janela(url, titulo="Avatar Live2D do Zoro", casca=None, raiz=None):
             argumentos_navegador(exe, url, posicao, perfil))
         _agendar_trazer_para_frente(titulo, posicao)
         return processo
-    webbrowser.open(url)
-    return None
+    raise RuntimeError(
+        "Chrome/Edge nao encontrado no PATH nem nas pastas padrao do "
+        "Windows; sem navegador o palco nao abre (nada de aba comum).")
 
 
 def diagnosticar_confirmacao(ponte, timeout=TEMPO_CONFIRMACAO_PALCO,
-                            registrar=print):
+                            registrar=print, raiz=None):
     """Espera o palco confirmar o modelo; diagnostica em pt-BR se nao vier."""
     status, detalhe = ponte.aguardar_palco(timeout)
     if status == "carregado":
         registrar("Avatar Live2D: modelo carregado e confirmado pelo palco.")
         return True
     if status == "erro":
+        registrar_erro_avatar("palco avisou erro: " + detalhe, raiz)
         registrar("Avatar Live2D: o palco avisou erro ao carregar: " + detalhe)
     else:
+        registrar_erro_avatar(
+            "palco nao confirmou o modelo em %d segundos" % int(timeout), raiz)
         registrar("Avatar Live2D: o palco nao confirmou o carregamento do "
                   "modelo em %d segundos." % int(timeout))
     registrar("Confira: internet para as bibliotecas do palco (CDN), "
@@ -478,19 +510,6 @@ def diagnosticar_confirmacao(ponte, timeout=TEMPO_CONFIRMACAO_PALCO,
               "completo em avatar_modelo/modelo/. Diagnostico: "
               "python organizador.py avatar --so-diagnostico")
     return False
-
-
-def _palco_ja_aberto(porta=PORTA_CASCA, timeout=0.3):
-    """True se ja ha um palco nosso servindo na porta fixa (sem duplicar)."""
-    import urllib.request
-    try:
-        with urllib.request.urlopen(
-                "http://127.0.0.1:%d/config.json" % porta,
-                timeout=timeout) as resposta:
-            dados = json.loads(resposta.read())
-        return isinstance(dados, dict) and "modelo" in dados
-    except Exception:
-        return False
 
 
 def abrir_palco(raiz=None, ponte=None, abrir_janela=None, aguardar=True):
@@ -507,6 +526,9 @@ def abrir_palco(raiz=None, ponte=None, abrir_janela=None, aguardar=True):
     if not diag.pronto:
         return 1
 
+    if _palco_ja_aberto() and not encerrar_palco_antigo():
+        print("Avatar Live2D: palco antigo na porta %d nao encerrou; "
+              "abrindo janela nova em porta livre." % PORTA_CASCA)
     # Porta fixa para a casca Tauri saber onde conectar; se ocupada, livre.
     try:
         servidor, ponte = criar_servidor(raiz, ponte, diag, porta=PORTA_CASCA)
@@ -518,7 +540,7 @@ def abrir_palco(raiz=None, ponte=None, abrir_janela=None, aguardar=True):
     fio.start()
     print("Palco Live2D aberto em " + url)
     threading.Thread(target=diagnosticar_confirmacao, args=(ponte,),
-                     daemon=True).start()
+                     kwargs={"raiz": raiz}, daemon=True).start()
     print("Feche a janela do avatar (ou Ctrl+C aqui) para encerrar.")
     try:
         if abrir_janela is not None:

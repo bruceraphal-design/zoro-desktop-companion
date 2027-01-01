@@ -144,3 +144,10 @@ de tarefas, trazida para a frente e sempre no topo no Windows (Win32 via
 ctypes, sem dependencia nova). Palco ja aberto e reaproveitado tambem e
 trazido para a frente quando o Zoro abre. Se o Windows nao deixar, o
 programa segue sem cair.
+
+## Se o avatar nao aparecer
+
+O erro exato fica em `logs/avatar.log`. Diagnostico completo (inclui o
+ultimo erro do palco): `python organizador.py avatar --so-diagnostico`.
+Palco antigo na porta e encerrado sozinho ao abrir; fechar aba velha
+nao e trabalho seu.

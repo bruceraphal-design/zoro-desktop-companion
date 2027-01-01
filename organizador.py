@@ -453,6 +453,8 @@ def executar_comando_organizacao():
             diag = live2d.detectar()
             print(live2d.formatar_diagnostico(diag))
             print(live2d.formatar_casca(live2d.detectar_casca()))
+            ultimo = live2d.ultimo_erro_avatar()
+            print("Ultimo erro do palco: " + (ultimo or "nenhum registrado"))
             return 0 if diag.pronto else 1
         return live2d.abrir_palco()
     if args.comando == "abrir":

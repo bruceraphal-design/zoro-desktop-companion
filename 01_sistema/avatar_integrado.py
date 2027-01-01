@@ -15,13 +15,17 @@ try:
     from .avatar_live2d import (
         PORTA_CASCA, PonteAvatar, _abrir_janela, _agendar_trazer_para_frente,
         _palco_ja_aberto, criar_servidor, detectar, detectar_casca,
-        diagnosticar_confirmacao,
+        diagnosticar_confirmacao, encerrar_palco_antigo,
+        registrar_erro_avatar, encerrar_palco_antigo,
+        registrar_erro_avatar,
     )
 except ImportError:  # execucao direta, sem pacote
     from avatar_live2d import (
         PORTA_CASCA, PonteAvatar, _abrir_janela, _agendar_trazer_para_frente,
         _palco_ja_aberto, criar_servidor, detectar, detectar_casca,
-        diagnosticar_confirmacao,
+        diagnosticar_confirmacao, encerrar_palco_antigo,
+        registrar_erro_avatar, encerrar_palco_antigo,
+        registrar_erro_avatar,
     )
 
 RAIZ_PADRAO = Path(__file__).resolve().parent.parent
@@ -54,7 +58,8 @@ class AvatarIntegrado:
 
     def __init__(self, raiz=None, config=None, abrir_janela=None,
                  registrar_log=print, detectar_fn=None, casca_fn=None,
-                 palco_aberto_fn=None, enviar_comando=None, trazer_frente_fn=None):
+                 palco_aberto_fn=None, enviar_comando=None, trazer_frente_fn=None,
+                 encerrar_antigo_fn=None):
         self.raiz = Path(raiz) if raiz else RAIZ_PADRAO
         self.config = config if config is not None else {}
         self._abrir_janela = abrir_janela
@@ -64,6 +69,7 @@ class AvatarIntegrado:
         self._palco_aberto = palco_aberto_fn or _palco_ja_aberto
         self._enviar_comando = enviar_comando
         self._trazer_frente = trazer_frente_fn or _agendar_trazer_para_frente
+        self._encerrar_antigo = encerrar_antigo_fn or encerrar_palco_antigo
         self.ponte = PonteAvatar()
         self.ativo = False
         self.remoto = False
@@ -91,13 +97,16 @@ class AvatarIntegrado:
                           "profissional: python organizador.py avatar instalar")
                 return False
             if self._palco_aberto():
-                # Ja existe palco (aberto pelo organizador): reaproveita.
-                self.remoto = True
-                self.ativo = True
-                self._trazer_frente()  # reaproveitado tambem vem pra frente
-                self._log("Avatar Live2D: palco ja aberto reaproveitado, "
-                          "sem duplicar.")
-                return True
+                # Palco antigo na porta (aba/janela de uma abertura
+                # anterior): encerra e assume. Nunca reaproveitar em
+                # silencio: era isso que deixava a aba velha vazia na
+                # tela e a janela nova sem aparecer.
+                if self._encerrar_antigo():
+                    self._log("Avatar Live2D: palco antigo encerrado; "
+                              "abrindo o novo no canto da tela.")
+                else:
+                    self._log("Avatar Live2D: palco antigo nao encerrou; "
+                              "abrindo janela nova em porta livre.")
             try:
                 self._servidor, self.ponte = criar_servidor(
                     self.raiz, self.ponte, diag, porta=PORTA_CASCA)
@@ -123,14 +132,18 @@ class AvatarIntegrado:
             self.ativo = True
             threading.Thread(
                 target=diagnosticar_confirmacao,
-                args=(self.ponte,), kwargs={"registrar": self._log},
+                args=(self.ponte,),
+                kwargs={"registrar": self._log, "raiz": self.raiz},
                 daemon=True).start()
             self._log("Personagem: avatar Live2D (" + casca["detalhe"] + ")")
             return True
         except Exception as erro:
             self.motivo = str(erro)
-            self._log("Avatar Live2D falhou ao abrir (" + str(erro) +
-                      "); personagem procedural em uso.")
+            registrar_erro_avatar("falha ao abrir: " + str(erro), self.raiz)
+            self._log("AVISO: Avatar Live2D falhou ao abrir: " + str(erro))
+            self._log("Personagem procedural em uso. Erro registrado em "
+                      "logs/avatar.log; diagnostico: "
+                      "python organizador.py avatar --so-diagnostico")
             self.fechar()
             return False
 
@@ -163,8 +176,12 @@ class AvatarIntegrado:
             return False
         if not self.remoto and self.ponte.palco_status()[0] == "erro":
             self.ativo = False
-            self._log("Palco Live2D avisou erro de carregamento; "
-                      "personagem procedural de volta. O Zoro continua aberto.")
+            detalhe = self.ponte.palco_status()[1]
+            self.motivo = detalhe
+            registrar_erro_avatar("palco avisou erro: " + detalhe, self.raiz)
+            self._log("AVISO: palco Live2D falhou: " + detalhe)
+            self._log("Personagem procedural de volta (nada em silencio); "
+                      "erro em logs/avatar.log. O Zoro continua aberto.")
             self.fechar()
             return False
         processo = self._processo
