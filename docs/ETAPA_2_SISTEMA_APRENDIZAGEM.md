@@ -132,3 +132,19 @@ que nunca e enviado, botao de envio claro, Enter envia, Esc fecha e foco
 automatico. Janelas sao limitadas a area da tela (`limitar_posicao`), o que
 corrige o painel cortado; a caixa sobe acima do personagem quando nao cabe
 abaixo. Nenhum comportamento de aprendizagem mudou.
+
+## 12. Revisão geral — parte do Ludo
+
+Verificação independente item a item: toda opção do painel de tarefas
+(aulas, conversar, notas, flashcards, colaborador, caminhar, correr, pular,
+treinar, espada, descansar, pausar, ocultar, sair) tem ação real no
+controlador, executa sem erro e o painel não duplica ao reabrir — provado por
+`tests/test_revisao_geral_ludo.py`. Correções visuais: alpha do sprite
+binarizado (pixel semitransparente misturava com a cor transparente da janela
+e criava o contorno rosa), largura de texto da sala de estudos dinâmica e
+redesenho forçado do canvas rolável após reconstruir o conteúdo (texto
+fantasma/duplicado). Segurança conferida: dados locais no `.gitignore`,
+organizador em simulação por padrão e aplicação só com frase de autorização
+digitada; nenhuma dependência nova ou custo para o notebook de 4 GB.
+Pendente de confirmação visual no notebook: fantasma e contorno após a
+correção, desempenho/CPU/RAM e menu do botão direito.
