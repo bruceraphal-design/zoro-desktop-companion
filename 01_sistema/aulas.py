@@ -109,19 +109,14 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         if not hasattr(self, "recomendacao_label"):
             return
         recomendacao = recomendacao or self.servico.recomendacao()
-        partes = []
+        # Uma aula de cada vez: so o proximo passo, sem lista que confunde.
         if recomendacao.topicos_revisao:
-            partes.append("Revisar: " + ", ".join(recomendacao.topicos_revisao[:3]))
-        if recomendacao.proximos_topicos:
-            partes.append("Próximo: " + ", ".join(recomendacao.proximos_topicos[:3]))
-        if recomendacao.dificuldades:
-            partes.append("Reforçar: " + ", ".join(
-                f"{topico} ({', '.join(habilidades)})"
-                for topico, habilidades in recomendacao.dificuldades[:2]
-            ))
-        self.recomendacao_label.configure(
-            text="  |  ".join(partes) if partes else "Nenhum tópico disponível."
-        )
+            texto = f"Revisar agora: {recomendacao.topicos_revisao[0]}"
+        elif recomendacao.proximos_topicos:
+            texto = f"Depois desta aula: {recomendacao.proximos_topicos[0]}"
+        else:
+            texto = "Nenhum tópico disponível."
+        self.recomendacao_label.configure(text=texto)
 
     def _atualizar_rolagem(self, _evento=None):
         self.canvas.configure(scrollregion=self.canvas.bbox("all"))
