@@ -1,6 +1,6 @@
 # Inventário de funções e contratos — Etapa 2
 
-**Head auditado:** `88bc403acfea4cd8994940e85a9eb7a9f3cdf50a` (2.11 organizado; 2.10 preservada).  
+**Código auditado:** commit `8bc3a00a258905de14e99a5dcba54ccd4789d5d0` (correções finais de contrato por Ludo; 2.10 e 2.11 preservadas). Os commits posteriores `f6ae948` e `4a8e824` não alteram comportamento da aplicação.  
 **Objetivo:** registrar dono, chamador e evidência de teste; identificar duplicação e código sem chamador.  
 **Escopo:** módulos da sala de estudos, runtime, serviço central, Oficina e agentes.
 
@@ -110,4 +110,4 @@
 - `test_organizacao_tamanhos.py`: todos os módulos de `01_sistema` até 600 linhas e classes até 400, sem exceções.
 - `test_sala_aulas.py`: simulador e explicação de linhas.
 
-A CI #53090506308 passou no head 88bc: 443 testes, 2 skips esperados em Python 3.10, 3.11 e 3.12; Windows aprovado. A CI será repetida no head documental final da 2.12.
+A CI #53090506308 passou no head 88bc: 443 testes, 2 skips esperados em Python 3.10, 3.11 e 3.12; Windows aprovado. A execução posterior #53091015236 falhou no head adc1 por regex inválida no teste de contrato. Ludo corrigiu os contratos e reportou execução local de **452 testes, 2 skips, OK** no head 8bc3a00. Essa execução não é CI. Não há GitHub Actions run registrada no head documental atual; a CI precisa ser confirmada no head final antes do encerramento.
