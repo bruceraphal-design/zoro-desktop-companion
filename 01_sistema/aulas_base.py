@@ -12,17 +12,19 @@ from .persistencia import (
 )
 
 
-FUNDO = "#101722"
-PAINEL = "#182333"
-PAINEL_CLARO = "#202f42"
-TEXTO = "#e8eef7"
-SUAVE = "#a9b8ca"
-VERDE = "#39c98a"
-AZUL = "#65a9ff"
-AMARELO = "#f2c66d"
-FONTE = ("Segoe UI", 11)
-FONTE_TITULO = ("Segoe UI Semibold", 19)
-FONTE_CODIGO = ("Consolas", 12)
+from .tema_tk import CORES as _CORES_TEMA, FONTES as _FONTES_TEMA
+
+FUNDO = _CORES_TEMA["fundo"]
+PAINEL = _CORES_TEMA["painel"]
+PAINEL_CLARO = _CORES_TEMA["painel_claro"]
+TEXTO = _CORES_TEMA["texto"]
+SUAVE = _CORES_TEMA["secundario"]
+VERDE = _CORES_TEMA["verde"]
+AZUL = _CORES_TEMA["azul"]
+AMARELO = _CORES_TEMA["amarelo"]
+FONTE = _FONTES_TEMA["corpo"]
+FONTE_TITULO = _FONTES_TEMA["titulo"]
+FONTE_CODIGO = _FONTES_TEMA["codigo"]
 
 
 def ler_json(caminho, padrao):
