@@ -26,10 +26,10 @@ class TestAssistenteCaminhos(unittest.TestCase):
         subpasta.mkdir(parents=True)
         self.assertEqual(resolver_raiz_projeto(subpasta), self.raiz)
 
-    def test_nao_confunde_pasta_sem_marcadores_com_raiz(self):
-        outra = self.raiz / "outra"
-        outra.mkdir()
-        self.assertIsNone(resolver_raiz_projeto(outra))
+    def test_nao_confunde_pasta_externa_com_raiz(self):
+        with tempfile.TemporaryDirectory() as externo:
+            outra = Path(externo)
+            self.assertIsNone(resolver_raiz_projeto(outra))
 
     def test_busca_arquivo_ignora_venv_e_git(self):
         alvo = self.raiz / "01_sistema" / "aplicacao_constantes.py"
