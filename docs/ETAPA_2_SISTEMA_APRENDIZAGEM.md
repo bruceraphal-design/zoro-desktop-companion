@@ -148,3 +148,12 @@ organizador em simulação por padrão e aplicação só com frase de autorizaç
 digitada; nenhuma dependência nova ou custo para o notebook de 4 GB.
 Pendente de confirmação visual no notebook: fantasma e contorno após a
 correção, desempenho/CPU/RAM e menu do botão direito.
+
+### Comando `abrir` — tudo sozinho
+
+`python organizador.py abrir` faz o trabalho manual por Raphael: diagnostica os
+caminhos, encerra somente a instância antiga do Zoro (processo Python rodando
+`robo.py`, nunca outros Pythons), atualiza com `git pull --ff-only` apenas se a
+árvore estiver limpa (com alterações locais, avisa e não força nada) e abre o
+Zoro desacoplado do terminal, explicando cada passo em português. O comando
+`caminhos` continua somente leitura.
