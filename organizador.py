@@ -485,6 +485,12 @@ def executar_comando_organizacao():
     sub = parser.add_subparsers(dest="comando", required=True)
     sub.add_parser("organizar-pastas", help="Mostra o plano; use --aplicar para mover pastas.")
     sub.add_parser("preparar-pacote-revisao", help="Cria um ZIP seguro com os arquivos do projeto para revisao.")
+    diagnostico = sub.add_parser("diagnosticar-caminhos", help="Diagnostica caminhos e imports sem alterar arquivos.")
+    diagnostico.add_argument("--raiz", help="Caminho da raiz do projeto (opcional).")
+    diagnostico.add_argument("--arquivo", help="Localiza arquivo pelo nome ou caminho.")
+    diagnostico.add_argument("--modulo", help="Diagnostica um modulo Python.")
+    diagnostico.add_argument("--origem", help="Arquivo Python que tentou importar o modulo.")
+    diagnostico.add_argument("--erro", help="Texto de ModuleNotFoundError para diagnostico.")
     restaurar = sub.add_parser("restaurar-pastas", help="Restaura uma organizacao anterior.")
     restaurar.add_argument("--manifesto", required=True)
     args, extras = parser.parse_known_args()
@@ -507,6 +513,15 @@ def executar_comando_organizacao():
         manifesto = aplicar_organizacao_pastas()
         print("Organizacao concluida. Manifesto:", manifesto.relative_to(PASTA))
         return 0
+    if args.comando == "diagnosticar-caminhos":
+        from assistente_caminhos import executar_diagnostico_caminhos
+        return executar_diagnostico_caminhos(
+            raiz=args.raiz,
+            arquivo=args.arquivo,
+            modulo=args.modulo,
+            origem=args.origem,
+            erro=args.erro,
+        )
     if args.comando == "preparar-pacote-revisao":
         resultado = preparar_pacote_revisao()
         print("Pacote de revisao criado:", resultado["pacote"].relative_to(PASTA))
@@ -659,6 +674,6 @@ def main():
     print("python robo.py")
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] in {"organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao"}:
+    if len(sys.argv) > 1 and sys.argv[1] in {"organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao", "diagnosticar-caminhos"}:
         raise SystemExit(executar_comando_organizacao())
     main()
