@@ -87,11 +87,10 @@ class ProgressoMixin:
                 filho.destroy()
             dados = montar_dados_painel(self.servico)
             resumo_label.configure(
-                text=f"Nível demonstrado: {dados['nivel']}   |   "
-                     f"Dominados: {dados['dominados']} de {dados['total_topicos']}"
+                text=f"Nível {dados['nivel']} · {dados['dominados']} de {dados['total_topicos']} aulas dominadas"
             )
 
-            secao("Resumo por estado")
+            secao("Onde você está")
             nomes_estados = (
                 ("nao_iniciado", "Não iniciado"),
                 ("estudando", "Estudando"),
@@ -108,7 +107,7 @@ class ProgressoMixin:
                     bg=PAINEL, fg=TEXTO, font=FONTE
                 ).pack(anchor="w", pady=1)
 
-            secao("Próximo tópico recomendado")
+            secao("Sua próxima aula")
             proximo = dados["proximo_topico"]
             texto_proximo = (
                 f"{proximo['nome']}  |  Nível {proximo['nivel']}"
@@ -119,7 +118,7 @@ class ProgressoMixin:
                 font=FONTE, justify="left", padx=12, pady=10
             ).pack(fill="x")
 
-            secao("Revisões vencidas")
+            secao("Revisar agora")
             if not dados["revisoes"]:
                 tk.Label(
                     lista, text="Nenhuma revisão vencida.",
@@ -136,7 +135,7 @@ class ProgressoMixin:
                         padx=12, pady=8, anchor="w"
                     ).pack(fill="x", pady=2)
 
-            secao("Estimativa gradual por habilidade")
+            secao("Como está indo (estimativa)")
             if not dados["dominio_habilidades"]:
                 tk.Label(
                     lista, text="Ainda não há evidências independentes suficientes.",
@@ -154,14 +153,14 @@ class ProgressoMixin:
                 constancia["ultima_atividade"].strftime("%d/%m/%Y")
                 if constancia["ultima_atividade"] else "ainda sem atividade"
             )
-            secao("Constância sem punição")
+            secao("Sua constância")
             tk.Label(
                 lista,
                 text=f"Dias com atividade registrada: {constancia['dias_estudados']}  |  Última atividade: {ultima}",
                 bg=PAINEL, fg=SUAVE, font=FONTE, padx=12, pady=8
             ).pack(fill="x")
 
-            secao("Questões em análise")
+            secao("Questões pausadas")
             if not dados["questoes_problematicas"]:
                 tk.Label(
                     lista, text="Nenhuma questão sinalizada.",
@@ -174,7 +173,7 @@ class ProgressoMixin:
                     bg=PAINEL, fg=AMARELO, font=FONTE, padx=12, pady=8
                 ).pack(fill="x")
 
-            secao("Habilidades que precisam de reforço")
+            secao("Reforçar")
             if not dados["dificuldades"]:
                 tk.Label(
                     lista, text="Ainda não há dificuldades recorrentes identificadas.",
@@ -192,7 +191,7 @@ class ProgressoMixin:
                         justify="left"
                     ).pack(fill="x", pady=2)
 
-            secao("Tópicos por estado")
+            secao("Todas as aulas")
             for estado, rotulo in nomes_estados:
                 topicos = dados["por_estado"][estado]
                 if not topicos:

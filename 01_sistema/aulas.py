@@ -20,6 +20,8 @@ from .aulas_base import (
     mapa_visual,
     salvar_json,
     simular_saida,
+    texto_jornada,
+    titulo_topico,
 )
 from .aulas_exercicio import ExercicioMixin
 from .aulas_montagem import MontagemMixin
@@ -99,11 +101,9 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         registro = self._registro(topico_atual) if topico_atual else {
             "estado": "nao_iniciado", "tentativas": 0, "acertos": 0
         }
+        posicao = list(self.catalogo).index(topico_atual) + 1 if topico_atual in self.catalogo else 1
         self.progresso_label.configure(
-            text=f"Progresso: {concluidas} de {total_topicos} tópicos com leitura/prática registrada"
-                 f"  |  Estado: {registro['estado'].replace('_', ' ')}"
-                 f"  |  Tentativas: {registro['tentativas']}"
-                 f"  |  Acertos: {registro['acertos']}"
+            text=texto_jornada(posicao, total_topicos, registro["estado"], concluidas)
         )
 
     def _atualizar_recomendacao(self, recomendacao=None):
@@ -112,9 +112,9 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         recomendacao = recomendacao or self.servico.recomendacao()
         # Uma aula de cada vez: so o proximo passo, sem lista que confunde.
         if recomendacao.topicos_revisao:
-            texto = f"Revisar agora: {recomendacao.topicos_revisao[0]}"
+            texto = f"Revisar agora: {titulo_topico(self.catalogo, recomendacao.topicos_revisao[0])}"
         elif recomendacao.proximos_topicos:
-            texto = f"Depois desta aula: {recomendacao.proximos_topicos[0]}"
+            texto = f"Depois desta aula: {titulo_topico(self.catalogo, recomendacao.proximos_topicos[0])}"
         else:
             texto = "Nenhum tópico disponível."
         self.recomendacao_label.configure(text=texto)

@@ -7,6 +7,7 @@ from pathlib import Path
 from tkinter import ttk, simpledialog
 
 from .aulas_base import *  # noqa: F401,F403 - constantes e ajudantes da sala
+from .aulas_base import mensagem_feedback
 
 
 class ExercicioMixin:
@@ -163,14 +164,13 @@ class ExercicioMixin:
             controle_dica["tentou"] = True
         if resultado.status == "guiada":
             feedback.configure(
-                text="Autoavaliação registrada. Perguntas guiadas não contam como evidência independente. "
-                     + resultado.explicacao,
+                text=mensagem_feedback("guiada", exercicio.get("tipo_resposta"), resultado.explicacao),
                 fg=AZUL,
             )
             self.estado_zoro.configure(text="REFLEXÃO", fg=AZUL)
             self.on_state("think")
         elif resultado.status == "correta":
-            mensagem = "Resposta correta. " + resultado.explicacao
+            mensagem = mensagem_feedback("correta", exercicio.get("tipo_resposta"), resultado.explicacao)
             if exercicio.get("tipo_resposta") == "codigo":
                 from .aprendizado.analisador import analisar_codigo
                 nivel = int(self.catalogo[chave].get("nivel", 1))
@@ -189,36 +189,25 @@ class ExercicioMixin:
             self.estado_zoro.configure(text="ACERTOU", fg=VERDE)
             self.on_state("happy")
         elif resultado.status == "quase":
-            detalhe = ""
-            if exercicio.get("tipo_resposta") == "saida":
-                detalhe = ("Confira maiúsculas e minúsculas: escreva exatamente como "
-                           "aparece na tela, sem aspas. Exemplo de forma: Oi Zoro. ")
             feedback.configure(
-                text="Quase! Sua resposta está próxima, mas ainda falta ajustar um detalhe. "
-                     + detalhe + resultado.explicacao,
+                text=mensagem_feedback("quase", exercicio.get("tipo_resposta"), resultado.explicacao),
                 fg=AMARELO,
             )
             self.estado_zoro.configure(text="QUASE", fg=AMARELO)
             self.on_state("training")
         elif resultado.status == "assistida":
             feedback.configure(
-                text="Tentativa registrada como assistida; não conta para domínio. "
-                     + resultado.explicacao,
+                text=mensagem_feedback("assistida", exercicio.get("tipo_resposta"), resultado.explicacao),
                 fg=AMARELO,
             )
-            self.estado_zoro.configure(text="TREINAMENTO", fg=AMARELO)
+            self.estado_zoro.configure(text="TREINANDO", fg=AMARELO)
             self.on_state("training")
         else:
-            detalhe = ""
-            if exercicio.get("tipo_resposta") == "saida":
-                detalhe = ("Escreva só o que aparece na tela, sem aspas e sem o "
-                           "comando print. Exemplo de forma: Oi Zoro. ")
             feedback.configure(
-                text="Ainda não. Revise o exemplo e tente novamente. "
-                     + detalhe + resultado.explicacao,
+                text=mensagem_feedback("errada", exercicio.get("tipo_resposta"), resultado.explicacao),
                 fg=AMARELO,
             )
-            self.estado_zoro.configure(text="TREINAMENTO", fg=AMARELO)
+            self.estado_zoro.configure(text="TREINANDO", fg=AMARELO)
             self.on_state("training")
         self._atualizar_lista_aulas(chave)
 

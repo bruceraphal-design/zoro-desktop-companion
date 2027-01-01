@@ -174,3 +174,19 @@ as explicações de nível 1–2 foram fortalecidas em pt-BR simples (if/elif/el
 como escada de perguntas) e `erro_comum` está preenchido em todos. O mapa
 visual deriva do exemplo do próprio tópico, sem genérico de outro assunto, e a
 tela da aula ficou simples: objetivo, conceito, exemplo e um exercício por vez.
+
+## 14. Reforma camada 2 — jornada e exercícios
+
+Cabeçalho da jornada em uma linha só ("Aula 1 de 59 · praticando · 0
+concluída(s)"), próxima aula única com nome claro (nunca id interno) e
+feedback de exercício imediato e unificado: certo, quase (com o detalhe e
+exemplo da forma correta) ou errado (com como escrever), um exercício por
+vez e dica em camadas sem entregar a resposta.
+
+## 15. Reforma camada 3 — telas restantes simples
+
+Lateral da sala sem textos empilhados, estado do Zoro em português
+(PENSANDO/TREINANDO), botões com nome direto (Treino misto, Buscar assunto),
+títulos de janela com nome da aula em vez de id interno e painel de
+progresso com seções claras: Onde você está, Sua próxima aula, Revisar
+agora, Todas as aulas. Cada tela, um objetivo.

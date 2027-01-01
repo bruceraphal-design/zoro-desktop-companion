@@ -6,7 +6,8 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, simpledialog
 
-from .aulas_base import *  # noqa: F401,F403 - constantes e ajudantes da sala
+from .aulas_base import *
+from .aulas_base import titulo_topico  # noqa: F401,F403 - constantes e ajudantes da sala
 
 
 class SessoesMixin:
@@ -15,7 +16,7 @@ class SessoesMixin:
         if not questoes:
             return
         janela = tk.Toplevel(self.janela)
-        janela.title(f"Zoro | Diagnóstico: {topico_id}")
+        janela.title(f"Zoro | Diagnóstico: {titulo_topico(self.catalogo, topico_id)}")
         janela.geometry("580x390")
         janela.minsize(460, 320)
         janela.configure(bg=FUNDO)

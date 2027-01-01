@@ -6,7 +6,8 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, simpledialog
 
-from .aulas_base import *  # noqa: F401,F403 - constantes e ajudantes da sala
+from .aulas_base import *
+from .aulas_base import titulo_topico  # noqa: F401,F403 - constantes e ajudantes da sala
 
 
 class RecursosMixin:
@@ -272,7 +273,7 @@ class RecursosMixin:
                 return
             topico_id, comando = self.aulas[self.indice]
         janela = tk.Toplevel(self.janela)
-        janela.title(f"Zoro | Referência rápida: {topico_id}")
+        janela.title(f"Zoro | Referência rápida: {titulo_topico(self.catalogo, topico_id)}")
         janela.geometry("660x560")
         janela.minsize(480, 380)
         janela.configure(bg=FUNDO)

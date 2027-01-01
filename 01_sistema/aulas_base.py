@@ -326,3 +326,50 @@ def mapa_visual(comando):
             return {"tipo": "variavel", "nome": trecho(no.targets[0]),
                     "valor": trecho(no.value)}
     return {"tipo": "fluxo", "linhas": linhas_codigo[:3]}
+
+
+ESTADOS_JORNADA = {
+    "nao_iniciado": "aula nova",
+    "estudando": "estudando",
+    "estudado": "estudada",
+    "praticando": "praticando",
+    "dominado": "dominada",
+}
+
+
+def texto_jornada(posicao, total, estado, concluidas):
+    """Uma linha so: onde ele esta na jornada, sem empilhar numeros."""
+    rotulo = ESTADOS_JORNADA.get(estado, str(estado).replace("_", " "))
+    return f"Aula {posicao} de {total} · {rotulo} · {concluidas} concluída(s)"
+
+
+def titulo_topico(catalogo, topico_id):
+    """Nome claro da aula, nunca o id interno."""
+    item = catalogo.get(topico_id) or {}
+    return str(item.get("titulo") or topico_id.replace("_", " ").title())
+
+
+def mensagem_feedback(status, tipo, explicacao=""):
+    """Feedback imediato e claro: certo, quase ou errado, com a forma correta."""
+    explicacao = str(explicacao or "").strip()
+    if status == "correta":
+        base = "✅ Certo!"
+    elif status == "quase":
+        base = "🟡 Quase! Falta um detalhe."
+        if tipo == "saida":
+            base += (" Confira maiúsculas e minúsculas: escreva exatamente como "
+                     "aparece na tela, sem aspas. Exemplo de forma: Oi Zoro.")
+    elif status == "assistida":
+        base = "Tentativa assistida registrada; não conta para domínio."
+    elif status == "guiada":
+        base = "Autoavaliação registrada; pergunta guiada não conta como evidência."
+    else:
+        base = "🔴 Ainda não."
+        if tipo == "saida":
+            base += (" Escreva só o que aparece na tela, sem aspas e sem o "
+                     "comando print. Exemplo de forma: Oi Zoro.")
+        elif tipo == "codigo":
+            base += " Compare com o exemplo da aula, linha por linha."
+        elif tipo == "numero":
+            base += " Confira a conta passo a passo."
+    return (base + " " + explicacao).strip()

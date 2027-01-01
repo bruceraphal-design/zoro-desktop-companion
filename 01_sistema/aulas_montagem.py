@@ -72,16 +72,13 @@ class MontagemMixin:
         lateral.grid_propagate(False)
         tk.Label(lateral, text="ZORO", bg=PAINEL, fg=VERDE,
                  font=("Segoe UI Semibold", 12)).pack(pady=(4, 8))
-        tk.Label(lateral, text="Pense passo a passo.\nNão pule a lógica.",
+        tk.Label(lateral, text="Um passo de cada vez.",
                  bg=PAINEL, fg=TEXTO, font=("Segoe UI", 10),
                  wraplength=125, justify="center").pack(pady=8)
-        self.estado_zoro = tk.Label(lateral, text="THINK", bg=PAINEL_CLARO,
+        self.estado_zoro = tk.Label(lateral, text="PENSANDO", bg=PAINEL_CLARO,
                                     fg=AZUL, font=("Segoe UI Semibold", 10))
         self.estado_zoro.pack(fill="x", pady=8)
-        tk.Label(lateral, text="Aula separada do balão.\nO personagem continua\nlivre na área de trabalho.",
-                 bg=PAINEL, fg=SUAVE, font=("Segoe UI", 9),
-                 wraplength=125, justify="center").pack(pady=8)
-        tk.Button(lateral, text="Sessão mista", command=self.mostrar_sessao_mista,
+        tk.Button(lateral, text="Treino misto", command=self.mostrar_sessao_mista,
                   bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
                   relief="flat", padx=8, pady=7).pack(fill="x", pady=(10, 4))
         tk.Button(lateral, text="Oficina de consertos", command=self.mostrar_oficina,
@@ -93,7 +90,7 @@ class MontagemMixin:
         tk.Button(lateral, text="Mapa da trilha", command=self.mostrar_mapa_trilha,
                   bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
                   relief="flat", padx=8, pady=7).pack(fill="x", pady=(4, 4))
-        tk.Button(lateral, text="Buscar na base local", command=self.mostrar_busca_local,
+        tk.Button(lateral, text="Buscar assunto", command=self.mostrar_busca_local,
                   bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
                   relief="flat", padx=8, pady=7).pack(fill="x", pady=(4, 4))
         tk.Button(lateral, text="Referência rápida", command=self.mostrar_referencia_rapida,
