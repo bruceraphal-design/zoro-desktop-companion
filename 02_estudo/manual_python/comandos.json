@@ -290,9 +290,7 @@
     "como": "4 espacos",
     "exemplo": "if True:\n    print('oi')",
     "erro_comum": "Misturar tab e espaco",
-    "pre_requisitos": [
-      "if_elif_else"
-    ],
+    "pre_requisitos": [],
     "objetivo": "Definir quais instruções pertencem a um bloco.",
     "explicacao": "Python usa a indentação para delimitar blocos de `if`, `for`, `while`, funções e outras estruturas. Use quatro espaços por nível e mantenha o padrão. Uma linha recuada pertence ao bloco da estrutura anterior.",
     "exemplo_comentado": "# A mensagem só aparece quando o total atinge o limite.\ntotal = 120\nif total >= 100:\n    print('Compra com desconto')\nprint('Fim da verificacao')",
@@ -388,8 +386,7 @@
     "erro_comum": "Esquecer de comecar total=0",
     "pre_requisitos": [
       "variaveis",
-      "contas",
-      "for"
+      "contas"
     ],
     "objetivo": "Somar ou atualizar valores ao longo de várias operações.",
     "explicacao": "Um acumulador guarda um total parcial. Inicialize antes do laço, geralmente com `0`, e atualize dentro do laço com `+=`. Se inicializar dentro do laço, o valor será zerado a cada repetição.",
@@ -705,8 +702,7 @@
     "exemplo": "for letra in 'oi': print(letra)",
     "erro_comum": "Media dentro do for",
     "pre_requisitos": [
-      "indentacao",
-      "range"
+      "indentacao"
     ],
     "objetivo": "Percorrer os elementos de uma sequência, um por vez.",
     "explicacao": "`for` percorre cada item de um iterável, como texto, lista ou range. A variável do laço recebe o item atual em cada volta. Use quando a quantidade ou coleção a percorrer já está definida.",
