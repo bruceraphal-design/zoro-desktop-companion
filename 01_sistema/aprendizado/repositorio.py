@@ -74,6 +74,8 @@ def progresso_para_registro(progresso):
             if progresso.proxima_revisao is not None else None
         ),
         "indice_intervalo_revisao": progresso.indice_intervalo_revisao,
+        "estabilidade_dias": progresso.estabilidade_dias,
+        "dificuldade_revisao": progresso.dificuldade_revisao,
         "evidencias": [
             {
                 "topico_id": item.topico_id,
@@ -86,6 +88,7 @@ def progresso_para_registro(progresso):
                 "dica_forte": item.dica_forte,
                 "revisao": item.revisao,
                 "avaliacao_guiada": item.avaliacao_guiada,
+                "transferencia": item.transferencia,
             }
             for item in progresso.evidencias
         ],
@@ -109,6 +112,7 @@ def registro_para_progresso(topico_id, registro):
                 dica_forte=item.get("dica_forte", False),
                 revisao=item.get("revisao", False),
                 avaliacao_guiada=item.get("avaliacao_guiada", False),
+                transferencia=item.get("transferencia", False),
             )
             for item in registro.get("evidencias", [])
         )
@@ -122,6 +126,8 @@ def registro_para_progresso(topico_id, registro):
                 if registro.get("proxima_revisao") is not None else None
             ),
             indice_intervalo_revisao=registro.get("indice_intervalo_revisao", 0),
+            estabilidade_dias=registro.get("estabilidade_dias", 1.0),
+            dificuldade_revisao=registro.get("dificuldade_revisao", 0.3),
         )
     except (KeyError, TypeError, ValueError) as erro:
         raise DadosAprendizadoInvalidos(
