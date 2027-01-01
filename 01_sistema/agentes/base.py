@@ -64,6 +64,18 @@ def contexto_aprendizado():
     return " ".join(partes)
 
 
+def consultar_erro_python(termo):
+    """Permite ao professor consultar a taxonomia local da Oficina."""
+    texto = str(termo).casefold()
+    from ..aprendizado.oficina import TAXONOMIA_ERROS
+    for nome, item in TAXONOMIA_ERROS.items():
+        if nome.casefold() in texto or item["nome"].casefold() in texto:
+            if _SERVICO_APRENDIZADO is not None:
+                return _SERVICO_APRENDIZADO.explicar_erro_python(nome)
+            return item
+    return None
+
+
 def _ler_json(caminho, padrao):
     try:
         return _ler_json_compartilhado(caminho)
