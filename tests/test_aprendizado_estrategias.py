@@ -33,6 +33,20 @@ class TestEstrategiasAdaptativas(unittest.TestCase):
         ))
         self.assertEqual(E.estimar_dominio_habilidades({"a": progresso}), {})
 
+    def test_transferencia_mista_aparece_para_topico_dominado_sem_revisao_vencida(self):
+        catalogo = {"a": {"pre_requisitos": [], "exercicios": [
+            {"id": "q1", "habilidade": "if", "tipo_resposta": "texto"}
+        ]}}
+        progresso = M.ProgressoTopico(
+            "a", estado=M.EstadoTopico.DOMINADO,
+            proxima_revisao=date(2027, 1, 20)
+        )
+        fila = E.montar_fila_mista(
+            catalogo, {"a": progresso}, date(2027, 1, 1)
+        )
+        self.assertEqual(fila[0]["tipo"], "transferencia")
+        self.assertTrue(fila[0]["transferencia"])
+
     def test_leech_exige_tres_erros_independentes_em_cinco(self):
         progresso = M.ProgressoTopico("a", evidencias=(
             evidencia("a", "q1", "if", False, 1),
