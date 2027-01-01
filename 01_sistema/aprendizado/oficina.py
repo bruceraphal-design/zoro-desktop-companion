@@ -1,7 +1,6 @@
 """Oficina de Consertos: desafios reproduziveis e execucao restrita."""
 import ast
 import json
-import os
 import subprocess
 import sys
 import tempfile
