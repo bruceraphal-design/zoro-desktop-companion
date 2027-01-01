@@ -300,11 +300,10 @@ def mapa_visual(comando):
             ramos = []
             atual = no
             while isinstance(atual, ast.If):
-                ramos.append(("Se " + trecho(atual.test),
+                prefixo = "Se " if not ramos else "Senão, se "
+                ramos.append((prefixo + trecho(atual.test),
                               trecho(atual.body[0]) if atual.body else ""))
                 atual = atual.orelse[0] if len(atual.orelse) == 1 and isinstance(atual.orelse[0], ast.If) else None
-                if atual is None and no.orelse and not (len(no.orelse) == 1 and isinstance(no.orelse[0], ast.If)):
-                    pass
             # else final da cadeia
             ultimo = no
             while len(ultimo.orelse) == 1 and isinstance(ultimo.orelse[0], ast.If):
