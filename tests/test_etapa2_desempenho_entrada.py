@@ -188,6 +188,9 @@ class TestGuiadaDoisPassos(unittest.TestCase):
             self.assertIn("Comparar com a resposta esperada", botoes)
             self.assertNotIn("Entendi", botoes)
             botoes["Comparar com a resposta esperada"].command()
+            tela.servico.avaliar.assert_called_once_with(
+                "print", exercicio, resposta="", resposta_revelada=True
+            )
             self.assertIn("Entendi", botoes)
             self.assertIn("Preciso rever", botoes)
 
