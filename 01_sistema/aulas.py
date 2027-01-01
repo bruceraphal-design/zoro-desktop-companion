@@ -137,9 +137,16 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         tk.Label(self.conteudo, text=titulo, bg=FUNDO, fg=VERDE,
                  font=("Segoe UI Semibold", 12)).pack(anchor="w", pady=(16, 7))
 
+    def _largura_texto(self):
+        try:
+            largura = self.canvas.winfo_width()
+        except tk.TclError:
+            largura = 0
+        return max(400, largura - 60) if largura > 460 else 790
+
     def _texto(self, texto, tamanho=11, cor=TEXTO):
         tk.Label(self.conteudo, text=texto, bg=PAINEL, fg=cor,
-                 font=("Segoe UI", tamanho), wraplength=790,
+                 font=("Segoe UI", tamanho), wraplength=self._largura_texto(),
                  justify="left", padx=14, pady=12).pack(fill="x", pady=3)
 
     def _codigo(self, codigo):
@@ -311,6 +318,11 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
             text="Aula concluída" if registro.get("concluida") else "Marcar como estudada"
         )
         self.canvas.yview_moveto(0)
+        # Forca redesenho limpo: sem isto o canvas rolavel pode mostrar
+        # restos do conteudo anterior (texto fantasma/duplicado).
+        self.conteudo.update_idletasks()
+        self._atualizar_rolagem()
+        self.canvas.update_idletasks()
         self.estado_zoro.configure(text="PENSANDO", fg=AZUL)
         self.on_state("think")
 
