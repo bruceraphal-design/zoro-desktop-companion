@@ -30,6 +30,17 @@ class TestExecucaoRestrita(unittest.TestCase):
         self.assertFalse(resultado.ok)
         self.assertIn("TimeoutError", resultado.erro)
 
+    def test_memoria_do_subprocesso_tem_limite(self):
+        codigo = "dados = []\nwhile True:\n    dados.append('x' * 1048576)"
+        resultado = O.executar_codigo_isolado(codigo, timeout=1.5)
+        self.assertFalse(resultado.ok)
+        self.assertIn("MemoryError", resultado.erro)
+
+    def test_saida_da_oficina_tem_limite(self):
+        resultado = O.executar_codigo_isolado("print('x' * 20000)")
+        self.assertTrue(resultado.ok)
+        self.assertLessEqual(len(resultado.saida), 10000)
+
     def test_traduz_erros_comuns(self):
         self.assertEqual(O.traduzir_erro("NameError: x").get("nome"), "Nome não definido")
         self.assertEqual(O.traduzir_erro("ValueError: x").get("nome"), "Valor inválido")
