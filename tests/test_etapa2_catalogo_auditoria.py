@@ -36,6 +36,10 @@ class TestAuditoriaCatalogo(unittest.TestCase):
         self.assertIn("texto = 'oi'", dados["exemplo_comentado"])
         self.assertNotIn("servicos = [", dados["exemplo_comentado"])
         self.assertIn("caracteres de um texto", dados["mini_projeto"])
+        exercicio = next(item for item in dados["exercicios"] if item["id"] == "for_01")
+        self.assertIn("letra", exercicio["enunciado"])
+        self.assertEqual(exercicio["resposta_esperada"], "Uma letra do texto")
+        self.assertNotIn("servico", exercicio["enunciado"])
 
     def test_if_elif_else_tem_rastreamento_pratico(self):
         exercicio = next(
@@ -44,6 +48,12 @@ class TestAuditoriaCatalogo(unittest.TestCase):
         )
         self.assertEqual(exercicio["tipo_exercicio"], "pratica")
         self.assertEqual(exercicio["resposta_esperada"], "5% de desconto")
+        conceito = next(
+            item for item in CATALOGO["if_elif_else"]["exercicios"]
+            if item["id"] == "if_elif_else_01"
+        )
+        self.assertEqual(conceito["tipo_exercicio"], "conceito")
+        self.assertEqual(exercicio["tipo_exercicio"], "pratica")
         self.assertTrue(
             AVALIADOR._resposta_correta(
                 exercicio["tipo_resposta"],
