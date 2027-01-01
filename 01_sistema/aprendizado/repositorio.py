@@ -93,7 +93,6 @@ def progresso_para_registro(progresso):
                 "revisao": item.revisao,
                 "avaliacao_guiada": item.avaliacao_guiada,
                 "transferencia": item.transferencia,
-                "transferencia": item.transferencia,
             }
             for item in progresso.evidencias
         ],
@@ -117,7 +116,6 @@ def registro_para_progresso(topico_id, registro):
                 dica_forte=item.get("dica_forte", False),
                 revisao=item.get("revisao", False),
                 avaliacao_guiada=item.get("avaliacao_guiada", False),
-                transferencia=item.get("transferencia", False),
                 transferencia=item.get("transferencia", False),
             )
             for item in registro.get("evidencias", [])
