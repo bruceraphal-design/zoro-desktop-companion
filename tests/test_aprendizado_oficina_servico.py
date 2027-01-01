@@ -87,6 +87,20 @@ class TestOficinaNoServico(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.servico.avaliar_conserto("loja", "id_inventado", "print('ok')")
 
+    def test_catalogo_real_tem_dois_desafios_validos_por_topico(self):
+        import importlib
+        oficina = importlib.import_module("01_sistema.aprendizado.oficina")
+        caminho = Path(__file__).resolve().parents[1] / "02_estudo" / "manual_python" / "comandos.json"
+        catalogo = json.loads(caminho.read_text(encoding="utf-8"))
+        total = 0
+        for topico_id in catalogo:
+            desafios = oficina.construir_desafios(catalogo, topico_id)
+            self.assertGreaterEqual(len(desafios), 2)
+            for desafio in desafios:
+                self.assertTrue(oficina.validar_desafio(desafio))
+                total += 1
+        self.assertGreaterEqual(total, len(catalogo) * 2)
+
     def test_taxonomia_python_e_consultavel_sem_rede(self):
         erro = self.servico.explicar_erro_python("ValueError")
         self.assertEqual(erro["nome"], "Valor inválido")
