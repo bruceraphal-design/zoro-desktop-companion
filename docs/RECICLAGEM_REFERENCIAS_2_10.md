@@ -28,8 +28,8 @@ O mapa distingue dominado, praticando, bloqueado, próximo passo, disponível e 
 |---|---|
 | Já existia | Catálogo local `comandos.json`, 58 tópicos anteriores e taxonomia local de erros da Oficina. |
 | Adicionado | `aprendizado/recursos.py` busca por tópico, explicação, erro comum, exercício, erro Python e desafio da Oficina. A normalização ignora acentos/caixa e a pontuação tolera pequenos erros de digitação. |
-| Navegação | A busca filtra por todos, tópicos, erros, exercícios ou Oficina; atualiza enquanto o termo é digitado; Enter executa a busca e Ctrl+F foca o campo. |
-| Preferências | Favoritos e histórico recente podem ser abertos novamente. São gravados atomicamente em `referencias_estudo.json`, arquivo local ignorado pelo Git. |
+| Navegação | A busca filtra por todos, tópicos, erros, exercícios ou Oficina; também permite restringir o resultado a um assunto/tópico específico. Atualiza enquanto o termo é digitado; Enter executa a busca e Ctrl+F foca o campo. |
+| Preferências | Favoritos e histórico recente podem ser abertos novamente; um resultado da Oficina abre o desafio exato, e cada nó liberado do mapa oferece abertura do tópico e da referência contextual. São gravados atomicamente em `referencias_estudo.json`, arquivo local ignorado pelo Git. |
 | Descartado | Baixar documentação externa em massa, criar índice de sites de terceiros, sincronizar favoritos ou usar serviço remoto. Isso aumentaria armazenamento, dependências e custo no notebook de 4 GB/HD; também não é necessário para pesquisar o catálogo próprio. |
 
 A busca processa 59 tópicos, 245 exercícios, a taxonomia de erros e 118 desafios-base. Não faz requisições de rede nem executa código encontrado.
