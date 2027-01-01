@@ -184,16 +184,18 @@ def recomendar_topicos(catalogo, progressos, hoje, grafo=None):
         0 if dificuldades[item] else 1,
     ))
 
-    proximos = [
-        topico_id for topico_id, progresso in estados.items()
+    elegiveis = [
+        topico_id for topico_id in catalogo
         if topico_id not in dominados
         and all(requisito in dominados for requisito in grafo[topico_id])
     ]
-    # A ordem original do catalogo desempata topicos do mesmo nivel.
-    proximos.sort(key=lambda item: (
-        catalogo[item]["nivel"],
-        0 if dificuldades[item] else 1,
-    ))
+    # Uma aula de cada vez (regra do Raphael): mesmo que dois topicos
+    # tenham os pre-requisitos dominados (ex.: comentarios e variaveis
+    # depois de print), so a proxima aula da trilha e liberada. A
+    # ordem e nivel e, dentro do nivel, a ordem pedagogica do
+    # catalogo; dificuldade nao pula a fila da trilha.
+    elegiveis.sort(key=lambda item: catalogo[item]["nivel"])
+    proximos = elegiveis[:1]
 
     sinais = tuple(
         (topico_id, dificuldades[topico_id])

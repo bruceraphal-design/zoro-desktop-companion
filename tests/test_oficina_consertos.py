@@ -164,7 +164,8 @@ class TestBaseDesafios(unittest.TestCase):
     def test_mutacao_e_gerada_a_partir_de_exemplo_comentado(self):
         codigo = "valor = int(input())\nif valor >= 1:\n    print('sim')\nelse:\n    print('nao')"
         variantes = O.gerar_variantes_do_catalogo(
-            {"if_elif_else": {"exemplo_comentado": codigo}}, "if_elif_else")
+            {"if_elif_else": {"exemplo_comentado": codigo}}, "if_elif_else",
+            progressos=set(CATALOGO))
         self.assertTrue(variantes)
         for variante in variantes:
             self.assertEqual(variante["topico_avaliado"], "if_elif_else")

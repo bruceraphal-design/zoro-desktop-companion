@@ -160,3 +160,99 @@ class TestRecursoReal(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestVariantesRespeitamProgresso(unittest.TestCase):
+    """Variante automatica nao contorna o progresso (auditoria fd1bf4f).
+
+    Cada exemplo usa input + comparacao >= (mutavel) e um recurso
+    extra; sem o topico desse recurso dominado, nenhuma variante pode
+    ser gerada. Com tudo dominado, a variante aparece.
+    """
+
+    CASOS = {
+        "math": (
+            "import math\nvalor = int(input())\n"
+            "if valor >= 1:\n    print(math.sqrt(valor))\n"
+            "else:\n    print(0)"),
+        "metodos_str": (
+            "texto = input().strip()\nvalor = len(texto)\n"
+            "if valor >= 1:\n    print(texto)\nelse:\n    print('vazio')"),
+        "listas": (
+            "valores = [10, 20]\ndados = {'a': 1}\n"
+            "valor = int(input())\n"
+            "if valor >= 1:\n    print(valores[0] + dados['a'])\n"
+            "else:\n    print(0)"),
+        "dicionarios": (
+            "dados = {'a': 1}\nvalor = int(input())\n"
+            "if valor >= 1:\n    print(dados['a'])\nelse:\n    print(0)"),
+        "def_return": (
+            "def dobro(numero):\n    return numero * 2\n"
+            "valor = int(input())\n"
+            "if valor >= 1:\n    print(dobro(valor))\n"
+            "else:\n    print(0)"),
+        "classes_objetos": (
+            "class Saudacao:\n    def mensagem(self):\n"
+            "        return 'oi'\n"
+            "valor = int(input())\n"
+            "if valor >= 1:\n    print(Saudacao().mensagem())\n"
+            "else:\n    print(0)"),
+        "match_case": (
+            "valor = int(input())\n"
+            "match valor:\n    case 1:\n        print('um')\n"
+            "    case _:\n        print('outro')\n"
+            "if valor >= 1:\n    print('positivo')\n"
+            "else:\n    print('zero')"),
+        "try_except": (
+            "try:\n    valor = int(input())\n"
+            "except ValueError:\n    valor = 0\n"
+            "if valor >= 1:\n    print(valor)\nelse:\n    print(0)"),
+        "open_with": (
+            "with open('dados.txt', 'w') as arquivo:\n"
+            "    arquivo.write('oi')\n"
+            "valor = int(input())\n"
+            "if valor >= 1:\n    print(valor)\nelse:\n    print(0)"),
+        "morsa": (
+            "if (valor := int(input())) >= 1:\n    print(valor)\n"
+            "else:\n    print(0)"),
+        "lambda": (
+            "dobro = lambda numero: numero * 2\n"
+            "valor = int(input())\n"
+            "if valor >= 1:\n    print(dobro(valor))\n"
+            "else:\n    print(0)"),
+        "compreensao": (
+            "dobros = [numero * 2 for numero in range(3)]\n"
+            "valor = int(input())\n"
+            "if valor >= 1:\n    print(dobros)\nelse:\n    print(0)"),
+        "in_is": (
+            "valor = int(input())\n"
+            "if valor >= 1 and valor in [1, 2]:\n    print('dentro')\n"
+            "else:\n    print('fora')"),
+    }
+
+    def _variantes(self, codigo, dominados):
+        catalogo = {"if_elif_else": {"exemplo_comentado": codigo}}
+        return O.gerar_variantes_do_catalogo(
+            catalogo, "if_elif_else", progressos=dominados)
+
+    def test_recurso_nao_dominado_bloqueia_variante(self):
+        for topico, codigo in self.CASOS.items():
+            with self.subTest(topico=topico):
+                self.assertEqual(
+                    self._variantes(codigo, TODOS - {topico}), ())
+                self.assertTrue(self._variantes(codigo, TODOS))
+
+    def test_sem_progresso_nenhuma_variante_e_presumida(self):
+        codigo = self.CASOS["math"]
+        catalogo = {"if_elif_else": {"exemplo_comentado": codigo}}
+        self.assertEqual(
+            O.gerar_variantes_do_catalogo(catalogo, "if_elif_else"), ())
+
+    def test_recurso_sem_topico_falha_fechado(self):
+        # del nao tem topico na trilha: mesmo com tudo dominado, a
+        # variante nao e gerada em vez de presumir o recurso.
+        codigo = (
+            "valores = [1, 2]\ndel valores[0]\n"
+            "valor = int(input())\n"
+            "if valor >= 1:\n    print(valores)\nelse:\n    print(0)")
+        self.assertEqual(self._variantes(codigo, TODOS), ())

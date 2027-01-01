@@ -8,6 +8,7 @@ from .oficina_execucao import (  # noqa: F401  (reexportado)
     executar_codigo_isolado,
 )
 from .oficina_recurso import codigo_exercita_recurso  # noqa: F401
+from .oficina_conceitos import _conceitos_usados  # noqa: F401
 from .oficina_modelos import (  # noqa: F401
     _casos, _modelos, _modelos_do_topico, _todos_modelos,
 )
@@ -171,26 +172,14 @@ def gerar_variantes_do_catalogo(catalogo, topico_id, progressos=None):
         arvore = _validar_codigo_restrito(codigo)
     except (CodigoDesafioInvalido, SyntaxError):
         return ()
-    if progressos is not None:
-        # Variante tambem respeita o progresso real: recurso usado no
-        # exemplo precisa estar dominado (ou ser a propria aula).
-        usados = {"print"}
-        for no in ast.walk(arvore):
-            if isinstance(no, ast.Call) and isinstance(no.func, ast.Name):
-                usados |= {"input": {"input"}, "int": {"conversao"},
-                           "float": {"conversao"}}.get(no.func.id, set())
-            elif isinstance(no, ast.If):
-                usados.add("if_elif_else")
-            elif isinstance(no, ast.For):
-                usados.add("for")
-            elif isinstance(no, ast.While):
-                usados.add("while")
-            elif isinstance(no, ast.BinOp):
-                usados.add("contas")
-            elif isinstance(no, ast.JoinedStr):
-                usados.add("fstring")
-        if not usados <= _topicos_dominados(progressos) | {topico_id}:
-            return ()
+    # Variante tambem respeita o progresso real: todo recurso usado no
+    # exemplo precisa estar dominado (ou ser a propria aula). Sem
+    # progresso, nada e presumido; recurso nao classificado pela
+    # deteccao completa (_conceitos_usados) falha fechado.
+    usados = _conceitos_usados(arvore)
+    if usados is None or not usados <= (
+            _topicos_dominados(progressos) | {topico_id}):
+        return ()
     quantidade_entradas = sum(
         1 for no in ast.walk(arvore)
         if isinstance(no, ast.Call) and isinstance(no.func, ast.Name)

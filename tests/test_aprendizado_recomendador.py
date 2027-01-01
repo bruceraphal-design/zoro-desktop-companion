@@ -52,7 +52,7 @@ class TestRecomendadorAprendizado(unittest.TestCase):
 
         progresso["base"] = self.dominado("base")
         resultado = R.recomendar_topicos(self.catalogo, progresso, date(2027, 1, 10))
-        self.assertEqual(resultado.proximos_topicos, ("ramo_b", "ramo_a"))
+        self.assertEqual(resultado.proximos_topicos, ("ramo_b",))
 
     def test_topico_avancado_fica_bloqueado_ate_todos_os_requisitos_dominados(self):
         progresso = {"base": self.dominado("base"), "ramo_a": self.dominado("ramo_a")}
@@ -69,10 +69,9 @@ class TestRecomendadorAprendizado(unittest.TestCase):
             "a_nivel_1": {"nivel": 1, "pre_requisitos": []},
         }
         resultado = R.recomendar_topicos(catalogo, {}, date(2027, 1, 10))
-        self.assertEqual(
-            resultado.proximos_topicos,
-            ("b_nivel_1", "a_nivel_1", "z_nivel_2"),
-        )
+        # So a proxima aula da trilha: nivel menor primeiro, ordem
+        # do catalogo dentro do nivel, e nada alem dela liberado.
+        self.assertEqual(resultado.proximos_topicos, ("b_nivel_1",))
 
     def test_nivel_e_derivado_de_topicos_dominados_nao_de_leitura(self):
         progresso = {
@@ -94,9 +93,9 @@ class TestRecomendadorAprendizado(unittest.TestCase):
         }
         resultado = R.recomendar_topicos(self.catalogo, progresso, date(2027, 1, 10))
         self.assertEqual(resultado.topicos_revisao, ("base",))
-        self.assertEqual(resultado.proximos_topicos, ("ramo_b", "ramo_a"))
+        self.assertEqual(resultado.proximos_topicos, ("ramo_b",))
 
-    def test_dificuldade_prioriza_topico_no_mesmo_nivel(self):
+    def test_dificuldade_nao_pula_a_fila_da_trilha(self):
         erros = (
             self.evidencia("a_nivel_1", 1, False, "condicao"),
             self.evidencia("a_nivel_1", 2, False, "condicao"),
@@ -109,7 +108,7 @@ class TestRecomendadorAprendizado(unittest.TestCase):
             "a_nivel_1", M.EstadoTopico.PRATICANDO, evidencias=erros
         )}
         resultado = R.recomendar_topicos(catalogo, progresso, date(2027, 1, 10))
-        self.assertEqual(resultado.proximos_topicos, ("a_nivel_1", "z_nivel_1"))
+        self.assertEqual(resultado.proximos_topicos, ("z_nivel_1",))
         self.assertEqual(resultado.dificuldades, (("a_nivel_1", ("condicao",)),))
 
     def test_empate_preserva_ordem_de_insercao_do_catalogo(self):
@@ -119,9 +118,23 @@ class TestRecomendadorAprendizado(unittest.TestCase):
         }
         resultado = R.recomendar_topicos(catalogo, {}, date(2027, 1, 10))
         self.assertEqual(
-            resultado.proximos_topicos,
-            ("segundo_no_caminho", "primeiro_no_caminho"),
-        )
+            resultado.proximos_topicos, ("segundo_no_caminho",))
+
+    def test_print_dominado_libera_so_comentarios_nao_variaveis(self):
+        # Achado do Codex no PR #15: com print dominado, comentarios e
+        # variaveis satisfazem os pre-requisitos, mas uma aula de cada
+        # vez libera somente comentarios (a proxima da trilha).
+        import json
+        from pathlib import Path
+
+        raiz = Path(__file__).resolve().parents[1]
+        catalogo = json.loads(
+            (raiz / "02_estudo" / "manual_python" / "comandos.json")
+            .read_text(encoding="utf-8"))
+        resultado = R.recomendar_topicos(
+            catalogo, {"print": self.dominado("print")},
+            date(2027, 1, 10))
+        self.assertEqual(resultado.proximos_topicos, ("comentarios",))
 
     def test_pre_requisito_inexistente_e_recusado(self):
         catalogo = {"a": {"nivel": 1, "pre_requisitos": ["nao_existe"]}}
