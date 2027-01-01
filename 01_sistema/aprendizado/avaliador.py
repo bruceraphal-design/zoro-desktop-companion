@@ -235,7 +235,10 @@ def avaliar_tentativa(
             avaliacao_guiada=guiada,
             transferencia=transferencia,
             quase=quase,
-            codigo_executado=(tipo == "codigo"),
+            # Questao codigo compara ASTs sem executar a resposta: nao
+            # satisfaz o requisito de codigo executado (so a Oficina,
+            # que roda testes de verdade, marca codigo_executado).
+            codigo_executado=False,
         )
         novo_progresso = registrar_evidencia(progresso, evidencia)
         repositorio.salvar_progresso(novo_progresso)
