@@ -14,11 +14,11 @@ class TestBaseConhecimentoInicial(unittest.TestCase):
         cls.manual = json.loads(CAMINHO.read_text(encoding="utf-8"))
         cls.iniciais = {
             chave: topico for chave, topico in cls.manual.items()
-            if topico.get("nivel") in (1, 2)
+            if topico.get("nivel") in (1, 2, 3)
         }
 
-    def test_lote_contem_os_24_topicos_dos_niveis_1_e_2(self):
-        self.assertEqual(len(self.iniciais), 24)
+    def test_lote_contem_os_39_topicos_dos_niveis_1_a_3(self):
+        self.assertEqual(len(self.iniciais), 39)
 
     def test_campos_didaticos_obrigatorios_e_campos_legados(self):
         obrigatorios = {
