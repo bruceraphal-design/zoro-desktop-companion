@@ -168,7 +168,7 @@
         "resposta_esperada": "lado direito",
         "explicacao": "O resultado da expressão à direita é atribuído ao nome à esquerda.",
         "tipo_resposta": "texto",
-        "tipo_exercicio": "pratica"
+        "tipo_exercicio": "conceito"
       },
       {
         "id": "variaveis_04",
@@ -785,7 +785,7 @@
         "resposta_esperada": "Um",
         "explicacao": "A cadeia para no primeiro ramo cuja condição é verdadeira.",
         "tipo_resposta": "texto",
-        "tipo_exercicio": "pratica"
+        "tipo_exercicio": "conceito"
       },
       {
         "id": "if_elif_else_02",
@@ -1220,7 +1220,7 @@
       "variaveis"
     ],
     "objetivo": "Percorrer os elementos de uma sequência, um por vez.",
-    "explicacao": "For repete para cada item de uma sequência, como passar por cada nome de uma lista. Você não precisa controlar contador nem condição de parada: o Python entrega um item por volta na variável do laço. Use for quando sabe sobre o que vai passar; use while quando a parada depende de uma condição.",
+    "explicacao": "For repete para cada item de uma sequência, como percorrer cada letra de uma palavra. Você não precisa controlar contador nem condição de parada: o Python entrega um item por volta na variável do laço. Use for quando sabe sobre o que vai passar; use while quando a parada depende de uma condição. Mais adiante, você também poderá percorrer listas.",
     "exemplo_comentado": "# Mostra cada letra de um texto.\ntexto = 'oi'\nfor letra in texto:\n    print(letra)",
     "erros_comuns": [
       {
@@ -1236,16 +1236,15 @@
       {
         "id": "for_01",
         "habilidade": "iteracao",
-        "enunciado": "O que a variável servico recebe em cada volta?",
-        "resposta_esperada": "Um item da sequência",
+        "enunciado": "No trecho for letra in 'oi':, o que a variável letra recebe em cada volta?",
+        "resposta_esperada": "Uma letra do texto",
         "explicacao": "for entrega os elementos um por vez.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "conceito",
         "respostas_aceitas": [
-          "um item por vez",
-          "o item atual",
-          "cada item da sequência",
-          "um elemento da sequência"
+          "um caractere do texto",
+          "um caractere por vez",
+          "a letra atual"
         ]
       },
       {
