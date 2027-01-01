@@ -120,7 +120,7 @@ class TestSemReescritaAtoa(unittest.TestCase):
 
 
 class TestDicasSemVazamento(unittest.TestCase):
-    def test_nenhuma_dica_entrega_resposta_nos_246_exercicios(self):
+    def test_nenhuma_dica_entrega_resposta_nos_247_exercicios(self):
         catalogo = json.loads(CATALOGO.read_text(encoding="utf-8-sig"))
         total = 0
         for topico_id, topico in catalogo.items():
@@ -150,7 +150,7 @@ class TestDicasSemVazamento(unittest.TestCase):
                             f"{topico_id}/{exercicio['id']}: dica entrega "
                             f"variante {variante!r}: {dica}",
                         )
-        self.assertEqual(total, 246)
+        self.assertEqual(total, 247)
 
     def test_resposta_de_uma_letra_e_removida_quando_usada_como_codigo(self):
         dicas = BASE.gerar_dicas(

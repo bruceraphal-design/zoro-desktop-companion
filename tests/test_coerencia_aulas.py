@@ -135,16 +135,23 @@ class TestCoerenciaAulas(unittest.TestCase):
                     if req not in permitidos:
                         permitidos.add(req)
                         fila.append(req)
-            for desafio in OFICINA.construir_desafios(CATALOGO, topico):
-                usados = assuntos_usados(desafio["codigo_referencia"])
-                futuros = {
-                    u for u in usados
-                    if u in CATALOGO and ORDEM.index(u) > ORDEM.index(topico)
-                }
-                self.assertEqual(
-                    futuros, set(),
-                    f"oficina de {topico} usa futuro {futuros}",
-                )
+            desafios = OFICINA.construir_desafios(CATALOGO, topico)
+            self.assertEqual(len(desafios), 2, topico)
+            for desafio in desafios:
+                # Aula atual so avalia o proprio topico; reforco de
+                # pre-requisito so aparece com parametro explicito.
+                self.assertEqual(desafio["topico_avaliado"], topico)
+                self.assertEqual(desafio["modo"], "aula_atual")
+                for campo in ("codigo_referencia", "codigo_defeituoso"):
+                    usados = assuntos_usados(desafio[campo])
+                    futuros = {
+                        u for u in usados
+                        if u in CATALOGO and ORDEM.index(u) > ORDEM.index(topico)
+                    }
+                    self.assertEqual(
+                        futuros, set(),
+                        f"oficina de {topico} usa futuro {futuros} em {campo}",
+                    )
         print_desafios = OFICINA.construir_desafios(CATALOGO, "print")
         self.assertTrue(print_desafios)
         for desafio in print_desafios:
@@ -171,6 +178,71 @@ class TestCoerenciaAulas(unittest.TestCase):
         mensagem = BASE.mensagem_feedback("assistida", "saida", "Explicacao.")
         self.assertIn("Forma certa", mensagem)
         self.assertIn("sem aspas", mensagem)
+
+    def test_regressoes_da_revisao_chatgpt(self):
+        # Aula 9 sem for, 10 sem cobrar if, 17 sem break, 20 sem list().
+        acumular = {e["id"]: e for e in CATALOGO["acumular"]["exercicios"]}
+        self.assertNotIn("for", acumular["acumular_02"]["enunciado"])
+        for e in CATALOGO["indentacao"]["exercicios"]:
+            self.assertNotIn("if", e["enunciado"].lower().split())
+        self.assertFalse(any(
+            "break" in e["enunciado"] or e["resposta_esperada"] == "break"
+            for e in CATALOGO["while"]["exercicios"]))
+        self.assertTrue(any(
+            e["resposta_esperada"] == "break"
+            for e in CATALOGO["while_true_break"]["exercicios"]))
+        self.assertNotIn("list(", json.dumps(CATALOGO["range"], ensure_ascii=False))
+        for topico in ("continue", "else_no_laco"):
+            self.assertIn("while_true_break", CATALOGO[topico]["pre_requisitos"])
+        self.assertNotIn("secrets", json.dumps(CATALOGO["random"], ensure_ascii=False))
+        texto52 = json.dumps(CATALOGO["datetime_time"], ensure_ascii=False)
+        for proibido in ("Tkinter", "after", "sleep"):
+            self.assertNotIn(proibido, texto52)
+        texto54 = json.dumps(CATALOGO["morsa"], ensure_ascii=False)
+        self.assertNotIn(".strip", texto54)
+        self.assertNotIn(".lower", texto54)
+
+    def test_textos_sem_assunto_futuro(self):
+        # Explicacao da aula, explicacao do exercicio (feedback), dicas
+        # geradas e stub tambem sao ensinamento: nada de assunto futuro.
+        marcadores = {
+            "break": "while_true_break", "continue": "continue",
+            "list(": "listas", "secrets": "random", "tkinter": "tkinter",
+            ".strip": "metodos_str", ".lower": "metodos_str",
+            ".append": "metodos_list", "sorted(": "funcoes_nativas",
+            "len(": "funcoes_nativas", ".add(": "metodos_set",
+            ".get(": "metodos_dict", "sep=": "print",
+        }
+        for topico, dados in CATALOGO.items():
+            textos = [dados["explicacao"], dados.get("serve", ""),
+                      dados.get("como", ""), dados.get("erro_comum", "")]
+            for exercicio in dados["exercicios"]:
+                textos += [exercicio["explicacao"],
+                           exercicio.get("stub", "")]
+                textos += BASE.gerar_dicas(dados, exercicio)
+                textos.append(BASE.mensagem_feedback(
+                    "errada", exercicio["tipo_resposta"],
+                    exercicio["explicacao"]))
+            for texto in textos:
+                baixo = texto.lower()
+                for marcador, assunto in marcadores.items():
+                    if marcador in baixo:
+                        self.assertLessEqual(
+                            ORDEM.index(assunto), ORDEM.index(topico),
+                            f"{topico}: texto usa {marcador} de {assunto}: {texto[:80]}",
+                        )
+
+    def test_stub_sem_assunto_futuro(self):
+        for topico, dados in CATALOGO.items():
+            permitidos = set(ORDEM[:ORDEM.index(topico) + 1])
+            for exercicio in dados["exercicios"]:
+                stub = exercicio.get("stub", "")
+                usados = assuntos_usados(stub)
+                futuros = {u for u in usados
+                           if u in CATALOGO and u not in permitidos}
+                self.assertEqual(
+                    futuros, set(),
+                    f"{exercicio['id']}: stub usa {futuros}")
 
 
 if __name__ == "__main__":

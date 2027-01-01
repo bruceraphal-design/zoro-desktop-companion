@@ -33,8 +33,8 @@ class TestEtapa2Camada1(unittest.TestCase):
     def test_nada_perdido(self):
         self.assertEqual(len(CATALOGO), 59)
         exercicios = [e["id"] for t in CATALOGO.values() for e in t.get("exercicios", ())]
-        self.assertEqual(len(exercicios), 246)
-        self.assertEqual(len(set(exercicios)), 246)
+        self.assertEqual(len(exercicios), 247)
+        self.assertEqual(len(set(exercicios)), 247)
 
     def test_todos_tem_titulo_claro(self):
         for topico, dados in CATALOGO.items():

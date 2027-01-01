@@ -17,8 +17,8 @@ class TestAuditoriaCatalogo(unittest.TestCase):
     def test_contagens_e_ordem_de_pre_requisitos(self):
         self.assertEqual(len(CATALOGO), 59)
         exercicios = [e for t in CATALOGO.values() for e in t["exercicios"]]
-        self.assertEqual(len(exercicios), 246)
-        self.assertEqual(len({e["id"] for e in exercicios}), 246)
+        self.assertEqual(len(exercicios), 247)
+        self.assertEqual(len({e["id"] for e in exercicios}), 247)
         posicao = {topico: i for i, topico in enumerate(CATALOGO)}
         for topico, dados in CATALOGO.items():
             independentes = [
@@ -120,9 +120,9 @@ class TestAuditoriaCatalogo(unittest.TestCase):
         exercicios = {
             e["id"]: e for t in CATALOGO.values() for e in t["exercicios"]
         }
-        # Saida real de list(range(...)) tem colchetes.
-        self.assertEqual(exercicios["range_01"]["resposta_esperada"], "[2, 3, 4]")
-        self.assertEqual(exercicios["range_02"]["resposta_esperada"], "[0, 1, 2]")
+        # Range sem list(): a aula cobra os numeros gerados, em ordem.
+        self.assertEqual(exercicios["range_01"]["resposta_esperada"], "2, 3, 4")
+        self.assertEqual(exercicios["range_02"]["resposta_esperada"], "0, 1, 2")
         # Quebra de linha de verdade, nao barra literal.
         self.assertEqual(
             exercicios["expressoes_regulares_03"]["resposta_esperada"], "True\nFalse"

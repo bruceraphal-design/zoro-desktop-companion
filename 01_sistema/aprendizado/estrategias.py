@@ -45,12 +45,13 @@ def _exercicios_validos(topico_id, topico):
     return exercicios
 
 
-def _item_fila(tipo, topico_id, questao, motivo, transferencia):
+def _item_fila(tipo, topico_id, questao, motivo, transferencia=False):
     return {
         "tipo": tipo,
         "topico_id": topico_id,
         "questao": questao,
         "motivo": motivo,
+        # Sem contexto novo, nao e transferencia: pratica comum.
         "transferencia": transferencia,
         "tipo_exercicio": questao.get("tipo_exercicio", "conceito"),
     }
@@ -113,7 +114,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
     recomendacao = recomendacao or None
     problematicas = questoes_problematicas(progressos)
     bkt = estimar_dominio_habilidades(progressos)
-    revisoes, reforcos, transferencias, novos = [], [], [], []
+    revisoes, reforcos, praticas, novos = [], [], [], []
     # O teto diario e de topicos revisados: varias questoes do mesmo topico
     # no dia nao podem consumir as vagas dos outros topicos vencidos.
     revisoes_feitas_hoje = len({
@@ -130,7 +131,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
         if not exercicios:
             continue
         # Guiada nunca gera evidencia independente: nao serve para revisao,
-        # reforco, transferencia nem topico novo na fila mista.
+        # reforco, pratica nem topico novo na fila mista.
         disponiveis = [
             item for item in exercicios
             if (topico_id, item.get("id")) not in problematicas
@@ -146,10 +147,10 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
                 "revisao_vencida", False,
             ))
         elif progresso.estado == EstadoTopico.DOMINADO:
-            transferencias.append(_item_fila(
-                "transferencia", topico_id,
+            praticas.append(_item_fila(
+                "pratica_dominado", topico_id,
                 _selecionar_exercicio(disponiveis, "pratica"),
-                "avaliacao_mista_de_transferencia", True,
+                "pratica_topico_dominado", False,
             ))
         elif progresso.estado == EstadoTopico.PRATICANDO:
             habilidades = {item.get("habilidade") for item in disponiveis}
@@ -159,7 +160,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
                 candidatos = [item for item in disponiveis if item.get("habilidade") in fracas]
                 alvo = _selecionar_exercicio(candidatos or disponiveis, "conceito")
                 reforcos.append(_item_fila(
-                    "reforco", topico_id, alvo, "habilidade_em_consolidacao", True
+                    "reforco", topico_id, alvo, "habilidade_em_consolidacao", False
                 ))
 
     if recomendacao is not None:
@@ -199,14 +200,14 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
         candidato = _selecionar_exercicio(candidatos, "conceito")
         if candidato:
             novos.append(_item_fila(
-                "novo", topico_id, candidato, "proximo_topico_liberado", True
+                "novo", topico_id, candidato, "proximo_topico_liberado", False
             ))
 
     # Questoes sinalizadas como leech ficam fora da fila ate reforco do pre-requisito.
     ids_com_leech = {topico_id for topico_id, _ in problematicas}
     ja_na_fila = {
         item["topico_id"]
-        for item in revisoes + reforcos + transferencias + novos
+        for item in revisoes + reforcos + praticas + novos
     }
     for topico_id in ids_com_leech:
         if topico_id not in catalogo:
@@ -219,7 +220,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
                 # em vez de duplicar o topico na mesma fila.
                 novos[:] = [i for i in novos if i["topico_id"] != requisito]
                 if any(i["topico_id"] == requisito
-                       for i in revisoes + reforcos + transferencias):
+                       for i in revisoes + reforcos + praticas):
                     continue
             questoes_prereq = _exercicios_validos(requisito, catalogo[requisito])
             candidato = next(
@@ -230,7 +231,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
             )
             if candidato:
                 reforcos.append(_item_fila(
-                    "reforco", requisito, candidato, "reforco_pre_requisito", True
+                    "reforco", requisito, candidato, "reforco_pre_requisito", False
                 ))
                 ja_na_fila.add(requisito)
 
@@ -248,8 +249,8 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
     # Se ainda existe backlog além do teto diário, não acrescenta tópicos novos.
     if total_revisoes_vencidas > len(revisoes):
         novos = []
-        transferencias = []
-    filas = [reforcos, transferencias, novos]
+        praticas = []
+    filas = [reforcos, praticas, novos]
     while any(filas) and len(resultado) < limite_total:
         for fila in filas:
             if fila and len(resultado) < limite_total:

@@ -259,11 +259,11 @@ class TestOficinaEServico(unittest.TestCase):
             } for i in range(5)]
 
         self.catalogo = {
-            "base": {"assunto": "Base", "nivel": 1, "pre_requisitos": [],
-                     "exercicios": exercicios("base")},
-            "bloq": {"assunto": "Bloq", "nivel": 2,
-                     "pre_requisitos": ["base"],
-                     "exercicios": exercicios("bloq")},
+            "print": {"assunto": "Basico", "nivel": 1, "pre_requisitos": [],
+                     "exercicios": exercicios("print")},
+            "comentarios": {"assunto": "Basico", "nivel": 2,
+                     "pre_requisitos": ["print"],
+                     "exercicios": exercicios("comentarios")},
         }
         self.catalogo_path = self.raiz / "c.json"
         self.catalogo_path.write_text(
@@ -287,7 +287,7 @@ class TestOficinaEServico(unittest.TestCase):
                 {"testes_visiveis": [], "testes_ocultos": []}, "print(1)")
 
     def test_listagem_oficina_nao_expoe_gabarito(self):
-        desafio = self.servico.listar_desafios_conserto("base")[0]
+        desafio = self.servico.listar_desafios_conserto("print")[0]
         for chave in ("codigo_referencia", "testes_ocultos",
                       "dicas", "explicacao"):
             self.assertNotIn(chave, desafio)
@@ -295,44 +295,44 @@ class TestOficinaEServico(unittest.TestCase):
         self.assertIn("testes_visiveis", desafio)
 
     def test_dica_conserto_sobrevive_a_reabertura_no_mesmo_dia(self):
-        desafio = self.servico.listar_desafios_conserto("base")[0]
+        desafio = self.servico.listar_desafios_conserto("print")[0]
         self.servico.avaliar_conserto(
-            "base", desafio["id"], desafio["codigo_defeituoso"])
-        self.servico.dica_conserto("base", desafio["id"], 1)
+            "print", desafio["id"], desafio["codigo_defeituoso"])
+        self.servico.dica_conserto("print", desafio["id"], 1)
         referencia = next(
             item["codigo_referencia"]
-            for item in O.construir_desafios(self.catalogo, "base")
+            for item in O.construir_desafios(self.catalogo, "print")
             if item["id"] == desafio["id"])
         outra_execucao = self._servico("s2")
         resultado = outra_execucao.avaliar_conserto(
-            "base", desafio["id"], referencia)
+            "print", desafio["id"], referencia)
         self.assertTrue(resultado["correto"])
         self.assertTrue(resultado["assistida"])
 
     def test_diagnostico_so_aceita_conjunto_de_test_out(self):
-        fora = self.servico.catalogo["bloq"]["exercicios"][4]
+        fora = self.servico.catalogo["comentarios"]["exercicios"][4]
         with self.assertRaises(ValueError):
-            self.servico.avaliar("bloq", fora, "1", diagnostico=True)
-        dentro = self.servico.diagnosticar("bloq")[0]
+            self.servico.avaliar("comentarios", fora, "1", diagnostico=True)
+        dentro = self.servico.diagnosticar("comentarios")[0]
         self.assertTrue(self.servico.avaliar(
-            "bloq", dentro, "1", diagnostico=True).correta)
+            "comentarios", dentro, "1", diagnostico=True).correta)
 
     def test_dica_apos_quase_e_liberada(self):
-        questao = self.servico.catalogo["base"]["exercicios"][0]
-        progresso = self.servico.carregar_progresso("base")
-        quase = ev("base", questao["id"], "h", False, 1, quase=True)
+        questao = self.servico.catalogo["print"]["exercicios"][0]
+        progresso = self.servico.carregar_progresso("print")
+        quase = ev("print", questao["id"], "h", False, 1, quase=True)
         self.servico.repositorio.salvar_progresso(
             M.registrar_evidencia(progresso, quase))
-        resultado = self.servico.usar_dica("base", questao, 1)
+        resultado = self.servico.usar_dica("print", questao, 1)
         self.assertEqual(resultado.status, "assistida")
 
     def test_pratica_antecipada_em_dominado_nao_e_revisao(self):
         progresso = M.ProgressoTopico(
-            "base", estado=M.EstadoTopico.DOMINADO,
+            "print", estado=M.EstadoTopico.DOMINADO,
             proxima_revisao=date(2027, 1, 10))
         self.servico.repositorio.salvar_progresso(progresso)
-        questao = self.servico.catalogo["base"]["exercicios"][0]
-        resultado = self.servico.avaliar("base", questao, "errado")
+        questao = self.servico.catalogo["print"]["exercicios"][0]
+        resultado = self.servico.avaliar("print", questao, "errado")
         self.assertEqual(resultado.progresso.estado, M.EstadoTopico.DOMINADO)
         self.assertFalse(resultado.progresso.evidencias[-1].revisao)
         self.assertEqual(

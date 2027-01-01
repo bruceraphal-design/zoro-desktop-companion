@@ -34,7 +34,7 @@ class TestEstrategiasAdaptativas(unittest.TestCase):
         ))
         self.assertEqual(E.estimar_dominio_habilidades({"a": progresso}), {})
 
-    def test_transferencia_mista_aparece_para_topico_dominado_sem_revisao_vencida(self):
+    def test_pratica_mista_aparece_para_topico_dominado_sem_revisao_vencida(self):
         catalogo = {"a": {"pre_requisitos": [], "exercicios": [
             {"id": "q1", "habilidade": "if", "tipo_resposta": "texto"}
         ]}}
@@ -45,10 +45,10 @@ class TestEstrategiasAdaptativas(unittest.TestCase):
         fila = E.montar_fila_mista(
             catalogo, {"a": progresso}, date(2027, 1, 1)
         )
-        self.assertEqual(fila[0]["tipo"], "transferencia")
-        self.assertTrue(fila[0]["transferencia"])
+        self.assertEqual(fila[0]["tipo"], "pratica_dominado")
+        self.assertFalse(fila[0]["transferencia"])
 
-    def test_sessao_mista_prefere_pratica_na_transferencia_e_conceito_no_topico_novo(self):
+    def test_sessao_mista_prefere_pratica_no_dominado_e_conceito_no_topico_novo(self):
         catalogo = {
             "dominado": {"pre_requisitos": [], "exercicios": [
                 {"id": "d1", "habilidade": "if", "tipo_resposta": "texto",
@@ -71,10 +71,10 @@ class TestEstrategiasAdaptativas(unittest.TestCase):
             catalogo, {"dominado": dominado}, date(2027, 1, 1),
             limite_total=5
         )
-        transferencia = next(item for item in fila if item["tipo"] == "transferencia")
+        pratica = next(item for item in fila if item["tipo"] == "pratica_dominado")
         novo = next(item for item in fila if item["tipo"] == "novo")
-        self.assertEqual(transferencia["questao"]["id"], "d2")
-        self.assertEqual(transferencia["tipo_exercicio"], "pratica")
+        self.assertEqual(pratica["questao"]["id"], "d2")
+        self.assertEqual(pratica["tipo_exercicio"], "pratica")
         self.assertEqual(novo["questao"]["id"], "n1")
         self.assertEqual(novo["tipo_exercicio"], "conceito")
 

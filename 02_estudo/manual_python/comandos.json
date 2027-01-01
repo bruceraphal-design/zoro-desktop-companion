@@ -516,9 +516,9 @@
       {
         "id": "acumular_02",
         "habilidade": "posicao",
-        "enunciado": "Onde inicializar total para somar todas as vendas de um for?",
-        "resposta_esperada": "Antes do for",
-        "explicacao": "Assim o total não é reiniciado em cada repetição.",
+        "enunciado": "Um acumulador de soma começa em 0 e recebe 20, depois 35. Qual é o valor guardado no fim?",
+        "resposta_esperada": "55",
+        "explicacao": "Passo a passo: começa em 0, soma 20 e guarda 20; depois soma 35 e guarda 55. O acumulador guarda o total até aqui.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "conceito"
       },
@@ -547,7 +547,7 @@
   "indentacao": {
     "assunto": "Basico",
     "nivel": 1,
-    "serve": "Dizer o que esta dentro de if/for/while/def",
+    "serve": "Dizer quais linhas pertencem a um bloco",
     "como": "4 espacos",
     "exemplo": "if True:\n    print('oi')",
     "erro_comum": "Misturar tab e espaco",
@@ -580,35 +580,33 @@
       {
         "id": "indentacao_02",
         "habilidade": "dois_pontos",
-        "enunciado": "O que normalmente vem depois de if condição?",
-        "resposta_esperada": "dois-pontos e um bloco indentado",
-        "explicacao": "Os dois-pontos abrem o bloco que será identificado pela indentação.",
+        "enunciado": "O que o recuo de 4 espaços no começo da linha indica?",
+        "resposta_esperada": "Que a linha pertence ao bloco",
+        "explicacao": "O recuo mostra pertencimento: linha recuada está dentro do bloco; linha sem recuo está fora.",
         "tipo_resposta": "texto",
         "respostas_aceitas": [
-          "dois-pontos",
-          ":",
-          "dois pontos e um bloco indentado",
-          "dois-pontos e bloco indentado",
-          "dois pontos e indentacao",
-          "dois pontos seguidos de bloco indentado"
+          "pertence ao bloco",
+          "a linha pertence ao bloco",
+          "que ela pertence ao bloco",
+          "pertencimento ao bloco"
         ],
         "tipo_exercicio": "conceito"
       },
       {
         "id": "indentacao_03",
         "habilidade": "escopo",
-        "enunciado": "Uma linha sem recuo depois do bloco if pertence ao if?",
+        "enunciado": "Uma linha sem recuo depois de linhas recuadas pertence ao mesmo bloco?",
         "resposta_esperada": "Não",
-        "explicacao": "A indentação indica que o bloco terminou.",
+        "explicacao": "Sem recuo, a linha saiu do bloco. O recuo é quem marca onde o bloco começa e termina.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "conceito"
       },
       {
         "id": "indentacao_04",
         "habilidade": "indentacao",
-        "enunciado": "Qual palavra-chave pode iniciar um bloco condicional?",
-        "resposta_esperada": "if",
-        "explicacao": "if abre uma condição e exige dois-pontos ao final da linha.",
+        "enunciado": "Misturar tabulação e espaços no mesmo bloco é recomendado?",
+        "resposta_esperada": "Não",
+        "explicacao": "Use sempre 4 espaços. Misturar tabulação e espaços confunde o Python e pode gerar erro de indentação.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "conceito"
       }
@@ -1056,7 +1054,7 @@
       "indentacao"
     ],
     "objetivo": "Repetir um bloco enquanto uma condição continuar verdadeira.",
-    "explicacao": "While repete um bloco enquanto a condição for verdadeira, como 'enquanto tiver cliente na fila, atenda'. Antes de escrever, responda três perguntas: o que começa, o que faz parar e o que muda a cada volta. Se nada mudar dentro do laço, ele nunca para e o programa trava — é o famoso laço infinito. Se precisar sair antes da condição ficar falsa, o comando break encerra o laço na hora; ele é o assunto do próximo tópico.",
+    "explicacao": "While repete um bloco enquanto a condição for verdadeira, como 'enquanto tiver cliente na fila, atenda'. Antes de escrever, responda três perguntas: o que começa, o que faz parar e o que muda a cada volta. Se nada mudar dentro do laço, ele nunca para e o programa trava — é o famoso laço infinito. Sair antes da condição ficar falsa é o assunto da próxima aula.",
     "exemplo_comentado": "# Conta regressivamente até chegar a zero.\ncontador = 3\nwhile contador > 0:\n    print(contador)\n    contador -= 1\nprint('Fim')",
     "erros_comuns": [
       {
@@ -1115,13 +1113,13 @@
         "tipo_exercicio": "conceito"
       },
       {
-        "id": "while_06",
-        "habilidade": "while",
-        "enunciado": "Qual comando pode encerrar um while antes da condição ficar falsa?",
-        "resposta_esperada": "break",
-        "explicacao": "break interrompe o laço imediatamente.",
-        "tipo_resposta": "texto",
-        "tipo_exercicio": "conceito"
+        "id": "while_07",
+        "habilidade": "condicao",
+        "enunciado": "O que este código exibe?\ncontador = 2\nwhile contador > 0:\n    print(contador)\n    contador -= 1",
+        "resposta_esperada": "2\n1",
+        "explicacao": "Passo a passo: contador vale 2, mostra 2 e diminui para 1; mostra 1 e diminui para 0; com 0, a condição fica falsa e o laço para.",
+        "tipo_resposta": "saida",
+        "tipo_exercicio": "pratica"
       }
     ],
     "mini_projeto": "Criar uma validação que repita a pergunta até receber uma opção válida.",
@@ -1213,6 +1211,15 @@
           "Verdadeiro",
           "sim"
         ]
+      },
+      {
+        "id": "while_true_break_07",
+        "habilidade": "break",
+        "enunciado": "Qual comando pode encerrar um while antes da condição ficar falsa?",
+        "resposta_esperada": "break",
+        "explicacao": "O break interrompe o laço imediatamente, mesmo com a condição ainda verdadeira.",
+        "tipo_resposta": "texto",
+        "tipo_exercicio": "conceito"
       }
     ],
     "mini_projeto": "Criar um menu que só encerra quando a pessoa escolhe Sair.",
@@ -1294,7 +1301,7 @@
     "nivel": 2,
     "serve": "Gerar numeros pro for",
     "como": "range(fim), range(inicio,fim,passo), fim nao entra",
-    "exemplo": "list(range(2,5)) # 2,3,4",
+    "exemplo": "for numero in range(2, 5): print(numero)  # 2, 3, 4",
     "erro_comum": "Achar que final aparece, esquecer +1",
     "pre_requisitos": [
       "for",
@@ -1317,20 +1324,28 @@
       {
         "id": "range_01",
         "habilidade": "fim",
-        "enunciado": "Quais números list(range(2, 5)) produz?",
-        "resposta_esperada": "[2, 3, 4]",
-        "explicacao": "O início entra e o limite final não entra.",
-        "tipo_resposta": "saida",
-        "tipo_exercicio": "conceito"
+        "enunciado": "Quais números range(2, 5) gera, em ordem?",
+        "resposta_esperada": "2, 3, 4",
+        "explicacao": "Começa no 2 e para antes do 5: gera 2, 3 e 4.",
+        "tipo_resposta": "texto",
+        "tipo_exercicio": "conceito",
+        "respostas_aceitas": [
+          "2,3,4",
+          "2 3 4"
+        ]
       },
       {
         "id": "range_02",
         "habilidade": "inicio",
-        "enunciado": "O que list(range(3)) produz?",
-        "resposta_esperada": "[0, 1, 2]",
-        "explicacao": "Quando o início é omitido, ele vale zero.",
-        "tipo_resposta": "saida",
-        "tipo_exercicio": "conceito"
+        "enunciado": "Quais números range(3) gera, em ordem?",
+        "resposta_esperada": "0, 1, 2",
+        "explicacao": "Sem começo informado, começa no 0 e para antes do 3: gera 0, 1 e 2.",
+        "tipo_resposta": "texto",
+        "tipo_exercicio": "conceito",
+        "respostas_aceitas": [
+          "0,1,2",
+          "0 1 2"
+        ]
       },
       {
         "id": "range_03",
@@ -1360,7 +1375,8 @@
     "erro_comum": "Confundir com break",
     "pre_requisitos": [
       "for",
-      "if_elif_else"
+      "if_elif_else",
+      "while_true_break"
     ],
     "objetivo": "Pular o restante da repetição atual e seguir para a próxima.",
     "explicacao": "Continue pula o resto da volta atual e vai direto para a próxima repetição, como dizer 'este aqui não, próximo'. Serve para ignorar itens que não interessam sem encerrar o laço inteiro. Não confunda com break, que para o laço de vez.",
@@ -1848,7 +1864,8 @@
     "pre_requisitos": [
       "for",
       "while",
-      "if_elif_else"
+      "if_elif_else",
+      "while_true_break"
     ],
     "objetivo": "Executar uma ação especial quando um laço termina sem encontrar break.",
     "explicacao": "O else de um for ou while executa quando o laço termina normalmente, sem passar por break. Em uma busca, coloque a mensagem de não encontrado no else. Ele não significa simplesmente que o if interno foi falso. Se o laço for encerrado por break, o else é ignorado.",
@@ -3542,27 +3559,23 @@
     "serve": "Sortear",
     "como": "choice escolhe, randint inclui limites",
     "exemplo": "random.randint(1,6)",
-    "erro_comum": "Usar random para senha ou token; para segurança use o módulo secrets.",
+    "erro_comum": "Achar que randint exclui o limite final; ele inclui os dois limites.",
     "pre_requisitos": [
       "import",
       "listas",
       "funcoes_nativas"
     ],
     "objetivo": "Gerar escolhas e valores pseudoaleatórios para sorteios e simulações simples.",
-    "explicacao": "O módulo random gera valores pseudoaleatórios. randint(a, b) inclui os dois limites; choice(seq) escolhe um elemento; shuffle(lista) embaralha a lista no próprio lugar; random() gera um float no intervalo de 0.0 até menor que 1.0. É adequado para jogos e simulações simples, não para senhas, tokens ou segurança. Para esses casos use o módulo secrets.",
+    "explicacao": "O módulo random gera valores pseudoaleatórios. randint(a, b) inclui os dois limites; choice(seq) escolhe um elemento; shuffle(lista) embaralha a lista no próprio lugar; random() gera um float no intervalo de 0.0 até menor que 1.0. Serve para jogos e simulações simples, como sortear um dado ou um horário.",
     "exemplo_comentado": "# Sorteia um número de dado, de 1 a 6, incluindo os dois.\nimport random\nprint(random.randint(1, 6))",
     "erros_comuns": [
       {
         "equivoco": "Achar que randint exclui o limite final",
-        "causa": "randint inclui tanto o limite inicial quanto o final."
-      },
-      {
-        "equivoco": "Usar random para senhas ou tokens",
-        "causa": "random não é apropriado para segurança; use secrets para valores imprevisíveis."
+        "causa": "randint inclui os dois limites: randint(1, 6) pode devolver 1 e também 6."
       },
       {
         "equivoco": "Esperar que shuffle devolva nova lista",
-        "causa": "shuffle modifica a lista recebida e retorna None."
+        "causa": "shuffle embaralha a própria lista e não devolve outra."
       }
     ],
     "exercicios": [
@@ -3595,9 +3608,9 @@
       {
         "id": "random_03",
         "habilidade": "seguranca",
-        "enunciado": "random é indicado para gerar token de recuperação de senha?",
-        "resposta_esperada": "Não, use secrets",
-        "explicacao": "random é voltado a sorteios comuns e não a segurança criptográfica.",
+        "enunciado": "random.randint(1, 6) pode devolver 1?",
+        "resposta_esperada": "Sim",
+        "explicacao": "O randint inclui os dois limites: pode sair 1, 2, 3, 4, 5 ou 6.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "conceito"
       },
@@ -3613,11 +3626,16 @@
       {
         "id": "random_05",
         "habilidade": "random",
-        "enunciado": "Qual módulo é apropriado para gerar tokens seguros?",
-        "resposta_esperada": "secrets",
-        "explicacao": "secrets oferece aleatoriedade criptograficamente segura.",
+        "enunciado": "O que random.shuffle(lista) faz com a lista?",
+        "resposta_esperada": "Embaralha a lista no próprio lugar",
+        "explicacao": "O shuffle mistura a ordem dos itens da própria lista, sem criar outra.",
         "tipo_resposta": "texto",
-        "tipo_exercicio": "conceito"
+        "tipo_exercicio": "conceito",
+        "respostas_aceitas": [
+          "embaralha a lista",
+          "mistura a ordem da lista",
+          "embaralha no próprio lugar"
+        ]
       }
     ],
     "titulo": "Biblioteca random"
@@ -3625,30 +3643,26 @@
   "datetime_time": {
     "assunto": "Bibliotecas",
     "nivel": 4,
-    "serve": "Data hora pausa",
+    "serve": "Data e hora",
     "como": "strftime formata",
     "exemplo": "datetime.now().strftime('%d/%m/%Y')",
-    "erro_comum": "sleep trava janela",
+    "erro_comum": "Confundir strftime (formatar) com strptime (interpretar texto)",
     "pre_requisitos": [
       "import",
       "metodos_str",
       "funcoes_nativas"
     ],
     "objetivo": "Obter, comparar e formatar datas e horários e medir pausas simples.",
-    "explicacao": "datetime trabalha com datas e horários; date representa data, time representa hora e timedelta representa duração. datetime.now() obtém a data/hora local do sistema. strftime formata uma data como texto; strptime interpreta texto conforme um formato. O módulo time oferece sleep, que pausa a thread atual. Em interfaces Tkinter, não use sleep no fluxo da janela porque congela a interface; use after.",
+    "explicacao": "datetime trabalha com datas e horários. datetime.now() pega a data e a hora de agora. strftime transforma a data em texto no formato que você escolher, como dia/mês/ano. strptime faz o caminho contrário: lê um texto e entende a data. timedelta representa uma duração, como 7 dias.",
     "exemplo_comentado": "# Mostra a data de hoje no formato dia/mês/ano.\nfrom datetime import datetime\nprint(datetime.now().strftime('%d/%m/%Y'))",
     "erros_comuns": [
       {
-        "equivoco": "Confundir formato de entrada e saída",
-        "causa": "strftime formata objeto em texto; strptime interpreta texto e cria objeto datetime."
+        "equivoco": "Confundir strftime com strptime",
+        "causa": "strftime formata a data como texto; strptime lê um texto e entende a data."
       },
       {
         "equivoco": "Achar que timedelta é uma data",
-        "causa": "timedelta representa duração ou diferença entre datas."
-      },
-      {
-        "equivoco": "Usar time.sleep em interface gráfica",
-        "causa": "sleep bloqueia a thread; use o agendador after do Tkinter."
+        "causa": "timedelta representa uma duração, como 7 dias, e não um dia do calendário."
       }
     ],
     "exercicios": [
@@ -3673,11 +3687,16 @@
       {
         "id": "datetime_time_03",
         "habilidade": "pausa",
-        "enunciado": "Por que time.sleep deve ser evitado na thread principal do Tkinter?",
-        "resposta_esperada": "Porque bloqueia a interface e impede o processamento de eventos",
-        "explicacao": "A interface deixa de responder enquanto a thread está pausada.",
-        "tipo_resposta": "guiada",
-        "tipo_exercicio": "conceito"
+        "enunciado": "O que timedelta(days=7) representa?",
+        "resposta_esperada": "Uma duração de 7 dias",
+        "explicacao": "timedelta guarda uma duração. days=7 significa um intervalo de 7 dias.",
+        "tipo_resposta": "texto",
+        "tipo_exercicio": "conceito",
+        "respostas_aceitas": [
+          "7 dias",
+          "duração de 7 dias",
+          "um intervalo de 7 dias"
+        ]
       },
       {
         "id": "datetime_time_04",
@@ -3777,7 +3796,7 @@
     "nivel": 4,
     "serve": "Guardar e testar ao mesmo tempo",
     "como": ":= desde Python 3.8",
-    "exemplo": "while (entrada := input('Servico (fim para encerrar): ').strip().lower()) != 'fim':\n    print('Registrado:', entrada)",
+    "exemplo": "while (entrada := input('Servico (fim para encerrar): ')) != 'fim':\n    print('Registrado:', entrada)",
     "erro_comum": "Avancado, nao usar na base",
     "pre_requisitos": [
       "input",
@@ -3786,7 +3805,7 @@
     ],
     "objetivo": "Atribuir um valor dentro de uma expressão quando isso realmente simplifica a leitura.",
     "explicacao": "O operador de atribuição expressiva :=, chamado walrus, atribui um valor a uma variável e também produz esse valor na expressão. Foi introduzido no Python 3.8. Pode evitar repetir uma leitura ou cálculo em uma condição, mas não deve ser usado só para encurtar código. Se a atribuição deixar a condição difícil de entender, faça-a em uma linha separada.",
-    "exemplo_comentado": "# Lê, guarda e testa na mesma linha; digite fim para parar.\nwhile (entrada := input('Servico (fim para encerrar): ').strip().lower()) != 'fim':\n    print('Registrado:', entrada)",
+    "exemplo_comentado": "# Lê, guarda e testa na mesma linha; digite fim para parar.\nwhile (entrada := input('Servico (fim para encerrar): ')) != 'fim':\n    print('Registrado:', entrada)",
     "erros_comuns": [
       {
         "equivoco": "Usar := como substituto geral de =",

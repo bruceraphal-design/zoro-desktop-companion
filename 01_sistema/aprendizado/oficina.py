@@ -219,62 +219,96 @@ def executar_codigo_isolado(codigo, entradas=(), timeout=1.0):
     )
 
 
-from .oficina_modelos import _casos, _modelos, _todos_modelos  # noqa: F401
+from .oficina_modelos import (  # noqa: F401
+    _casos, _modelos, _modelos_do_topico, _todos_modelos,
+)
 
 
+def _pre_requisitos_transitivos(catalogo, topico_id):
+    """Pre-requisitos (transitivos) do topico, sem o proprio topico."""
+    vistos = {topico_id}
+    requisitos = []
+    fila = list(catalogo.get(topico_id, {}).get("pre_requisitos", []))
+    while fila:
+        atual = fila.pop(0)
+        if atual in vistos:
+            continue
+        vistos.add(atual)
+        requisitos.append(atual)
+        fila.extend(catalogo.get(atual, {}).get("pre_requisitos", []))
+    return requisitos
 
 
+def _desafio_do_modelo(catalogo, topico_id, modelo, modo):
+    avaliado = modelo["topico_id"]
+    dados_avaliado = catalogo.get(avaliado, {})
+    dados_topico = catalogo.get(topico_id, {})
+    prefixo = "conserto" if modo == "aula_atual" else "reforco"
+    return {
+        "id": f"{topico_id}_{prefixo}_{modelo['id']}",
+        "modelo_id": modelo["id"],
+        "topico_id": topico_id,
+        "topico_nome": str(dados_topico.get("assunto") or topico_id),
+        "topico_avaliado": avaliado,
+        "topico_avaliado_nome": str(dados_avaliado.get("assunto") or avaliado),
+        "modo": modo,
+        "nivel": dados_avaliado.get("nivel", dados_topico.get("nivel", 1)),
+        "habilidade": modelo["habilidade_id"],
+        "habilidade_id": modelo["habilidade_id"],
+        "classe_defeito": modelo["tipo"],
+        "formato": modelo["formato"],
+        "objetivo": modelo["objetivo"],
+        "codigo_defeituoso": modelo["defeituoso"],
+        "codigo_referencia": modelo["referencia"],
+        "pecas_parsons": (
+            list(reversed(modelo["referencia"].splitlines()))
+            if modelo["formato"] == "parsons" else []
+        ),
+        "testes_visiveis": [dict(caso, entradas=list(caso["entradas"]))
+                            for caso in modelo["testes_visiveis"]],
+        "testes_ocultos": [dict(caso, entradas=list(caso["entradas"]))
+                           for caso in modelo["testes_ocultos"]],
+        "dicas": list(modelo["dicas"]),
+        "explicacao": modelo["explicacao"],
+    }
 
 
-def construir_desafios(catalogo, topico_id):
+def construir_desafios(catalogo, topico_id, reforco=False):
+    """Desafios especificos da aula atual; reforco so se pedido.
+
+    Por padrao (``modo='aula_atual'``) entrega apenas modelos cujo
+    ``topico_id`` e o proprio topico: nenhum desafio generico de outro
+    assunto substitui o da aula. Com ``reforco=True`` entrega ate dois
+    modelos de pre-requisitos (transitivos), marcados
+    ``modo='reforco'`` e com ``topico_avaliado`` do modelo, para a
+    evidencia nao ser confundida com a da aula atual.
+    """
     if not isinstance(catalogo, dict) or topico_id not in catalogo:
         raise KeyError(f"Tópico desconhecido: {topico_id}")
-    comando = catalogo[topico_id]
-    nivel = comando.get("nivel", 1)
-    desafios = []
-    # Coerencia com a etapa: desafio so usa a aula atual e os
-    # pre-requisitos dela (transitivos). Nada de if/input na aula de print.
-    permitidos = {topico_id}
-    fila = [topico_id]
-    while fila:
-        atual = fila.pop()
-        for requisito in catalogo.get(atual, {}).get("pre_requisitos", []):
-            if requisito in catalogo and requisito not in permitidos:
-                permitidos.add(requisito)
-                fila.append(requisito)
-    modelos = [
-        modelo for modelo in _todos_modelos()
-        if {r for r in modelo.get("requer", []) if r in catalogo} <= permitidos
-    ]
-    # Primeiro os desafios do assunto da aula; depois os mais especificos.
-    base = list(catalogo).index(topico_id)
-    modelos = modelos[base % len(modelos):] + modelos[:base % len(modelos)] if modelos else []
-    modelos.sort(key=lambda m: (
-        topico_id not in m.get("requer", []),
-        -len({r for r in m.get("requer", []) if r in catalogo}),
+    if not reforco:
+        return tuple(
+            _desafio_do_modelo(catalogo, topico_id, modelo, "aula_atual")
+            for modelo in _modelos_do_topico(topico_id)
+        )
+    ordem = list(catalogo)
+    requisitos = _pre_requisitos_transitivos(catalogo, topico_id)
+    # Pre-requisitos diretos primeiro; depois os demais, na ordem do
+    # catalogo. Um modelo por topico avaliado antes de repetir topico.
+    diretos = list(catalogo[topico_id].get("pre_requisitos", []))
+    requisitos.sort(key=lambda requisito: (
+        requisito not in diretos,
+        ordem.index(requisito) if requisito in ordem else len(ordem),
     ))
-    for posicao, modelo in enumerate(modelos[:2]):
-        desafios.append({
-            "id": f"{topico_id}_conserto_{posicao + 1:02d}",
-            "topico_id": topico_id,
-            "topico_nome": str(comando.get("assunto") or topico_id),
-            "nivel": nivel,
-            "habilidade": f"depuracao_{topico_id}",
-            "classe_defeito": modelo["tipo"],
-            "formato": modelo["formato"],
-            "objetivo": modelo["objetivo"],
-            "codigo_defeituoso": modelo["defeituoso"],
-            "codigo_referencia": modelo["referencia"],
-            "pecas_parsons": (
-                list(reversed(modelo["referencia"].splitlines()))
-                if modelo["formato"] == "parsons" else []
-            ),
-            "testes_visiveis": modelo["testes_visiveis"],
-            "testes_ocultos": modelo["testes_ocultos"],
-            "dicas": modelo["dicas"],
-            "explicacao": modelo["explicacao"],
-        })
-    return tuple(desafios)
+    por_topico = [_modelos_do_topico(requisito) for requisito in requisitos]
+    modelos = []
+    for posicao in range(max((len(lista) for lista in por_topico), default=0)):
+        for lista in por_topico:
+            if posicao < len(lista):
+                modelos.append(lista[posicao])
+    return tuple(
+        _desafio_do_modelo(catalogo, topico_id, modelo, "reforco")
+        for modelo in modelos[:2]
+    )
 
 
 def gerar_variantes_do_catalogo(catalogo, topico_id):
@@ -310,7 +344,7 @@ def gerar_variantes_do_catalogo(catalogo, topico_id):
     if len(casos) < 2:
         return ()
     return gerar_variantes(
-        codigo, topico_id, f"depuracao_{topico_id}", casos
+        codigo, topico_id, f"depuracao_{topico_id}_mutacao_exemplo", casos
     )
 
 
@@ -319,12 +353,24 @@ _CACHE_VALIDACAO_DESAFIOS = {}
 
 def validar_desafio(desafio):
     obrigatorios = {
-        "id", "topico_id", "habilidade", "classe_defeito", "formato",
+        "id", "topico_id", "topico_avaliado", "modo", "habilidade",
+        "habilidade_id", "classe_defeito", "formato",
         "objetivo", "codigo_defeituoso", "codigo_referencia",
         "testes_visiveis", "testes_ocultos", "dicas", "explicacao",
     }
     if not isinstance(desafio, dict) or not obrigatorios.issubset(desafio):
         raise ValueError("Desafio incompleto.")
+    if desafio["modo"] not in {"aula_atual", "reforco"}:
+        raise ValueError("Modo de desafio inválido: use aula_atual ou reforco.")
+    for campo in ("topico_avaliado", "habilidade_id"):
+        if not isinstance(desafio[campo], str) or not desafio[campo].strip():
+            raise ValueError(f"Campo textual inválido: {campo}.")
+    if desafio["habilidade_id"] != desafio["habilidade"]:
+        raise ValueError("habilidade e habilidade_id precisam ser a mesma habilidade do modelo.")
+    if desafio["modo"] == "aula_atual" and desafio["topico_avaliado"] != desafio["topico_id"]:
+        raise ValueError("Desafio da aula atual precisa avaliar o próprio tópico.")
+    if desafio["modo"] == "reforco" and desafio["topico_avaliado"] == desafio["topico_id"]:
+        raise ValueError("Reforço precisa avaliar um pré-requisito, não a aula atual.")
     if desafio["classe_defeito"] not in {"sintaxe", "execucao", "logica"}:
         raise ValueError("Classe de defeito inválida.")
     if desafio["formato"] not in {
@@ -465,8 +511,15 @@ def rastrear_codigo(codigo, entradas=()):
     return resultado.rastreio
 
 
-def gerar_variantes(codigo_referencia, topico_id, habilidade, testes):
-    """Gera mutantes simples; só devolve variantes cujo defeito é reproduzido."""
+def gerar_variantes(codigo_referencia, topico_id, habilidade, testes,
+                    modo="aula_atual", topico_avaliado=None):
+    """Gera mutantes simples; só devolve variantes cujo defeito é reproduzido.
+
+    A variante avalia ``topico_avaliado`` (por padrao o proprio
+    ``topico_id``, em ``modo='aula_atual'``) e carrega a habilidade
+    recebida em ``habilidade``/``habilidade_id``, como os desafios
+    construidos dos modelos.
+    """
     if not isinstance(testes, (list, tuple)) or len(testes) < 2:
         return ()
     operadores = (
@@ -483,8 +536,12 @@ def gerar_variantes(codigo_referencia, topico_id, habilidade, testes):
         defeituoso = codigo_referencia.replace(original, alterado, 1)
         desafio = {
             "id": f"{topico_id}_mutacao_{nome}",
+            "modelo_id": f"mutacao_{nome}",
             "topico_id": topico_id,
+            "topico_avaliado": topico_avaliado or topico_id,
+            "modo": modo,
             "habilidade": habilidade,
+            "habilidade_id": habilidade,
             "classe_defeito": "logica",
             "formato": "consertar_codigo",
             "objetivo": f"Encontre e corrija o defeito: {nome.replace('_', ' ')}.",

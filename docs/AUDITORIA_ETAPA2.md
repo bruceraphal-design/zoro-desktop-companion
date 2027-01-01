@@ -423,3 +423,16 @@ Workflow [#53164709259](https://github.com/bruceraphal-design/zoro-desktop-compa
 - O teste automatizado dos exemplos comentados compila os exemplos; a execução 56/56 descrita na auditoria original foi um procedimento manual em pasta temporária e não foi reproduzida independentemente nesta rodada. A suíte completa foi confirmada pela CI, não executada localmente por mim.
 - O teste de gabaritos verifica a resposta cadastrada e uma resposta-sentinela errada. Isso não prova que todas as respostas equivalentes ou todos os erros plausíveis sejam tratados perfeitamente. Código continua sujeito à regra AST e pode rejeitar uma solução semanticamente equivalente com estrutura diferente.
 - Permanecem os residuais de aprendizagem/persistência já listados nas seções anteriores: agenda e janela de dificuldade, relógio local, lock apenas dentro do processo, legado ilegível e decisões de fila. São riscos documentados, não declarados corrigidos nesta rodada.
+
+## 14. Revisão do ChatGPT sobre coerência — base no head dac178a
+
+Correções aplicadas sobre o head `dac178a` (Issue #13), sem sair da Etapa 2:
+
+- Catálogo: aula 9 `acumular_02` sem `for`; aula 10 indentação sem cobrar `if` nos exercícios; aula 17 `while` sem `break` (movido para `while_true_break_07`, com `while_07` de saída para manter evidências independentes); aula 20 `range` sem `list()`; aulas 21 e 28 com pré-requisito `while_true_break`; aula 51 `random` sem `secrets`; aula 52 data/hora sem Tkinter/`after`/`sleep`; aula 54 morsa simplificada, sem `.strip()`/`.lower()`.
+- Oficina de Consertos: cada modelo declara `topico_id` avaliado e `habilidade_id` específica; seleção padrão só entrega modelos do próprio tópico (`modo='aula_atual'`), reforço de pré-requisito só com pedido explícito e marcado `modo='reforco'`. Cobertura mínima de 2 modelos específicos distintos por tópico nos 59 tópicos = **118 modelos**, sem desafio genérico repetido como substituto.
+- Treino misto: sem contexto novo, não afirma transferência — a fila de tópico dominado virou prática (`pratica_dominado`) e a evidência não é marcada como transferência.
+- Testes de coerência cobrem exemplo, enunciado, explicação da aula, explicação/feedback do exercício, dicas geradas e stub, sem assunto de aula futura.
+
+### Contagens atuais
+
+59 tópicos; **247 exercícios** (193 independentes, 54 guiados; 212 de conceito e 35 de prática); **118 modelos** da Oficina (2 por tópico). Suíte completa: **524 testes, 1 skip, OK** (`python3 -m unittest discover -s tests`).

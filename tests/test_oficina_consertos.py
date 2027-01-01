@@ -1,8 +1,14 @@
 """Testes da Oficina de Consertos e da fronteira de execucao restrita."""
 import importlib
+import json
 import unittest
+from pathlib import Path
 
 O = importlib.import_module("01_sistema.aprendizado.oficina")
+CATALOGO = json.loads(
+    (Path(__file__).resolve().parents[1]
+     / "02_estudo" / "manual_python" / "comandos.json").read_text(encoding="utf-8")
+)
 
 
 class TestExecucaoRestrita(unittest.TestCase):
@@ -46,33 +52,79 @@ class TestExecucaoRestrita(unittest.TestCase):
         self.assertEqual(O.traduzir_erro("ValueError: x").get("nome"), "Valor inválido")
 
     def test_erro_de_sintaxe_vira_resultado_didatico(self):
-        desafio = O.construir_desafios({"loja": {"nivel": 1}}, "loja")[0]
+        desafio = O.construir_desafios(CATALOGO, "print")[0]
         resultado = O.testar_conserto(desafio, "if True\n    print('oi')")
         self.assertFalse(resultado["correto"])
         self.assertEqual(resultado["erro"]["nome"], "Erro de sintaxe")
 
 
 class TestBaseDesafios(unittest.TestCase):
-    def test_dois_desafios_por_topico_e_todos_reproduziveis(self):
-        catalogo = {
-            f"topico_{i}": {"nivel": (i % 3) + 1, "assunto": f"Tópico {i}"}
-            for i in range(58)
-        }
+    def test_dois_desafios_especificos_por_topico_real_e_reproduziveis(self):
+        self.assertEqual(len(CATALOGO), 59)
         contagem = 0
         classes = set()
-        for topico_id in catalogo:
-            desafios = O.construir_desafios(catalogo, topico_id)
-            self.assertEqual(len(desafios), 2)
+        modelos = set()
+        for topico_id in CATALOGO:
+            desafios = O.construir_desafios(CATALOGO, topico_id)
+            self.assertEqual(len(desafios), 2, topico_id)
             self.assertEqual(len({item["id"] for item in desafios}), 2)
+            self.assertEqual(len({item["modelo_id"] for item in desafios}), 2)
+            self.assertEqual(len({item["habilidade_id"] for item in desafios}), 2)
             for desafio in desafios:
+                self.assertEqual(desafio["topico_id"], topico_id)
+                self.assertEqual(desafio["topico_avaliado"], topico_id)
+                self.assertEqual(desafio["modo"], "aula_atual")
+                self.assertEqual(desafio["habilidade"], desafio["habilidade_id"])
+                self.assertTrue(
+                    desafio["habilidade_id"].startswith(f"depuracao_{topico_id}_"))
+                self.assertNotIn(desafio["modelo_id"], modelos)
+                modelos.add(desafio["modelo_id"])
                 self.assertTrue(O.validar_desafio(desafio))
                 classes.add(desafio["classe_defeito"])
                 contagem += 1
-        self.assertEqual(contagem, 116)
+        self.assertEqual(contagem, 118)
         self.assertEqual(classes, {"sintaxe", "execucao", "logica"})
 
+    def test_reforco_so_com_parametro_explicito_e_marcado(self):
+        padrao = O.construir_desafios(CATALOGO, "if_elif_else")
+        self.assertTrue(all(item["topico_avaliado"] == "if_elif_else"
+                            and item["modo"] == "aula_atual" for item in padrao))
+        reforco = O.construir_desafios(CATALOGO, "if_elif_else", reforco=True)
+        self.assertTrue(reforco)
+        pre_requisitos = {"comparacoes", "indentacao", "tipos", "variaveis",
+                          "print", "acumular", "contas"}
+        for desafio in reforco:
+            self.assertEqual(desafio["modo"], "reforco")
+            self.assertEqual(desafio["topico_id"], "if_elif_else")
+            self.assertIn(desafio["topico_avaliado"], pre_requisitos)
+            self.assertTrue(desafio["habilidade_id"].startswith(
+                f"depuracao_{desafio['topico_avaliado']}_"))
+            self.assertTrue(O.validar_desafio(desafio))
+        # Sem pre-requisito nao ha reforco; e topico sem modelo proprio
+        # nao recebe desafio generico de outro assunto.
+        self.assertEqual(O.construir_desafios(CATALOGO, "print", reforco=True), ())
+        self.assertEqual(
+            O.construir_desafios({"inventado": {"nivel": 1}}, "inventado"), ())
+
+    def test_validar_desafio_exige_campos_coerentes(self):
+        desafio = dict(O.construir_desafios(CATALOGO, "print")[0])
+        for alteracao in (
+            {"modo": "reforco"},
+            {"modo": "inventado"},
+            {"topico_avaliado": "variaveis"},
+            {"habilidade_id": "depuracao_outra"},
+            {"habilidade": "depuracao_outra"},
+        ):
+            with self.subTest(alteracao=alteracao):
+                with self.assertRaises(ValueError):
+                    O.validar_desafio({**desafio, **alteracao})
+        sem_campo = dict(desafio)
+        del sem_campo["topico_avaliado"]
+        with self.assertRaises(ValueError):
+            O.validar_desafio(sem_campo)
+
     def test_defeito_falha_e_referencia_passa(self):
-        desafio = O.construir_desafios({"loja": {"nivel": 1}}, "loja")[0]
+        desafio = O.construir_desafios(CATALOGO, "print")[0]
         self.assertTrue(O.validar_desafio(desafio))
         self.assertFalse(O.testar_conserto(desafio, desafio["codigo_defeituoso"])["correto"])
         resultado = O.testar_conserto(desafio, desafio["codigo_referencia"])
@@ -80,7 +132,7 @@ class TestBaseDesafios(unittest.TestCase):
         self.assertEqual(resultado["testes_passaram"], resultado["total_testes"])
 
     def test_testes_ocultos_nao_expoem_gabarito_na_projecao(self):
-        desafio = O.construir_desafios({"loja": {"nivel": 1}}, "loja")[0]
+        desafio = O.construir_desafios(CATALOGO, "print")[0]
         publico = {
             "id": desafio["id"],
             "testes_visiveis": desafio["testes_visiveis"],
@@ -95,21 +147,33 @@ class TestBaseDesafios(unittest.TestCase):
             {"entradas": ["1"], "saida_esperada": "sim"},
             {"entradas": ["0"], "saida_esperada": "nao"},
         ]
-        variantes = O.gerar_variantes(referencia, "teste", "depuracao", testes)
+        variantes = O.gerar_variantes(
+            referencia, "if_elif_else", "depuracao_if_elif_else_mutacao", testes)
         self.assertTrue(variantes)
         for variante in variantes:
+            self.assertEqual(variante["topico_avaliado"], "if_elif_else")
+            self.assertEqual(variante["modo"], "aula_atual")
+            self.assertEqual(variante["habilidade_id"],
+                             "depuracao_if_elif_else_mutacao")
             self.assertTrue(O.validar_desafio(variante))
-
 
     def test_mutacao_e_gerada_a_partir_de_exemplo_comentado(self):
         codigo = "valor = int(input())\nif valor >= 1:\n    print('sim')\nelse:\n    print('nao')"
-        variantes = O.gerar_variantes_do_catalogo({"condicoes": {"exemplo_comentado": codigo}}, "condicoes")
+        variantes = O.gerar_variantes_do_catalogo(
+            {"if_elif_else": {"exemplo_comentado": codigo}}, "if_elif_else")
         self.assertTrue(variantes)
-        self.assertTrue(all(O.validar_desafio(item) for item in variantes))
+        for variante in variantes:
+            self.assertEqual(variante["topico_avaliado"], "if_elif_else")
+            self.assertEqual(variante["modo"], "aula_atual")
+            self.assertEqual(variante["habilidade_id"],
+                             "depuracao_if_elif_else_mutacao_exemplo")
+            self.assertTrue(O.validar_desafio(variante))
 
     def test_formato_parsons_entrega_linhas_para_reordenar(self):
-        desafio = O.construir_desafios({"topico_0": {"nivel": 1}}, "topico_0")[1]
-        self.assertEqual(desafio["formato"], "parsons")
+        desafio = next(
+            item for item in O.construir_desafios(CATALOGO, "range")
+            if item["formato"] == "parsons")
+        self.assertEqual(desafio["topico_avaliado"], "range")
         self.assertNotEqual(desafio["pecas_parsons"], desafio["codigo_referencia"].splitlines())
 
 if __name__ == "__main__":

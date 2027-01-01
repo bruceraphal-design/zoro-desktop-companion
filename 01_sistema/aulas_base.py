@@ -385,7 +385,7 @@ ROTULOS_CATEGORIA = {
     "conceito": "Conceito",
     "pratica": "Prática",
     "revisao": "Revisão",
-    "transferencia": "Aplicação em situação nova",
+    "pratica_dominado": "Prática de assunto dominado",
     "diagnostico": "Diagnóstico",
 }
 
