@@ -610,13 +610,6 @@ class JanelaAulas:
             insertbackground=TEXTO, relief="flat"
         )
         entrada.pack(fill="x", pady=(10, 0), ipady=7)
-        tk.Button(
-            quadro, text="Conferir resposta",
-            command=lambda: self._corrigir_exercicio(
-                chave, exercicio, entrada, feedback, controle_dica=controle_dica
-            ),
-            bg="#245d49", fg="white", relief="flat", padx=12, pady=6
-        ).pack(anchor="w", pady=(8, 0))
         dicas = exercicio.get("dicas", [])
         if not isinstance(dicas, list):
             dicas = []
@@ -629,6 +622,13 @@ class JanelaAulas:
             ]
         estado_dica = {"nivel": 0}
         controle_dica = {"tentou": False}
+        tk.Button(
+            quadro, text="Conferir resposta",
+            command=lambda: self._corrigir_exercicio(
+                chave, exercicio, entrada, feedback, controle_dica=controle_dica
+            ),
+            bg="#245d49", fg="white", relief="flat", padx=12, pady=6
+        ).pack(anchor="w", pady=(8, 0))
         tk.Button(
             quadro, text="Pedir próxima dica",
             command=lambda: self._mostrar_dica(
@@ -686,8 +686,6 @@ class JanelaAulas:
         if revelacao["feita"]:
             return
         revelacao["feita"] = True
-        if controle_dica is not None:
-            controle_dica["tentou"] = True
         resultado = self.servico.avaliar(
             chave, exercicio, resposta="", resposta_revelada=True
         )
@@ -705,6 +703,8 @@ class JanelaAulas:
         self, chave, exercicio, entrada, feedback, autoavaliacao=None, controle_dica=None
     ):
         resposta = "" if entrada is None else entrada.get()
+        if controle_dica is not None:
+            controle_dica["tentou"] = True
         resultado = self.servico.avaliar(
             chave, exercicio, resposta=resposta, autoavaliacao=autoavaliacao
         )
