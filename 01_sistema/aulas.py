@@ -50,9 +50,9 @@ def explicar_linha(linha):
     if ("r'" in texto or 'r"' in texto) and "\\" in texto:
         tokens = []
         if r"\d" in texto:
-            tokens.append(r"\\d representa um dígito")
+            tokens.append(r"\d representa um dígito")
         if r"\w" in texto:
-            tokens.append(r"\\w representa letra, dígito ou sublinhado")
+            tokens.append(r"\w representa letra, dígito ou sublinhado")
         if "[" in texto and "]" in texto:
             tokens.append("colchetes definem um conjunto de caracteres aceitos")
         if "{11}" in texto:
