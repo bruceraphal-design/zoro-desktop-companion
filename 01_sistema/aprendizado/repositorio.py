@@ -193,44 +193,63 @@ class RepositorioAprendizado:
     def _chave_arquivo(self):
         try:
             info = self.caminho.stat()
-        except OSError:
+        except FileNotFoundError:
             return None
-        return (info.st_mtime_ns, info.st_size)
+        # ctime/inode ajudam a detectar substituicao externa mesmo quando
+        # tamanho e mtime foram preservados. Outros erros de acesso nao podem
+        # ser confundidos com "arquivo ausente".
+        return (
+            info.st_mtime_ns,
+            info.st_ctime_ns,
+            info.st_size,
+            getattr(info, "st_ino", None),
+        )
 
-    def _guardar_cache(self, documento, progressos=None):
+    def _guardar_cache(self, documento, progressos=None, chave=None):
         self._cache_documento = documento
         self._cache_progressos = progressos if progressos is not None else {
             topico_id: registro_para_progresso(topico_id, registro)
             for topico_id, registro in documento["topicos"].items()
         }
-        self._cache_chave = self._chave_arquivo()
+        self._cache_chave = self._chave_arquivo() if chave is None else chave
 
     def _documento_cacheado(self):
         """Documento validado em cache; relê só se o arquivo mudou fora."""
-        chave = self._chave_arquivo()
-        if self._cache_documento is not None and chave == self._cache_chave:
-            return self._cache_documento
-        if chave is None:
-            documento = documento_vazio()
-        else:
-            try:
-                documento = ler_json(self.caminho)
-            except (OSError, UnicodeDecodeError, json.JSONDecodeError) as erro:
-                raise DadosAprendizadoInvalidos(
-                    "arquivo de aprendizagem ilegivel; original preservado."
-                ) from erro
-            validar_documento(documento)
-        self._guardar_cache(documento)
-        return documento
+        with self._trava:
+            chave = self._chave_arquivo()
+            if self._cache_documento is not None and chave == self._cache_chave:
+                return self._cache_documento
+            # Um editor externo pode substituir o arquivo durante a leitura.
+            # Só publica no cache se a identidade do arquivo ficar estável.
+            for _tentativa in range(3):
+                if chave is None:
+                    documento = documento_vazio()
+                    depois = self._chave_arquivo()
+                else:
+                    try:
+                        documento = ler_json(self.caminho)
+                    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as erro:
+                        raise DadosAprendizadoInvalidos(
+                            "arquivo de aprendizagem ilegivel; original preservado."
+                        ) from erro
+                    validar_documento(documento)
+                    depois = self._chave_arquivo()
+                if chave == depois:
+                    self._guardar_cache(documento, chave=depois)
+                    return documento
+                chave = depois
+            raise DadosAprendizadoInvalidos(
+                "arquivo de aprendizagem mudou durante a leitura; tente novamente."
+            )
 
     def carregar_documento(self):
         # Copia profunda: quem recebe pode alterar sem envenenar o cache.
         return copy.deepcopy(self._documento_cacheado())
 
     def salvar_documento(self, documento):
-        validar_documento(documento)
-        salvar_json_atomico(self.caminho, documento)
         with self._trava:
+            validar_documento(documento)
+            salvar_json_atomico(self.caminho, documento)
             self._guardar_cache(copy.deepcopy(documento))
 
     def _salvar_documento_conhecido(self, documento, progressos=None):
