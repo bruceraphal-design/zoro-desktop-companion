@@ -93,6 +93,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
             revisoes.append({
                 "tipo": "revisao", "topico_id": topico_id,
                 "questao": disponiveis[0], "motivo": "revisao_vencida",
+                "transferencia": False,
             })
         elif progresso.estado == EstadoTopico.PRATICANDO:
             habilidades = {item.get("habilidade") for item in disponiveis}
@@ -102,6 +103,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
                 reforcos.append({
                     "tipo": "reforco", "topico_id": topico_id,
                     "questao": alvo, "motivo": "habilidade_em_consolidacao",
+                    "transferencia": True,
                 })
 
     if recomendacao is not None:
@@ -126,6 +128,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
             novos.append({
                 "tipo": "novo", "topico_id": topico_id,
                 "questao": candidato, "motivo": "proximo_topico_liberado",
+                "transferencia": True,
             })
 
     # Questoes sinalizadas como leech ficam fora da fila ate reforco do pre-requisito.
@@ -143,6 +146,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
                 reforcos.append({
                     "tipo": "reforco", "topico_id": requisito,
                     "questao": candidato, "motivo": "reforco_pre_requisito",
+                    "transferencia": True,
                 })
 
     revisoes = revisoes[:vagas_revisao]
