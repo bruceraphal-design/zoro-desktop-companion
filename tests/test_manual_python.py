@@ -26,6 +26,29 @@ class TestManualPython(unittest.TestCase):
                 self.assertIsInstance(comando["exemplo"], str)
                 self.assertTrue(comando["exemplo"].strip())
 
+    def test_todos_exercicios_tem_tipo_conceito_ou_pratica(self):
+        for topico_id, topico in self.comandos.items():
+            independentes = [
+                item for item in topico.get("exercicios", [])
+                if item.get("tipo_resposta") in {"texto", "numero", "codigo", "saida"}
+            ]
+            self.assertGreaterEqual(len(independentes), 3, topico_id)
+            for exercicio in topico.get("exercicios", []):
+                self.assertIn(exercicio.get("tipo_exercicio"), {"conceito", "pratica"})
+                if exercicio.get("tipo_resposta") == "codigo":
+                    self.assertTrue(exercicio.get("stub", "").strip(), exercicio["id"])
+
+    def test_topico_regex_basico_tem_conteudo_e_suficiencia(self):
+        topico = self.comandos["expressoes_regulares"]
+        self.assertEqual(topico["nivel"], 4)
+        self.assertIn("metodos_str", topico["pre_requisitos"])
+        self.assertGreaterEqual(sum(
+            item.get("tipo_resposta") in {"texto", "numero", "codigo", "saida"}
+            for item in topico["exercicios"]
+        ), 3)
+        compile(topico["exemplo"], "<regex:exemplo>", "exec")
+        compile(topico["exemplo_comentado"], "<regex:comentado>", "exec")
+
     def test_busca_aceita_pergunta_em_linguagem_natural(self):
         nome, comando = SERVICOS.buscar_comando("me explica if elif else")
         self.assertEqual(nome, "if_elif_else")
