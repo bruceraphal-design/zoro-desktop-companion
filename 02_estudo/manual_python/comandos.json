@@ -34,7 +34,8 @@
         "habilidade": "sep",
         "enunciado": "O que muda em print('A', 'B', sep='-')?",
         "resposta_esperada": "A-B",
-        "explicacao": "sep define o texto entre os valores."
+        "explicacao": "sep define o texto entre os valores.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "print_03",
@@ -76,7 +77,8 @@
         "habilidade": "retorno",
         "enunciado": "Qual é o tipo do valor devolvido por input()?",
         "resposta_esperada": "str",
-        "explicacao": "A digitação chega como texto; a conversão é uma etapa separada."
+        "explicacao": "A digitação chega como texto; a conversão é uma etapa separada.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "input_02",
@@ -134,14 +136,16 @@
         "habilidade": "nome",
         "enunciado": "Qual nome descreve melhor o preço de um banho?",
         "resposta_esperada": "preco_banho",
-        "explicacao": "Nomes claros ajudam a entender o propósito do dado."
+        "explicacao": "Nomes claros ajudam a entender o propósito do dado.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "variaveis_03",
         "habilidade": "ordem",
         "enunciado": "O Python calcula primeiro qual lado em uma atribuição?",
         "resposta_esperada": "lado direito",
-        "explicacao": "O resultado da expressão à direita é atribuído ao nome à esquerda."
+        "explicacao": "O resultado da expressão à direita é atribuído ao nome à esquerda.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Guardar nome do cliente, preço e quantidade de serviços em variáveis."
@@ -175,21 +179,24 @@
         "habilidade": "identificar",
         "enunciado": "Qual é o tipo de '25'?",
         "resposta_esperada": "str",
-        "explicacao": "Aspas indicam texto, mesmo que o conteúdo pareça número."
+        "explicacao": "Aspas indicam texto, mesmo que o conteúdo pareça número.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "tipos_02",
         "habilidade": "identificar_numero",
         "enunciado": "Qual é o tipo de 25.0?",
         "resposta_esperada": "float",
-        "explicacao": "O ponto decimal indica um número de ponto flutuante."
+        "explicacao": "O ponto decimal indica um número de ponto flutuante.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "tipos_03",
         "habilidade": "booleano",
         "enunciado": "Qual tipo representa True ou False?",
         "resposta_esperada": "bool",
-        "explicacao": "bool representa um valor lógico verdadeiro ou falso."
+        "explicacao": "bool representa um valor lógico verdadeiro ou falso.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Criar uma ficha que guarde nome (str), idade (int) e ativo (bool)."
@@ -240,7 +247,8 @@
         "habilidade": "erro",
         "enunciado": "Qual exceção pode ocorrer ao converter 'abc' com int?",
         "resposta_esperada": "ValueError",
-        "explicacao": "O texto não representa um inteiro válido."
+        "explicacao": "O texto não representa um inteiro válido.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Receber preço digitado com vírgula ou ponto e converter para cálculo."
@@ -272,21 +280,24 @@
         "habilidade": "sintaxe",
         "enunciado": "Qual caractere inicia um comentário de linha em Python?",
         "resposta_esperada": "#",
-        "explicacao": "Tudo depois de # na mesma linha é ignorado pelo interpretador."
+        "explicacao": "Tudo depois de # na mesma linha é ignorado pelo interpretador.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "comentarios_02",
         "habilidade": "execucao",
         "enunciado": "Um comentário altera o valor de uma variável?",
         "resposta_esperada": "Não",
-        "explicacao": "Comentários não são executados como instruções."
+        "explicacao": "Comentários não são executados como instruções.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "comentarios_03",
         "habilidade": "qualidade",
         "enunciado": "O que um bom comentário deve explicar?",
         "resposta_esperada": "O motivo ou contexto de uma decisão",
-        "explicacao": "O código já mostra a instrução; o comentário acrescenta contexto."
+        "explicacao": "O código já mostra a instrução; o comentário acrescenta contexto.",
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -325,14 +336,16 @@
         "habilidade": "dois_pontos",
         "enunciado": "O que normalmente vem depois de if condição?",
         "resposta_esperada": "dois-pontos e um bloco indentado",
-        "explicacao": "Os dois-pontos abrem o bloco que será identificado pela indentação."
+        "explicacao": "Os dois-pontos abrem o bloco que será identificado pela indentação.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "indentacao_03",
         "habilidade": "escopo",
         "enunciado": "Uma linha sem recuo depois do bloco if pertence ao if?",
         "resposta_esperada": "Não",
-        "explicacao": "A indentação indica que o bloco terminou."
+        "explicacao": "A indentação indica que o bloco terminou.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -426,7 +439,8 @@
         "habilidade": "posicao",
         "enunciado": "Onde inicializar total para somar todas as vendas de um for?",
         "resposta_esperada": "Antes do for",
-        "explicacao": "Assim o total não é reiniciado em cada repetição."
+        "explicacao": "Assim o total não é reiniciado em cada repetição.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "acumular_03",
@@ -485,7 +499,8 @@
         "habilidade": "limite",
         "enunciado": "Se total vale 80, total >= 80 é verdadeiro?",
         "resposta_esperada": "True",
-        "explicacao": "O operador >= inclui o próprio limite."
+        "explicacao": "O operador >= inclui o próprio limite.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Validar se uma compra atingiu o mínimo para receber desconto."
@@ -520,14 +535,16 @@
         "habilidade": "and",
         "enunciado": "Em idade >= 18 and cadastro_ativo, quantas condições precisam ser verdadeiras?",
         "resposta_esperada": "As duas",
-        "explicacao": "and só resulta verdadeiro quando ambos os lados são verdadeiros."
+        "explicacao": "and só resulta verdadeiro quando ambos os lados são verdadeiros.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "and_or_not_02",
         "habilidade": "or",
         "enunciado": "Quando usar or em uma regra?",
         "resposta_esperada": "Quando pelo menos uma condição deve ser verdadeira",
-        "explicacao": "or aceita qualquer lado verdadeiro."
+        "explicacao": "or aceita qualquer lado verdadeiro.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "and_or_not_03",
@@ -578,7 +595,8 @@
         "habilidade": "none",
         "enunciado": "Qual é a forma recomendada de testar ausência de valor?",
         "resposta_esperada": "valor is None",
-        "explicacao": "None é um objeto único; is expressa a verificação de identidade."
+        "explicacao": "None é um objeto único; is expressa a verificação de identidade.",
+        "tipo_resposta": "codigo"
       },
       {
         "id": "in_is_03",
@@ -620,21 +638,24 @@
         "habilidade": "estrutura",
         "enunciado": "Qual é a ordem da expressão condicional em Python?",
         "resposta_esperada": "valor_se_verdadeiro if condição else valor_se_falso",
-        "explicacao": "A condição fica entre o valor verdadeiro e o else."
+        "explicacao": "A condição fica entre o valor verdadeiro e o else.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "ternario_02",
         "habilidade": "resultado",
         "enunciado": "O que mensagem recebe se total for 80 no exemplo de frete grátis?",
         "resposta_esperada": "Frete a calcular",
-        "explicacao": "A condição total >= 100 é falsa, então o valor depois de else é escolhido."
+        "explicacao": "A condição total >= 100 é falsa, então o valor depois de else é escolhido.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "ternario_03",
         "habilidade": "escolha",
         "enunciado": "Quando é melhor usar if/else em vez de ternário?",
         "resposta_esperada": "Quando há várias condições ou ações mais complexas",
-        "explicacao": "O ternário é indicado para uma escolha curta que produz um valor."
+        "explicacao": "O ternário é indicado para uma escolha curta que produz um valor.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Gerar a situação de pagamento de um agendamento em uma variável, usando uma escolha simples."
@@ -682,14 +703,16 @@
         "habilidade": "versao",
         "enunciado": "A partir de qual versão o operador := existe?",
         "resposta_esperada": "Python 3.8",
-        "explicacao": "O operador de atribuição expressiva foi introduzido no Python 3.8."
+        "explicacao": "O operador de atribuição expressiva foi introduzido no Python 3.8.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "morsa_03",
         "habilidade": "criterio",
         "enunciado": "Quando evitar o operador walrus?",
         "resposta_esperada": "Quando a atribuição tornar a expressão difícil de ler",
-        "explicacao": "Clareza é mais importante do que reduzir uma linha."
+        "explicacao": "Clareza é mais importante do que reduzir uma linha.",
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -723,14 +746,16 @@
         "habilidade": "fluxo",
         "enunciado": "Em uma cadeia if/elif/else, quantos ramos no máximo são executados?",
         "resposta_esperada": "Um",
-        "explicacao": "A cadeia para no primeiro ramo cuja condição é verdadeira."
+        "explicacao": "A cadeia para no primeiro ramo cuja condição é verdadeira.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "if_elif_else_02",
         "habilidade": "alternativa",
         "enunciado": "Quando o else é executado?",
         "resposta_esperada": "Quando nenhuma condição anterior foi verdadeira",
-        "explicacao": "else representa o caso restante, sem condição própria."
+        "explicacao": "else representa o caso restante, sem condição própria.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "if_elif_else_03",
@@ -773,21 +798,24 @@
         "habilidade": "execucao",
         "enunciado": "Se os dois ifs forem verdadeiros, quantos blocos executam?",
         "resposta_esperada": "Dois",
-        "explicacao": "Cada if independente pode executar seu bloco."
+        "explicacao": "Cada if independente pode executar seu bloco.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "varios_if_02",
         "habilidade": "escolha",
         "enunciado": "Para regras que podem ocorrer juntas, use if ou elif?",
         "resposta_esperada": "if",
-        "explicacao": "if independente permite que as duas regras sejam atendidas."
+        "explicacao": "if independente permite que as duas regras sejam atendidas.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "varios_if_03",
         "habilidade": "cenario",
         "enunciado": "Desconto e brinde podem ocorrer juntos. Como verificar?",
         "resposta_esperada": "Com dois if independentes",
-        "explicacao": "As condições não são alternativas exclusivas."
+        "explicacao": "As condições não são alternativas exclusivas.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Implementar regras independentes de desconto, brinde e frete grátis."
@@ -822,21 +850,24 @@
         "habilidade": "padrao",
         "enunciado": "O que case _ representa?",
         "resposta_esperada": "O caso padrão quando nenhum case anterior combina",
-        "explicacao": "O sublinhado funciona como alternativa final geral."
+        "explicacao": "O sublinhado funciona como alternativa final geral.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "match_case_02",
         "habilidade": "versao",
         "enunciado": "A partir de qual versão match/case está disponível?",
         "resposta_esperada": "Python 3.10",
-        "explicacao": "A sintaxe foi introduzida no Python 3.10."
+        "explicacao": "A sintaxe foi introduzida no Python 3.10.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "match_case_03",
         "habilidade": "aplicacao",
         "enunciado": "Para escolher entre opções exatas 1, 2 e 3 de um menu, match/case é adequado?",
         "resposta_esperada": "Sim",
-        "explicacao": "É uma seleção por padrões/valores específicos, cenário adequado para match/case."
+        "explicacao": "É uma seleção por padrões/valores específicos, cenário adequado para match/case.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Criar um menu de serviços com opções de banho, tosa, consulta e opção inválida."
@@ -870,14 +901,16 @@
         "habilidade": "iteracao",
         "enunciado": "O que a variável servico recebe em cada volta?",
         "resposta_esperada": "Um item da sequência",
-        "explicacao": "for entrega os elementos um por vez."
+        "explicacao": "for entrega os elementos um por vez.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "for_02",
         "habilidade": "colecao",
         "enunciado": "for pode percorrer os caracteres de um texto?",
         "resposta_esperada": "Sim",
-        "explicacao": "Uma string é iterável e fornece um caractere por vez."
+        "explicacao": "Uma string é iterável e fornece um caractere por vez.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "for_03",
@@ -920,7 +953,8 @@
         "habilidade": "fim",
         "enunciado": "Quais números list(range(2, 5)) produz?",
         "resposta_esperada": "2, 3, 4",
-        "explicacao": "O início entra e o limite final não entra."
+        "explicacao": "O início entra e o limite final não entra.",
+        "tipo_resposta": "saida"
       },
       {
         "id": "range_02",
@@ -935,7 +969,8 @@
         "habilidade": "passo",
         "enunciado": "O que faz o terceiro argumento de range(1, 8, 2)?",
         "resposta_esperada": "Define o passo de 2 em 2",
-        "explicacao": "O passo controla quanto o valor avança a cada volta."
+        "explicacao": "O passo controla quanto o valor avança a cada volta.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -969,21 +1004,24 @@
         "habilidade": "teste",
         "enunciado": "Quando a condição do while é verificada?",
         "resposta_esperada": "Antes de cada repetição",
-        "explicacao": "Se começar falsa, o bloco não executa nenhuma vez."
+        "explicacao": "Se começar falsa, o bloco não executa nenhuma vez.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "while_02",
         "habilidade": "termino",
         "enunciado": "O que evita um loop infinito em contador > 0?",
         "resposta_esperada": "Atualizar o contador dentro do laço",
-        "explicacao": "A condição precisa se tornar falsa em algum momento."
+        "explicacao": "A condição precisa se tornar falsa em algum momento.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "while_03",
         "habilidade": "escolha",
         "enunciado": "Quando while é mais adequado que for?",
         "resposta_esperada": "Quando a repetição depende de uma condição",
-        "explicacao": "while continua até a condição deixar de ser verdadeira."
+        "explicacao": "while continua até a condição deixar de ser verdadeira.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Criar uma validação que repita a pergunta até receber uma opção válida."
@@ -1018,7 +1056,8 @@
         "habilidade": "break",
         "enunciado": "O que break faz dentro do laço?",
         "resposta_esperada": "Encerra o laço imediatamente",
-        "explicacao": "A execução continua depois do bloco do laço."
+        "explicacao": "A execução continua depois do bloco do laço.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "while_true_break_02",
@@ -1033,7 +1072,8 @@
         "habilidade": "saida",
         "enunciado": "O que acontece se a condição do break nunca for verdadeira?",
         "resposta_esperada": "O laço continua repetindo",
-        "explicacao": "while True não termina sozinho."
+        "explicacao": "while True não termina sozinho.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Criar um menu que só encerra quando a pessoa escolhe Sair."
@@ -1068,14 +1108,16 @@
         "habilidade": "efeito",
         "enunciado": "continue encerra o laço inteiro?",
         "resposta_esperada": "Não",
-        "explicacao": "Ele pula o restante da volta atual e segue para a próxima."
+        "explicacao": "Ele pula o restante da volta atual e segue para a próxima.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "continue_02",
         "habilidade": "diferenca",
         "enunciado": "Qual comando encerra o laço inteiro?",
         "resposta_esperada": "break",
-        "explicacao": "break sai do laço; continue apenas pula uma iteração."
+        "explicacao": "break sai do laço; continue apenas pula uma iteração.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "continue_03",
@@ -1118,21 +1160,24 @@
         "habilidade": "condicao",
         "enunciado": "Quando o else de um for executa?",
         "resposta_esperada": "Quando o laço termina sem executar break",
-        "explicacao": "O else está ligado ao término normal do laço."
+        "explicacao": "O else está ligado ao término normal do laço.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "else_no_laco_02",
         "habilidade": "break",
         "enunciado": "Se o laço executar break, o else do laço roda?",
         "resposta_esperada": "Não",
-        "explicacao": "break interrompe o laço e pula o else associado a ele."
+        "explicacao": "break interrompe o laço e pula o else associado a ele.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "else_no_laco_03",
         "habilidade": "busca",
         "enunciado": "Onde colocar a mensagem 'não encontrado' em uma busca com for/else?",
         "resposta_esperada": "No else alinhado com o for",
-        "explicacao": "Esse else só será executado se nenhum break interromper a busca."
+        "explicacao": "Esse else só será executado se nenhum break interromper a busca.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Pesquisar um cliente em uma sequência e informar quando ele não estiver cadastrado."
@@ -1167,7 +1212,8 @@
         "habilidade": "efeito",
         "enunciado": "O que pass faz?",
         "resposta_esperada": "Não faz nada",
-        "explicacao": "É uma instrução vazia usada como marcador."
+        "explicacao": "É uma instrução vazia usada como marcador.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "pass_02",
@@ -1182,7 +1228,8 @@
         "habilidade": "comparacao",
         "enunciado": "Qual comando pula para a próxima volta do laço?",
         "resposta_esperada": "continue",
-        "explicacao": "pass não altera o fluxo de execução."
+        "explicacao": "pass não altera o fluxo de execução.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -1216,21 +1263,24 @@
         "habilidade": "sintaxe",
         "enunciado": "Qual prefixo transforma uma string em f-string?",
         "resposta_esperada": "f",
-        "explicacao": "O f antes das aspas ativa a interpolação de expressões."
+        "explicacao": "O f antes das aspas ativa a interpolação de expressões.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "fstring_02",
         "habilidade": "formatacao",
         "enunciado": "O que :.2f faz em um valor decimal?",
         "resposta_esperada": "Mostra duas casas decimais",
-        "explicacao": "A especificação .2f formata um número com duas casas."
+        "explicacao": "A especificação .2f formata um número com duas casas.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "fstring_03",
         "habilidade": "expressao",
         "enunciado": "Como inserir a variável nome em uma f-string?",
         "resposta_esperada": "{nome}",
-        "explicacao": "As chaves indicam o local da expressão a ser substituída."
+        "explicacao": "As chaves indicam o local da expressão a ser substituída.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Gerar comprovante de compra com cliente, itens e preço formatado."
@@ -1266,21 +1316,24 @@
         "habilidade": "indice",
         "enunciado": "Qual caractere texto[-1] acessa?",
         "resposta_esperada": "O último caractere",
-        "explicacao": "Índices negativos contam a partir do final da sequência."
+        "explicacao": "Índices negativos contam a partir do final da sequência.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "indice_fatia_02",
         "habilidade": "fatia",
         "enunciado": "Em texto[1:4], quais posições entram?",
         "resposta_esperada": "1, 2 e 3",
-        "explicacao": "O início entra e o limite final 4 fica de fora."
+        "explicacao": "O início entra e o limite final 4 fica de fora.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "indice_fatia_03",
         "habilidade": "erro",
         "enunciado": "Qual erro pode ocorrer em texto[20] se o texto for curto?",
         "resposta_esperada": "IndexError",
-        "explicacao": "O índice direto está fora do alcance da sequência."
+        "explicacao": "O índice direto está fora do alcance da sequência.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Extrair prefixo e ano de códigos de agendamento."
@@ -1374,7 +1427,8 @@
         "habilidade": "mutabilidade",
         "enunciado": "Uma lista pode receber novos itens depois de criada?",
         "resposta_esperada": "Sim",
-        "explicacao": "Listas são mutáveis; métodos como append alteram a coleção."
+        "explicacao": "Listas são mutáveis; métodos como append alteram a coleção.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "listas_02",
@@ -1426,21 +1480,24 @@
         "habilidade": "propriedade",
         "enunciado": "Uma tupla permite substituir diretamente um de seus itens?",
         "resposta_esperada": "Não",
-        "explicacao": "Tuplas são imutáveis depois de criadas."
+        "explicacao": "Tuplas são imutáveis depois de criadas.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "tuplas_02",
         "habilidade": "desempacotar",
         "enunciado": "O que nome, preco = ('tosa', 30) faz?",
         "resposta_esperada": "Atribui 'tosa' a nome e 30 a preco",
-        "explicacao": "O desempacotamento distribui os elementos nas variáveis correspondentes."
+        "explicacao": "O desempacotamento distribui os elementos nas variáveis correspondentes.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "tuplas_03",
         "habilidade": "escolha",
         "enunciado": "Para uma coleção que precisa receber e remover serviços, tupla ou lista?",
         "resposta_esperada": "Lista",
-        "explicacao": "Lista é mutável e oferece operações de inclusão e remoção."
+        "explicacao": "Lista é mutável e oferece operações de inclusão e remoção.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Representar cada serviço como um par fixo de nome e preço."
@@ -1480,7 +1537,8 @@
         "habilidade": "duplicatas",
         "enunciado": "Um set mantém dois valores iguais?",
         "resposta_esperada": "Não",
-        "explicacao": "Conjuntos guardam elementos únicos."
+        "explicacao": "Conjuntos guardam elementos únicos.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "conjuntos_02",
@@ -1495,7 +1553,8 @@
         "habilidade": "operacao",
         "enunciado": "Qual operador representa a interseção de dois sets?",
         "resposta_esperada": "&",
-        "explicacao": "A interseção contém elementos presentes nos dois conjuntos."
+        "explicacao": "A interseção contém elementos presentes nos dois conjuntos.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Encontrar serviços distintos solicitados por uma lista de clientes."
@@ -1543,14 +1602,16 @@
         "habilidade": "iteracao",
         "enunciado": "O que for chave, valor in pet.items() percorre?",
         "resposta_esperada": "Os pares de chave e valor",
-        "explicacao": "items devolve pares que podem ser desempacotados no laço."
+        "explicacao": "items devolve pares que podem ser desempacotados no laço.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "dicionarios_03",
         "habilidade": "aplicacao",
         "enunciado": "Qual estrutura é adequada para guardar nome, idade e raça de um pet?",
         "resposta_esperada": "Dicionário",
-        "explicacao": "Cada informação pode ser associada a uma chave descritiva."
+        "explicacao": "Cada informação pode ser associada a uma chave descritiva.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Criar cadastro de pets com nome, idade e serviço agendado."
@@ -1590,7 +1651,8 @@
         "habilidade": "estrutura",
         "enunciado": "Qual é a forma básica de uma compreensão de lista?",
         "resposta_esperada": "[expressao for item in iteravel if condicao]",
-        "explicacao": "A parte if é opcional e filtra os itens."
+        "explicacao": "A parte if é opcional e filtra os itens.",
+        "tipo_resposta": "codigo"
       },
       {
         "id": "compreensao_02",
@@ -1605,7 +1667,8 @@
         "habilidade": "escolha",
         "enunciado": "Para executar várias ações diferentes em cada item, compreensão ou for tradicional?",
         "resposta_esperada": "for tradicional",
-        "explicacao": "O laço tradicional deixa várias instruções claras e organizadas."
+        "explicacao": "O laço tradicional deixa várias instruções claras e organizadas.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -1641,7 +1704,8 @@
         "habilidade": "enumerate",
         "enunciado": "O que enumerate(nomes, start=1) fornece a cada volta?",
         "resposta_esperada": "Um par com número e item",
-        "explicacao": "enumerate combina um contador com cada elemento."
+        "explicacao": "enumerate combina um contador com cada elemento.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "enumerate_zip_02",
@@ -1656,7 +1720,8 @@
         "habilidade": "escolha",
         "enunciado": "Para exibir número e nome de cada cliente, qual ferramenta é indicada?",
         "resposta_esperada": "enumerate",
-        "explicacao": "Ela fornece índice e elemento sem contador manual."
+        "explicacao": "Ela fornece índice e elemento sem contador manual.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Numerar clientes e associar cada nome ao horário correspondente."
@@ -1695,14 +1760,16 @@
         "habilidade": "return",
         "enunciado": "Qual é a função de return?",
         "resposta_esperada": "Encerrar a função e devolver um valor",
-        "explicacao": "O valor retornado pode ser guardado ou usado por outra expressão."
+        "explicacao": "O valor retornado pode ser guardado ou usado por outra expressão.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "def_return_02",
         "habilidade": "print",
         "enunciado": "Uma função que só executa print devolve automaticamente o texto exibido?",
         "resposta_esperada": "Não, ela devolve None",
-        "explicacao": "Exibir na tela não é o mesmo que retornar um valor."
+        "explicacao": "Exibir na tela não é o mesmo que retornar um valor.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "def_return_03",
@@ -1757,14 +1824,16 @@
         "habilidade": "padrao",
         "enunciado": "O que acontece com desconto=0 se o argumento for omitido?",
         "resposta_esperada": "A função usa 0",
-        "explicacao": "O valor padrão é aplicado quando o argumento correspondente não é informado."
+        "explicacao": "O valor padrão é aplicado quando o argumento correspondente não é informado.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "parametros_03",
         "habilidade": "kwargs",
         "enunciado": "Em que estrutura **kwargs reúne argumentos nomeados extras?",
         "resposta_esperada": "Em um dicionário",
-        "explicacao": "As chaves são os nomes dos argumentos e os valores são seus conteúdos."
+        "explicacao": "As chaves são os nomes dos argumentos e os valores são seus conteúdos.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -1803,21 +1872,24 @@
         "habilidade": "local",
         "enunciado": "Uma variável criada dentro de uma função pode ser acessada diretamente fora dela?",
         "resposta_esperada": "Não",
-        "explicacao": "O nome local existe no escopo da função."
+        "explicacao": "O nome local existe no escopo da função.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "escopo_02",
         "habilidade": "global",
         "enunciado": "O que a palavra global permite dentro de uma função?",
         "resposta_esperada": "Atribuir ao nome global do módulo",
-        "explicacao": "A declaração informa que a atribuição deve usar o nome global."
+        "explicacao": "A declaração informa que a atribuição deve usar o nome global.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "escopo_03",
         "habilidade": "boa_pratica",
         "enunciado": "Qual alternativa costuma ser melhor que alterar uma variável global?",
         "resposta_esperada": "Receber o valor por parâmetro e devolver o resultado",
-        "explicacao": "Parâmetros e retorno deixam dependências explícitas."
+        "explicacao": "Parâmetros e retorno deixam dependências explícitas.",
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -1856,21 +1928,24 @@
         "habilidade": "sintaxe",
         "enunciado": "Qual é a forma básica de lambda?",
         "resposta_esperada": "lambda parametros: expressao",
-        "explicacao": "A expressão é avaliada e seu resultado é devolvido."
+        "explicacao": "A expressão é avaliada e seu resultado é devolvido.",
+        "tipo_resposta": "codigo"
       },
       {
         "id": "lambda_02",
         "habilidade": "retorno",
         "enunciado": "Lambda precisa de return explícito?",
         "resposta_esperada": "Não",
-        "explicacao": "O valor da expressão é retornado automaticamente."
+        "explicacao": "O valor da expressão é retornado automaticamente.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "lambda_03",
         "habilidade": "escolha",
         "enunciado": "Para uma função com validações e várias instruções, qual usar?",
         "resposta_esperada": "def",
-        "explicacao": "def permite um bloco completo, nome e documentação."
+        "explicacao": "def permite um bloco completo, nome e documentação.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -1905,14 +1980,16 @@
         "habilidade": "bloco",
         "enunciado": "Onde fica a operação que pode gerar a exceção?",
         "resposta_esperada": "try",
-        "explicacao": "O bloco try contém a operação que será monitorada."
+        "explicacao": "O bloco try contém a operação que será monitorada.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "try_except_02",
         "habilidade": "tipo",
         "enunciado": "Qual exceção costuma ocorrer em int('abc')?",
         "resposta_esperada": "ValueError",
-        "explicacao": "O texto existe, mas seu valor não pode ser convertido para inteiro."
+        "explicacao": "O texto existe, mas seu valor não pode ser convertido para inteiro.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "try_except_03",
@@ -1968,14 +2045,16 @@
         "habilidade": "assert",
         "enunciado": "Assert é recomendado para validar preço digitado por um cliente em produção?",
         "resposta_esperada": "Não",
-        "explicacao": "Use validação explícita com if e raise; assert é para pressupostos internos."
+        "explicacao": "Use validação explícita com if e raise; assert é para pressupostos internos.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "raise_assert_03",
         "habilidade": "tipo",
         "enunciado": "Qual exceção é adequada para um valor numericamente válido no tipo, mas fora da regra, como preço negativo?",
         "resposta_esperada": "ValueError",
-        "explicacao": "ValueError representa um valor inadequado para a operação."
+        "explicacao": "ValueError representa um valor inadequado para a operação.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -2014,21 +2093,24 @@
         "habilidade": "modo",
         "enunciado": "Qual modo abre arquivo para acrescentar sem apagar o conteúdo anterior?",
         "resposta_esperada": "a",
-        "explicacao": "O modo append grava no final do arquivo."
+        "explicacao": "O modo append grava no final do arquivo.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "open_with_02",
         "habilidade": "sobrescrever",
         "enunciado": "O que acontece ao abrir um arquivo existente com modo w?",
         "resposta_esperada": "O conteúdo anterior é apagado",
-        "explicacao": "w cria ou sobrescreve o arquivo."
+        "explicacao": "w cria ou sobrescreve o arquivo.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "open_with_03",
         "habilidade": "with",
         "enunciado": "Qual vantagem principal de usar with open?",
         "resposta_esperada": "O arquivo é fechado automaticamente ao sair do bloco",
-        "explicacao": "O gerenciador de contexto cuida do fechamento mesmo se ocorrer exceção."
+        "explicacao": "O gerenciador de contexto cuida do fechamento mesmo se ocorrer exceção.",
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -2067,7 +2149,8 @@
         "habilidade": "forma",
         "enunciado": "O que import math disponibiliza?",
         "resposta_esperada": "O módulo math, acessado por math.nome",
-        "explicacao": "O nome do módulo fica disponível no escopo atual."
+        "explicacao": "O nome do módulo fica disponível no escopo atual.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "import_02",
@@ -2139,7 +2222,8 @@
         "habilidade": "uso",
         "enunciado": "Qual função calcula raiz quadrada?",
         "resposta_esperada": "math.sqrt",
-        "explicacao": "sqrt é a função de raiz quadrada do módulo math."
+        "explicacao": "sqrt é a função de raiz quadrada do módulo math.",
+        "tipo_resposta": "codigo"
       }
     ]
   },
@@ -2178,21 +2262,24 @@
         "habilidade": "limites",
         "enunciado": "random.randint(1, 6) pode devolver 6?",
         "resposta_esperada": "Sim",
-        "explicacao": "randint inclui os dois extremos do intervalo."
+        "explicacao": "randint inclui os dois extremos do intervalo.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "random_02",
         "habilidade": "choice",
         "enunciado": "O que random.choice(horarios) faz?",
         "resposta_esperada": "Escolhe um elemento da sequência",
-        "explicacao": "choice retorna um item escolhido da sequência."
+        "explicacao": "choice retorna um item escolhido da sequência.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "random_03",
         "habilidade": "seguranca",
         "enunciado": "random é indicado para gerar token de recuperação de senha?",
         "resposta_esperada": "Não, use secrets",
-        "explicacao": "random é voltado a sorteios comuns e não a segurança criptográfica."
+        "explicacao": "random é voltado a sorteios comuns e não a segurança criptográfica.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -2231,14 +2318,16 @@
         "habilidade": "formatar",
         "enunciado": "Qual método transforma datetime em texto formatado?",
         "resposta_esperada": "strftime",
-        "explicacao": "strftime recebe uma máscara de formato e devolve uma string."
+        "explicacao": "strftime recebe uma máscara de formato e devolve uma string.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "datetime_time_02",
         "habilidade": "interpretar",
         "enunciado": "Qual método converte texto em datetime usando um formato?",
         "resposta_esperada": "strptime",
-        "explicacao": "strptime interpreta a string segundo a máscara informada."
+        "explicacao": "strptime interpreta a string segundo a máscara informada.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "datetime_time_03",
@@ -2294,14 +2383,16 @@
         "habilidade": "evento",
         "enunciado": "Como associar uma função ao clique de um Button?",
         "resposta_esperada": "Usando o parâmetro command",
-        "explicacao": "command recebe a função que será chamada quando o botão for acionado."
+        "explicacao": "command recebe a função que será chamada quando o botão for acionado.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "tkinter_03",
         "habilidade": "responsividade",
         "enunciado": "Qual recurso pode agendar uma ação futura sem bloquear a interface?",
         "resposta_esperada": "after",
-        "explicacao": "after agenda um callback no ciclo de eventos."
+        "explicacao": "after agenda um callback no ciclo de eventos.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -2340,21 +2431,24 @@
         "habilidade": "terminal",
         "enunciado": "Onde executar python -m venv .venv?",
         "resposta_esperada": "No terminal do sistema",
-        "explicacao": "Esse comando administra o ambiente Python e não é sintaxe de um arquivo .py."
+        "explicacao": "Esse comando administra o ambiente Python e não é sintaxe de um arquivo .py.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "venv_pip_02",
         "habilidade": "instalacao",
         "enunciado": "Qual comando associa pip ao interpretador python chamado?",
         "resposta_esperada": "python -m pip install pacote",
-        "explicacao": "Executar pip como módulo do Python reduz ambiguidades de ambiente."
+        "explicacao": "Executar pip como módulo do Python reduz ambiguidades de ambiente.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "venv_pip_03",
         "habilidade": "repositorio",
         "enunciado": "A pasta .venv deve ser enviada ao Git?",
         "resposta_esperada": "Não",
-        "explicacao": "Ela é específica da máquina; compartilhe uma lista de dependências, não o ambiente inteiro."
+        "explicacao": "Ela é específica da máquina; compartilhe uma lista de dependências, não o ambiente inteiro.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -2390,14 +2484,16 @@
         "habilidade": "traceback",
         "enunciado": "Qual informação a última linha do traceback costuma mostrar?",
         "resposta_esperada": "Tipo e mensagem da exceção",
-        "explicacao": "Ela identifica a falha, por exemplo ValueError ou NameError."
+        "explicacao": "Ela identifica a falha, por exemplo ValueError ou NameError.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "erros_comuns_02",
         "habilidade": "nameerror",
         "enunciado": "O que NameError normalmente indica?",
         "resposta_esperada": "Uso de um nome que não foi definido",
-        "explicacao": "Confira grafia e se a variável foi criada antes do uso."
+        "explicacao": "Confira grafia e se a variável foi criada antes do uso.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "erros_comuns_03",
@@ -2445,7 +2541,8 @@
         "habilidade": "imutabilidade",
         "enunciado": "nome.strip() altera a string guardada em nome?",
         "resposta_esperada": "Não",
-        "explicacao": "Strings são imutáveis; o método devolve um novo texto."
+        "explicacao": "Strings são imutáveis; o método devolve um novo texto.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "metodos_str_02",
@@ -2517,7 +2614,8 @@
         "habilidade": "ordenacao",
         "enunciado": "Qual opção mantém a lista original sem alteração: sort ou sorted?",
         "resposta_esperada": "sorted",
-        "explicacao": "sorted cria uma nova lista ordenada."
+        "explicacao": "sorted cria uma nova lista ordenada.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Gerenciar uma lista de serviços, incluindo inserção, remoção e ordenação."
@@ -2565,7 +2663,8 @@
         "habilidade": "update",
         "enunciado": "O que update faz em um dicionário?",
         "resposta_esperada": "Adiciona ou substitui os pares recebidos",
-        "explicacao": "Chaves existentes recebem o novo valor; chaves novas são incluídas."
+        "explicacao": "Chaves existentes recebem o novo valor; chaves novas são incluídas.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "metodos_dict_03",
@@ -2621,7 +2720,8 @@
         "habilidade": "intersection",
         "enunciado": "O que a & b representa?",
         "resposta_esperada": "Os elementos presentes nos dois conjuntos",
-        "explicacao": "A interseção mantém somente os elementos comuns."
+        "explicacao": "A interseção mantém somente os elementos comuns.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "metodos_set_03",
@@ -2671,14 +2771,16 @@
         "habilidade": "len_sum",
         "enunciado": "O que len(valores) e sum(valores) calculam?",
         "resposta_esperada": "A quantidade de itens e a soma dos valores",
-        "explicacao": "len mede o tamanho; sum soma os elementos numéricos."
+        "explicacao": "len mede o tamanho; sum soma os elementos numéricos.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "funcoes_nativas_02",
         "habilidade": "sorted",
         "enunciado": "sorted(lista) altera a lista recebida?",
         "resposta_esperada": "Não",
-        "explicacao": "sorted devolve uma nova lista ordenada."
+        "explicacao": "sorted devolve uma nova lista ordenada.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "funcoes_nativas_03",
@@ -2722,21 +2824,24 @@
         "habilidade": "identificar",
         "enunciado": "if é uma palavra reservada?",
         "resposta_esperada": "Sim",
-        "explicacao": "if inicia uma estrutura condicional da linguagem."
+        "explicacao": "if inicia uma estrutura condicional da linguagem.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "palavras_reservadas_02",
         "habilidade": "nome",
         "enunciado": "Pode criar uma variável chamada for?",
         "resposta_esperada": "Não",
-        "explicacao": "for é palavra reservada e tem função sintática."
+        "explicacao": "for é palavra reservada e tem função sintática.",
+        "tipo_resposta": "texto"
       },
       {
         "id": "palavras_reservadas_03",
         "habilidade": "consulta",
         "enunciado": "Qual módulo permite consultar a lista de palavras reservadas?",
         "resposta_esperada": "keyword",
-        "explicacao": "O módulo keyword disponibiliza kwlist e funções relacionadas."
+        "explicacao": "O módulo keyword disponibiliza kwlist e funções relacionadas.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -2776,21 +2881,24 @@
         "habilidade": "load_loads",
         "enunciado": "Qual a diferença entre json.load e json.loads?",
         "resposta_esperada": "load lê de arquivo; loads lê de uma string",
-        "explicacao": "A letra s indica a variante que recebe uma string."
+        "explicacao": "A letra s indica a variante que recebe uma string.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "json_arquivos_02",
         "habilidade": "dump",
         "enunciado": "O que ensure_ascii=False ajuda a preservar?",
         "resposta_esperada": "Caracteres Unicode, como acentos, no texto JSON",
-        "explicacao": "A opção evita escapar caracteres não ASCII como sequências \\u."
+        "explicacao": "A opção evita escapar caracteres não ASCII como sequências \\u.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "json_arquivos_03",
         "habilidade": "pathlib",
         "enunciado": "Que tipo de objeto Path('dados.json') cria?",
         "resposta_esperada": "Um objeto de caminho do pathlib",
-        "explicacao": "Path representa um caminho de arquivo de forma independente do sistema operacional."
+        "explicacao": "Path representa um caminho de arquivo de forma independente do sistema operacional.",
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -2831,7 +2939,8 @@
         "habilidade": "traceback",
         "enunciado": "O que a última linha de um traceback normalmente informa?",
         "resposta_esperada": "O tipo da exceção e sua mensagem",
-        "explicacao": "Ela resume o erro que encerrou a execução."
+        "explicacao": "Ela resume o erro que encerrou a execução.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "depuracao_02",
@@ -2846,7 +2955,8 @@
         "habilidade": "categoria",
         "enunciado": "Um programa executa sem exceção, mas calcula o total errado. Que tipo de problema é?",
         "resposta_esperada": "Erro lógico",
-        "explicacao": "O fluxo executa, mas a regra ou o cálculo está incorreto."
+        "explicacao": "O fluxo executa, mas a regra ou o cálculo está incorreto.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -2900,7 +3010,8 @@
         "habilidade": "pr",
         "enunciado": "O que uma pull request propõe?",
         "resposta_esperada": "Revisar e integrar mudanças de uma branch em outra",
-        "explicacao": "A PR é o espaço de discussão e revisão antes da integração."
+        "explicacao": "A PR é o espaço de discussão e revisão antes da integração.",
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -2946,14 +3057,16 @@
         "habilidade": "import",
         "enunciado": "Como importar calcular_total do módulo petshop.precos?",
         "resposta_esperada": "from petshop.precos import calcular_total",
-        "explicacao": "A sintaxe importa o nome indicado do módulo especificado."
+        "explicacao": "A sintaxe importa o nome indicado do módulo especificado.",
+        "tipo_resposta": "codigo"
       },
       {
         "id": "modulos_projeto_03",
         "habilidade": "organizacao",
         "enunciado": "Onde colocar a lógica de cálculo de preços em um projeto de pet shop?",
         "resposta_esperada": "Em um módulo próprio de regras/preços",
-        "explicacao": "Separar responsabilidades facilita manutenção e testes."
+        "explicacao": "Separar responsabilidades facilita manutenção e testes.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -2993,21 +3106,24 @@
         "habilidade": "conceito",
         "enunciado": "O que é uma instância?",
         "resposta_esperada": "Um objeto criado a partir de uma classe",
-        "explicacao": "A classe define a estrutura; a instância é um objeto concreto."
+        "explicacao": "A classe define a estrutura; a instância é um objeto concreto.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "classes_objetos_02",
         "habilidade": "self",
         "enunciado": "O que self representa em um método de instância?",
         "resposta_esperada": "O próprio objeto que recebeu a chamada",
-        "explicacao": "Ele permite acessar atributos e outros métodos daquela instância."
+        "explicacao": "Ele permite acessar atributos e outros métodos daquela instância.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "classes_objetos_03",
         "habilidade": "init",
         "enunciado": "Qual é a responsabilidade comum de __init__?",
         "resposta_esperada": "Inicializar os atributos do novo objeto",
-        "explicacao": "O método configura o estado inicial da instância."
+        "explicacao": "O método configura o estado inicial da instância.",
+        "tipo_resposta": "guiada"
       }
     ]
   }
