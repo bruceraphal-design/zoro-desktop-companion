@@ -7,7 +7,7 @@ import importlib
 import re
 from datetime import datetime
 
-from aplicacao_constantes import sem_acento
+from .aplicacao_constantes import sem_acento
 
 
 class ResponderTarefas:
