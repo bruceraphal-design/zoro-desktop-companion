@@ -24,6 +24,29 @@ ERROS_LEECH = 3
 JANELA_LEECH = 5
 
 
+def _selecionar_exercicio(exercicios, preferido):
+    """Prefere o tipo pedagógico pedido e mantém compatibilidade com catálogos antigos."""
+    disponiveis = list(exercicios)
+    if not disponiveis:
+        return None
+    return next(
+        (item for item in disponiveis
+         if item.get("tipo_exercicio", "conceito") == preferido),
+        disponiveis[0],
+    )
+
+
+def _item_fila(tipo, topico_id, questao, motivo, transferencia):
+    return {
+        "tipo": tipo,
+        "topico_id": topico_id,
+        "questao": questao,
+        "motivo": motivo,
+        "transferencia": transferencia,
+        "tipo_exercicio": questao.get("tipo_exercicio", "conceito"),
+    }
+
+
 def estimar_dominio_habilidades(progressos):
     """Aplica BKT simplificado por habilidade, usando somente evidencias independentes."""
     probabilidades = {}
@@ -95,27 +118,26 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
             continue
 
         if revisao_vencida(progresso, hoje):
-            revisoes.append({
-                "tipo": "revisao", "topico_id": topico_id,
-                "questao": disponiveis[0], "motivo": "revisao_vencida",
-                "transferencia": False,
-            })
+            revisoes.append(_item_fila(
+                "revisao", topico_id,
+                _selecionar_exercicio(disponiveis, "conceito"),
+                "revisao_vencida", False,
+            ))
         elif progresso.estado == EstadoTopico.DOMINADO:
-            transferencias.append({
-                "tipo": "transferencia", "topico_id": topico_id,
-                "questao": disponiveis[0], "motivo": "avaliacao_mista_de_transferencia",
-                "transferencia": True,
-            })
+            transferencias.append(_item_fila(
+                "transferencia", topico_id,
+                _selecionar_exercicio(disponiveis, "pratica"),
+                "avaliacao_mista_de_transferencia", True,
+            ))
         elif progresso.estado == EstadoTopico.PRATICANDO:
             habilidades = {item.get("habilidade") for item in disponiveis}
             fracas = [h for h in habilidades if bkt.get(h, BKT_INICIAL) < LIMIAR_REFORCO_HABILIDADE]
             if fracas or progresso.dificuldade_revisao >= 0.4:
-                alvo = next((item for item in disponiveis if item.get("habilidade") in fracas), disponiveis[0])
-                reforcos.append({
-                    "tipo": "reforco", "topico_id": topico_id,
-                    "questao": alvo, "motivo": "habilidade_em_consolidacao",
-                    "transferencia": True,
-                })
+                candidatos = [item for item in disponiveis if item.get("habilidade") in fracas]
+                alvo = _selecionar_exercicio(candidatos or disponiveis, "conceito")
+                reforcos.append(_item_fila(
+                    "reforco", topico_id, alvo, "habilidade_em_consolidacao", True
+                ))
 
     if recomendacao is not None:
         ids_novos = tuple(
@@ -136,16 +158,15 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
     for topico_id in ids_novos:
         topico = catalogo[topico_id]
         exercicios = topico.get("exercicios", [])
-        candidato = next(
-            (item for item in exercicios if (topico_id, item.get("id")) not in problematicas),
-            None,
-        )
+        candidatos = [
+            item for item in exercicios
+            if (topico_id, item.get("id")) not in problematicas
+        ]
+        candidato = _selecionar_exercicio(candidatos, "conceito")
         if candidato:
-            novos.append({
-                "tipo": "novo", "topico_id": topico_id,
-                "questao": candidato, "motivo": "proximo_topico_liberado",
-                "transferencia": True,
-            })
+            novos.append(_item_fila(
+                "novo", topico_id, candidato, "proximo_topico_liberado", True
+            ))
 
     # Questoes sinalizadas como leech ficam fora da fila ate reforco do pre-requisito.
     ids_com_leech = {topico_id for topico_id, _ in problematicas}
@@ -159,11 +180,9 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
                 None,
             )
             if candidato and not any(item["topico_id"] == requisito for item in reforcos):
-                reforcos.append({
-                    "tipo": "reforco", "topico_id": requisito,
-                    "questao": candidato, "motivo": "reforco_pre_requisito",
-                    "transferencia": True,
-                })
+                reforcos.append(_item_fila(
+                    "reforco", requisito, candidato, "reforco_pre_requisito", True
+                ))
 
     total_revisoes_vencidas = len(revisoes)
     revisoes = revisoes[:vagas_revisao]
