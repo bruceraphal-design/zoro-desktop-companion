@@ -147,7 +147,7 @@ def nivel_atual():
 
 
 def pode_mostrar(comando, nivel=None):
-    """Nunca libera conteúdo sem validação do serviço central."""
+    """Nunca libera conteúdo sem validação do serviço central; nivel é compatibilidade."""
     if not isinstance(comando, dict) or _SERVICO_APRENDIZADO is None:
         return False
     topico_id = _identificar_topico(comando)
