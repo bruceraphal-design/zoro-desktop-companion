@@ -107,3 +107,10 @@ class TestInicializacaoRuntime(unittest.TestCase):
         constantes = importlib.import_module("01_sistema.aplicacao_constantes")
         for nome in ("ALTURA_JANELA", "ALTURA_PERSONAGEM", "LARGURA_JANELA", "LARGURA_PERSONAGEM"):
             self.assertIsInstance(getattr(constantes, nome), int, nome)
+
+
+class TestSaidaComAspas(unittest.TestCase):
+    def test_saida_aceita_aspas_e_espacos(self):
+        avaliador = importlib.import_module("01_sistema.aprendizado.avaliador")
+        self.assertTrue(avaliador._resposta_correta("saida", '"oi zoro "', "oi zoro", None))
+        self.assertFalse(avaliador._resposta_correta("saida", "oi zoro", "Oi Zoro", None))
