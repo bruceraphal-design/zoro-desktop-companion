@@ -29,6 +29,13 @@ def _executar(ciclo, encerrar):
     from animation_timing import calcular_agendamento_frame, intervalo_frame, limitar_delta_tempo
     from canvas_cache import estado_mudou, coordenadas_mudaram
     from physics_math import integrar_gravidade, integrar_velocidade_alvo
+    from aplicacao_constantes import (
+        ALTURA_JANELA, ALTURA_PERSONAGEM, ANIMACOES, ANIMATION_REGISTRY,
+        CANVAS_SPRITE, CONFIG_PADRAO, ESTADOS_SPRITE, FPS_MAXIMO,
+        FUNDO_TRANSPARENTE, LARGURA_JANELA, LARGURA_PERSONAGEM, PROTEGIDOS,
+        SPRITE_DO_ESTADO, TRANSICOES, carregar_chaves, sem_acento,
+        validar_config,
+    )
     CAMINHOS = importlib.import_module("01_sistema.caminhos").CaminhosProjeto.do_projeto()
     ARQUIVO_ENTRADA = CAMINHOS.raiz / "robo.py"
     PERSISTENCIA = importlib.import_module("01_sistema.persistencia")
@@ -87,14 +94,7 @@ def _executar(ciclo, encerrar):
     if not _garantir_instancia_unica():
         sys.exit(0)
     
-    def _carregar_chaves():
-        _arq = CAMINHOS.chaves
-        try:
-            _dados = json.loads(_arq.read_text(encoding="utf-8"))
-            return _dados if isinstance(_dados, dict) else {}
-        except Exception:
-            return {}
-    _chaves = _carregar_chaves()
+    _chaves = carregar_chaves(CAMINHOS.chaves)
     CHAVE_GROQ = _chaves.get("GROQ", "")
     CHAVE_GEMINI = _chaves.get("GEMINI", "")
     CHAVE_NVIDIA = _chaves.get("NVIDIA", "")
@@ -140,42 +140,6 @@ def _executar(ciclo, encerrar):
     ARQ_ZORO = CAMINHOS.localizar_imagem_personagem()
     LARGURA_JANELA, ALTURA_JANELA = 320, 480
     LARGURA_PERSONAGEM, ALTURA_PERSONAGEM = 260, 340
-    CANVAS_SPRITE = (280, 360)
-    FPS_MAXIMO = 30
-    FUNDO_TRANSPARENTE = "#FF00FF"
-    CONFIG_PADRAO = {"velocidade":1.0,"fps":30,"animacoes":True,"som":False,"pausado":False}
-    # Registro central: (duracao_por_frame, repetir, estado_apos_concluir).
-    ANIMATION_REGISTRY = {
-     "idle": (0.34, True, None), "walk": (0.16, True, None),
-     "run": (0.105, True, None), "jump": (0.13, False, "fall"),
-     "fall": (0.16, True, None), "land": (0.12, False, "idle"),
-     "sleep": (0.55, True, None), "wake": (0.16, False, "idle"),
-     "think": (0.30, True, None), "happy": (0.18, True, None),
-     "angry": (0.20, True, None), "surprised": (0.16, False, "idle"),
-     "blink": (0.12, False, "idle"), "training": (0.19, False, "idle"),
-     "sword": (0.11, False, "idle"),
-    }
-    ANIMACOES = ANIMATION_REGISTRY
-    ESTADOS_SPRITE = tuple(ANIMACOES)
-    SPRITE_DO_ESTADO = {"IDLE":"idle","WALK":"walk","RUN":"run","JUMP":"jump","FALL":"fall","LAND":"land",
-     "SLEEP":"sleep","WAKE":"wake","THINK":"think","HAPPY":"happy","ANGRY":"angry","SURPRISED":"surprised",
-     "TRAINING":"training","ATTACK":"sword","BLINK":"blink","DRAGGING":"surprised","TALK":"idle"}
-    TRANSICOES = {
-     "IDLE":{"WALK","RUN","JUMP","SLEEP","THINK","HAPPY","ANGRY","SURPRISED","TRAINING","ATTACK","DRAGGING","TALK","BLINK","IDLE"},
-     "WALK":{"IDLE","RUN","JUMP","DRAGGING","WALK","THINK","HAPPY","TALK"},
-     "RUN":{"IDLE","WALK","JUMP","DRAGGING","RUN","TALK"},
-     "JUMP":{"FALL","DRAGGING"}, "FALL":{"LAND","DRAGGING"},
-     "LAND":{"IDLE","WALK","RUN","DRAGGING","JUMP","TALK"},
-     "SLEEP":{"WAKE","DRAGGING"}, "WAKE":{"IDLE","DRAGGING","TALK"},
-     "THINK":{"IDLE","DRAGGING","HAPPY","ANGRY","TALK"}, "HAPPY":{"IDLE","WALK","TALK","DRAGGING"},
-     "ANGRY":{"IDLE","DRAGGING","TALK"}, "SURPRISED":{"IDLE","DRAGGING","TALK"},
-     "TRAINING":{"IDLE","ATTACK","DRAGGING","TALK"}, "ATTACK":{"IDLE","DRAGGING","TALK"},
-     "DRAGGING":{"IDLE","FALL","JUMP","LAND"}, "TALK":{"IDLE","DRAGGING","HAPPY","ANGRY","THINK"},
-    }
-    PROTEGIDOS = {"WAKE", "LAND", "JUMP", "FALL"}
-    
-    def sem_acento(texto):
-        return "".join(c for c in unicodedata.normalize("NFKD", str(texto).lower()) if not unicodedata.combining(c)).strip(" ?!.")
     def carregar_json(caminho, padrao):
         def avisar_backup(backup):
             print(f"Aviso: {caminho.name} corrompido, backup em {backup.name}")
@@ -192,15 +156,7 @@ def _executar(ciclo, encerrar):
     dados_mgr = DataManager(DADOS_ARQ, carregar_json, salvar_json_atomico)
     dados, lock = dados_mgr.dados, dados_mgr.lock
 
-    config = carregar_json(CONFIG_ARQ, CONFIG_PADRAO)
-    for k, v in CONFIG_PADRAO.items(): config.setdefault(k, v)
-    try:
-        config["fps"] = max(10, min(FPS_MAXIMO, int(config["fps"])))
-        config["velocidade"] = max(0.25, min(2.0, float(config["velocidade"])))
-        for k in ("animacoes","som","pausado"):
-            if type(config[k]) is not bool:
-                config[k] = CONFIG_PADRAO[k]
-    except (TypeError, ValueError): config.update(CONFIG_PADRAO)
+    config = validar_config(carregar_json(CONFIG_ARQ, CONFIG_PADRAO), CONFIG_PADRAO, FPS_MAXIMO)
     def salvar_config():
         try: salvar_json_atomico(CONFIG_ARQ, config)
         except OSError as e: print("Erro ao salvar config.json:", e)
@@ -229,285 +185,33 @@ def _executar(ciclo, encerrar):
     )
     perguntar_ia = controlador_ia.perguntar
 
-    _avisou_manual = False
-    def responder_python(tarefa):
-        nonlocal _avisou_manual
-        comandos = carregar_json(MANUAL_ARQ, {})
-        if not comandos:
-            if not _avisou_manual:
-                print("AVISO: manual nao encontrado em", MANUAL_ARQ); _avisou_manual = True
-            return None
-        termo = sem_acento(tarefa)
-        for prefixo in ("o que e ","como usar ","como usa ","me ensina ","me explica ","explica ","ensina "):
-            if termo.startswith(prefixo): termo = termo[len(prefixo):].strip(" ?!."); break
-        if SERVICOS_AGENTES is not None:
-            nome, cmd = SERVICOS_AGENTES.buscar_comando(termo)
-        else:
-            nome = cmd = None
-            for n, d in sorted(comandos.items(), key=lambda item: -len(item[0])):
-                if termo == sem_acento(n) or re.search(r"(?<![a-z0-9_])" + re.escape(sem_acento(n)) + r"(?![a-z0-9_])", termo):
-                    nome, cmd = n, d
-                    break
-        if not cmd or not isinstance(cmd, dict): return None
-        obs = carregar_json(OBSERVADOR_ARQ, {})
-        aviso = ""
-        item_obs = (
-            SERVICOS_AGENTES.consultar_observacao(nome)
-            if SERVICOS_AGENTES is not None else obs.get(nome)
-        )
-        if isinstance(item_obs, dict):
-            aviso = f"Voce ja perguntou {nome} {item_obs.get('vezes',1)}x, travou em: {item_obs.get('onde_travou','ainda nao sei')}. "
-        nivel = (
-            SERVICOS_AGENTES.nivel_atual()
-            if SERVICOS_AGENTES is not None
-            else carregar_json(MEMORIA_ARQ, {}).get("nivel", 1)
-        )
-        try: nivel = int(nivel)
-        except (TypeError, ValueError): nivel = 1
-        liberado = (
-            SERVICOS_AGENTES.pode_mostrar(cmd)
-            if SERVICOS_AGENTES is not None
-            else int(cmd.get("nivel", 1) or 1) <= nivel
-        )
-        if not liberado:
-            resposta = f"[emocao: pensativo] {aviso}{nome} ainda depende de topicos que voce precisa dominar primeiro. Nivel demonstrado: {nivel}."
-        else:
-            resposta = f"[emocao: determinado] {aviso}A aula está aberta."
-            enviar_ui(aulas=nome, texto="Bora pra aula?")
-        try:
-            if SERVICOS_AGENTES is not None:
-                SERVICOS_AGENTES.registrar_observacao(nome)
-            else:
-                agora = datetime.now().strftime("%d/%m %H:%M")
-                item = obs.get(nome, {})
-                if not isinstance(item, dict):
-                    item = {}
-                item["vezes"] = int(item.get("vezes", 0)) + 1
-                item["ultima_vez"] = agora
-                item.setdefault("onde_travou", "ainda nao sei")
-                obs[nome] = item
-                salvar_json_atomico(OBSERVADOR_ARQ, obs)
-        except (OSError, TypeError, ValueError) as e:
-            print("Observador nao salvou:", e)
-        return resposta
-    
-    def responder_agentes(tarefa):
-        """Encaminha pedidos especificos ao agente responsavel."""
-        if SERVICOS_AGENTES is None:
-            return None
-    
-        try:
-            supervisor = importlib.import_module(
-                "01_sistema.agentes.agente5_supervisor.agente5"
-            )
-            texto = sem_acento(tarefa)
-            if texto.startswith("corrigir codigo:"):
-                codigo = tarefa.split(":", 1)[1].strip()
-                return supervisor.processar(tarefa, codigo=codigo)["resposta"]
-    
-            agente = supervisor.selecionar_agente(tarefa)
-            if agente in ("corretor", "memoria", "boneco"):
-                return supervisor.processar(tarefa)["resposta"]
-        except (ImportError, KeyError, TypeError, ValueError) as erro:
-            print("Aviso: nao consegui encaminhar ao agente:", erro)
-        return None
-    
-    
+    from responder_tarefas import ResponderTarefas
+    _responder = ResponderTarefas(
+        carregar_json=carregar_json, salvar_json_atomico=salvar_json_atomico,
+        manual_arq=MANUAL_ARQ, observador_arq=OBSERVADOR_ARQ,
+        memoria_arq=MEMORIA_ARQ, servicos_agentes=SERVICOS_AGENTES,
+        enviar_ui=enviar_ui,
+    )
+    responder_python = _responder.responder_python
+    responder_agentes = _responder.responder_agentes
     def abrir_programa(comando, nome):
         try: subprocess.Popen(comando); return f"[emocao: feliz] Abri {nome}."
         except Exception as e: return f"[emocao: bravo] Nao consegui abrir {nome}: {e}"
     
-    def comando_local(tarefa):
-        texto, t = tarefa.strip(), sem_acento(tarefa)
-        if t.startswith(("nao ","nunca ")): return None
-        quer_abrir = t.startswith(("abrir ","abre ","acessar ","entrar no ","entrar na ","vai pro ","vai pra "))
-        if t.startswith("pesquisar no youtube "):
-            b = texto[21:].strip()
-            if not b: return "[emocao: pensativo] Pesquisar o que no YouTube?"
-            webbrowser.open("https://www.youtube.com/results?search_query=" + quote_plus(b))
-            return f"[emocao: feliz] Pesquisei no YouTube: {b}"
-        if t.startswith("abrir canal "):
-            c = texto[12:].strip()
-            if not c: return "[emocao: pensativo] Qual canal?"
-            webbrowser.open("https://www.youtube.com/results?search_query=" + quote_plus(c))
-            return f"[emocao: feliz] Procurei o canal: {c}"
-        if t.startswith("tocar "):
-            m = texto[6:].strip()
-            if not m: return "[emocao: pensativo] Tocar o que?"
-            webbrowser.open("https://www.youtube.com/results?search_query=" + quote_plus(m))
-            return f"[emocao: feliz] Procurei pra tocar: {m}"
-        if t == "youtube" or (quer_abrir and "youtube" in t): webbrowser.open("https://www.youtube.com"); return "[emocao: feliz] Abri o YouTube."
-        if t == "spotify" or (quer_abrir and "spotify" in t): webbrowser.open("https://open.spotify.com"); return "[emocao: feliz] Abri o Spotify."
-        if t == "whatsapp" or (quer_abrir and "whatsapp" in t): webbrowser.open("https://web.whatsapp.com"); return "[emocao: feliz] Abri o WhatsApp Web."
-        if quer_abrir and ("bloco de notas" in t or "notepad" in t): return abrir_programa(["notepad.exe"], "o bloco de notas")
-        if quer_abrir and "calculadora" in t: return abrir_programa(["calc.exe"], "a calculadora")
-        if t in ("downloads","abrir downloads","abre downloads"):
-            pasta = Path.home() / "Downloads"
-            if not pasta.exists(): return "[emocao: bravo] Pasta Downloads nao encontrada."
-            try: os.startfile(pasta); return "[emocao: feliz] Abri a pasta Downloads."
-            except Exception as e: return f"[emocao: bravo] Nao consegui abrir Downloads: {e}"
-        if t.startswith("pesquisar no google "):
-            b = texto[20:].strip()
-            if not b: return "[emocao: pensativo] Pesquisar o que?"
-            webbrowser.open("https://www.google.com/search?q=" + quote_plus(b))
-            return f"[emocao: feliz] Pesquisei no Google: {b}"
-        if t.startswith("pesquisar "):
-            b = texto[10:].strip()
-            if not b: return "[emocao: pensativo] Pesquisar o que?"
-            webbrowser.open("https://www.google.com/search?q=" + quote_plus(b))
-            return f"[emocao: feliz] Pesquisei: {b}"
-        if t.startswith("abrir site "):
-            s = texto[11:].strip()
-            if not s: return "[emocao: pensativo] Qual site?"
-            if not s.startswith(("http://","https://")): s = "https://" + s
-            webbrowser.open(s); return f"[emocao: feliz] Abri: {s}"
-        if t == "google" or (quer_abrir and "google" in t): webbrowser.open("https://www.google.com"); return "[emocao: feliz] Abri o Google."
-        if t == "fazer backup do codigo":
-            pasta_backup = PASTA / "backup"; pasta_backup.mkdir(parents=True, exist_ok=True)
-            destino = pasta_backup / f"robo_backup_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.py"
-            shutil.copy2(ARQUIVO_ENTRADA, destino)
-            return f"[emocao: feliz] Backup criado: {destino.name}"
-        if t in ("ver codigo", "abrir codigo"):
-            try: subprocess.Popen(["code", str(ARQUIVO_ENTRADA)])
-            except Exception: return abrir_programa(["notepad.exe", str(ARQUIVO_ENTRADA)], "o codigo")
-            return "[emocao: feliz] Abri o codigo pra voce ver."
-        if t.startswith("nota:") or t.startswith("nota "):
-            nota = texto[5:].strip()
-            if not nota: return "[emocao: pensativo] Escreva depois de 'nota:'."
-            with lock:
-                dados["notas"].append({"texto":nota,"data":datetime.now().strftime("%d/%m %H:%M")}); dados_mgr.salvar()
-            return f"[emocao: feliz] Anotei: {nota}"
-        if t == "minhas notas":
-            with lock: notas = list(dados["notas"][-5:])
-            return "[emocao: pensativo] " + (" | ".join(n.get("texto","") for n in notas if isinstance(n,dict)) or "Sem notas.")
-        if t in ("resumo da conversa", "quantas conversas", "historico da conversa"):
-            with lock:
-                historico = list(dados.get("historico", []))
-            total = MEMORIA_CONVERSA.contar_interacoes(historico) if MEMORIA_CONVERSA else len(historico)
-            return f"[emocao: pensativo] Tenho {total} interacoes recentes registradas."
-        if t in ("limpar historico", "apagar historico", "esquecer conversa"):
-            prazo = MEMORIA_CONVERSA.prazo_confirmacao(time.monotonic(), 30) if MEMORIA_CONVERSA else time.monotonic() + 30
-            estado_ui["confirmar_limpar_historico_ate"] = prazo
-            return "[emocao: pensativo] Isso apaga somente o historico de conversa, nao suas notas nem flashcards. Para confirmar em 30 segundos, digite: confirmar limpar historico"
-        if t == "confirmar limpar historico":
-            prazo = estado_ui.get("confirmar_limpar_historico_ate", 0.0)
-            valido = MEMORIA_CONVERSA.confirmacao_valida(prazo, time.monotonic()) if MEMORIA_CONVERSA else prazo and time.monotonic() <= prazo
-            estado_ui["confirmar_limpar_historico_ate"] = 0.0
-            if not valido:
-                return "[emocao: pensativo] A confirmacao expirou. Peça para limpar o historico novamente."
-            with lock:
-                dados["historico"] = []
-                dados_mgr.salvar()
-            return "[emocao: determinado] Historico de conversa apagado. Suas notas e flashcards continuam salvos."
-        if t in ("cancelar limpeza", "cancelar apagar historico"):
-            estado_ui["confirmar_limpar_historico_ate"] = 0.0
-            return "[emocao: feliz] Limpeza cancelada."
-        if t.startswith("lembrar "):
-            try:
-                partes = texto.rsplit(" em ",1); desc = partes[0][8:].strip(); minutos = int(partes[1].split()[0])
-                if not desc or minutos <= 0: raise ValueError
-                with lock:
-                    dados["lembretes"].append({"texto":desc,"quando":(datetime.now()+timedelta(minutes=minutos)).isoformat()})
-                    dados_mgr.salvar()
-                return f"[emocao: determinado] Lembro em {minutos} min: {desc}"
-            except (ValueError, IndexError): return "[emocao: pensativo] Exemplo: lembrar beber agua em 30"
-        if t.startswith("foco "):
-            try:
-                minutos = int(t.split()[1])
-                if minutos <= 0: raise ValueError
-            except (ValueError, IndexError): return "[emocao: pensativo] Exemplo: foco 25"
-            with lock:
-                dados["lembretes"].append({"texto":f"Foco de {minutos} min acabou.",
-                    "quando":(datetime.now()+timedelta(minutes=minutos)).isoformat(),"tipo":"foco","minutos":minutos})
-                dados_mgr.salvar()
-            return f"[emocao: determinado] Foco de {minutos} min iniciado."
-        if t == "organizar downloads": return "[emocao: pensativo] Confirma? Digite: confirmar organizar"
-        if t == "confirmar organizar":
-            downloads = Path.home() / "Downloads"
-            cats = {".pdf":"PDFs",".jpg":"Fotos",".jpeg":"Fotos",".png":"Fotos",".gif":"Fotos",".webp":"Fotos",
-                    ".mp4":"Videos",".zip":"Compactados",".rar":"Compactados",".docx":"Documentos",".txt":"Documentos",
-                    ".xlsx":"Planilhas",".csv":"Planilhas"}
-            if not downloads.exists(): return "[emocao: bravo] Pasta Downloads nao encontrada."
-            movidos = erros = 0
-            for arq in list(downloads.iterdir()):
-                if not arq.is_file(): continue
-                nome = cats.get(arq.suffix.lower())
-                if not nome: continue
-                pasta_dest = downloads / nome; pasta_dest.mkdir(exist_ok=True)
-                destino = pasta_dest / arq.name
-                if destino.exists(): continue
-                try: shutil.move(str(arq), str(destino)); movidos += 1
-                except OSError: erros += 1
-            return f"[emocao: feliz] Organizacao concluida: {movidos} movidos; {erros} erros."
-        if t == "resumo do meu dia":
-            with lock: return f"[emocao: pensativo] Notas: {len(dados['notas'])} | Foco: {dados['foco_total']} min | Lembretes: {len(dados['lembretes'])}"
-        if t == "revisar":
-            with lock: cartoes = [c for c in dados["flashcards"] if isinstance(c,dict) and c.get("pergunta")]
-            return f"[emocao: determinado] Pergunta: {random.choice(cartoes)['pergunta']}" if cartoes else "[emocao: pensativo] Sem flashcards."
-        return None
-    
-    def executar_tarefa(tarefa):
-        enviar_ui(ocupado=True, texto="Pensando...", emocao="pensativo", acao="think", proteger_segundos=0)
-        try:
-            resposta = comando_local(tarefa); eh_python = False
-            if resposta is None:
-                resposta = responder_agentes(tarefa)
-            if resposta is None:
-                resposta = responder_python(tarefa); eh_python = resposta is not None
-            if resposta is None and sem_acento(tarefa).startswith("criar flashcards"):
-                texto_ia = perguntar_ia("Crie exatamente 5 flashcards, PERGUNTA | RESPOSTA, 1 por linha. Tema: " + tarefa)
-                novos = []
-                if texto_ia:
-                    for linha in texto_ia.splitlines():
-                        if "|" in linha:
-                            p, s = linha.split("|",1)
-                            p = re.sub(r"^\s*[-*]?\s*\d+[.)]\s*", "", p).strip(); s = s.strip()
-                            if p and s: novos.append({"pergunta":p,"resposta":s})
-                with lock: dados["flashcards"].extend(novos); dados_mgr.salvar()
-                resposta = f"[emocao: feliz] Criei {len(novos)} flashcards."
-            if resposta is None: resposta = perguntar_ia(tarefa)
-            if not resposta: resposta = "[emocao: bravo] Nao consegui falar com a IA. Verifique a chave e a internet."
-            if CONVERSA is not None:
-                emocao, resposta = CONVERSA.separar_emocao(resposta)
-            else:
-                emocao = "determinado"
-                achou = re.search(r"\[emocao:\s*([^\]]+)\]", resposta)
-                if achou:
-                    emocao = achou.group(1).strip().lower()
-                    resposta = (resposta[:achou.start()] + resposta[achou.end():]).strip()
-            with lock:
-                dados["historico"] = (dados["historico"] + [{"u":tarefa,"z":resposta}])[-20:]; dados_mgr.salvar()
-            segundos = 45 if eh_python else max(10, min(35, len(resposta) / 9))
-            enviar_ui(ocupado=False, texto=resposta, emocao=emocao, acao=emocao, proteger_segundos=segundos)
-        except Exception as e:
-            print("Erro ao executar tarefa:", e)
-            enviar_ui(ocupado=False, texto=f"Ocorreu um erro: {e}", emocao="bravo", acao="bravo", proteger_segundos=15)
-    
-    def cerebro():
-        while not encerrar.is_set():
-            try: tarefa = fila.get(timeout=0.35)
-            except queue.Empty: tarefa = None
-            if tarefa:
-                try: executar_tarefa(tarefa)
-                finally: fila.task_done()
-            try:
-                agora, vencidos = datetime.now(), []
-                with lock:
-                    restantes = []
-                    for lemb in dados["lembretes"]:
-                        if not isinstance(lemb, dict): continue
-                        try: quando = datetime.fromisoformat(lemb["quando"])
-                        except (KeyError, TypeError, ValueError): continue
-                        (vencidos if quando <= agora else restantes).append(lemb)
-                    if vencidos:
-                        dados["lembretes"] = restantes
-                        for lemb in vencidos:
-                            if lemb.get("tipo") == "foco": dados["foco_total"] += lemb.get("minutos",0)
-                        dados_mgr.salvar()
-                for lemb in vencidos:
-                    enviar_ui(texto="LEMBRETE: " + str(lemb.get("texto","")), emocao="surpreso",
-                              acao="surprised", proteger_segundos=30)
-            except Exception as e: print("Erro nos lembretes:", e)
+    from comandos_locais import ComandosLocais
+    comando_local = ComandosLocais(
+        abrir_programa=abrir_programa, pasta=PASTA,
+        arquivo_entrada=ARQUIVO_ENTRADA, dados=dados, dados_mgr=dados_mgr,
+        lock=lock, estado_ui=estado_ui, memoria_conversa=MEMORIA_CONVERSA,
+    ).executar
+    from cerebro import Cerebro
+    _cerebro = Cerebro(
+        fila=fila, encerrar=encerrar, enviar_ui=enviar_ui,
+        comando_local=comando_local, responder_agentes=responder_agentes,
+        responder_python=responder_python, perguntar_ia=perguntar_ia,
+        dados=dados, dados_mgr=dados_mgr, lock=lock, conversa=CONVERSA,
+    )
+    cerebro = _cerebro.cerebro
     worker_cerebro = threading.Thread(
         target=cerebro,
         name="ZoroBrain",

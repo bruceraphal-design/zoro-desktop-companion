@@ -1,0 +1,269 @@
+"""Sala de aulas local do Zoro, alimentada pelo manual Python."""
+import ast
+import json
+import re
+import tkinter as tk
+from pathlib import Path
+from tkinter import ttk, simpledialog
+
+from .persistencia import (
+    ler_json as _ler_json_compartilhado,
+    salvar_json_atomico as _salvar_json_atomico_compartilhado,
+)
+
+
+FUNDO = "#101722"
+PAINEL = "#182333"
+PAINEL_CLARO = "#202f42"
+TEXTO = "#e8eef7"
+SUAVE = "#a9b8ca"
+VERDE = "#39c98a"
+AZUL = "#65a9ff"
+AMARELO = "#f2c66d"
+FONTE = ("Segoe UI", 11)
+FONTE_TITULO = ("Segoe UI Semibold", 19)
+FONTE_CODIGO = ("Consolas", 12)
+
+
+def ler_json(caminho, padrao):
+    try:
+        dados = _ler_json_compartilhado(caminho)
+        return dados if isinstance(dados, dict) else dict(padrao)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return dict(padrao)
+
+
+def salvar_json(caminho, dados):
+    _salvar_json_atomico_compartilhado(caminho, dados)
+
+
+def explicar_linha(linha):
+    texto = linha.strip()
+    if not texto:
+        return "Linha em branco: separa partes do código e melhora a leitura."
+    if texto.startswith("#"):
+        return "Comentário: serve para explicar o código; não é executado."
+    if "re.fullmatch(" in texto:
+        return "fullmatch compara o padrão com o texto inteiro; só aceita quando todo o campo corresponde."
+    if "re.search(" in texto:
+        return "search procura uma correspondência em qualquer trecho do texto."
+    if ("r'" in texto or 'r"' in texto) and "\\" in texto:
+        tokens = []
+        if r"\d" in texto:
+            tokens.append(r"\d representa um dígito")
+        if r"\w" in texto:
+            tokens.append(r"\w representa letra, dígito ou sublinhado")
+        if "[" in texto and "]" in texto:
+            tokens.append("colchetes definem um conjunto de caracteres aceitos")
+        if "{11}" in texto:
+            tokens.append("{11} exige exatamente onze ocorrências")
+        if "{2,}" in texto:
+            tokens.append("{2,} exige pelo menos duas ocorrências")
+        if r"\." in texto:
+            tokens.append(r"\. representa um ponto literal")
+        return "String raw com padrão regex: " + "; ".join(tokens or ["preserva barras invertidas do padrão"])
+    if texto.startswith("if "):
+        return "Verifica uma condição. O bloco indentado roda se ela for verdadeira."
+    if texto.startswith("elif "):
+        return "Testa outra condição somente se as anteriores forem falsas."
+    if texto == "else:":
+        return "Define o caminho usado quando nenhuma condição anterior foi verdadeira."
+    if texto.startswith("for "):
+        return "Inicia uma repetição para cada item de uma sequência."
+    if texto.startswith("while "):
+        return "Repete o bloco enquanto a condição continuar verdadeira."
+    if texto.startswith("print("):
+        return "Mostra uma informação no terminal."
+    if texto.startswith("input(") or "=input(" in texto.replace(" ", ""):
+        return "Recebe um texto digitado pelo usuário."
+    if "=" in texto and "==" not in texto and ">=" not in texto and "<=" not in texto and "!=" not in texto:
+        return "Cria ou atualiza uma variável com o valor calculado à direita."
+    if texto.startswith("break"):
+        return "Interrompe imediatamente o laço atual."
+    if texto.startswith("continue"):
+        return "Pula o restante desta volta e inicia a próxima."
+    if texto.startswith("import ") or texto.startswith("from "):
+        return "Importa recursos de outro módulo."
+    if texto.startswith("def "):
+        return "Define uma função reutilizável."
+    if texto.startswith("return"):
+        return "Devolve um resultado para quem chamou a função."
+    if ".append(" in texto:
+        return "Adiciona um novo item ao final da lista."
+    if ".remove(" in texto:
+        return "Remove da lista o item informado."
+    if ".get(" in texto:
+        return "Busca uma chave no dicionário e pode usar um valor padrão."
+    if "range(" in texto:
+        return "Gera uma sequência de números para controlar a repetição."
+    if "len(" in texto:
+        return "Obtém a quantidade de itens ou caracteres."
+    if texto.endswith(":"):
+        return "Abre um bloco de código. As linhas internas usam indentação."
+    return "Executa esta instrução dentro do fluxo do programa."
+
+
+def avaliar_expressao(no, ambiente):
+    if isinstance(no, ast.Constant):
+        return no.value
+    if isinstance(no, ast.Name):
+        return ambiente.get(no.id)
+    if isinstance(no, ast.List):
+        return [avaliar_expressao(item, ambiente) for item in no.elts]
+    if isinstance(no, ast.Tuple):
+        return tuple(avaliar_expressao(item, ambiente) for item in no.elts)
+    if isinstance(no, ast.Dict):
+        return {
+            avaliar_expressao(k, ambiente): avaliar_expressao(v, ambiente)
+            for k, v in zip(no.keys, no.values)
+        }
+    if isinstance(no, ast.BinOp):
+        a, b = avaliar_expressao(no.left, ambiente), avaliar_expressao(no.right, ambiente)
+        operacoes = {
+            ast.Add: lambda: a + b, ast.Sub: lambda: a - b,
+            ast.Mult: lambda: a * b, ast.Div: lambda: a / b,
+            ast.FloorDiv: lambda: a // b, ast.Mod: lambda: a % b,
+            ast.Pow: lambda: a ** b,
+        }
+        funcao = operacoes.get(type(no.op))
+        if funcao:
+            return funcao()
+    if isinstance(no, ast.UnaryOp):
+        valor = avaliar_expressao(no.operand, ambiente)
+        if isinstance(no.op, ast.Not):
+            return not valor
+        if isinstance(no.op, ast.USub):
+            return -valor
+        if isinstance(no.op, ast.UAdd):
+            return +valor
+    if isinstance(no, ast.BoolOp):
+        valores = [avaliar_expressao(v, ambiente) for v in no.values]
+        return all(valores) if isinstance(no.op, ast.And) else any(valores)
+    if isinstance(no, ast.Compare):
+        esquerda = avaliar_expressao(no.left, ambiente)
+        for operador, comparador in zip(no.ops, no.comparators):
+            direita = avaliar_expressao(comparador, ambiente)
+            tipo = type(operador)
+            if tipo is ast.Eq:
+                resultado = esquerda == direita
+            elif tipo is ast.NotEq:
+                resultado = esquerda != direita
+            elif tipo is ast.Gt:
+                resultado = esquerda > direita
+            elif tipo is ast.GtE:
+                resultado = esquerda >= direita
+            elif tipo is ast.Lt:
+                resultado = esquerda < direita
+            elif tipo is ast.LtE:
+                resultado = esquerda <= direita
+            elif tipo is ast.In:
+                resultado = esquerda in direita
+            elif tipo is ast.NotIn:
+                resultado = esquerda not in direita
+            else:
+                return False
+            if not resultado:
+                return False
+            esquerda = direita
+        return True
+    if isinstance(no, ast.Call) and isinstance(no.func, ast.Name):
+        nome = no.func.id
+        args = [avaliar_expressao(arg, ambiente) for arg in no.args]
+        permitidas = {"len": len, "str": str, "int": int, "float": float,
+                      "bool": bool, "abs": abs, "round": round}
+        if nome == "print":
+            return ("__PRINT__", args)
+        if nome in permitidas:
+            return permitidas[nome](*args)
+    raise ValueError("expressão fora do simulador seguro")
+
+
+def simular_saida(codigo):
+    """Interpreta apenas instruções simples; nunca executa o código do manual."""
+    try:
+        arvore = ast.parse(codigo)
+        ambiente = {}
+        saida = []
+        passos = [0]
+
+        def executar(bloco):
+            for no in bloco:
+                passos[0] += 1
+                if passos[0] > 300:
+                    raise ValueError("limite de simulação")
+                if isinstance(no, ast.Assign):
+                    valor = avaliar_expressao(no.value, ambiente)
+                    for alvo in no.targets:
+                        if isinstance(alvo, ast.Name):
+                            ambiente[alvo.id] = valor
+                elif isinstance(no, ast.AugAssign) and isinstance(no.target, ast.Name):
+                    atual = ambiente.get(no.target.id, 0)
+                    valor = avaliar_expressao(no.value, ambiente)
+                    if isinstance(no.op, ast.Add):
+                        ambiente[no.target.id] = atual + valor
+                    elif isinstance(no.op, ast.Sub):
+                        ambiente[no.target.id] = atual - valor
+                    else:
+                        raise ValueError("operação não suportada")
+                elif isinstance(no, ast.Expr):
+                    resultado = avaliar_expressao(no.value, ambiente)
+                    if isinstance(resultado, tuple) and resultado[:1] == ("__PRINT__",):
+                        saida.append(" ".join(str(v) for v in resultado[1]))
+                elif isinstance(no, ast.If):
+                    ramo = no.body if avaliar_expressao(no.test, ambiente) else no.orelse
+                    executar(ramo)
+                elif isinstance(no, ast.For) and isinstance(no.target, ast.Name):
+                    sequencia = avaliar_expressao(no.iter, ambiente)
+                    for item in sequencia:
+                        ambiente[no.target.id] = item
+                        executar(no.body)
+                elif isinstance(no, ast.Pass):
+                    continue
+                else:
+                    raise ValueError("instrução não suportada")
+        executar(arvore.body)
+        return "\n".join(saida) if saida else "O exemplo não possui uma saída simples para mostrar."
+    except Exception:
+        return "Saída não simulada: este exemplo precisa de entrada ou de uma execução interativa."
+
+
+def exercicio_para(chave, comando):
+    exemplos = {
+        "if_elif_else": (
+            "Se total = 50, qual mensagem será exibida pelo exemplo?",
+            "sem desconto",
+            "A primeira condição é falsa, a segunda também. O else recebe o restante."
+        ),
+        "varios_if": (
+            "No exemplo, total = 120 e itens = 3. Quantas mensagens aparecem?",
+            "duas mensagens",
+            "Os dois if são independentes. Cada condição verdadeira executa seu bloco."
+        ),
+        "variaveis": (
+            "Se preco começa em 10 e depois recebe preco + 5, qual será o valor?",
+            "15",
+            "A expressão da direita é calculada antes de atualizar a variável."
+        ),
+        "while": (
+            "Se n começa em 3 e diminui 1 a cada volta enquanto n > 0, quantas voltas ocorrem?",
+            "3 voltas",
+            "Os valores usados na condição são 3, 2 e 1. Depois n vale 0."
+        ),
+        "for": (
+            "No exemplo for letra in 'oi', quantas vezes o laço executa?",
+            "2 vezes",
+            "A variável letra recebe um caractere por volta: o e depois i."
+        ),
+        "listas": (
+            "Depois de frutas = ['uva'] e frutas.append('caqui'), quantos itens existem?",
+            "2 itens",
+            "append adiciona um item ao final da lista."
+        ),
+    }
+    return exemplos.get(
+        chave,
+        (f"Explique com suas palavras: {comando.get('serve', chave)}.",
+         comando.get("como", "Revise a explicação da aula."),
+         f"Dica do manual: {comando.get('erro_comum') or comando.get('como', '')}")
+    )
+
