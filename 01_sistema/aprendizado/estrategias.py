@@ -12,7 +12,8 @@ BKT_INICIAL = 0.20
 BKT_CHUTE = 0.20
 BKT_DESLIZE = 0.10
 BKT_APRENDIZADO = 0.15
-RETENCAO_ALVO = 0.65
+RETENCAO_ALVO = 0.90
+LIMIAR_REFORCO_HABILIDADE = 0.65
 MAX_INTERVALO_DIAS = 60
 REVISOES_DIARIAS_PADRAO = 5
 ERROS_LEECH = 3
@@ -69,7 +70,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
     recomendacao = recomendacao or None
     problematicas = questoes_problematicas(progressos)
     bkt = estimar_dominio_habilidades(progressos)
-    revisoes, reforcos, novos = [], [], []
+    revisoes, reforcos, transferencias, novos = [], [], [], []
     revisoes_feitas_hoje = sum(
         1 for progresso in progressos.values()
         for evidencia in progresso.evidencias
@@ -95,9 +96,15 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
                 "questao": disponiveis[0], "motivo": "revisao_vencida",
                 "transferencia": False,
             })
+        elif progresso.estado == EstadoTopico.DOMINADO:
+            transferencias.append({
+                "tipo": "transferencia", "topico_id": topico_id,
+                "questao": disponiveis[0], "motivo": "avaliacao_mista_de_transferencia",
+                "transferencia": True,
+            })
         elif progresso.estado == EstadoTopico.PRATICANDO:
             habilidades = {item.get("habilidade") for item in disponiveis}
-            fracas = [h for h in habilidades if bkt.get(h, BKT_INICIAL) < RETENCAO_ALVO]
+            fracas = [h for h in habilidades if bkt.get(h, BKT_INICIAL) < LIMIAR_REFORCO_HABILIDADE]
             if fracas or progresso.dificuldade_revisao >= 0.4:
                 alvo = next((item for item in disponiveis if item.get("habilidade") in fracas), disponiveis[0])
                 reforcos.append({
@@ -154,14 +161,19 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
                     "transferencia": True,
                 })
 
+    total_revisoes_vencidas = len(revisoes)
     revisoes = revisoes[:vagas_revisao]
-    filas = [revisoes, reforcos, novos]
-    resultado = []
+    resultado = list(revisoes)
+    # Se ainda existe backlog além do teto diário, não acrescenta tópicos novos.
+    if total_revisoes_vencidas > len(revisoes):
+        novos = []
+        transferencias = []
+    filas = [reforcos, transferencias, novos]
     while any(filas) and len(resultado) < limite_total:
         for fila in filas:
             if fila and len(resultado) < limite_total:
                 resultado.append(fila.pop(0))
-    return tuple(resultado)
+    return tuple(resultado[:limite_total])
 
 
 def progresso_de_constancia(progressos):
