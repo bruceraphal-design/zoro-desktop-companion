@@ -45,7 +45,7 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None):
     if not consulta:
         return ()
     if escopo not in SCOPOS:
-        raise ValueError("escopo deve ser todos, topicos, erros ou exercicios.")
+        raise ValueError("escopo deve ser todos, topicos, erros, exercicios ou oficina.")
     if type(limite) is not int or not 1 <= limite <= 100:
         raise ValueError("limite deve ser inteiro entre 1 e 100.")
     if topico_id is not None and topico_id not in catalogo:
@@ -67,7 +67,7 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None):
             if pontuacao >= 0.34:
                 resultados.append({
                     "tipo": "topico", "id": chave_topico, "topico_id": chave_topico,
-                    "titulo": str(topico.get("assunto") or topico_id),
+                    "titulo": str(topico.get("assunto") or chave_topico),
                     "resumo": str(topico.get("objetivo") or topico.get("serve") or ""),
                     "pontuacao": pontuacao,
                 })
@@ -86,7 +86,7 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None):
                         "tipo": "exercicio", "id": exercicio.get("id", ""),
                         "topico_id": chave_topico,
                         "titulo": str(exercicio.get("enunciado") or exercicio.get("id")),
-                        "resumo": f"{topico.get('assunto', topico_id)} · {exercicio.get('tipo_exercicio', 'conceito')}",
+                        "resumo": f"{topico.get('assunto', chave_topico)} · {exercicio.get('tipo_exercicio', 'conceito')}",
                         "pontuacao": pontuacao,
                     })
 
