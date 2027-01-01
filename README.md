@@ -62,6 +62,21 @@ Esse arquivo está no `.gitignore` e não deve ser enviado ao GitHub. Nunca colo
 - `02_estudo/manual_python/comandos.json`: conteúdo de referência do professor.
 - `tests/`: testes automatizados.
 
+### Assistente de caminhos (somente leitura)
+
+Para abrir um menu que localiza arquivos, mostra a pasta correta do projeto e diagnostica imports Python, execute `Assistente_Caminhos.bat` na pasta do Zoro. O atalho usa primeiro o Python de `.venv`, depois tenta Python 3.12 e, por ultimo, o comando `python`. Nao e necessario ativar o ambiente virtual nem abrir o VS Code.
+
+Tambem pode ser iniciado pelo PowerShell:
+
+```powershell
+python organizador.py caminhos
+python organizador.py caminhos aplicacao_constantes.py
+python organizador.py caminhos --modulo aplicacao_constantes --origem 01_sistema/aplicacao.py
+python organizador.py caminhos --erro "No module named 'aplicacao_constantes'" --origem 01_sistema/aplicacao.py
+```
+
+O assistente diferencia arquivo ausente de modulo existente em outro pacote e pode sugerir uma forma de importacao. A busca fica limitada a raiz do projeto e ignora ambientes virtuais, caches, backups e links simbolicos. Ele nao cria, move, renomeia, altera ou apaga arquivos, nao instala dependencias, nao altera a politica do PowerShell e nao executa os comandos sugeridos.
+
 ### Pacote de animacoes corporais
 
 A folha de animacoes tem 880 x 840 pixels e fundo transparente. Para instala-la sem procurar pastas manualmente, baixe o arquivo `zoro_animacoes.webp` e coloque-o em qualquer pasta dentro da pasta principal do projeto. Depois execute `python organizador.py`. O organizador cria `sprites/zoro` se necessario, valida o arquivo e copia-o para `sprites/zoro/animacoes.webp`, preservando o arquivo baixado. Ele tambem aceita o nome `animacoes.webp`. A folha contem quatro quadros por linha: caminhada, corrida e sequencia de espada. Se o pacote nao for encontrado ou nao passar na validacao, o Zoro continua usando os sprites das pastas existentes.
