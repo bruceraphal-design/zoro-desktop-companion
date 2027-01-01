@@ -12,7 +12,7 @@ BKT_INICIAL = 0.20
 BKT_CHUTE = 0.20
 BKT_DESLIZE = 0.10
 BKT_APRENDIZADO = 0.15
-RETENCAO_ALVO = 0.90
+RETENCAO_ALVO = 0.65
 MAX_INTERVALO_DIAS = 60
 REVISOES_DIARIAS_PADRAO = 5
 ERROS_LEECH = 3
@@ -48,7 +48,7 @@ def questoes_problematicas(progressos):
     for progresso in progressos.values():
         for evidencia in evidencias_independentes(progresso.evidencias):
             por_questao[(evidencia.topico_id, evidencia.questao_id)].append(evidencia)
-    problemáticas = set()
+    problematicas = set()
     for chave, evidencias in por_questao.items():
         recentes = evidencias[-JANELA_LEECH:]
         if sum(not item.correta for item in recentes) >= ERROS_LEECH:
@@ -70,6 +70,12 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
     problemáticas = questoes_problematicas(progressos)
     bkt = estimar_dominio_habilidades(progressos)
     revisoes, reforcos, novos = [], [], []
+    revisoes_feitas_hoje = sum(
+        1 for progresso in progressos.values()
+        for evidencia in progresso.evidencias
+        if evidencia.revisao and evidencia.data == hoje and evidencia.independente
+    )
+    vagas_revisao = max(0, revisoes_diarias - revisoes_feitas_hoje)
 
     for topico_id, topico in catalogo.items():
         progresso = progressos.get(topico_id, ProgressoTopico(topico_id))
@@ -122,7 +128,24 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
                 "questao": candidato, "motivo": "proximo_topico_liberado",
             })
 
-    revisoes = revisoes[:revisoes_diarias]
+    # Questoes sinalizadas como leech ficam fora da fila ate reforco do pre-requisito.
+    ids_com_leech = {topico_id for topico_id, _ in problematicas}
+    for topico_id in ids_com_leech:
+        for requisito in catalogo[topico_id].get("pre_requisitos", []):
+            prereq = catalogo.get(requisito, {})
+            questoes_prereq = prereq.get("exercicios", [])
+            candidato = next(
+                (item for item in questoes_prereq
+                 if (requisito, item.get("id")) not in problematicas),
+                None,
+            )
+            if candidato and not any(item["topico_id"] == requisito for item in reforcos):
+                reforcos.append({
+                    "tipo": "reforco", "topico_id": requisito,
+                    "questao": candidato, "motivo": "reforco_pre_requisito",
+                })
+
+    revisoes = revisoes[:vagas_revisao]
     filas = [revisoes, reforcos, novos]
     resultado = []
     while any(filas) and len(resultado) < limite_total:
