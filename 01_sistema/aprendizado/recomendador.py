@@ -145,10 +145,10 @@ def recomendar_topicos(catalogo, progressos, hoje):
         topico_id for topico_id, progresso in estados.items()
         if revisao_vencida(progresso, hoje)
     ]
+    # sorted e estavel: empates preservam a ordem pedagogica do catalogo.
     revisoes.sort(key=lambda item: (
         catalogo[item]["nivel"],
         0 if dificuldades[item] else 1,
-        item,
     ))
 
     proximos = [
@@ -156,10 +156,10 @@ def recomendar_topicos(catalogo, progressos, hoje):
         if topico_id not in dominados
         and all(requisito in dominados for requisito in grafo[topico_id])
     ]
+    # A ordem original do catalogo desempata topicos do mesmo nivel.
     proximos.sort(key=lambda item: (
         catalogo[item]["nivel"],
         0 if dificuldades[item] else 1,
-        item,
     ))
 
     sinais = tuple(

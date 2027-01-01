@@ -102,6 +102,24 @@ class TestBaseConhecimentoInicial(unittest.TestCase):
                     f"{topico_id} precisa de pelo menos 3 questoes independentes",
                 )
 
+    def test_respostas_aceitas_sao_sinonimos_curto_texto(self):
+        for topico_id, topico in self.iniciais.items():
+            for exercicio in topico["exercicios"]:
+                with self.subTest(questao=exercicio["id"]):
+                    aceitas = exercicio.get("respostas_aceitas", [])
+                    self.assertIsInstance(aceitas, list)
+                    self.assertTrue(
+                        all(isinstance(item, str) and item.strip() for item in aceitas)
+                    )
+                    if aceitas:
+                        self.assertEqual(exercicio["tipo_resposta"], "texto")
+                        normalizadas = [item.casefold().strip() for item in aceitas]
+                        self.assertEqual(len(normalizadas), len(set(normalizadas)))
+                        self.assertNotIn(
+                            exercicio["resposta_esperada"].casefold().strip(),
+                            normalizadas,
+                        )
+
     def test_catalogo_identifica_tipos_de_resposta_que_nao_sao_texto_simples(self):
         tipos = {
             exercicio.get("tipo_resposta")

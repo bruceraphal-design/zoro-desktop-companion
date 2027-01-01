@@ -29,6 +29,39 @@ MANUAL_DIR, MANUAL_FILE, MEMORY_FILE, OBSERVER_FILE = _resolver_arquivos_manual(
     CAMINHOS
 )
 _LOCK = threading.RLock()
+_SERVICO_APRENDIZADO = None
+
+
+def configurar_servico_aprendizado(servico):
+    """Conecta os agentes ao servico central da execucao atual."""
+    global _SERVICO_APRENDIZADO
+    _SERVICO_APRENDIZADO = servico
+
+
+def _identificar_topico(comando):
+    for topico_id, item in carregar_comandos().items():
+        if item is comando or item == comando:
+            return topico_id
+    return None
+
+
+def contexto_aprendizado():
+    """Resumo pedagogico para orientar a resposta do professor e da memoria."""
+    if _SERVICO_APRENDIZADO is None:
+        return ""
+    resumo = _SERVICO_APRENDIZADO.resumo()
+    partes = [
+        f"Nivel demonstrado: {resumo['nivel']}.",
+        f"Topicos dominados: {resumo['dominados']} de {resumo['total_topicos']}.",
+    ]
+    if resumo["revisoes"]:
+        partes.append("Revisoes vencidas: " + ", ".join(resumo["revisoes"]) + ".")
+    if resumo["proximos"]:
+        partes.append("Proximos topicos liberados: " + ", ".join(resumo["proximos"][:3]) + ".")
+    if resumo["dificuldades"]:
+        nomes = [f"{topico} ({', '.join(habilidades)})" for topico, habilidades in resumo["dificuldades"]]
+        partes.append("Habilidades que pedem reforco: " + "; ".join(nomes[:3]) + ".")
+    return " ".join(partes)
 
 
 def _ler_json(caminho, padrao):
@@ -97,6 +130,8 @@ def buscar_comando(termo):
 
 
 def nivel_atual():
+    if _SERVICO_APRENDIZADO is not None:
+        return _SERVICO_APRENDIZADO.nivel_atual()
     dados = _ler_json(MEMORY_FILE, {})
     if not isinstance(dados, dict):
         return 1
@@ -109,6 +144,9 @@ def nivel_atual():
 def pode_mostrar(comando, nivel=None):
     if not isinstance(comando, dict):
         return False
+    if _SERVICO_APRENDIZADO is not None:
+        topico_id = _identificar_topico(comando)
+        return bool(topico_id and _SERVICO_APRENDIZADO.topico_liberado(topico_id))
     try:
         nivel_comando = int(comando.get("nivel", 1))
     except (TypeError, ValueError):

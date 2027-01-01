@@ -57,6 +57,44 @@ class TestAvaliadorAprendizado(unittest.TestCase):
         resultado = self.avaliar("o total e 10", tipo_resposta="numero")
         self.assertFalse(resultado.correta)
 
+    def test_texto_aceita_sinonimos_exatos_configurados(self):
+        questao = dict(
+            self.questao,
+            resposta_esperada="Quando nenhuma condicao anterior foi verdadeira",
+            respostas_aceitas=["nenhuma condicao anterior verdadeira", "todas as anteriores sao falsas"],
+        )
+        for resposta in (
+            "Quando nenhuma condicao anterior foi verdadeira",
+            "nenhuma condicao anterior verdadeira",
+            "todas as anteriores sao falsas",
+        ):
+            resultado = AV.avaliar_tentativa(
+                self.repositorio, "variaveis", questao, resposta,
+                self.sessao, self.data, tipo_resposta="texto"
+            )
+            self.assertEqual(resultado.status, "correta")
+
+    def test_sinonimo_nao_aceita_substring_nem_resposta_adicional(self):
+        questao = dict(
+            self.questao,
+            resposta_esperada="nenhuma condicao anterior verdadeira",
+            respostas_aceitas=["todas as anteriores sao falsas"],
+        )
+        resultado = AV.avaliar_tentativa(
+            self.repositorio, "variaveis", questao,
+            "a resposta e todas as anteriores sao falsas",
+            self.sessao, self.data, tipo_resposta="texto"
+        )
+        self.assertEqual(resultado.status, "incorreta")
+
+    def test_respostas_aceitas_invalidas_sao_rejeitadas(self):
+        questao = dict(self.questao, respostas_aceitas="dez")
+        with self.assertRaises(ValueError):
+            AV.avaliar_tentativa(
+                self.repositorio, "variaveis", questao, "10",
+                self.sessao, self.data, tipo_resposta="texto"
+            )
+
     def test_codigo_compara_estrutura_ast_sem_executar_codigo(self):
         questao = dict(self.questao, resposta_esperada="total = preco + taxa")
         resultado = AV.avaliar_tentativa(

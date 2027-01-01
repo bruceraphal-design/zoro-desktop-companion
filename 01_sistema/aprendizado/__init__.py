@@ -10,6 +10,7 @@ from .modelo import (
     habilidades_com_dificuldade,
 )
 from .avaliador import ResultadoAvaliacao, avaliar_tentativa
+from .servico import ServicoAprendizado
 from .recomendador import (
     CatalogoAprendizadoInvalido,
     ResultadoRecomendacao,
@@ -31,6 +32,7 @@ __all__ = [
     "EstadoTopico",
     "EvidenciaAprendizado",
     "ResultadoAvaliacao",
+    "ServicoAprendizado",
     "avaliar_tentativa",
     "ProgressoTopico",
     "RepositorioAprendizado",

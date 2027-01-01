@@ -71,7 +71,7 @@ class TestRecomendadorAprendizado(unittest.TestCase):
         resultado = R.recomendar_topicos(catalogo, {}, date(2027, 1, 10))
         self.assertEqual(
             resultado.proximos_topicos,
-            ("a_nivel_1", "b_nivel_1", "z_nivel_2"),
+            ("b_nivel_1", "a_nivel_1", "z_nivel_2"),
         )
 
     def test_nivel_e_derivado_de_topicos_dominados_nao_de_leitura(self):
@@ -111,6 +111,17 @@ class TestRecomendadorAprendizado(unittest.TestCase):
         resultado = R.recomendar_topicos(catalogo, progresso, date(2027, 1, 10))
         self.assertEqual(resultado.proximos_topicos, ("a_nivel_1", "z_nivel_1"))
         self.assertEqual(resultado.dificuldades, (("a_nivel_1", ("condicao",)),))
+
+    def test_empate_preserva_ordem_de_insercao_do_catalogo(self):
+        catalogo = {
+            "segundo_no_caminho": {"nivel": 1, "pre_requisitos": []},
+            "primeiro_no_caminho": {"nivel": 1, "pre_requisitos": []},
+        }
+        resultado = R.recomendar_topicos(catalogo, {}, date(2027, 1, 10))
+        self.assertEqual(
+            resultado.proximos_topicos,
+            ("segundo_no_caminho", "primeiro_no_caminho"),
+        )
 
     def test_pre_requisito_inexistente_e_recusado(self):
         catalogo = {"a": {"nivel": 1, "pre_requisitos": ["nao_existe"]}}

@@ -44,7 +44,14 @@ def _numero(valor):
     return Decimal(texto.replace(",", "."))
 
 
-def _resposta_correta(tipo, resposta, esperada, tolerancia):
+def _resposta_correta(tipo, resposta, esperada, tolerancia, respostas_aceitas=()):
+    if tipo == "texto":
+        aceitas = (esperada,) + tuple(respostas_aceitas)
+        resposta_normalizada = normalizar_texto(resposta)
+        return any(
+            resposta_normalizada == normalizar_texto(item)
+            for item in aceitas
+        )
     if tipo == "numero":
         try:
             return abs(_numero(resposta) - _numero(esperada)) <= tolerancia
@@ -114,6 +121,13 @@ def avaliar_tentativa(
     tipo = tipo_resposta or questao.get("tipo_resposta", "texto")
     if tipo not in {"texto", "numero", "codigo", "saida", "guiada"}:
         raise ValueError("tipo_resposta deve ser texto, numero, codigo, saida ou guiada.")
+    respostas_aceitas = questao.get("respostas_aceitas", [])
+    if (
+        not isinstance(respostas_aceitas, list)
+        or any(not isinstance(item, str) or not item.strip() for item in respostas_aceitas)
+        or (respostas_aceitas and tipo != "texto")
+    ):
+        raise ValueError("respostas_aceitas deve ser uma lista de textos nao vazios apenas em questoes texto.")
 
     progresso = repositorio.carregar_progresso(topico_id)
     ja_revelada_na_sessao = any(
@@ -129,7 +143,8 @@ def avaliar_tentativa(
         correta = bool(autoavaliacao) if autoavaliacao is not None else False
     else:
         correta = _resposta_correta(
-            tipo, resposta, questao["resposta_esperada"], tolerancia
+            tipo, resposta, questao["resposta_esperada"], tolerancia,
+            respostas_aceitas=respostas_aceitas,
         )
 
     evidencia = EvidenciaAprendizado(

@@ -2,7 +2,6 @@
 import ast
 import json
 import re
-import unicodedata
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
@@ -251,41 +250,72 @@ def exercicio_para(chave, comando):
 
 
 class JanelaAulas:
-    def __init__(self, master, manual_path, progresso_path, nivel=5, on_state=None, topico=None):
+    def __init__(
+        self, master, manual_path, progresso_path, nivel=5,
+        on_state=None, topico=None, servico=None
+    ):
+        if servico is None:
+            raise ValueError("JanelaAulas precisa do servico central de aprendizagem.")
         self.master = master
         self.manual_path = Path(manual_path)
         self.progresso_path = Path(progresso_path)
+        self.servico = servico
         self.on_state = on_state or (lambda estado: None)
-        self.progresso = ler_json(self.progresso_path, {"aulas": {}, "ultima_aula": ""})
-        if not isinstance(self.progresso.get("aulas"), dict):
-            self.progresso["aulas"] = {}
-        comandos = ler_json(self.manual_path, {})
-        self.aulas = [
-            (nome, item) for nome, item in comandos.items()
-            if isinstance(item, dict)
-            and int(item.get("nivel", 1) or 1) <= max(1, int(nivel))
-        ]
-        self.aulas.sort(key=lambda par: (int(par[1].get("nivel", 1) or 1),
-                                         str(par[1].get("assunto", "")), par[0]))
-        topico_inicial = topico or self.progresso.get("ultima_aula")
-        self.indice = next(
-            (i for i, (nome, _) in enumerate(self.aulas)
-             if nome == topico_inicial), 0
-        )
-        self.resposta_visivel = False
+        self.progresso = {"ultima_aula": ""}
+        self.catalogo = self.servico.catalogo
+        self.aulas = []
+        self.indice = 0
+        self._atualizar_lista_aulas(topico)
         self._montar()
 
-    def _salvar(self):
-        salvar_json(self.progresso_path, self.progresso)
-
     def _registro(self, nome):
-        aulas = self.progresso.setdefault("aulas", {})
-        item = aulas.get(nome)
-        if not isinstance(item, dict):
-            item = {"aberta": False, "concluida": False,
-                    "tentativas": 0, "acertos": 0}
-            aulas[nome] = item
-        return item
+        progresso = self.servico.carregar_progresso(nome)
+        return {
+            "estado": progresso.estado.value,
+            "aberta": progresso.estado.value != "nao_iniciado",
+            "concluida": progresso.estado.value in ("estudado", "dominado"),
+            "tentativas": len(progresso.evidencias),
+            "acertos": sum(item.correta for item in progresso.evidencias),
+        }
+
+    def _atualizar_lista_aulas(self, topico_atual=None):
+        recomendacao = self.servico.recomendacao()
+        liberados = list(recomendacao.topicos_revisao) + list(
+            recomendacao.proximos_topicos
+        )
+        if topico_atual in self.catalogo and topico_atual not in liberados:
+            liberados.append(topico_atual)
+        self.aulas = [
+            (topico_id, self.catalogo[topico_id])
+            for topico_id in liberados
+            if topico_id in self.catalogo
+        ]
+        if topico_atual:
+            self.indice = next(
+                (i for i, (nome, _) in enumerate(self.aulas) if nome == topico_atual),
+                0,
+            )
+        elif self.aulas:
+            self.indice = min(self.indice, len(self.aulas) - 1)
+        self._atualizar_recomendacao(recomendacao)
+
+    def _atualizar_recomendacao(self, recomendacao=None):
+        if not hasattr(self, "recomendacao_label"):
+            return
+        recomendacao = recomendacao or self.servico.recomendacao()
+        partes = []
+        if recomendacao.topicos_revisao:
+            partes.append("Revisar: " + ", ".join(recomendacao.topicos_revisao[:3]))
+        if recomendacao.proximos_topicos:
+            partes.append("Próximo: " + ", ".join(recomendacao.proximos_topicos[:3]))
+        if recomendacao.dificuldades:
+            partes.append("Reforçar: " + ", ".join(
+                f"{topico} ({', '.join(habilidades)})"
+                for topico, habilidades in recomendacao.dificuldades[:2]
+            ))
+        self.recomendacao_label.configure(
+            text="  |  ".join(partes) if partes else "Nenhum tópico disponível."
+        )
 
     def _montar(self):
         self.janela = tk.Toplevel(self.master)
@@ -320,6 +350,11 @@ class JanelaAulas:
         self.objetivo = tk.Label(topo, text="", bg=FUNDO, fg=SUAVE,
                                  font=FONTE, wraplength=1000, justify="left")
         self.objetivo.pack(anchor="w")
+        self.recomendacao_label = tk.Label(
+            topo, text="", bg=FUNDO, fg=AMARELO, font=("Segoe UI", 9),
+            wraplength=1000, justify="left"
+        )
+        self.recomendacao_label.pack(anchor="w", pady=(4, 0))
         self.progresso_label = tk.Label(topo, text="", bg=FUNDO, fg=SUAVE,
                                         font=("Segoe UI", 9))
         self.progresso_label.pack(anchor="w", pady=(10, 3))
@@ -506,61 +541,114 @@ class JanelaAulas:
                      font=FONTE, wraplength=790, justify="left",
                      padx=14, pady=9).pack(fill="x", pady=2)
 
-    def _exercicio(self, chave, comando):
-        pergunta, resposta, explicacao = exercicio_para(chave, comando)
-        self.resposta_visivel = False
+    def _exercicio(self, chave, exercicio):
+        tipo = exercicio.get("tipo_resposta", "texto")
         quadro = tk.Frame(self.conteudo, bg=PAINEL, padx=14, pady=12)
-        quadro.pack(fill="x", pady=3)
-        tk.Label(quadro, text=pergunta, bg=PAINEL, fg=TEXTO,
-                 font=("Segoe UI Semibold", 11), wraplength=780,
-                 justify="left").pack(anchor="w")
-        entrada = tk.Entry(quadro, font=FONTE, bg="#0c121b", fg=TEXTO,
-                            insertbackground=TEXTO, relief="flat")
-        entrada.pack(fill="x", pady=(10, 0), ipady=7)
-        feedback = tk.Label(quadro, text="", bg=PAINEL, fg=SUAVE,
-                            font=FONTE, justify="left", wraplength=780)
-        feedback.pack(anchor="w", pady=(6, 0))
-        tk.Button(quadro, text="Conferir resposta", command=lambda: self._corrigir_exercicio(
-            chave, entrada, resposta, explicacao, feedback),
-            bg="#245d49", fg="white", relief="flat",
-            padx=12, pady=6).pack(anchor="w", pady=(8, 0))
-        tk.Button(quadro, text="Ver resposta", command=lambda: self._mostrar_resposta(
-            quadro, resposta, explicacao), bg=PAINEL_CLARO, fg=TEXTO,
-            relief="flat", padx=12, pady=6).pack(anchor="w", pady=(8, 0))
-
-    def _mostrar_resposta(self, quadro, resposta, explicacao):
-        if self.resposta_visivel:
-            return
-        self.resposta_visivel = True
-        tk.Label(quadro, text=f"Resposta: {resposta}\n{explicacao}",
-                 bg=PAINEL_CLARO, fg=VERDE, font=FONTE,
-                 wraplength=780, justify="left", padx=10, pady=10).pack(
-                     anchor="w", fill="x", pady=(8, 0))
-        self.estado_zoro.configure(text="EXPLICANDO", fg=AZUL)
-
-    def _corrigir_exercicio(self, chave, entrada, resposta, explicacao, feedback):
-        digitada = unicodedata.normalize("NFKD", entrada.get().casefold())
-        digitada = "".join(c for c in digitada if not unicodedata.combining(c)).strip()
-        esperada = unicodedata.normalize("NFKD", resposta.casefold())
-        esperada = "".join(c for c in esperada if not unicodedata.combining(c)).strip()
-        registro = self._registro(chave)
-        registro["tentativas"] = int(registro.get("tentativas", 0)) + 1
-        correta = bool(digitada) and (
-            digitada == esperada or esperada in digitada
-            or (re.findall(r"\d+", esperada)
-                and re.findall(r"\d+", esperada)[0] in re.findall(r"\d+", digitada))
+        quadro.pack(fill="x", pady=4)
+        tk.Label(
+            quadro, text=exercicio.get("enunciado", ""),
+            bg=PAINEL, fg=TEXTO, font=("Segoe UI Semibold", 11),
+            wraplength=780, justify="left"
+        ).pack(anchor="w")
+        feedback = tk.Label(
+            quadro, text="", bg=PAINEL, fg=SUAVE, font=FONTE,
+            justify="left", wraplength=780
         )
-        if correta:
-            registro["acertos"] = int(registro.get("acertos", 0)) + 1
-            feedback.configure(text="Resposta correta. " + explicacao, fg=VERDE)
+        feedback.pack(anchor="w", pady=(6, 0))
+
+        if tipo == "guiada":
+            tk.Label(
+                quadro,
+                text="Esta pergunta exige reflexão. Sua autoavaliação será registrada como prática assistida.",
+                bg=PAINEL, fg=SUAVE, font=("Segoe UI", 9),
+                wraplength=780, justify="left"
+            ).pack(anchor="w", pady=(5, 0))
+            tk.Button(
+                quadro, text="Entendi", command=lambda: self._corrigir_exercicio(
+                    chave, exercicio, None, feedback, autoavaliacao=True
+                ), bg="#245d49", fg="white", relief="flat", padx=12, pady=6
+            ).pack(anchor="w", pady=(8, 0))
+            tk.Button(
+                quadro, text="Preciso rever", command=lambda: self._corrigir_exercicio(
+                    chave, exercicio, None, feedback, autoavaliacao=False
+                ), bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=12, pady=6
+            ).pack(anchor="w", pady=(6, 0))
+            return
+
+        entrada = tk.Entry(
+            quadro, font=FONTE, bg="#0c121b", fg=TEXTO,
+            insertbackground=TEXTO, relief="flat"
+        )
+        entrada.pack(fill="x", pady=(10, 0), ipady=7)
+        tk.Button(
+            quadro, text="Conferir resposta",
+            command=lambda: self._corrigir_exercicio(
+                chave, exercicio, entrada, feedback
+            ),
+            bg="#245d49", fg="white", relief="flat", padx=12, pady=6
+        ).pack(anchor="w", pady=(8, 0))
+        revelacao = {"feita": False}
+        tk.Button(
+            quadro, text="Ver resposta",
+            command=lambda: self._mostrar_resposta(
+                chave, exercicio, quadro, feedback, revelacao
+            ),
+            bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=12, pady=6
+        ).pack(anchor="w", pady=(6, 0))
+
+    def _mostrar_resposta(self, chave, exercicio, quadro, feedback, revelacao):
+        if revelacao["feita"]:
+            return
+        revelacao["feita"] = True
+        resultado = self.servico.avaliar(
+            chave, exercicio, resposta="", resposta_revelada=True
+        )
+        tk.Label(
+            quadro,
+            text=f"Resposta: {exercicio['resposta_esperada']}\n{resultado.explicacao}\nTentativa registrada como assistida.",
+            bg=PAINEL_CLARO, fg=VERDE, font=FONTE,
+            wraplength=780, justify="left", padx=10, pady=10
+        ).pack(anchor="w", fill="x", pady=(8, 0))
+        feedback.configure(text="Gabarito revelado. Esta tentativa não comprova domínio.", fg=AMARELO)
+        self.estado_zoro.configure(text="EXPLICANDO", fg=AZUL)
+        self._atualizar_lista_aulas(chave)
+
+    def _corrigir_exercicio(
+        self, chave, exercicio, entrada, feedback, autoavaliacao=None
+    ):
+        resposta = "" if entrada is None else entrada.get()
+        resultado = self.servico.avaliar(
+            chave, exercicio, resposta=resposta, autoavaliacao=autoavaliacao
+        )
+        if resultado.status == "guiada":
+            feedback.configure(
+                text="Autoavaliação registrada. Perguntas guiadas não contam como evidência independente. "
+                     + resultado.explicacao,
+                fg=AZUL,
+            )
+            self.estado_zoro.configure(text="REFLEXÃO", fg=AZUL)
+            self.on_state("think")
+        elif resultado.status == "correta":
+            feedback.configure(text="Resposta correta. " + resultado.explicacao, fg=VERDE)
             self.estado_zoro.configure(text="ACERTOU", fg=VERDE)
             self.on_state("happy")
-        else:
-            feedback.configure(text="Ainda não. Revise o exemplo e tente novamente. "
-                                    "Você também pode revelar a resposta.", fg=AMARELO)
+        elif resultado.status == "assistida":
+            feedback.configure(
+                text="Tentativa registrada como assistida; não conta para domínio. "
+                     + resultado.explicacao,
+                fg=AMARELO,
+            )
             self.estado_zoro.configure(text="TREINAMENTO", fg=AMARELO)
             self.on_state("training")
-        self._salvar()
+        else:
+            feedback.configure(
+                text="Ainda não. Revise o exemplo e tente novamente. "
+                     + resultado.explicacao,
+                fg=AMARELO,
+            )
+            self.estado_zoro.configure(text="TREINAMENTO", fg=AMARELO)
+            self.on_state("training")
+        self._atualizar_lista_aulas(chave)
 
     def exibir_aula(self):
         if not self.aulas:
@@ -570,10 +658,9 @@ class JanelaAulas:
         for filho in self.conteudo.winfo_children():
             filho.destroy()
         nome, comando = self.aulas[self.indice]
+        self.servico.abrir(nome)
         registro = self._registro(nome)
-        registro["aberta"] = True
         self.progresso["ultima_aula"] = nome
-        self._salvar()
         codigo = str(comando.get("exemplo", "")).replace("\\n", "\n")
         assunto = str(comando.get("assunto", "Python"))
         nivel = int(comando.get("nivel", 1) or 1)
@@ -609,8 +696,10 @@ class JanelaAulas:
         if comando.get("erro_comum"):
             self._secao("Atenção: erro comum")
             self._texto(str(comando["erro_comum"]), cor=AMARELO)
-        self._secao("6. Exercício para você")
-        self._exercicio(nome, comando)
+        self._secao("6. Exercícios para você")
+        exercicios = comando.get("exercicios", [])
+        for exercicio in exercicios:
+            self._exercicio(nome, exercicio)
         self.botao_anterior.configure(state="normal" if self.indice > 0 else "disabled")
         self.botao_proxima.configure(
             state="normal" if self.indice < len(self.aulas) - 1 else "disabled"
@@ -624,10 +713,10 @@ class JanelaAulas:
 
     def concluir(self):
         nome = self.aulas[self.indice][0]
-        self._registro(nome)["concluida"] = True
-        self._salvar()
-        self.estado_zoro.configure(text="BOM TRABALHO", fg=VERDE)
+        self.servico.concluir_leitura(nome)
+        self.estado_zoro.configure(text="LEITURA REGISTRADA", fg=VERDE)
         self.on_state("happy")
+        self._atualizar_lista_aulas(nome)
         self.exibir_aula()
 
     def mostrar_progresso(self):
@@ -652,9 +741,7 @@ class JanelaAulas:
         barra.pack(side="right", fill="y")
         for nome, comando in self.aulas:
             registro = self._registro(nome)
-            status = ("CONCLUÍDA" if registro.get("concluida")
-                      else "EM ANDAMENTO" if registro.get("aberta")
-                      else "NÃO ESTUDADA")
+            status = registro["estado"].replace("_", " ").upper()
             linha = tk.Frame(lista, bg=PAINEL, padx=12, pady=9)
             linha.pack(fill="x", pady=3)
             tk.Label(linha, text=nome.replace("_", " ").title(),

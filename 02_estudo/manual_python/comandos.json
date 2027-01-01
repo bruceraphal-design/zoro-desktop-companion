@@ -353,7 +353,11 @@
         "enunciado": "O que normalmente vem depois de if condição?",
         "resposta_esperada": "dois-pontos e um bloco indentado",
         "explicacao": "Os dois-pontos abrem o bloco que será identificado pela indentação.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "texto",
+        "respostas_aceitas": [
+          "dois pontos e indentacao",
+          "dois pontos seguidos de bloco indentado"
+        ]
       },
       {
         "id": "indentacao_03",
@@ -679,7 +683,11 @@
         "enunciado": "Qual é a ordem da expressão condicional em Python?",
         "resposta_esperada": "valor_se_verdadeiro if condição else valor_se_falso",
         "explicacao": "A condição fica entre o valor verdadeiro e o else.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "texto",
+        "respostas_aceitas": [
+          "valor verdadeiro if condicao else valor falso",
+          "valor se verdadeiro if condicao else valor se falso"
+        ]
       },
       {
         "id": "ternario_02",
@@ -819,7 +827,11 @@
         "enunciado": "Quando o else é executado?",
         "resposta_esperada": "Quando nenhuma condição anterior foi verdadeira",
         "explicacao": "else representa o caso restante, sem condição própria.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "texto",
+        "respostas_aceitas": [
+          "nenhuma condicao anterior verdadeira",
+          "quando todas as condicoes anteriores sao falsas"
+        ]
       },
       {
         "id": "if_elif_else_03",
@@ -931,7 +943,11 @@
         "enunciado": "O que case _ representa?",
         "resposta_esperada": "O caso padrão quando nenhum case anterior combina",
         "explicacao": "O sublinhado funciona como alternativa final geral.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "texto",
+        "respostas_aceitas": [
+          "caso padrao",
+          "quando nenhum caso combina"
+        ]
       },
       {
         "id": "match_case_02",
@@ -1269,7 +1285,11 @@
         "enunciado": "Quando continue é útil?",
         "resposta_esperada": "Quando um item deve ser ignorado sem parar o laço",
         "explicacao": "Ele permite seguir processando os próximos itens.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "texto",
+        "respostas_aceitas": [
+          "pular o item e continuar o laco",
+          "ignorar o item atual"
+        ]
       }
     ]
   },
@@ -1305,7 +1325,11 @@
         "enunciado": "Quando o else de um for executa?",
         "resposta_esperada": "Quando o laço termina sem executar break",
         "explicacao": "O else está ligado ao término normal do laço.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "texto",
+        "respostas_aceitas": [
+          "quando nao ocorre break",
+          "fim natural do laco sem break"
+        ]
       },
       {
         "id": "else_no_laco_02",
@@ -1953,7 +1977,11 @@
         "enunciado": "Qual é a função de return?",
         "resposta_esperada": "Encerrar a função e devolver um valor",
         "explicacao": "O valor retornado pode ser guardado ou usado por outra expressão.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "texto",
+        "respostas_aceitas": [
+          "finalizar a funcao e retornar um valor",
+          "devolver um valor e encerrar a funcao"
+        ]
       },
       {
         "id": "def_return_02",
@@ -2559,7 +2587,11 @@
         "enunciado": "O que random.choice(horarios) faz?",
         "resposta_esperada": "Escolhe um elemento da sequência",
         "explicacao": "choice retorna um item escolhido da sequência.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "texto",
+        "respostas_aceitas": [
+          "seleciona um item aleatorio da sequencia",
+          "retorna um elemento aleatorio"
+        ]
       },
       {
         "id": "random_03",
@@ -3546,7 +3578,11 @@
         "enunciado": "O que é um módulo Python?",
         "resposta_esperada": "Um arquivo Python que pode ser importado por outro arquivo",
         "explicacao": "Módulos permitem separar e reutilizar código.",
-        "tipo_resposta": "texto"
+        "tipo_resposta": "texto",
+        "respostas_aceitas": [
+          "arquivo python importavel",
+          "arquivo que outro modulo pode importar"
+        ]
       },
       {
         "id": "modulos_projeto_02",

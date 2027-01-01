@@ -123,6 +123,20 @@ def _executar(ciclo, encerrar):
     OBSERVADOR_ARQ = MANUAL_PASTA / "observador.json"
     MEMORIA_ARQ = MANUAL_PASTA / "memoria.json"
     PROGRESSO_AULAS_ARQ = MANUAL_PASTA / "progresso_aulas.json"
+    SERVICO_APRENDIZADO = None
+    try:
+        modulo_aprendizado = importlib.import_module("01_sistema.aprendizado.servico")
+        SERVICO_APRENDIZADO = modulo_aprendizado.ServicoAprendizado(
+            MANUAL_ARQ,
+            CAMINHOS.arquivo_progresso_aprendizado,
+            legado_aulas_path=PROGRESSO_AULAS_ARQ,
+            legado_memoria_path=MEMORIA_ARQ,
+            legado_observador_path=OBSERVADOR_ARQ,
+        )
+        if SERVICOS_AGENTES is not None:
+            SERVICOS_AGENTES.configurar_servico_aprendizado(SERVICO_APRENDIZADO)
+    except (OSError, ValueError, TypeError) as erro:
+        print("Aviso: sistema central de aprendizagem indisponivel:", erro)
     ARQ_ZORO = CAMINHOS.localizar_imagem_personagem()
     LARGURA_JANELA, ALTURA_JANELA = 320, 480
     LARGURA_PERSONAGEM, ALTURA_PERSONAGEM = 260, 340
@@ -250,10 +264,13 @@ def _executar(ciclo, encerrar):
         )
         try: nivel = int(nivel)
         except (TypeError, ValueError): nivel = 1
-        try: nivel_cmd = int(cmd.get("nivel", 1))
-        except (TypeError, ValueError): nivel_cmd = 1
-        if nivel_cmd > nivel:
-            resposta = f"[emocao: pensativo] {aviso}{nome} e nivel {nivel_cmd}, voce esta no nivel {nivel}. Ainda nao."
+        liberado = (
+            SERVICOS_AGENTES.pode_mostrar(cmd)
+            if SERVICOS_AGENTES is not None
+            else int(cmd.get("nivel", 1) or 1) <= nivel
+        )
+        if not liberado:
+            resposta = f"[emocao: pensativo] {aviso}{nome} ainda depende de topicos que voce precisa dominar primeiro. Nivel demonstrado: {nivel}."
         else:
             resposta = f"[emocao: determinado] {aviso}A aula está aberta."
             enviar_ui(aulas=nome, texto="Bora pra aula?")
@@ -646,8 +663,10 @@ def _executar(ciclo, encerrar):
             except (tk.TclError, AttributeError):
                 _janela_aulas = None
         try:
+            if SERVICO_APRENDIZADO is None:
+                raise RuntimeError("sistema central de aprendizagem nao inicializado")
             modulo = importlib.import_module("01_sistema.aulas")
-            nivel = SERVICOS_AGENTES.nivel_atual() if SERVICOS_AGENTES else 5
+            nivel = SERVICO_APRENDIZADO.nivel_atual()
             def reagir(estado):
                 frases = {
                     "think": "Vamos estudar.",
@@ -658,7 +677,8 @@ def _executar(ciclo, encerrar):
                 enviar_ui(acao=estado, texto=frases.get(estado, "Vamos estudar."))
             _janela_aulas = modulo.JanelaAulas(
                 janela, MANUAL_ARQ, PROGRESSO_AULAS_ARQ,
-                nivel=nivel, on_state=reagir, topico=topico
+                nivel=nivel, on_state=reagir, topico=topico,
+                servico=SERVICO_APRENDIZADO,
             )
             falar("Bora pra aula de hoje?", "pensativo", 4)
         except Exception as erro:

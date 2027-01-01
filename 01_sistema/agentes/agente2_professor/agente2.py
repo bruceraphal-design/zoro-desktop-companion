@@ -4,7 +4,7 @@ import importlib
 import sys
 
 try:
-    from ..base import carregar_comandos, buscar_comando, nivel_atual, pode_mostrar
+    from ..base import carregar_comandos, buscar_comando, nivel_atual, pode_mostrar, contexto_aprendizado
 except ImportError:
     raiz = Path(__file__).resolve().parents[3]
     if str(raiz) not in sys.path:
@@ -14,6 +14,7 @@ except ImportError:
     buscar_comando = _base.buscar_comando
     nivel_atual = _base.nivel_atual
     pode_mostrar = _base.pode_mostrar
+    contexto_aprendizado = _base.contexto_aprendizado
 
 def buscar(termo):
     return buscar_comando(termo)
@@ -31,9 +32,11 @@ def responder(pergunta, nivel=None):
             f"{comando.get('nivel', 1)}, voce esta no nivel {nivel_usuario}. Ainda nao."
         )
 
+    contexto = contexto_aprendizado()
     return (
         f"Agente 2 Professor - {nome}:\n"
         f"Serve: {comando.get('serve', '')}\n"
         f"Como: {comando.get('como', '')}\n"
         f"Exemplo: {comando.get('exemplo', '')}"
+        + (f"\nContexto de aprendizagem: {contexto}" if contexto else "")
     )
