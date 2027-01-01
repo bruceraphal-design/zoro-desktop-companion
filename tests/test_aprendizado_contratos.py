@@ -136,7 +136,7 @@ class TestContratosEtapa2(unittest.TestCase):
                 if exercicio.get("tipo_resposta") == "codigo":
                     self.assertTrue(exercicio.get("stub", "").strip(), exercicio_id)
             self.assertGreaterEqual(independentes, 3, topico_id)
-        self.assertEqual(len(todos_exercicios), 245)
+        self.assertEqual(len(todos_exercicios), 246)
 
     def test_facade_de_aulas_preserva_api_publica(self):
         self.assertTrue(callable(AULAS.JanelaAulas))
