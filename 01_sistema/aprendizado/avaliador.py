@@ -167,6 +167,7 @@ def avaliar_tentativa(
             respostas_aceitas=respostas_aceitas,
         )
 
+    quase = bool(not correta and not assistida and _resposta_quase_correta(tipo, resposta, questao, tolerancia))
     evidencia = EvidenciaAprendizado(
         topico_id=topico_id,
         questao_id=questao["id"],
@@ -179,6 +180,7 @@ def avaliar_tentativa(
         revisao=revisao,
         avaliacao_guiada=guiada,
         transferencia=transferencia,
+        quase=quase,
     )
     novo_progresso = registrar_evidencia(progresso, evidencia)
     repositorio.salvar_progresso(novo_progresso)
@@ -189,7 +191,7 @@ def avaliar_tentativa(
         status = "assistida"
     elif correta:
         status = "correta"
-    elif _resposta_quase_correta(tipo, resposta, questao, tolerancia):
+    elif quase:
         status = "quase"
     else:
         status = "incorreta"
