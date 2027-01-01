@@ -51,8 +51,8 @@ class TestManualPython(unittest.TestCase):
         compile(topico["exemplo_comentado"], "<regex:comentado>", "exec")
 
     def test_regex_basica_valida_formato_sem_prometer_existencia(self):
-        telefone = r"\\d{11}"
-        email = r"[\\w.+-]+@[\\w-]+\\.[A-Za-z]{2,}"
+        telefone = r"\d{11}"
+        email = r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}"
         self.assertIsNotNone(re.fullmatch(telefone, "81987654321"))
         self.assertIsNone(re.fullmatch(telefone, "81 98765-4321"))
         self.assertIsNotNone(re.fullmatch(email, "cliente@example.com"))
