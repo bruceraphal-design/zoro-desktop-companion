@@ -52,8 +52,8 @@ def questoes_problematicas(progressos):
     for chave, evidencias in por_questao.items():
         recentes = evidencias[-JANELA_LEECH:]
         if sum(not item.correta for item in recentes) >= ERROS_LEECH:
-            problemáticas.add(chave)
-    return frozenset(problemáticas)
+            problematicas.add(chave)
+    return frozenset(problematicas)
 
 
 def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIARIAS_PADRAO,
@@ -67,7 +67,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
         raise ValueError("limite_total deve ser inteiro positivo.")
 
     recomendacao = recomendacao or None
-    problemáticas = questoes_problematicas(progressos)
+    problematicas = questoes_problematicas(progressos)
     bkt = estimar_dominio_habilidades(progressos)
     revisoes, reforcos, novos = [], [], []
     revisoes_feitas_hoje = sum(
@@ -84,7 +84,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
             continue
         disponiveis = [
             item for item in exercicios
-            if (topico_id, item.get("id")) not in problemáticas
+            if (topico_id, item.get("id")) not in problematicas
         ]
         if not disponiveis:
             continue
@@ -126,7 +126,7 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
         topico = catalogo[topico_id]
         exercicios = topico.get("exercicios", [])
         candidato = next(
-            (item for item in exercicios if (topico_id, item.get("id")) not in problemáticas),
+            (item for item in exercicios if (topico_id, item.get("id")) not in problematicas),
             None,
         )
         if candidato:
