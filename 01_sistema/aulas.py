@@ -1439,6 +1439,11 @@ class JanelaAulas:
                     command=lambda topico=no["id"]: abrir_topico(topico),
                     bg=PAINEL_CLARO, fg=VERDE, relief="flat", padx=8, pady=5
                 ).pack(side="right")
+                tk.Button(
+                    linha, text="Referência",
+                    command=lambda topico=no["id"]: self.mostrar_referencia_rapida(topico),
+                    bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=8, pady=5
+                ).pack(side="right", padx=4)
             else:
                 tk.Label(linha, text="Ainda não", bg=PAINEL, fg=SUAVE,
                          font=("Segoe UI", 9)).pack(side="right")
@@ -1450,11 +1455,16 @@ class JanelaAulas:
 
         janela.bind("<Escape>", lambda _evento: janela.destroy())
 
-    def mostrar_referencia_rapida(self):
-        """Abre a referência contextual do tópico atual, sem sair da sala."""
-        if not self.aulas:
-            return
-        topico_id, comando = self.aulas[self.indice]
+    def mostrar_referencia_rapida(self, topico_id=None):
+        """Abre a referência contextual do tópico atual ou do nó escolhido no mapa."""
+        if topico_id is not None:
+            if topico_id not in self.catalogo or not self.servico.topico_liberado(topico_id):
+                return
+            comando = self.catalogo[topico_id]
+        else:
+            if not self.aulas:
+                return
+            topico_id, comando = self.aulas[self.indice]
         janela = tk.Toplevel(self.janela)
         janela.title(f"Zoro | Referência rápida: {topico_id}")
         janela.geometry("660x560")
