@@ -86,6 +86,7 @@ class TestBaseConhecimentoInicial(unittest.TestCase):
                     exercicio["tipo_resposta"],
                     {"texto", "numero", "codigo", "saida", "guiada"},
                 )
+        self.assertEqual(len(ids), 174)
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_catalogo_identifica_tipos_de_resposta_que_nao_sao_texto_simples(self):
