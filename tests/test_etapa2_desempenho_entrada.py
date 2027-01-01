@@ -66,12 +66,12 @@ class TestCacheProgresso(unittest.TestCase):
         self.repo.salvar_progresso(
             REPO.ProgressoTopico("print", REPO.EstadoTopico.ESTUDANDO))
         chave_antes = self.caminho.stat()
-        documento = self.repo.carregar_documento()
-        documento["topicos"]["input"] = {
-            "estado": "estudado", "evidencias": []}
+        original = self.caminho.read_bytes()
+        # Mesmo número de bytes e mesmo mtime: apenas trocar o nome do tópico.
+        substituto = original.replace(b'"print"', b'"input"', 1)
+        self.assertEqual(len(substituto), len(original))
         temporario = self.caminho.with_name("progresso-novo.json")
-        temporario.write_text(
-            json.dumps(documento, ensure_ascii=False), encoding="utf-8")
+        temporario.write_bytes(substituto)
         os.utime(
             temporario,
             ns=(chave_antes.st_atime_ns, chave_antes.st_mtime_ns),
@@ -79,8 +79,9 @@ class TestCacheProgresso(unittest.TestCase):
         os.replace(temporario, self.caminho)
         self.assertEqual(
             self.repo.carregar_progresso("input").estado,
-            REPO.EstadoTopico.ESTUDADO,
+            REPO.EstadoTopico.ESTUDANDO,
         )
+        self.assertNotIn("print", self.repo.carregar_progressos())
 
     def test_erro_de_permissao_nao_e_tratado_como_arquivo_ausente(self):
         with patch.object(self.caminho, "stat", side_effect=PermissionError("sem acesso")):
