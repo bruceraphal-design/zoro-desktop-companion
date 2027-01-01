@@ -1,4 +1,4 @@
-"""Testes de grafo, nivel e recomendacao do sistema de aprendizagem."""
+"""Testes de grafo, validacao e recomendacao do sistema de aprendizagem."""
 import unittest
 from datetime import date
 from importlib import import_module
