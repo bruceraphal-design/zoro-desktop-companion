@@ -2806,9 +2806,8 @@
     "explicacao": "Git é um sistema de controle de versões local; GitHub hospeda repositórios e facilita colaboração. `git status` mostra alterações; `git add` prepara arquivos; `git commit` registra um snapshot local; `git push` envia commits ao remoto; `git pull` busca e integra mudanças. Use `git switch -c nome` para criar e trocar para uma branch. Uma pull request (PR) propõe integrar uma branch a outra para revisão. Antes de commit, confira status e diff; não inclua segredos, arquivos pessoais, ambientes virtuais ou dados locais. Não confunda commit com push: um commit ainda pode existir apenas na máquina.",
     "objetivo": "Criar commits pequenos, publicar uma branch e propor mudanças por pull request.",
     "pre_requisitos": [
-      "venv_pip",
       "depuracao",
-      "modulos_projeto"
+      "import"
     ],
     "erros_comuns": [
       {
@@ -2860,8 +2859,7 @@
     "objetivo": "Organizar um pequeno sistema em módulos reutilizáveis e importar funções sem duplicar código.",
     "pre_requisitos": [
       "import",
-      "def_return",
-      "venv_pip"
+      "def_return"
     ],
     "erros_comuns": [
       {
