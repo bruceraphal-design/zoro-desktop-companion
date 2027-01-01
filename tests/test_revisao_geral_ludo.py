@@ -54,7 +54,7 @@ class TestLimpezaPreAvatar(unittest.TestCase):
         self.assertFalse((ROOT / "sprite_utils.py").exists())
 
     def test_sem_avatar_ou_boneco_no_programa(self):
-        # Decisao do Raphael (2027-01-01): recomeço limpo pro futuro 3D.
+        # Decisao do Raphael (2027-01-01): Zoro permanece sem avatar; qualquer recurso visual futuro exige nova aprovacao.
         for caminho in ("avatar_modelo", "01_sistema/avatar_vivo.py",
                         "01_sistema/avatar_live2d.py",
                         "01_sistema/personagem.py",

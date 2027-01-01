@@ -86,14 +86,11 @@ Esse arquivo está no `.gitignore` e não deve ser enviado ao GitHub. Nunca colo
 - `02_estudo/manual_python/comandos.json`: conteúdo de referência do professor.
 - `tests/`: testes automatizados.
 
-### Sem avatar (recomeço limpo)
+### Sem avatar
 
-Por decisão do Raphael com o ChatGPT (2027-01-01), avatar e boneco
-foram removidos do programa: sem personagem desenhado, sem janela
-Live2D, sem comandos de movimento. O programa abre direto na Central
-de tarefas. Um futuro avatar 3D realista começa do zero, sem herdar
-código antigo. Modelo/SDK que estiverem no PC do usuário não são
-apagados nem versionados. Veja `docs/REMOCAO_AVATAR.md`.
+Por decisão do Raphael, o Zoro não inclui personagem visual, animações de personagem nem integração Live2D. A aplicação mantém a Central de tarefas, aprendizagem, conversa, aulas, progresso e atalhos sem iniciar processos, servidores ou janelas de avatar.
+
+Arquivos pessoais locais, modelos e SDKs que não fazem parte dos arquivos rastreados do projeto não foram tocados. Não existe substituição 3D aprovada ou em andamento; qualquer recurso visual futuro depende de uma nova decisão explícita. Veja `docs/REMOCAO_AVATAR.md`.
 
 ## Documentos
 

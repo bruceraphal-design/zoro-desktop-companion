@@ -1,35 +1,34 @@
-# Remoção do avatar/boneco — recomeço limpo
+# Remoção do avatar/boneco
 
-Decisão do Raphael com o ChatGPT em 2027-01-01: remover a opção de
-avatar e boneco do programa para recomeçar do zero depois, com um
-modelo 3D realista totalmente novo, sem as coisas antigas atrapalhando
-as novas — e sem atrapalhar funcionalidades, design nem o progresso
-da Etapa 2.
+Decisão do Raphael em 2027-01-01: retirar o personagem visual do Zoro.
+O escopo é manter o programa principal simples e estável, sem avatar
+procedural, Live2D ou substituto 3D.
 
-## O que saiu
+## Remoção do repositório
 
-- Personagem desenhado em código (avatar vivo vetorial), estados,
-  movimento, animação, gestos, renderizador e balão do boneco.
-- Avatar Live2D inteiro: palco, casca transparente, instalador,
-  diagnóstico, integração, bibliotecas vendor e comando
-  `python organizador.py avatar`.
-- Opções de personagem no menu (caminhar, correr, pular, treinar,
-  espada, descansar) e a configuração `avatar_live2d`.
-- Agente "boneco" renomeado para agente de exemplos; rota visual
-  morta do supervisor removida.
+A limpeza remove os módulos exclusivos do personagem, a implementação
+Live2D, o palco web, a casca Tauri, bibliotecas de renderização vendorizadas,
+o antigo agente visual, documentação de implementação do avatar e os
+testes que validavam esses componentes.
 
-## O que ficou intacto
+O controlador genérico de visibilidade da janela foi preservado:
+`01_sistema/visibilidade_tk.py` e seu teste não implementam personagem.
+A janela principal e a Central de tarefas continuam com seus próprios
+atalhos e controles.
 
-- Central de tarefas abrindo direto ao iniciar o programa, com
-  jornada de aprendizagem, conversa, notas, flashcards, colaborador,
-  pausar, ocultar (Ctrl+Alt+Z) e sair.
-- Sala de aulas, sistema de aprendizagem e progresso da Etapa 2,
-  agentes, comandos locais, organizador, limpador e acompanhar ao vivo.
-- Modelo/SDK Live2D que estiverem no PC do Raphael: fora do Git,
-  protegidos pelo limpador/organizador, nunca apagados por esta remoção.
+## Funcionalidades preservadas
 
-## Ponto de partida pro futuro avatar 3D
+- Central de tarefas, conversa, aulas, aprendizagem e progresso.
+- Diálogos, notas, flashcards, atalhos e encerramento do programa.
+- Painel do VS Code, usando o mesmo serviço de aprendizagem e progresso.
+- Dados locais e configurações do usuário, sem migração ou exclusão.
 
-Nenhum código de avatar antigo permanece no programa. O novo avatar
-nasce como módulo isolado, com decisão e validação próprias no
-notebook do Raphael antes de entrar no caminho principal.
+## Dados locais
+
+Nenhum arquivo pessoal local, modelo ou SDK fora do Git foi alterado.
+A remoção se limita aos arquivos rastreados listados no commit de limpeza.
+
+## Decisão futura
+
+Não há projeto de avatar 3D aprovado, nem tarefa de substituição em andamento.
+Qualquer retomada desse assunto exige uma nova decisão explícita do Raphael.
