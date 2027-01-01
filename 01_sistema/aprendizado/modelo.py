@@ -254,9 +254,10 @@ def registrar_evidencia(progresso, evidencia, criterio=CRITERIO_DOMINIO_PADRAO):
         if evidencia.revisao and evidencia.independente and evidencia.correta:
             atraso = max(0, (evidencia.data - (progresso.proxima_revisao or evidencia.data)).days)
             multiplicador = 2.0 + min(atraso, 14) / 28
-            intervalo = min(60, max(1, round(progresso.estabilidade_dias * multiplicador)))
+            intervalo_base = INTERVALOS_REVISAO_DIAS[min(progresso.indice_intervalo_revisao + 1, 3)]
+            intervalo = min(60, max(1, round(max(progresso.estabilidade_dias, intervalo_base) * (1 + min(atraso, 14) / 28))))
             estabilidade = float(intervalo)
-            dificuldade = max(0.0, progresso.dificuldade_revisao * 0.9)
+            dificuldade = progresso.dificuldade_revisao + (0.3 - progresso.dificuldade_revisao) * 0.1
             indice = min(progresso.indice_intervalo_revisao + 1, 3)
             return replace(
                 progresso,
