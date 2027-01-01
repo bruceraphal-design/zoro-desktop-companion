@@ -68,13 +68,22 @@ def montar_dados_painel(servico):
         recomendacao.proximos_topicos[0]
         if recomendacao.proximos_topicos else None
     )
-    indicadores = servico.indicadores_adaptativos()
+    indicadores = (
+        servico.indicadores_adaptativos()
+        if hasattr(servico, "indicadores_adaptativos")
+        else {"dominio_habilidades": {}, "questoes_problematicas": frozenset(),
+              "constancia": {"dias_estudados": 0, "ultima_atividade": None}}
+    )
+    fila_mista = (
+        servico.fila_estudo_mista()
+        if hasattr(servico, "fila_estudo_mista") else ()
+    )
     return {
         "nivel": recomendacao.nivel_atual,
         "dominio_habilidades": indicadores["dominio_habilidades"],
         "questoes_problematicas": indicadores["questoes_problematicas"],
         "constancia": indicadores["constancia"],
-        "fila_mista": servico.fila_estudo_mista(),
+        "fila_mista": fila_mista,
         "total_topicos": len(servico.catalogo),
         "dominados": contagens[EstadoTopico.DOMINADO.value],
         "contagens": contagens,
