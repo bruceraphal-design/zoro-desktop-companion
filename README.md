@@ -51,6 +51,14 @@ O Zoro abre e o terminal fica vigiando. Ao salvar um arquivo `.py`/`.json` ou da
 
 Para ver o que mudou linha por linha, use o ícone de **Controle de Código-Fonte** na lateral esquerda do VS Code.
 
+## Zoro dentro do VS Code (painel, sem janela extra)
+
+```powershell
+python organizador.py vscode
+```
+
+Instala a extensão local de `vscode-zoro/` e abre o VS Code com o projeto: o painel do Zoro nasce do lado direito, dentro do VS Code — Central de tarefas, jornada, aula atual com exercício e feedback, e progresso, usando o mesmo núcleo e o mesmo progresso do programa. Salvar arquivo ou dar `git pull` atualiza o painel sozinho. Detalhes em `vscode-zoro/README.md`.
+
 ## Chaves de IA
 
 As chaves são opcionais. Crie um arquivo local chamado `chaves_locais.json` na pasta do projeto:

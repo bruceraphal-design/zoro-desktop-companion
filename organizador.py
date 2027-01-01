@@ -431,9 +431,17 @@ def executar_comando_organizacao():
     caminhos.add_argument("buscar", nargs="?", help="Nome de arquivo ou pasta para localizar na raiz do projeto.")
     sub.add_parser("abrir", help="Faz tudo sozinho: diagnostica, encerra Zoro antigo, atualiza se limpo e abre o Zoro.")
     sub.add_parser("acompanhar", help="Abre o Zoro e reinicia sozinho a cada mudanca (salvar ou git pull). Ctrl+C para.")
+    vscode_cmd = sub.add_parser("vscode", help="Instala a extensao local e abre o Zoro dentro do VS Code, painel do lado direito, sem janela extra.")
+    vscode_cmd.add_argument("--so-preparar", action="store_true", help="So instala a extensao, sem abrir o VS Code.")
     restaurar = sub.add_parser("restaurar-pastas", help="Restaura uma organizacao anterior.")
     restaurar.add_argument("--manifesto", required=True)
     args, extras = parser.parse_known_args()
+    if args.comando == "vscode":
+        if extras:
+            parser.error("Argumentos adicionais invalidos.")
+        from importlib import import_module
+        return import_module("01_sistema.vscode_zoro").preparar_vscode(
+            abrir=not args.so_preparar)
     if args.comando == "acompanhar":
         if extras:
             parser.error("Argumentos adicionais invalidos.")
@@ -626,7 +634,7 @@ def main():
 if __name__ == "__main__":
     comandos = {
         "organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao",
-        "caminhos", "abrir", "acompanhar",
+        "caminhos", "abrir", "acompanhar", "vscode",
     }
     if len(sys.argv) == 1:
         print("Uso: python organizador.py <comando>")
