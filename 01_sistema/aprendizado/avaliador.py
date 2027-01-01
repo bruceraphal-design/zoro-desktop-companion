@@ -4,6 +4,7 @@ Questoes conceituais abertas seguem avaliacao guiada e nunca contam como
 evidencia independente. Nenhum codigo fornecido pelo aluno e executado.
 """
 import ast
+from difflib import SequenceMatcher
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -73,6 +74,24 @@ def _resposta_correta(tipo, resposta, esperada, tolerancia, respostas_aceitas=()
     return normalizar_texto(resposta) == normalizar_texto(esperada)
 
 
+def _resposta_quase_correta(tipo, resposta, questao, tolerancia):
+    """Sinaliza proximidade sem transformar quase-acerto em evidencia correta."""
+    esperada = questao["resposta_esperada"]
+    if tipo == "numero":
+        try:
+            diferenca = abs(_numero(resposta) - _numero(esperada))
+            return tolerancia < diferenca <= tolerancia * 5
+        except (InvalidOperation, TypeError, ValueError):
+            return False
+    if tipo == "texto":
+        aluno = normalizar_texto(resposta)
+        alvo = normalizar_texto(esperada)
+        if not aluno or not alvo or len(aluno) > len(alvo) + 2:
+            return False
+        return SequenceMatcher(None, aluno, alvo).ratio() >= 0.90
+    return False
+
+
 def avaliar_tentativa(
     repositorio,
     topico_id,
@@ -86,6 +105,7 @@ def avaliar_tentativa(
     tipo_resposta=None,
     tolerancia_numerica=Decimal("0.01"),
     autoavaliacao=None,
+    transferencia=False,
 ):
     """Avalia e persiste uma tentativa.
 
@@ -106,7 +126,7 @@ def avaliar_tentativa(
     if not isinstance(data_tentativa, date) or hasattr(data_tentativa, "hour"):
         raise TypeError("data_tentativa deve ser datetime.date.")
     for nome, valor in (("dica_forte", dica_forte), ("resposta_revelada", resposta_revelada),
-                        ("revisao", revisao)):
+                        ("revisao", revisao), ("transferencia", transferencia)):
         if not isinstance(valor, bool):
             raise TypeError(f"{nome} deve ser bool.")
     if autoavaliacao is not None and not isinstance(autoavaliacao, bool):
@@ -158,6 +178,7 @@ def avaliar_tentativa(
         dica_forte=dica_forte,
         revisao=revisao,
         avaliacao_guiada=guiada,
+        transferencia=transferencia,
     )
     novo_progresso = registrar_evidencia(progresso, evidencia)
     repositorio.salvar_progresso(novo_progresso)
@@ -166,8 +187,12 @@ def avaliar_tentativa(
         status = "guiada"
     elif assistida:
         status = "assistida"
+    elif correta:
+        status = "correta"
+    elif _resposta_quase_correta(tipo, resposta, questao, tolerancia):
+        status = "quase"
     else:
-        status = "correta" if correta else "incorreta"
+        status = "incorreta"
 
     return ResultadoAvaliacao(
         status=status,
