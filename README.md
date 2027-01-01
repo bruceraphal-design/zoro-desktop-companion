@@ -1,6 +1,6 @@
 # Zoro Desktop Companion
 
-Companheiro de desktop desenvolvido em Python. O projeto combina uma interface Tkinter, animações por sprites, integração opcional com provedores de IA e ferramentas de apoio ao estudo.
+Companheiro de desktop desenvolvido em Python. O projeto combina uma interface Tkinter, avatar vivo vetorial animado em tempo real, integração opcional com provedores de IA e ferramentas de apoio ao estudo.
 
 ## Funcionalidades
 
@@ -62,9 +62,13 @@ Esse arquivo está no `.gitignore` e não deve ser enviado ao GitHub. Nunca colo
 - `02_estudo/manual_python/comandos.json`: conteúdo de referência do professor.
 - `tests/`: testes automatizados.
 
-### Pacote de animacoes corporais
+### Personagem (avatar vivo)
 
-A folha de animacoes tem 880 x 840 pixels e fundo transparente. Para instala-la sem procurar pastas manualmente, baixe o arquivo `zoro_animacoes.webp` e coloque-o em qualquer pasta dentro da pasta principal do projeto. Depois execute `python organizador.py`. O organizador cria `sprites/zoro` se necessario, valida o arquivo e copia-o para `sprites/zoro/animacoes.webp`, preservando o arquivo baixado. Ele tambem aceita o nome `animacoes.webp`. A folha contem quatro quadros por linha: caminhada, corrida e sequencia de espada. Se o pacote nao for encontrado ou nao passar na validacao, o Zoro continua usando os sprites das pastas existentes.
+O personagem e o avatar vivo vetorial (`01_sistema/avatar_vivo.py`): respira,
+pisca, segue o mouse com os olhos, mexe a boca ao falar e muda de expressao
+por estado, sem imagens nem sprites. A pasta `avatar_modelo/` e o encaixe
+preparado para um modelo Live2D proprio no futuro (modelo/SDK do usuario,
+nunca versionados); veja `docs/AVATAR_REALISTA.md`.
 
 ## Testes
 
@@ -107,7 +111,7 @@ Esse comando apenas simula os movimentos. Para aplicar, depois de revisar o plan
 python organizador.py organizar-pastas --aplicar
 ```
 
-A aplicacao exige a confirmacao exata `ORGANIZAR PASTAS DO ZORO` e grava um manifesto em `backup/`. Para reverter, use `python organizador.py restaurar-pastas --manifesto backup/manifesto_organizacao_[data].json`. Os agentes antigos vao para `arquivo/legado/agentes/`; exercicios e projetos vao para `02_estudo/`. O manual da raiz, logs, codigos principais, imagens e sprites ativos permanecem nos caminhos atuais.
+A aplicacao exige a confirmacao exata `ORGANIZAR PASTAS DO ZORO` e grava um manifesto em `backup/`. Para reverter, use `python organizador.py restaurar-pastas --manifesto backup/manifesto_organizacao_[data].json`. Os agentes antigos vao para `arquivo/legado/agentes/`; exercicios e projetos vao para `02_estudo/`. O manual da raiz, logs, codigos principais e `avatar_modelo/` permanecem nos caminhos atuais.
 
 
 ### Manutencao automatica

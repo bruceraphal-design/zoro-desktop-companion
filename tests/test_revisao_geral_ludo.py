@@ -1,4 +1,4 @@
-"""Revisao geral (parte do Ludo): fiacao do menu, sprite e seguranca."""
+"""Revisao geral (parte do Ludo): fiacao do menu, avatar e seguranca."""
 import importlib
 import re
 import unittest
@@ -9,7 +9,6 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTROLADOR = importlib.import_module(
     "01_sistema.painel_tarefas_controller"
 ).ControladorPainelTarefas
-SPRITES = importlib.import_module("01_sistema.sprites").SpriteManager
 
 
 def _controlador():
@@ -49,15 +48,19 @@ class TestFiacaoMenu(unittest.TestCase):
         painel.janela.lift.assert_called_once()
 
 
-class TestSpriteSemContorno(unittest.TestCase):
-    def test_alpha_parcial_vira_opaco_ou_transparente(self):
-        from PIL import Image
-        imagem = Image.new("RGBA", (3, 1))
-        imagem.putdata([(255, 0, 255, 40), (10, 20, 30, 200), (0, 0, 0, 0)])
-        resultado = SPRITES._binarizar_alpha(imagem)
-        self.assertEqual(
-            [pixel[3] for pixel in resultado.getdata()], [0, 255, 0]
-        )
+class TestLimpezaPreAvatar(unittest.TestCase):
+    def test_sem_imagens_ou_sprites_do_zoro_no_repo(self):
+        self.assertFalse((ROOT / "sprites").exists())
+        self.assertFalse((ROOT / "zoro.png").exists())
+        self.assertFalse((ROOT / "zoro.jpg").exists())
+        self.assertFalse((ROOT / "01_sistema" / "sprites.py").exists())
+        self.assertFalse((ROOT / "sprite_utils.py").exists())
+
+    def test_avatar_modelo_preparado_e_ignorado(self):
+        self.assertTrue((ROOT / "avatar_modelo" / "README.md").is_file())
+        ignorados = (ROOT / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("avatar_modelo/*", ignorados)
+        self.assertIn("!avatar_modelo/README.md", ignorados)
 
 
 class TestSegurancaLocal(unittest.TestCase):

@@ -23,6 +23,7 @@ avatar_modelo/
 ```
 
 O programa detectará `modelo/*.model3.json`; sem ele, usa o avatar vivo
-vetorial (`01_sistema/avatar_vivo.py`), e sem ele, o sprite atual.
+vetorial (`01_sistema/avatar_vivo.py`), único personagem atual — não há
+fallback de imagem/sprite.
 A fachada continua a mesma: `definir_estado`, `falar`, `mostrar`,
 `ocultar`, `desenhar_frame` — o restante do programa não muda.

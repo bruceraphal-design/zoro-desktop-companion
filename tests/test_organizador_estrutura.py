@@ -80,29 +80,29 @@ class TestOrganizacaoPastas(unittest.TestCase):
             raiz = Path(tmp) / "zoro"
             raiz.mkdir()
             (raiz / "robo.py").write_text("print('zoro')", encoding="utf-8")
-            (raiz / "referencias_imagens.txt").write_text("sprites/zoro/a.png", encoding="utf-8")
+            (raiz / "referencias.txt").write_text("avatar_modelo/modelo/a.png", encoding="utf-8")
             (raiz / "chaves_locais.json").write_text('{"GROQ":"gsk_1234567890abcdefghij"}', encoding="utf-8")
             (raiz / ".env").write_text("TOKEN=segredo", encoding="utf-8")
-            cache = raiz / ".sprite_cache"
+            cache = raiz / "__pycache__"
             cache.mkdir()
             (cache / "cache.bin").write_bytes(b"cache")
-            sprites = raiz / "sprites" / "zoro"
-            sprites.mkdir(parents=True)
-            (sprites / "a.png").write_bytes(b"imagem")
+            modelo = raiz / "avatar_modelo" / "modelo"
+            modelo.mkdir(parents=True)
+            (modelo / "a.png").write_bytes(b"imagem")
 
             resultado = preparar_pacote_revisao(raiz)
             self.assertTrue(resultado["pacote"].is_file())
             with zipfile.ZipFile(resultado["pacote"]) as pacote:
                 nomes = set(pacote.namelist())
                 self.assertIn("projeto/robo.py", nomes)
-                self.assertIn("projeto/referencias_imagens.txt", nomes)
-                self.assertIn("projeto/sprites/zoro/a.png", nomes)
+                self.assertIn("projeto/referencias.txt", nomes)
+                self.assertFalse(any("avatar_modelo" in nome for nome in nomes))
                 self.assertIn("RELATORIO_AUDITORIA.json", nomes)
                 self.assertFalse(any("chaves_locais.json" in nome for nome in nomes))
                 self.assertFalse(any(".env" in nome for nome in nomes))
-                self.assertFalse(any(".sprite_cache" in nome for nome in nomes))
+                self.assertFalse(any("__pycache__" in nome for nome in nomes))
             self.assertTrue((raiz / "robo.py").is_file())
-            self.assertTrue((raiz / "sprites" / "zoro" / "a.png").is_file())
+            self.assertTrue((raiz / "avatar_modelo" / "modelo" / "a.png").is_file())
 
 
 

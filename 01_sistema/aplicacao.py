@@ -24,16 +24,15 @@ def _executar(ciclo, encerrar):
     from pathlib import Path
     from urllib.parse import quote_plus
     from PIL import Image, ImageDraw, ImageFont, ImageTk
-    from sprite_utils import preparar_sequencia
     from runtime_guard import adquirir_mutex_windows
     from animation_timing import calcular_agendamento_frame, intervalo_frame, limitar_delta_tempo
     from canvas_cache import estado_mudou, coordenadas_mudaram
     from physics_math import integrar_gravidade, integrar_velocidade_alvo
     from .aplicacao_constantes import (
         ALTURA_JANELA, ALTURA_PERSONAGEM, ANIMACOES, ANIMATION_REGISTRY,
-        CANVAS_SPRITE, CONFIG_PADRAO, ESTADOS_SPRITE, FPS_MAXIMO,
+        CONFIG_PADRAO, FPS_MAXIMO,
         FUNDO_TRANSPARENTE, LARGURA_JANELA, LARGURA_PERSONAGEM, PROTEGIDOS,
-        SPRITE_DO_ESTADO, TRANSICOES, carregar_chaves, sem_acento,
+        ANIMACAO_DO_ESTADO, TRANSICOES, carregar_chaves, sem_acento,
         validar_config,
     )
     CAMINHOS = importlib.import_module("01_sistema.caminhos").CaminhosProjeto.do_projeto()
@@ -101,7 +100,6 @@ def _executar(ciclo, encerrar):
     CHAVE_COHERE = _chaves.get("COHERE", "")
     
     PASTA = CAMINHOS.raiz
-    SPRITES = CAMINHOS.sprites
     DADOS_ARQ, CONFIG_ARQ = CAMINHOS.dados, CAMINHOS.config
     MANUAL_PASTA = CAMINHOS.localizar_manual()
     MANUAL_ARQ = MANUAL_PASTA / "comandos.json"
@@ -137,7 +135,6 @@ def _executar(ciclo, encerrar):
             SERVICOS_AGENTES.configurar_servico_aprendizado(SERVICO_APRENDIZADO)
     except (OSError, ValueError, TypeError) as erro:
         print("Aviso: sistema central de aprendizagem indisponivel:", erro)
-    ARQ_ZORO = CAMINHOS.localizar_imagem_personagem()
     LARGURA_JANELA, ALTURA_JANELA = 320, 480
     LARGURA_PERSONAGEM, ALTURA_PERSONAGEM = 260, 340
     def carregar_json(caminho, padrao):
@@ -226,27 +223,6 @@ def _executar(ciclo, encerrar):
 
     ciclo.registrar_limpeza(aguardar_cerebro, prioridade=10)
     
-    GERENCIADOR_SPRITES = importlib.import_module(
-        "01_sistema.sprites"
-    ).SpriteManager(
-        SPRITES,
-        ESTADOS_SPRITE,
-        LARGURA_PERSONAGEM,
-        ALTURA_PERSONAGEM,
-        CANVAS_SPRITE,
-        Image,
-        preparar_sequencia,
-    )
-
-    if ARQ_ZORO:
-        try: base = GERENCIADOR_SPRITES.preparar(ARQ_ZORO)
-        except Exception as e:
-            print("Erro ao abrir zoro:", e); base = Image.new("RGBA", CANVAS_SPRITE, (0,180,0,255))
-    else:
-        print("ERRO: nao achei zoro.png/jpg/jpeg/webp na pasta", PASTA)
-        base = Image.new("RGBA", CANVAS_SPRITE, (0,180,0,255))
-    sprites = GERENCIADOR_SPRITES.carregar(base)
-    
     AnimationPlayer = importlib.import_module("01_sistema.animacao").AnimationPlayer
     
     InterfaceTk = importlib.import_module("01_sistema.interface_tk").InterfaceTk
@@ -267,22 +243,19 @@ def _executar(ciclo, encerrar):
         integrar_velocidade_alvo,
         integrar_gravidade,
     )
-    animacao_personagem = AnimationPlayer(
-        sprites, ANIMATION_REGISTRY, CANVAS_SPRITE, Image, ImageTk.PhotoImage
-    )
+    animacao_personagem = AnimationPlayer(ANIMATION_REGISTRY)
     z = Zoro(
         movimento_personagem,
         animacao_personagem,
         PROTEGIDOS,
         TRANSICOES,
-        SPRITE_DO_ESTADO,
+        ANIMACAO_DO_ESTADO,
     )
     def pos_x(): return z.mov.x
     def pos_y(): return z.mov.y
     
     tela = interface.criar_canvas(LARGURA_JANELA, ALTURA_JANELA, FUNDO_TRANSPARENTE)
     item_sombra = tela.create_oval(70,452,250,466, fill="#333333", outline="", stipple="gray50")
-    item_sprite = tela.create_image(160,330)
     item_corte = tela.create_arc(45, 95, 275, 335, start=20, extent=115,
                                  style="arc", outline="#d8f5ff", width=7, state="hidden")
     item_corte_brilho = tela.create_arc(60, 115, 260, 315, start=20, extent=115,
@@ -293,9 +266,9 @@ def _executar(ciclo, encerrar):
     item_zzz = [tela.create_text(255+i*14,120, text="Z", fill="#111111",
                 font=("Arial",14+i*4,"bold"), state="hidden") for i in range(3)]
     item_pensando = tela.create_text(270,120, text="...", font=("Arial",18,"bold"), fill="#111111", state="hidden")
-    # Avatar vivo vetorial (padrao); sprite atual continua como reserva.
+    # Avatar vivo vetorial: unico personagem, sem fallback de imagem.
     avatar_vivo = importlib.import_module("01_sistema.avatar_vivo").criar_avatar(
-        tela, config, [item_balao, item_bico, item_texto, item_pensando, *item_zzz])
+        tela, [item_balao, item_bico, item_texto, item_pensando, *item_zzz])
     
     ACOES = [
         ("IDLE", "*confere as espadas*", 2.0),
@@ -562,13 +535,11 @@ def _executar(ciclo, encerrar):
         "relogio": time.monotonic,
         "encerrar": encerrar,
         "controlador_comportamento": controlador_comportamento,
-        "sprite_do_estado": SPRITE_DO_ESTADO,
+        "animacao_do_estado": ANIMACAO_DO_ESTADO,
         "animation_registry": ANIMATION_REGISTRY,
-        "gerenciador_sprites": GERENCIADOR_SPRITES,
         "estado_mudou": estado_mudou,
         "coordenadas_mudaram": coordenadas_mudaram,
         "itens_canvas": {
-            "sprite": item_sprite,
             "corte": item_corte,
             "corte_brilho": item_corte_brilho,
             "sombra": item_sombra,
@@ -587,12 +558,10 @@ def _executar(ciclo, encerrar):
         "solicitar_encerramento": ciclo.encerrar,
     })
 
-    print("Zoro iniciado."); print("Imagem-base:", ARQ_ZORO if ARQ_ZORO else "nao encontrada")
+    print("Zoro iniciado."); print("Personagem: avatar vivo vetorial")
     print("Manual:", MANUAL_ARQ if MANUAL_ARQ.is_file() else f"NAO ENCONTRADO ({MANUAL_ARQ})")
     print("Chaves carregadas:", [n for n, c in (("GROQ",CHAVE_GROQ),("GEMINI",CHAVE_GEMINI),
           ("NVIDIA",CHAVE_NVIDIA),("COHERE",CHAVE_COHERE)) if chave_valida(c)] or "nenhuma")
-    print("Quadros carregados:", {nome:len(q) for nome,q in sprites.items()})
-    print("Sem animacao real (0-1 quadro):", sorted(GERENCIADOR_SPRITES.sem_sprite) or "nenhum")
     controlador_eventos_ui.atualizar()
     renderizador.desenhar()
     interface.executar()

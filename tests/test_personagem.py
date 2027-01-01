@@ -106,7 +106,7 @@ class TestZoroModel(unittest.TestCase):
         self.assertEqual(zoro.estado, "IDLE")
         self.assertEqual(animacao.trocas, [])
 
-    def test_transicao_valida_troca_sprite_e_define_duracao(self):
+    def test_transicao_valida_troca_animacao_e_define_duracao(self):
         zoro, _, animacao = self.criar_zoro("IDLE")
 
         resultado = zoro.ir("TALK", duracao=3.0)
@@ -116,7 +116,7 @@ class TestZoroModel(unittest.TestCase):
         self.assertEqual(animacao.trocas, [("talk", True)])
         self.assertEqual(zoro.fim_estado, 103.0)
 
-    def test_mesmo_estado_sem_reiniciar_nao_troca_sprite(self):
+    def test_mesmo_estado_sem_reiniciar_nao_troca_animacao(self):
         zoro, _, animacao = self.criar_zoro("IDLE")
 
         resultado = zoro.ir("IDLE", duracao=2.0)

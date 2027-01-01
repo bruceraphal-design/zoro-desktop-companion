@@ -90,7 +90,7 @@ class RenderizadorZoroTk:
                     if c.config["som"]:
                         c.janela.bell()
                 c.personagem.frame.trocar(
-                    c.sprite_do_estado.get(c.personagem.estado, "idle")
+                    c.animacao_do_estado.get(c.personagem.estado, "idle")
                 )
                 c.personagem.frame.atualizar(dt)
                 if c.personagem.frame.terminou:
@@ -108,10 +108,15 @@ class RenderizadorZoroTk:
             desloca_x, desloca_y, angulo, escala_x, escala_y = (
                 c.personagem.frame.movimento()
             )
-            item_sprite = c.itens_canvas["sprite"]
             avatar = getattr(c, "avatar_vivo", None)
-            desenhou_avatar = False
-            if avatar is not None and c.config.get("avatar_vivo", True):
+            if avatar is None:
+                if not getattr(self, "_avisou_sem_avatar", False):
+                    self._avisou_sem_avatar = True
+                    self._registrar_erro(
+                        "AVISO: avatar vivo indisponivel; personagem oculto.",
+                        "",
+                    )
+            else:
                 try:
                     avatar.definir_estado(c.personagem.estado)
                     if c.estado_ui.get("texto") and c.personagem.estado == "TALK":
@@ -125,45 +130,21 @@ class RenderizadorZoroTk:
                         desloca_x,
                         c.personagem.pulo_y + desloca_y,
                     )
-                    desenhou_avatar = True
                 except Exception as erro:
-                    # Fallback seguro: avatar desliga e o sprite assume.
-                    self._registrar_erro("Avatar vivo falhou, usando sprite:", erro)
+                    # Sem fallback de imagem: oculta o personagem, nao cai.
+                    self._registrar_erro(
+                        "AVISO: avatar vivo falhou; personagem oculto:", erro
+                    )
                     c.avatar_vivo = None
+                    self._avisou_sem_avatar = True
                     try:
                         avatar.ocultar()
                     except Exception:
                         pass
-            if desenhou_avatar:
-                if c.estado_mudou(self.estados_canvas, item_sprite, "hidden"):
-                    c.tela.itemconfigure(item_sprite, state="hidden")
-            else:
-                if c.estado_mudou(self.estados_canvas, item_sprite, "normal"):
-                    c.tela.itemconfigure(item_sprite, state="normal")
-                nova_foto = c.personagem.frame.foto(
-                    c.personagem.direcao,
-                    angulo,
-                    escala_x,
-                    escala_y,
-                )
-                if nova_foto is not c.personagem.foto:
-                    c.personagem.foto = nova_foto
-                    c.tela.itemconfigure(
-                        item_sprite,
-                        image=c.personagem.foto,
-                    )
-                c.tela.coords(
-                    item_sprite,
-                    160 + desloca_x,
-                    330 + c.personagem.pulo_y + desloca_y,
-                )
 
             item_corte = c.itens_canvas["corte"]
             item_corte_brilho = c.itens_canvas["corte_brilho"]
-            if (
-                c.personagem.estado == "ATTACK"
-                and "sword" in c.gerenciador_sprites.sem_sprite
-            ):
+            if c.personagem.estado == "ATTACK":
                 inicio_corte = int((agora * 720.0) % 360)
                 if c.estado_mudou(self.estados_canvas, item_corte, "normal"):
                     c.tela.itemconfigure(item_corte, state="normal")

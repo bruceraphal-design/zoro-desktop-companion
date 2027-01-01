@@ -25,7 +25,7 @@ def validar_config(config, padrao, fps_maximo):
     try:
         config["fps"] = max(10, min(fps_maximo, int(config["fps"])))
         config["velocidade"] = max(0.25, min(2.0, float(config["velocidade"])))
-        for chave in ("animacoes", "som", "pausado", "avatar_vivo"):
+        for chave in ("animacoes", "som", "pausado"):
             if type(config[chave]) is not bool:
                 config[chave] = padrao[chave]
     except (TypeError, ValueError):
@@ -33,24 +33,23 @@ def validar_config(config, padrao, fps_maximo):
     return config
 
 
-CANVAS_SPRITE = (280, 360)
 FPS_MAXIMO = 30
 FUNDO_TRANSPARENTE = "#FF00FF"
-CONFIG_PADRAO = {"velocidade":1.0,"fps":30,"animacoes":True,"som":False,"pausado":False,"avatar_vivo":True}
-# Registro central: (duracao_por_frame, repetir, estado_apos_concluir).
+CONFIG_PADRAO = {"velocidade":1.0,"fps":30,"animacoes":True,"som":False,"pausado":False}
+# Registro central: (duracao_total_segundos, repetir, estado_apos_concluir).
+# Sem sprites: o tempo e o movimento corporal alimentam o avatar vivo.
 ANIMATION_REGISTRY = {
- "idle": (0.34, True, None), "walk": (0.16, True, None),
- "run": (0.105, True, None), "jump": (0.13, False, "fall"),
- "fall": (0.16, True, None), "land": (0.12, False, "idle"),
- "sleep": (0.55, True, None), "wake": (0.16, False, "idle"),
- "think": (0.30, True, None), "happy": (0.18, True, None),
- "angry": (0.20, True, None), "surprised": (0.16, False, "idle"),
- "blink": (0.12, False, "idle"), "training": (0.19, False, "idle"),
- "sword": (0.11, False, "idle"),
+ "idle": (1.36, True, None), "walk": (0.64, True, None),
+ "run": (0.42, True, None), "jump": (0.39, False, "fall"),
+ "fall": (0.32, True, None), "land": (0.36, False, "idle"),
+ "sleep": (1.10, True, None), "wake": (0.48, False, "idle"),
+ "think": (0.60, True, None), "happy": (0.54, True, None),
+ "angry": (0.40, True, None), "surprised": (0.32, False, "idle"),
+ "blink": (0.12, False, "idle"), "training": (0.76, False, "idle"),
+ "sword": (0.33, False, "idle"),
 }
 ANIMACOES = ANIMATION_REGISTRY
-ESTADOS_SPRITE = tuple(ANIMACOES)
-SPRITE_DO_ESTADO = {"IDLE":"idle","WALK":"walk","RUN":"run","JUMP":"jump","FALL":"fall","LAND":"land",
+ANIMACAO_DO_ESTADO = {"IDLE":"idle","WALK":"walk","RUN":"run","JUMP":"jump","FALL":"fall","LAND":"land",
  "SLEEP":"sleep","WAKE":"wake","THINK":"think","HAPPY":"happy","ANGRY":"angry","SURPRISED":"surprised",
  "TRAINING":"training","ATTACK":"sword","BLINK":"blink","DRAGGING":"surprised","TALK":"idle"}
 TRANSICOES = {

@@ -24,7 +24,7 @@ class TestCaminhosProjeto(unittest.TestCase):
         self.assertEqual(CaminhosProjeto.do_projeto().raiz, ROOT)
 
     def test_caminhos_padrao_sao_resolvidos_sem_misturar_dados(self):
-        self.assertEqual(self.caminhos.sprites, self.raiz / "sprites" / "zoro")
+        self.assertEqual(self.caminhos.avatar_modelo, self.raiz / "avatar_modelo")
         self.assertEqual(self.caminhos.dados, self.raiz / "robo_dados.json")
         self.assertEqual(self.caminhos.config, self.raiz / "config.json")
         self.assertEqual(self.caminhos.chaves, self.raiz / "chaves_locais.json")
@@ -83,16 +83,9 @@ class TestCaminhosProjeto(unittest.TestCase):
         self.assertEqual(resultado, self.raiz / "02_estudo" / "manual_python")
         self.assertFalse(resultado.exists())
 
-    def test_imagem_personagem_respeita_prioridade_legada(self):
-        jpg = self.raiz / "zoro.jpg"
-        png = self.raiz / "zoro.png"
-        jpg.write_bytes(b"jpg")
-        png.write_bytes(b"png")
-
-        self.assertEqual(self.caminhos.localizar_imagem_personagem(), png)
-
-    def test_imagem_personagem_ausente_retorna_none(self):
-        self.assertIsNone(self.caminhos.localizar_imagem_personagem())
+    def test_sem_caminho_de_sprite_ou_imagem_do_personagem(self):
+        self.assertFalse(hasattr(self.caminhos, "sprites"))
+        self.assertFalse(hasattr(self.caminhos, "localizar_imagem_personagem"))
 
     def test_importacao_nao_cria_arquivos_nem_carrega_runtime(self):
         with tempfile.TemporaryDirectory() as diretorio:

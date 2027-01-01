@@ -13,7 +13,7 @@ class Zoro:
         animation_player,
         estados_protegidos,
         transicoes,
-        sprite_por_estado,
+        animacao_por_estado,
         monotonic=None,
         random_module=None,
     ):
@@ -23,7 +23,7 @@ class Zoro:
         self.frame = animation_player
         self.estados_protegidos = estados_protegidos
         self.transicoes = transicoes
-        self.sprite_por_estado = sprite_por_estado
+        self.animacao_por_estado = animacao_por_estado
 
         agora = self._monotonic()
         self.estado = "IDLE"
@@ -31,7 +31,6 @@ class Zoro:
         self.proxima_acao = agora + 2.0
         self.ultima_interacao = agora
         self.arrastando = False
-        self.foto = None
         self.olhando_desde = 0.0
         self.ultimas_acoes = deque(maxlen=3)
         self.energia = 0.8
@@ -77,7 +76,7 @@ class Zoro:
         if novo != self.estado or reiniciar:
             self.estado = novo
             self.frame.trocar(
-                self.sprite_por_estado.get(novo, "idle"),
+                self.animacao_por_estado.get(novo, "idle"),
                 reiniciar=True,
             )
         self.fim_estado = (

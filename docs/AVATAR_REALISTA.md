@@ -14,7 +14,7 @@ nenhuma API paga, nenhum SDK/modelo de terceiros embutido no repositório.
 | **VRM (3D)** | Alta, gira e gesticula | Médio/alto para 4 GB + HD; three.js/WebGL contínuo | Formato aberto, mas exige modelo 3D pronto | Idem Live2D, mais pesado |
 | **Rive/Spine (vetor)** | Média/alta, fluido | Leve | Rive tem runtime aberto e editor com plano gratuito; Spine é pago. Exige arte animada no editor | Runtime web/JS em webview |
 | **Procedural vetorial (Canvas)** | Média: respiração, piscar, olhar, cabeça, boca e expressões calculados em tempo real | **Mínimo: 0,019 ms/frame medidos** | Nenhuma: código nosso, sem arte externa | Direto no Canvas Tkinter atual, sem dependência nova |
-| Sprite (atual) | Baixa: imagem trocando, franja, quadros secos | Leve, mas carrega/reescala imagens | Arte atual | Já existe; fica como reserva |
+| Sprite (removido) | Baixa: imagem trocando, franja, quadros secos | Leve, mas carrega/reescala imagens | Arte antiga | Removido na limpeza pré-avatar; histórico Git preserva |
 
 ## Caminho escolhido
 
@@ -38,9 +38,10 @@ nenhuma API paga, nenhum SDK/modelo de terceiros embutido no repositório.
 
 - Módulo novo e isolado; aulas, progresso, domínio e revisão não foram
   tocados.
-- Ligado por configuração `avatar_vivo` (padrão ligado; desligar volta ao
-  sprite). Se o avatar falhar em qualquer frame, ele se desliga sozinho e
-  o sprite assume — o programa não cai.
+- É o único personagem: imagens e sprites do Zoro foram removidos
+  (`sprites/zoro/**`, `zoro.jpg`, `zoro.png` e o motor de sprites), sem
+  fallback de imagem. Se o avatar falhar em qualquer frame, ele se oculta
+  com aviso no log e o programa continua — não cai.
 - Itens do Canvas são criados uma vez e reaproveitados; por frame só
   coordenadas e configuração mudam. Custo medido da lógica+desenho:
   **0,019 ms/frame** (orçamento de 33 ms a 30 fps), sem leitura de arquivo

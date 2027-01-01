@@ -21,7 +21,7 @@ Se a cópia não puder ser preparada sem tocar na pasta original ou no stash pro
 
 - [ ] Iniciar o Zoro uma única vez pelo procedimento documentado no README.
 - [ ] Confirmar que a janela aparece sem erro, congelamento ou janela duplicada.
-- [ ] Observar transparência, recorte do sprite, escala e posição.
+- [ ] Observar transparência, avatar vivo, escala e posição.
 - [ ] Observar caminhada, corrida, repouso e transições de animação disponíveis.
 - [ ] Mover o personagem e verificar se ele permanece visível e responde sem saltos anormais.
 - [ ] Alternar mostrar/ocultar pelo atalho documentado e verificar restauração de foco/visibilidade.

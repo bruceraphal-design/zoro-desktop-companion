@@ -1,89 +1,51 @@
-"""Reproducao e transformacao de quadros sem dependencia direta da janela Tk."""
+"""Tempo e movimento corporal do personagem, sem imagens nem Tkinter."""
 import math
-from collections import OrderedDict
 
 
 class AnimationPlayer:
-    """Reproduz sprites e completa movimentos com poses leves geradas localmente.
+    """Controla duracao/termino dos estados e o movimento de apoio do avatar.
 
-    Dependencias de imagem e conversao para PhotoImage sao injetadas pelo runtime,
-    permitindo testar a logica sem criar uma janela Tk.
+    Nao carrega quadros: o personagem e o avatar vivo vetorial, e este
+    relogio apenas diz em que fase do estado ele esta.
     """
 
-    def __init__(
-        self,
-        clips,
-        animation_registry,
-        canvas_size,
-        image_module,
-        photo_factory,
-    ):
-        self.clips = clips
+    def __init__(self, animation_registry):
         self.animation_registry = animation_registry
-        self.canvas_size = tuple(canvas_size)
-        self.image_module = image_module
-        self.photo_factory = photo_factory
         self.estado = "idle"
-        self.indice = 0
-        self.acumulado = 0.0
         self.tempo = 0.0
         self.terminou = False
-        self._cache = OrderedDict()
 
     def trocar(self, estado, reiniciar=False):
         if estado == self.estado and not reiniciar:
             return
-        self.estado = estado if estado in self.clips else "idle"
-        self.indice = 0
-        self.acumulado = 0.0
+        self.estado = estado if estado in self.animation_registry else "idle"
         self.tempo = 0.0
         self.terminou = False
 
     def atualizar(self, dt):
-        self.tempo += dt
-        quadros = self.clips.get(self.estado, self.clips["idle"])
-        intervalo, loop, _ = self.animation_registry.get(
+        duracao, loop, _ = self.animation_registry.get(
             self.estado, (0.16, True, None)
         )
-        self.acumulado += dt
-
-        # Uma pose unica ainda pode ter duracao (ex.: piscada).
-        if len(quadros) <= 1:
-            self.indice = 0
-            if loop:
-                self.acumulado %= intervalo
-                self.terminou = False
-            elif self.acumulado >= intervalo:
-                self.acumulado = intervalo
-                self.terminou = True
-            return
-
-        while self.acumulado >= intervalo:
-            self.acumulado -= intervalo
-            if self.indice + 1 >= len(quadros):
-                if loop:
-                    self.indice = 0
-                else:
-                    self.indice = len(quadros) - 1
-                    self.terminou = True
-                    self.acumulado = 0.0
-                    break
-            else:
-                self.indice += 1
+        self.tempo += dt
+        if loop:
+            if duracao > 0:
+                self.tempo %= duracao
+            self.terminou = False
+        elif self.tempo >= duracao:
+            self.tempo = duracao
+            self.terminou = True
 
     def fase_ciclo(self, frequencia_fallback):
-        """Sincroniza o movimento corporal com os quadros reais do sprite."""
-        quadros = self.clips.get(self.estado, self.clips["idle"])
-        intervalo, loop, _ = self.animation_registry.get(
+        """Fase do ciclo corporal (caminhada/corrida) pelo tempo do estado."""
+        duracao, loop, _ = self.animation_registry.get(
             self.estado, (0.16, True, None)
         )
-        if loop and len(quadros) > 1 and intervalo > 0:
-            progresso = self.indice + min(1.0, self.acumulado / intervalo)
-            return progresso * (2.0 * math.pi / len(quadros))
+        if loop and duracao > 0:
+            return (self.tempo / duracao) * 2.0 * math.pi
         return self.tempo * frequencia_fallback
 
     def movimento(self):
-        """Movimentos de apoio mais perceptiveis, sincronizados com o sprite."""
+        """Movimentos de apoio do avatar por estado."""
         t = self.tempo
         seno = math.sin
         if self.estado == "walk":
@@ -138,10 +100,6 @@ class AnimationPlayer:
             golpe = seno(t * 9.0)
             return golpe * 9.0, abs(golpe) * 13.0, golpe * 19.0, 1.08, 0.89
         if self.estado == "sword":
-            # A folha de ataque ja contem a pose e o arco do golpe.
-            if len(self.clips.get("sword", ())) > 1:
-                impacto = max(0.0, 1.0 - abs(t - 0.22) * 4.0)
-                return 0.0, -impacto * 3.0, 0.0, 1.0, 1.0
             corte = seno(t * 21.0)
             impacto = max(0.0, 1.0 - abs(t - 0.12) * 5.0)
             return corte * 14.0, -impacto * 10.0, corte * 25.0, 1.10, 0.86
@@ -154,64 +112,3 @@ class AnimationPlayer:
             1.0 + respiracao * 0.03,
         )
 
-    def foto(self, direcao, angulo=0.0, escala_x=1.0, escala_y=1.0):
-        """Aplica poses quantizadas e reaproveita imagens transformadas."""
-        quadros = self.clips.get(self.estado, self.clips["idle"])
-        quadro = quadros[min(self.indice, len(quadros) - 1)]
-
-        angulo = round(float(angulo) / 2.0) * 2.0
-        escala_x = max(0.92, min(1.08, float(escala_x)))
-        escala_y = max(0.92, min(1.08, float(escala_y)))
-        escala_x = round(escala_x / 0.02) * 0.02
-        escala_y = round(escala_y / 0.02) * 0.02
-        chave = (
-            id(quadro),
-            direcao,
-            int(angulo / 2.0),
-            int(round(escala_x * 50)),
-            int(round(escala_y * 50)),
-        )
-
-        imagem_cache = self._cache.get(chave)
-        if imagem_cache is not None:
-            self._cache.move_to_end(chave)
-            return imagem_cache
-
-        imagem_lib = self.image_module
-        imagem = (
-            quadro.transpose(imagem_lib.Transpose.FLIP_LEFT_RIGHT)
-            if direcao == 1
-            else quadro
-        )
-        largura, altura = imagem.size
-        nova_largura = min(self.canvas_size[0], max(1, round(largura * escala_x)))
-        nova_altura = min(self.canvas_size[1], max(1, round(altura * escala_y)))
-        if nova_largura != largura or nova_altura != altura:
-            imagem = imagem.resize(
-                (nova_largura, nova_altura),
-                imagem_lib.Resampling.BICUBIC,
-            )
-            quadro_pose = imagem_lib.new(
-                "RGBA", self.canvas_size, (0, 0, 0, 0)
-            )
-            quadro_pose.alpha_composite(
-                imagem,
-                (
-                    (self.canvas_size[0] - nova_largura) // 2,
-                    self.canvas_size[1] - nova_altura,
-                ),
-            )
-            imagem = quadro_pose
-        if angulo:
-            imagem = imagem.rotate(
-                angulo,
-                resample=imagem_lib.Resampling.BICUBIC,
-                expand=False,
-            )
-
-        foto = self.photo_factory(imagem)
-        self._cache[chave] = foto
-        self._cache.move_to_end(chave)
-        while len(self._cache) > 72:
-            self._cache.popitem(last=False)
-        return foto

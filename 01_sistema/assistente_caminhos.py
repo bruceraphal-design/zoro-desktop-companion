@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 MARCADORES_RAIZ = ("robo.py", "organizador.py")
-PASTAS_IGNORADAS = {".git", ".venv", "venv", "__pycache__", "backup", "backups", ".sprite_cache"}
+PASTAS_IGNORADAS = {".git", ".venv", "venv", "__pycache__", "backup", "backups", "avatar_modelo"}
 
 
 def eh_raiz_zoro(pasta):

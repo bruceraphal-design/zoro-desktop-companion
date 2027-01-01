@@ -1,6 +1,6 @@
 """Avatar vivo vetorial do Zoro, desenhado em tempo real no Canvas.
 
-Substitui o sprite (imagem trocando de quadro) por um personagem desenhado
+Personagem desenhado
 com formas suaves a cada frame: respira, pisca, olha para o mouse, acompanha
 com a cabeca, mexe a boca ao falar e muda de expressao conforme o estado.
 Sem imagem, sem dependencia nova, custo por frame medido em microssegundos.
@@ -368,15 +368,13 @@ class AvatarVivo:
         return pose
 
 
-def criar_avatar(tela, config, itens_acima=()):
-    """Cria o avatar se a configuracao permitir; None = usar o sprite."""
-    if not (config or {}).get("avatar_vivo", True):
-        return None
+def criar_avatar(tela, itens_acima=()):
+    """Cria o avatar vivo; None = personagem oculto (sem fallback de imagem)."""
     try:
         avatar = AvatarVivo(tela)
         for item in itens_acima:
             tela.tag_raise(item)
         return avatar
     except Exception as erro:
-        print("Avatar vivo indisponivel, usando sprite:", erro)
+        print("AVISO: avatar vivo indisponivel; personagem oculto:", erro)
         return None

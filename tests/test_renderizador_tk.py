@@ -75,12 +75,11 @@ class FrameFake:
     def __init__(self):
         self.estado = "idle"
         self.terminou = False
-        self.fotos = []
         self.trocas = []
         self.atualizacoes = []
 
-    def trocar(self, sprite):
-        self.trocas.append(sprite)
+    def trocar(self, animacao):
+        self.trocas.append(animacao)
 
     def atualizar(self, dt):
         self.atualizacoes.append(dt)
@@ -88,20 +87,16 @@ class FrameFake:
     def movimento(self):
         return (0.0, 0.0, 0.0, 1.0, 1.0)
 
-    def foto(self, direcao, angulo, escala_x, escala_y):
-        return self.foto_resultado
 
 
 class PersonagemFake:
     def __init__(self):
         self.mov = MovimentoFake()
         self.frame = FrameFake()
-        self.frame.foto_resultado = object()
         self.estado = "IDLE"
         self.arrastando = False
         self.direcao = 1
         self.pulo_y = 0.0
-        self.foto = None
         self.transicoes = []
 
     def ir(self, estado, *args, **kwargs):
@@ -117,9 +112,26 @@ class ComportamentoFake:
         self.atualizacoes.append(args)
 
 
-class GerenciadorSpritesFake:
-    def __init__(self):
-        self.sem_sprite = set()
+class AvatarFake:
+    def __init__(self, falhar=False):
+        self.falhar = falhar
+        self.estados = []
+        self.frames = 0
+        self.ocultado = False
+
+    def definir_estado(self, estado):
+        self.estados.append(estado)
+
+    def falar(self, duracao):
+        pass
+
+    def desenhar_frame(self, mouse, dx, dy):
+        if self.falhar:
+            raise RuntimeError("avatar quebrou")
+        self.frames += 1
+
+    def ocultar(self):
+        self.ocultado = True
 
 
 class TestRenderizadorZoroTk(unittest.TestCase):
@@ -164,13 +176,12 @@ class TestRenderizadorZoroTk(unittest.TestCase):
             "relogio": lambda: agora["valor"],
             "encerrar": EncerrarFake(encerrado),
             "controlador_comportamento": comportamento,
-            "sprite_do_estado": {"IDLE": "idle"},
+            "animacao_do_estado": {"IDLE": "idle"},
             "animation_registry": {},
-            "gerenciador_sprites": GerenciadorSpritesFake(),
+            "avatar_vivo": AvatarFake(),
             "estado_mudou": estado_mudou,
             "coordenadas_mudaram": coordenadas_mudaram,
             "itens_canvas": {
-                "sprite": "sprite",
                 "corte": "corte",
                 "corte_brilho": "corte_brilho",
                 "sombra": "sombra",
@@ -199,7 +210,7 @@ class TestRenderizadorZoroTk(unittest.TestCase):
             agora,
         )
 
-    def test_desenha_sprite_balao_sombra_e_agenda_proximo_frame(self):
+    def test_desenha_avatar_balao_sombra_e_agenda_proximo_frame(self):
         (
             renderizador, janela, tela, personagem,
             comportamento, _, agora,
@@ -211,15 +222,46 @@ class TestRenderizadorZoroTk(unittest.TestCase):
         self.assertEqual(len(comportamento.atualizacoes), 1)
         self.assertEqual(len(personagem.mov.atualizacoes), 1)
         self.assertEqual(personagem.frame.trocas, ["idle"])
-        self.assertIsNotNone(personagem.foto)
-        self.assertIn(
-            ("sprite", {"image": personagem.foto}),
-            tela.configuracoes,
-        )
+        self.assertEqual(renderizador.contexto.avatar_vivo.frames, 1)
+        self.assertEqual(renderizador.contexto.avatar_vivo.estados, ["IDLE"])
         self.assertTrue(any(item == "balao" for item, _ in tela.coordenadas))
         self.assertTrue(any(item == "sombra" for item, _ in tela.coordenadas))
         self.assertEqual(janela.geometrias, ["+50+70"])
         self.assertEqual(janela.agendamentos[0][0], 33)
+
+    def test_avatar_que_falha_oculta_personagem_e_nao_cai(self):
+        renderizador, janela, tela, personagem, comportamento, _, agora = (
+            self.criar_renderizador()
+        )
+        avatar = AvatarFake(falhar=True)
+        renderizador.contexto.avatar_vivo = avatar
+        logs = []
+        renderizador.contexto.registrar_log = lambda *args: logs.append(args)
+        agora["valor"] = 10.05
+        renderizador.desenhar()
+        self.assertTrue(avatar.ocultado)
+        self.assertIsNone(renderizador.contexto.avatar_vivo)
+        self.assertIn("personagem oculto", logs[0][0])
+        self.assertEqual(len(janela.agendamentos), 1)
+        # Frame seguinte sem avatar: avisa uma vez so e segue agendando.
+        agora["valor"] = 10.10
+        renderizador.desenhar()
+        self.assertEqual(len(logs), 1)
+        self.assertEqual(len(janela.agendamentos), 2)
+
+    def test_sem_avatar_avisa_uma_vez_e_programa_continua(self):
+        renderizador, janela, tela, personagem, comportamento, _, agora = (
+            self.criar_renderizador()
+        )
+        renderizador.contexto.avatar_vivo = None
+        logs = []
+        renderizador.contexto.registrar_log = lambda *args: logs.append(args)
+        for passo in range(3):
+            agora["valor"] = 10.05 + passo * 0.05
+            renderizador.desenhar()
+        self.assertEqual(len(logs), 1)
+        self.assertIn("personagem oculto", logs[0][0])
+        self.assertEqual(len(janela.agendamentos), 3)
 
     def test_pausado_nao_atualiza_personagem_nem_canvas_mas_agenda(self):
         renderizador, janela, tela, personagem, comportamento, _, _ = (

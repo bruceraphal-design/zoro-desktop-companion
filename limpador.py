@@ -36,7 +36,7 @@ EXTENSOES_TEXTO = {
     ".bat", ".ps1", ".yml", ".yaml", ".xml",
 }
 EXTENSOES_IMAGEM = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
-DIRETORIOS_CACHE = {".sprite_cache", "__pycache__", ".pytest_cache"}
+DIRETORIOS_CACHE = {"__pycache__", ".pytest_cache"}
 CATEGORIAS_CANDIDATAS = {
     "cache_regeneravel_candidato",
     "duplicado_exato_candidato",
@@ -64,9 +64,9 @@ def caminho_protegido(caminho: Path, raiz: Path = RAIZ) -> bool:
         return True
     if any(parte in DIRETORIOS_PROTEGIDOS for parte in partes[:-1]):
         return True
-    # Sprites sao carregados dinamicamente por pasta/estado; ausencia de referencia textual
-    # nao prova que um quadro esteja sem uso. Nunca oferecer esses arquivos para quarentena.
-    if "sprites" in partes[:-1]:
+    # Modelo/SDK Live2D do usuario tem licenca propria e e carregado
+    # dinamicamente; nunca oferecer esses arquivos para quarentena.
+    if "avatar_modelo" in partes[:-1]:
         return True
     if caminho.name in ARQUIVOS_PROTEGIDOS:
         return True
