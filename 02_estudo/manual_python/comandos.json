@@ -26,7 +26,8 @@
         "habilidade": "saida",
         "enunciado": "O que print('Oi', 'Zoro') exibe?",
         "resposta_esperada": "Oi Zoro",
-        "explicacao": "A vírgula separa argumentos e o separador padrão é um espaço."
+        "explicacao": "A vírgula separa argumentos e o separador padrão é um espaço.",
+        "tipo_resposta": "saida"
       },
       {
         "id": "print_02",
@@ -40,7 +41,8 @@
         "habilidade": "uso",
         "enunciado": "Em um caixa de loja, qual comando mostra o total calculado?",
         "resposta_esperada": "print(total)",
-        "explicacao": "print apresenta o valor que já está guardado em total."
+        "explicacao": "print apresenta o valor que já está guardado em total.",
+        "tipo_resposta": "codigo"
       }
     ],
     "mini_projeto": "Criar um comprovante simples mostrando cliente, itens e total."
@@ -81,14 +83,16 @@
         "habilidade": "entrada",
         "enunciado": "Como remover espaços do começo e do fim do nome digitado?",
         "resposta_esperada": "input(...).strip()",
-        "explicacao": "strip limpa espaços externos, sem remover espaços internos."
+        "explicacao": "strip limpa espaços externos, sem remover espaços internos.",
+        "tipo_resposta": "codigo"
       },
       {
         "id": "input_03",
         "habilidade": "aplicacao",
         "enunciado": "Qual função recebe o nome de quem agenda um serviço?",
         "resposta_esperada": "input()",
-        "explicacao": "input espera a digitação e devolve o texto informado."
+        "explicacao": "input espera a digitação e devolve o texto informado.",
+        "tipo_resposta": "codigo"
       }
     ],
     "mini_projeto": "Montar uma ficha de agendamento que peça nome e serviço."
@@ -122,7 +126,8 @@
         "habilidade": "atribuicao",
         "enunciado": "Depois de valor = 8 e valor = valor + 2, quanto vale valor?",
         "resposta_esperada": "10",
-        "explicacao": "A expressão da direita usa o valor antigo e o resultado é guardado novamente."
+        "explicacao": "A expressão da direita usa o valor antigo e o resultado é guardado novamente.",
+        "tipo_resposta": "numero"
       },
       {
         "id": "variaveis_02",
@@ -219,14 +224,16 @@
         "habilidade": "int",
         "enunciado": "Qual resultado de int('12')?",
         "resposta_esperada": "12",
-        "explicacao": "A conversão produz o inteiro 12."
+        "explicacao": "A conversão produz o inteiro 12.",
+        "tipo_resposta": "numero"
       },
       {
         "id": "conversao_02",
         "habilidade": "float",
         "enunciado": "Como converter '8,50' em decimal usando ponto?",
         "resposta_esperada": "float('8,50'.replace(',', '.'))",
-        "explicacao": "replace normaliza a vírgula antes da conversão."
+        "explicacao": "replace normaliza a vírgula antes da conversão.",
+        "tipo_resposta": "codigo"
       },
       {
         "id": "conversao_03",
@@ -310,7 +317,8 @@
         "habilidade": "bloco",
         "enunciado": "Quantos espaços são recomendados por nível?",
         "resposta_esperada": "4",
-        "explicacao": "Quatro espaços é a convenção mais comum em Python."
+        "explicacao": "Quatro espaços é a convenção mais comum em Python.",
+        "tipo_resposta": "numero"
       },
       {
         "id": "indentacao_02",
@@ -358,21 +366,24 @@
         "habilidade": "resto",
         "enunciado": "Quanto é 17 % 5?",
         "resposta_esperada": "2",
-        "explicacao": "Cinco cabe três vezes em 17 e sobram duas unidades."
+        "explicacao": "Cinco cabe três vezes em 17 e sobram duas unidades.",
+        "tipo_resposta": "numero"
       },
       {
         "id": "contas_02",
         "habilidade": "divisao",
         "enunciado": "Quanto é 17 // 5?",
         "resposta_esperada": "3",
-        "explicacao": "A divisão inteira descarta a parte fracionária."
+        "explicacao": "A divisão inteira descarta a parte fracionária.",
+        "tipo_resposta": "numero"
       },
       {
         "id": "contas_03",
         "habilidade": "potencia",
         "enunciado": "Quanto é 2 ** 3?",
         "resposta_esperada": "8",
-        "explicacao": "O operador ** representa potência: 2 vezes 2 vezes 2."
+        "explicacao": "O operador ** representa potência: 2 vezes 2 vezes 2.",
+        "tipo_resposta": "numero"
       }
     ],
     "mini_projeto": "Calcular preço total, desconto e troco de uma compra."
@@ -407,7 +418,8 @@
         "habilidade": "inicio",
         "enunciado": "Com qual valor um acumulador de soma costuma começar?",
         "resposta_esperada": "0",
-        "explicacao": "Zero é o elemento neutro da adição."
+        "explicacao": "Zero é o elemento neutro da adição.",
+        "tipo_resposta": "numero"
       },
       {
         "id": "acumular_02",
@@ -421,7 +433,8 @@
         "habilidade": "operador",
         "enunciado": "O que total += preco faz?",
         "resposta_esperada": "Soma preco a total e guarda o resultado em total",
-        "explicacao": "É uma forma curta de escrever total = total + preco."
+        "explicacao": "É uma forma curta de escrever total = total + preco.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Somar o faturamento de cinco atendimentos."
@@ -456,14 +469,16 @@
         "habilidade": "igualdade",
         "enunciado": "Qual operador verifica igualdade?",
         "resposta_esperada": "==",
-        "explicacao": "Dois sinais de igual fazem uma comparação."
+        "explicacao": "Dois sinais de igual fazem uma comparação.",
+        "tipo_resposta": "codigo"
       },
       {
         "id": "comparacoes_02",
         "habilidade": "resultado",
         "enunciado": "O que uma comparação retorna?",
         "resposta_esperada": "bool",
-        "explicacao": "O resultado é True ou False."
+        "explicacao": "O resultado é True ou False.",
+        "tipo_resposta": "saida"
       },
       {
         "id": "comparacoes_03",
@@ -519,7 +534,8 @@
         "habilidade": "not",
         "enunciado": "O que not True produz?",
         "resposta_esperada": "False",
-        "explicacao": "not inverte o valor lógico."
+        "explicacao": "not inverte o valor lógico.",
+        "tipo_resposta": "saida"
       }
     ],
     "mini_projeto": "Validar idade mínima e cadastro antes de permitir um agendamento."
@@ -554,7 +570,8 @@
         "habilidade": "pertencimento",
         "enunciado": "O que 'a' in 'casa' retorna?",
         "resposta_esperada": "True",
-        "explicacao": "A letra a aparece no texto casa."
+        "explicacao": "A letra a aparece no texto casa.",
+        "tipo_resposta": "saida"
       },
       {
         "id": "in_is_02",
@@ -568,7 +585,8 @@
         "habilidade": "identidade",
         "enunciado": "Para comparar se dois textos têm o mesmo conteúdo, qual operador usar?",
         "resposta_esperada": "==",
-        "explicacao": "== compara valor; is não deve ser usado para igualdade de textos."
+        "explicacao": "== compara valor; is não deve ser usado para igualdade de textos.",
+        "tipo_resposta": "codigo"
       }
     ]
   },
@@ -656,7 +674,8 @@
         "habilidade": "operador",
         "enunciado": "O que a expressão (n := 5) > 3 faz?",
         "resposta_esperada": "Atribui 5 a n e depois verifica se 5 é maior que 3",
-        "explicacao": ":= atribui e produz o valor atribuído na mesma expressão."
+        "explicacao": ":= atribui e produz o valor atribuído na mesma expressão.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "morsa_02",
@@ -718,7 +737,8 @@
         "habilidade": "ordem",
         "enunciado": "Por que testar a faixa maior antes da menor?",
         "resposta_esperada": "Para não capturar antes um valor que pertence à faixa maior",
-        "explicacao": "A primeira condição verdadeira encerra a cadeia."
+        "explicacao": "A primeira condição verdadeira encerra a cadeia.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Criar faixas de desconto para compras de uma pequena loja."
@@ -864,7 +884,8 @@
         "habilidade": "uso",
         "enunciado": "Quando for é uma boa escolha?",
         "resposta_esperada": "Quando já existe uma sequência ou conjunto de itens para percorrer",
-        "explicacao": "O laço visita cada elemento do iterável."
+        "explicacao": "O laço visita cada elemento do iterável.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Percorrer uma lista de serviços e exibir cada opção."
@@ -906,7 +927,8 @@
         "habilidade": "inicio",
         "enunciado": "O que range(3) produz?",
         "resposta_esperada": "0, 1, 2",
-        "explicacao": "Quando o início é omitido, ele vale zero."
+        "explicacao": "Quando o início é omitido, ele vale zero.",
+        "tipo_resposta": "saida"
       },
       {
         "id": "range_03",
@@ -1003,7 +1025,8 @@
         "habilidade": "validacao",
         "enunciado": "Por que usar strip antes de testar o nome?",
         "resposta_esperada": "Para remover espaços externos e detectar entrada vazia",
-        "explicacao": "Uma entrada contendo só espaços vira texto vazio."
+        "explicacao": "Uma entrada contendo só espaços vira texto vazio.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "while_true_break_03",
@@ -1059,7 +1082,8 @@
         "habilidade": "uso",
         "enunciado": "Quando continue é útil?",
         "resposta_esperada": "Quando um item deve ser ignorado sem parar o laço",
-        "explicacao": "Ele permite seguir processando os próximos itens."
+        "explicacao": "Ele permite seguir processando os próximos itens.",
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -1150,7 +1174,8 @@
         "habilidade": "sintaxe",
         "enunciado": "Por que usar pass em um if vazio?",
         "resposta_esperada": "Para manter o bloco sintaticamente válido",
-        "explicacao": "Python exige uma instrução dentro do bloco."
+        "explicacao": "Python exige uma instrução dentro do bloco.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "pass_03",
@@ -1291,21 +1316,24 @@
         "habilidade": "split",
         "enunciado": "O que 'a,b,c'.split(',') devolve?",
         "resposta_esperada": "Uma lista com 'a', 'b' e 'c'",
-        "explicacao": "split divide a string pelo separador e produz uma lista."
+        "explicacao": "split divide a string pelo separador e produz uma lista.",
+        "tipo_resposta": "saida"
       },
       {
         "id": "juntar_repetir_02",
         "habilidade": "join",
         "enunciado": "Como unir nomes com vírgula e espaço entre eles?",
         "resposta_esperada": "', '.join(nomes)",
-        "explicacao": "join é chamado no separador e recebe um iterável de strings."
+        "explicacao": "join é chamado no separador e recebe um iterável de strings.",
+        "tipo_resposta": "codigo"
       },
       {
         "id": "juntar_repetir_03",
         "habilidade": "repetir",
         "enunciado": "O que '-' * 5 produz?",
         "resposta_esperada": "'-----'",
-        "explicacao": "A multiplicação repete o conteúdo da string pelo número indicado."
+        "explicacao": "A multiplicação repete o conteúdo da string pelo número indicado.",
+        "tipo_resposta": "saida"
       }
     ],
     "mini_projeto": "Montar um resumo de serviços escolhidos a partir de texto separado por vírgulas."
@@ -1353,14 +1381,16 @@
         "habilidade": "indice",
         "enunciado": "Qual índice acessa o primeiro item de uma lista?",
         "resposta_esperada": "0",
-        "explicacao": "A indexação começa em zero."
+        "explicacao": "A indexação começa em zero.",
+        "tipo_resposta": "numero"
       },
       {
         "id": "listas_03",
         "habilidade": "ordenacao",
         "enunciado": "Qual diferença entre lista.sort() e sorted(lista)?",
         "resposta_esperada": "sort altera a lista original; sorted cria uma nova lista",
-        "explicacao": "O método sort modifica a lista e sorted retorna outra sequência ordenada."
+        "explicacao": "O método sort modifica a lista e sorted retorna outra sequência ordenada.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Criar e atualizar a lista de serviços disponíveis em uma agenda."
@@ -1457,7 +1487,8 @@
         "habilidade": "vazio",
         "enunciado": "Como criar um conjunto vazio?",
         "resposta_esperada": "set()",
-        "explicacao": "As chaves vazias representam um dicionário, não um set."
+        "explicacao": "As chaves vazias representam um dicionário, não um set.",
+        "tipo_resposta": "codigo"
       },
       {
         "id": "conjuntos_03",
@@ -1504,7 +1535,8 @@
         "habilidade": "acesso",
         "enunciado": "Qual é a diferença entre pet['nome'] e pet.get('nome')?",
         "resposta_esperada": "Colchetes geram KeyError se a chave faltar; get pode devolver None ou um padrão",
-        "explicacao": "get é útil quando a chave pode não existir."
+        "explicacao": "get é útil quando a chave pode não existir.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "dicionarios_02",
@@ -1565,7 +1597,8 @@
         "habilidade": "filtro",
         "enunciado": "O que [n for n in [2, 5, 8] if n > 4] devolve?",
         "resposta_esperada": "[5, 8]",
-        "explicacao": "A condição mantém apenas os valores maiores que quatro."
+        "explicacao": "A condição mantém apenas os valores maiores que quatro.",
+        "tipo_resposta": "saida"
       },
       {
         "id": "compreensao_03",
@@ -1615,7 +1648,8 @@
         "habilidade": "zip",
         "enunciado": "Se uma lista tem 4 itens e outra tem 2, quantos pares zip produz?",
         "resposta_esperada": "2",
-        "explicacao": "zip encerra quando a menor sequência termina."
+        "explicacao": "zip encerra quando a menor sequência termina.",
+        "tipo_resposta": "numero"
       },
       {
         "id": "enumerate_zip_03",
@@ -1675,7 +1709,8 @@
         "habilidade": "chamada",
         "enunciado": "Como executar uma função chamada calcular_total?",
         "resposta_esperada": "calcular_total(...) com os argumentos necessários",
-        "explicacao": "A chamada usa parênteses e fornece os argumentos."
+        "explicacao": "A chamada usa parênteses e fornece os argumentos.",
+        "tipo_resposta": "codigo"
       }
     ]
   },
@@ -1714,7 +1749,8 @@
         "habilidade": "conceito",
         "enunciado": "Qual a diferença entre parâmetro e argumento?",
         "resposta_esperada": "Parâmetro é o nome na definição; argumento é o valor passado na chamada",
-        "explicacao": "A função declara parâmetros e recebe argumentos ao ser chamada."
+        "explicacao": "A função declara parâmetros e recebe argumentos ao ser chamada.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "parametros_02",
@@ -1883,7 +1919,8 @@
         "habilidade": "boa_pratica",
         "enunciado": "Por que evitar except genérico?",
         "resposta_esperada": "Porque pode esconder erros que não sabemos tratar",
-        "explicacao": "Trate falhas previstas e deixe defeitos inesperados visíveis."
+        "explicacao": "Trate falhas previstas e deixe defeitos inesperados visíveis.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Validar idade e preço digitados sem encerrar o programa em entradas inválidas."
@@ -1923,7 +1960,8 @@
         "habilidade": "raise",
         "enunciado": "Para que serve raise ValueError('mensagem')?",
         "resposta_esperada": "Lançar uma exceção ValueError",
-        "explicacao": "raise interrompe o fluxo normal e sinaliza uma condição inválida."
+        "explicacao": "raise interrompe o fluxo normal e sinaliza uma condição inválida.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "raise_assert_02",
@@ -2036,14 +2074,16 @@
         "habilidade": "alias",
         "enunciado": "Para que serve import math as m?",
         "resposta_esperada": "Cria o apelido m para acessar o módulo",
-        "explicacao": "as define um nome alternativo no arquivo atual."
+        "explicacao": "as define um nome alternativo no arquivo atual.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "import_03",
         "habilidade": "erro",
         "enunciado": "O que ModuleNotFoundError geralmente indica?",
         "resposta_esperada": "Que o módulo não foi encontrado no ambiente ou caminho de importação",
-        "explicacao": "Confira o nome, ambiente Python e se o pacote externo foi instalado."
+        "explicacao": "Confira o nome, ambiente Python e se o pacote externo foi instalado.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Separar cálculos de preço em um módulo e importar esse recurso no programa principal."
@@ -2083,14 +2123,16 @@
         "habilidade": "sqrt",
         "enunciado": "O que math.sqrt(81) devolve?",
         "resposta_esperada": "9.0",
-        "explicacao": "sqrt calcula a raiz quadrada e retorna um número real."
+        "explicacao": "sqrt calcula a raiz quadrada e retorna um número real.",
+        "tipo_resposta": "numero"
       },
       {
         "id": "math_02",
         "habilidade": "ceil",
         "enunciado": "O que math.ceil(4.1) devolve?",
         "resposta_esperada": "5",
-        "explicacao": "ceil arredonda para o menor inteiro que não seja menor que o valor."
+        "explicacao": "ceil arredonda para o menor inteiro que não seja menor que o valor.",
+        "tipo_resposta": "numero"
       },
       {
         "id": "math_03",
@@ -2203,7 +2245,8 @@
         "habilidade": "pausa",
         "enunciado": "Por que time.sleep deve ser evitado na thread principal do Tkinter?",
         "resposta_esperada": "Porque bloqueia a interface e impede o processamento de eventos",
-        "explicacao": "A interface deixa de responder enquanto a thread está pausada."
+        "explicacao": "A interface deixa de responder enquanto a thread está pausada.",
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -2243,7 +2286,8 @@
         "habilidade": "ciclo",
         "enunciado": "Qual chamada mantém o ciclo de eventos da janela Tkinter?",
         "resposta_esperada": "mainloop()",
-        "explicacao": "mainloop processa eventos e mantém a janela ativa."
+        "explicacao": "mainloop processa eventos e mantém a janela ativa.",
+        "tipo_resposta": "codigo"
       },
       {
         "id": "tkinter_02",
@@ -2360,7 +2404,8 @@
         "habilidade": "debug",
         "enunciado": "Qual é uma primeira ação útil ao investigar um erro?",
         "resposta_esperada": "Ler a mensagem e conferir a linha indicada e os valores usados",
-        "explicacao": "A mensagem orienta a investigação em vez de adivinhar mudanças."
+        "explicacao": "A mensagem orienta a investigação em vez de adivinhar mudanças.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Investigar e corrigir três erros simples de um programa de cadastro."
@@ -2407,14 +2452,16 @@
         "habilidade": "busca",
         "enunciado": "O que find devolve quando não encontra o trecho?",
         "resposta_esperada": "-1",
-        "explicacao": "Esse retorno indica que o texto procurado não aparece."
+        "explicacao": "Esse retorno indica que o texto procurado não aparece.",
+        "tipo_resposta": "numero"
       },
       {
         "id": "metodos_str_03",
         "habilidade": "normalizacao",
         "enunciado": "Qual sequência remove espaços externos e padroniza para minúsculas?",
         "resposta_esperada": "texto.strip().lower()",
-        "explicacao": "strip remove espaços externos e lower converte letras para minúsculas."
+        "explicacao": "strip remove espaços externos e lower converte letras para minúsculas.",
+        "tipo_resposta": "codigo"
       }
     ],
     "mini_projeto": "Normalizar nome e telefone antes de salvar um cadastro."
@@ -2454,14 +2501,16 @@
         "habilidade": "append_extend",
         "enunciado": "Qual diferença entre append([1, 2]) e extend([1, 2])?",
         "resposta_esperada": "append adiciona a lista como um único item; extend adiciona os elementos separadamente",
-        "explicacao": "append acrescenta um objeto; extend percorre o iterável."
+        "explicacao": "append acrescenta um objeto; extend percorre o iterável.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "metodos_list_02",
         "habilidade": "pop",
         "enunciado": "O que lista.pop() devolve?",
         "resposta_esperada": "O último item removido",
-        "explicacao": "Sem índice, pop remove e retorna o último elemento."
+        "explicacao": "Sem índice, pop remove e retorna o último elemento.",
+        "tipo_resposta": "saida"
       },
       {
         "id": "metodos_list_03",
@@ -2508,7 +2557,8 @@
         "habilidade": "get",
         "enunciado": "O que pet.get('telefone', 'nao informado') devolve se telefone não existir?",
         "resposta_esperada": "nao informado",
-        "explicacao": "O segundo argumento é o valor padrão para chave ausente."
+        "explicacao": "O segundo argumento é o valor padrão para chave ausente.",
+        "tipo_resposta": "saida"
       },
       {
         "id": "metodos_dict_02",
@@ -2522,7 +2572,8 @@
         "habilidade": "setdefault",
         "enunciado": "O que setdefault('raca', 'sem raca') faz se raca não existir?",
         "resposta_esperada": "Cria a chave com 'sem raca' e devolve esse valor",
-        "explicacao": "setdefault só insere o padrão quando a chave está ausente."
+        "explicacao": "setdefault só insere o padrão quando a chave está ausente.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Atualizar um cadastro de cliente sem perder os campos já existentes."
@@ -2562,7 +2613,8 @@
         "habilidade": "union",
         "enunciado": "O que a.union(b) devolve?",
         "resposta_esperada": "Um conjunto com elementos de a e b sem duplicatas",
-        "explicacao": "A união reúne elementos dos dois conjuntos."
+        "explicacao": "A união reúne elementos dos dois conjuntos.",
+        "tipo_resposta": "saida"
       },
       {
         "id": "metodos_set_02",
@@ -2576,7 +2628,8 @@
         "habilidade": "remove",
         "enunciado": "Qual a diferença entre discard e remove?",
         "resposta_esperada": "discard não gera erro se o elemento faltar; remove gera KeyError",
-        "explicacao": "Escolha discard quando a ausência do elemento é aceitável."
+        "explicacao": "Escolha discard quando a ausência do elemento é aceitável.",
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -2632,7 +2685,8 @@
         "habilidade": "empty",
         "enunciado": "Por que verificar se a lista tem itens antes de min(lista)?",
         "resposta_esperada": "Porque min em uma coleção vazia gera ValueError",
-        "explicacao": "Não existe menor elemento quando não há elementos."
+        "explicacao": "Não existe menor elemento quando não há elementos.",
+        "tipo_resposta": "guiada"
       }
     ],
     "mini_projeto": "Gerar um pequeno relatório de vendas com quantidade, total, menor, maior e média."
@@ -2784,7 +2838,8 @@
         "habilidade": "investigacao",
         "enunciado": "Por que reproduzir o erro com uma entrada pequena?",
         "resposta_esperada": "Para isolar a causa e reduzir fatores que confundem a análise",
-        "explicacao": "Um caso mínimo torna o comportamento mais fácil de observar."
+        "explicacao": "Um caso mínimo torna o comportamento mais fácil de observar.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "depuracao_03",
@@ -2829,14 +2884,16 @@
         "habilidade": "commit_push",
         "enunciado": "Qual a diferença entre git commit e git push?",
         "resposta_esperada": "commit registra localmente; push envia os commits ao remoto",
-        "explicacao": "São etapas diferentes do fluxo de versionamento."
+        "explicacao": "São etapas diferentes do fluxo de versionamento.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "git_github_02",
         "habilidade": "branch",
         "enunciado": "Para que criar uma branch?",
         "resposta_esperada": "Para desenvolver uma mudança isolada sem alterar diretamente a linha principal",
-        "explicacao": "A branch separa o trabalho até que esteja revisado e integrado."
+        "explicacao": "A branch separa o trabalho até que esteja revisado e integrado.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "git_github_03",
@@ -2881,7 +2938,8 @@
         "habilidade": "modulo",
         "enunciado": "O que é um módulo Python?",
         "resposta_esperada": "Um arquivo Python que pode ser importado por outro arquivo",
-        "explicacao": "Módulos permitem separar e reutilizar código."
+        "explicacao": "Módulos permitem separar e reutilizar código.",
+        "tipo_resposta": "guiada"
       },
       {
         "id": "modulos_projeto_02",
