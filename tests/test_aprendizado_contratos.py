@@ -1,1 +1,149 @@
-IiIiQ29udHJhdG9zIGVudHJlIGludGVyZmFjZSwgc2VydmnDp28gY2VudHJhbCwgYWdlbnRlcyBlIGNhdMOhbG9nby4iIiIKaW1wb3J0IGltcG9ydGxpYgppbXBvcnQganNvbgppbXBvcnQgcmUKaW1wb3J0IHVuaXR0ZXN0CmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKUk9PVCA9IFBhdGgoX19maWxlX18pLnJlc29sdmUoKS5wYXJlbnRzWzFdClNFUlZJQ08gPSBpbXBvcnRsaWIuaW1wb3J0X21vZHVsZSgiMDFfc2lzdGVtYS5hcHJlbmRpemFkby5zZXJ2aWNvIikuU2Vydmljb0FwcmVuZGl6YWRvCkJBU0VfQUdFTlRFUyA9IGltcG9ydGxpYi5pbXBvcnRfbW9kdWxlKCIwMV9zaXN0ZW1hLmFnZW50ZXMuYmFzZSIpCkFVTEFTID0gaW1wb3J0bGliLmltcG9ydF9tb2R1bGUoIjAxX3Npc3RlbWEuYXVsYXMiKQoKCmNsYXNzIFRlc3RDb250cmF0b3NFdGFwYTIodW5pdHRlc3QuVGVzdENhc2UpOgogICAgZGVmIHRlc3RfaW50ZXJmYWNlX3NvX2NoYW1hX21ldG9kb3NfZXhpc3RlbnRlc19uYV9mYWNoYWRhKHNlbGYpOgogICAgICAgIGFycXVpdm9zID0gKAogICAgICAgICAgICAiMDFfc2lzdGVtYS9hdWxhcy5weSIsCiAgICAgICAgICAgICIwMV9zaXN0ZW1hL2F1bGFzX2V4ZXJjaWNpby5weSIsCiAgICAgICAgICAgICIwMV9zaXN0ZW1hL2F1bGFzX3JlY3Vyc29zLnB5IiwKICAgICAgICAgICAgIjAxX3Npc3RlbWEvYXVsYXNfc2Vzc29lcy5weSIsCiAgICAgICAgICAgICIwMV9zaXN0ZW1hL2F1bGFzX3Byb2dyZXNzby5weSIsCiAgICAgICAgKQogICAgICAgIGNoYW1hZGFzID0gc2V0KCkKICAgICAgICBmb3IgcmVsYXRpdm8gaW4gYXJxdWl2b3M6CiAgICAgICAgICAgIHRleHRvID0gKFJPT1QgLyByZWxhdGl2bykucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpCiAgICAgICAgICAgIGNoYW1hZGFzLnVwZGF0ZShyZS5maW5kYWxsKHIic2VsZlwuc2Vydmljb1wuKFtBLVphLXpfXVx3KilccypcKCIsIHRleHRvKSkKICAgICAgICBtZXRvZG9zID0gewogICAgICAgICAgICBub21lIGZvciBub21lIGluIGRpcihTRVJWSUNPKQogICAgICAgICAgICBpZiBjYWxsYWJsZShnZXRhdHRyKFNFUlZJQ08sIG5vbWUsIE5vbmUpKSBhbmQgbm90IG5vbWUuc3RhcnRzd2l0aCgiX18iKQogICAgICAgIH0KICAgICAgICBzZWxmLmFzc2VydEVxdWFsKHNvcnRlZChjaGFtYWRhcyAtIG1ldG9kb3MpLCBbXSkKCiAgICBkZWYgdGVzdF9hcGxpY2FjYW9fY29uZWN0YV9zZXJ2aWNvX2NlbnRyYWxfYW9zX2FnZW50ZXMoc2VsZik6CiAgICAgICAgYXBsaWNhY2FvID0gKFJPT1QgLyAiMDFfc2lzdGVtYSIgLyAiYXBsaWNhY2FvLnB5IikucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpCiAgICAgICAgcHJvZmVzc29yID0gKAogICAgICAgICAgICBST09UIC8gIjAxX3Npc3RlbWEiIC8gImFnZW50ZXMiIC8gImFnZW50ZTJfcHJvZmVzc29yIiAvICJhZ2VudGUyLnB5IgogICAgICAgICkucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpCiAgICAgICAgbWVtb3JpYSA9ICgKICAgICAgICAgICAgUk9PVCAvICIwMV9zaXN0ZW1hIiAvICJhZ2VudGVzIiAvICJhZ2VudGU0X21lbW9yaWEiIC8gImFnZW50ZTQucHkiCiAgICAgICAgKS5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04IikKICAgICAgICBzZWxmLmFzc2VydEluKCJTZXJ2aWNvQXByZW5kaXphZG8oIiwgYXBsaWNhY2FvKQogICAgICAgIHNlbGYuYXNzZXJ0SW4oImNvbmZpZ3VyYXJfc2Vydmljb19hcHJlbmRpemFkbyhTRVJWSUNPX0FQUkVORElaQURPKSIsIGFwbGljYWNhbykKICAgICAgICBzZWxmLmFzc2VydEluKCJjb250ZXh0b19hcHJlbmRpemFkbyIsIHByb2Zlc3NvcikKICAgICAgICBzZWxmLmFzc2VydEluKCJjb250ZXh0b19hcHJlbmRpemFkbyIsIG1lbW9yaWEpCgogICAgZGVmIHRlc3RfY29udGV4dG9fZG9zX2FnZW50ZXNfbGVfZG9fc2Vydmljb19jb25maWd1cmFkbyhzZWxmKToKICAgICAgICBvcmlnaW5hbCA9IEJBU0VfQUdFTlRFUy5fU0VSVklDT19BUFJFTkRJWkFETwoKICAgICAgICBjbGFzcyBTZXJ2aWNvRmFsc286CiAgICAgICAgICAgIGRlZiByZXN1bW8oc2VsZik6CiAgICAgICAgICAgICAgICByZXR1cm4gewogICAgICAgICAgICAgICAgICAgICJuaXZlbCI6IDMsICJkb21pbmFkb3MiOiA0LCAidG90YWxfdG9waWNvcyI6IDU5LAogICAgICAgICAgICAgICAgICAgICJyZXZpc29lcyI6ICgiaWZfZWxpZl9lbHNlIiwpLAogICAgICAgICAgICAgICAgICAgICJwcm94aW1vcyI6ICgiZm9yIiwpLAogICAgICAgICAgICAgICAgICAgICJkaWZpY3VsZGFkZXMiOiAoKCJ3aGlsZSIsICgiY29udGFkb3IiLCkpLCksCiAgICAgICAgICAgICAgICB9CgogICAgICAgIHRyeToKICAgICAgICAgICAgQkFTRV9BR0VOVEVTLmNvbmZpZ3VyYXJfc2Vydmljb19hcHJlbmRpemFkbyhTZXJ2aWNvRmFsc28oKSkKICAgICAgICAgICAgY29udGV4dG8gPSBCQVNFX0FHRU5URVMuY29udGV4dG9fYXByZW5kaXphZG8oKQogICAgICAgICAgICBzZWxmLmFzc2VydEluKCJOaXZlbCBkZW1vbnN0cmFkbzogMyIsIGNvbnRleHRvKQogICAgICAgICAgICBzZWxmLmFzc2VydEluKCJpZl9lbGlmX2Vsc2UiLCBjb250ZXh0bykKICAgICAgICAgICAgc2VsZi5hc3NlcnRJbigid2hpbGUgKGNvbnRhZG9yKSIsIGNvbnRleHRvKQogICAgICAgIGZpbmFsbHk6CiAgICAgICAgICAgIEJBU0VfQUdFTlRFUy5jb25maWd1cmFyX3NlcnZpY29fYXByZW5kaXphZG8ob3JpZ2luYWwpCgoKICAgIGRlZiB0ZXN0X2FnZW50ZXNfbGVlbV9jYXRhbG9nb19lX2Vycm9zX3BlbG9fc2VydmljbyhzZWxmKToKICAgICAgICBjYXRhbG9nbyA9IHsiaWZfZWxpZl9lbHNlIjogeyJhc3N1bnRvIjogImlmL2VsaWYvZWxzZSJ9fQoKICAgICAgICBjbGFzcyBTZXJ2aWNvRmFsc286CiAgICAgICAgICAgIGRlZiBfX2luaXRfXyhzZWxmKToKICAgICAgICAgICAgICAgIHNlbGYuY2F0YWxvZ28gPSBjYXRhbG9nbwoKICAgICAgICAgICAgZGVmIG5pdmVsX2F0dWFsKHNlbGYpOgogICAgICAgICAgICAgICAgcmV0dXJuIDQKCiAgICAgICAgICAgIGRlZiB0b3BpY29fbGliZXJhZG8oc2VsZiwgdG9waWNvX2lkKToKICAgICAgICAgICAgICAgIHJldHVybiB0b3BpY29faWQgPT0gImlmX2VsaWZfZWxzZSIKCiAgICAgICAgICAgIGRlZiBidXNjYXJfZXJyb19weXRob24oc2VsZiwgdGVybW8pOgogICAgICAgICAgICAgICAgcmV0dXJuIHsibm9tZSI6ICJOYW1lRXJyb3IiLCAic2lnbmlmaWNhZG8iOiAibm9tZSBuYW8gZGVmaW5pZG8ifQoKICAgICAgICBvcmlnaW5hbCA9IEJBU0VfQUdFTlRFUy5fU0VSVklDT19BUFJFTkRJWkFETwogICAgICAgIHRyeToKICAgICAgICAgICAgQkFTRV9BR0VOVEVTLmNvbmZpZ3VyYXJfc2Vydmljb19hcHJlbmRpemFkbyhTZXJ2aWNvRmFsc28oKSkKICAgICAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChCQVNFX0FHRU5URVMuY2FycmVnYXJfY29tYW5kb3MoKSwgY2F0YWxvZ28pCiAgICAgICAgICAgIHNlbGYuYXNzZXJ0RXF1YWwoQkFTRV9BR0VOVEVTLm5pdmVsX2F0dWFsKCksIDQpCiAgICAgICAgICAgIHNlbGYuYXNzZXJ0VHJ1ZShCQVNFX0FHRU5URVMucG9kZV9tb3N0cmFyKGNhdGFsb2dvWyJpZl9lbGlmX2Vsc2UiXSkpCiAgICAgICAgICAgIHNlbGYuYXNzZXJ0RXF1YWwoCiAgICAgICAgICAgICAgICBCQVNFX0FHRU5URVMuY29uc3VsdGFyX2Vycm9fcHl0aG9uKCJOYW1lRXJyb3IiKVsibm9tZSJdLCAiTmFtZUVycm9yIgogICAgICAgICAgICApCiAgICAgICAgZmluYWxseToKICAgICAgICAgICAgQkFTRV9BR0VOVEVTLmNvbmZpZ3VyYXJfc2Vydmljb19hcHJlbmRpemFkbyhvcmlnaW5hbCkKCiAgICBkZWYgdGVzdF9zZW1fc2Vydmljb19hZ2VudGVfbmFvX2xlX2NhdGFsb2dvX25lbV9saWJlcmFfdG9waWNvKHNlbGYpOgogICAgICAgIG9yaWdpbmFsID0gQkFTRV9BR0VOVEVTLl9TRVJWSUNPX0FQUkVORElaQURPCiAgICAgICAgdHJ5OgogICAgICAgICAgICBCQVNFX0FHRU5URVMuY29uZmlndXJhcl9zZXJ2aWNvX2FwcmVuZGl6YWRvKE5vbmUpCiAgICAgICAgICAgIHNlbGYuYXNzZXJ0RXF1YWwoQkFTRV9BR0VOVEVTLmNhcnJlZ2FyX2NvbWFuZG9zKCksIHt9KQogICAgICAgICAgICBzZWxmLmFzc2VydEVxdWFsKEJBU0VfQUdFTlRFUy5idXNjYXJfY29tYW5kbygiaWYiKSwgKE5vbmUsIE5vbmUpKQogICAgICAgICAgICBzZWxmLmFzc2VydEZhbHNlKEJBU0VfQUdFTlRFUy5wb2RlX21vc3RyYXIoeyJuaXZlbCI6IDV9LCBuaXZlbD01KSkKICAgICAgICAgICAgc2VsZi5hc3NlcnRJc05vbmUoQkFTRV9BR0VOVEVTLmNvbnN1bHRhcl9lcnJvX3B5dGhvbigiTmFtZUVycm9yIikpCiAgICAgICAgZmluYWxseToKICAgICAgICAgICAgQkFTRV9BR0VOVEVTLmNvbmZpZ3VyYXJfc2Vydmljb19hcHJlbmRpemFkbyhvcmlnaW5hbCkKCiAgICBkZWYgdGVzdF9zZXJ2aWNvX2NlbnRyYWxfY29uc3VsdGFfdGF4b25vbWlhX2RlX2Vycm9zKHNlbGYpOgogICAgICAgIGltcG9ydCB0ZW1wZmlsZQogICAgICAgIHdpdGggdGVtcGZpbGUuVGVtcG9yYXJ5RGlyZWN0b3J5KCkgYXMgcGFzdGE6CiAgICAgICAgICAgIHNlcnZpY28gPSBTRVJWSUNPKAogICAgICAgICAgICAgICAgUk9PVCAvICIwMl9lc3R1ZG8iIC8gIm1hbnVhbF9weXRob24iIC8gImNvbWFuZG9zLmpzb24iLAogICAgICAgICAgICAgICAgUGF0aChwYXN0YSkgLyAicHJvZ3Jlc3NvLmpzb24iLAogICAgICAgICAgICApCiAgICAgICAgICAgIGVycm8gPSBzZXJ2aWNvLmJ1c2Nhcl9lcnJvX3B5dGhvbigiTmFtZUVycm9yIikKICAgICAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChlcnJvWyJub21lIl0sICJOb21lIG7Do28gZGVmaW5pZG8iKQoKICAgIGRlZiB0ZXN0X2NhdGFsb2dvX2VfZXNxdWVtYV90ZW1faWRzX3ByZV9yZXF1aXNpdG9zX2VfdGlwb3NfY29lcmVudGVzKHNlbGYpOgogICAgICAgIGNhbWluaG8gPSBST09UIC8gIjAyX2VzdHVkbyIgLyAibWFudWFsX3B5dGhvbiIgLyAiY29tYW5kb3MuanNvbiIKICAgICAgICBjYXRhbG9nbyA9IGpzb24ubG9hZHMoY2FtaW5oby5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04IikpCiAgICAgICAgaWRzID0gc2V0KGNhdGFsb2dvKQogICAgICAgIHNlbGYuYXNzZXJ0RXF1YWwobGVuKGlkcyksIDU5KQogICAgICAgIHRvZG9zX2V4ZXJjaWNpb3MgPSBzZXQoKQogICAgICAgIGZvciB0b3BpY29faWQsIHRvcGljbyBpbiBjYXRhbG9nby5pdGVtcygpOgogICAgICAgICAgICBzZWxmLmFzc2VydFRydWUodG9waWNvLmdldCgiYXNzdW50byIpLCB0b3BpY29faWQpCiAgICAgICAgICAgIHNlbGYuYXNzZXJ0SXNJbnN0YW5jZSh0b3BpY28uZ2V0KCJuaXZlbCIpLCBpbnQpCiAgICAgICAgICAgIHNlbGYuYXNzZXJ0VHJ1ZShzZXQodG9waWNvLmdldCgicHJlX3JlcXVpc2l0b3MiLCAoKSkpLmlzc3Vic2V0KGlkcyksIHRvcGljb19pZCkKICAgICAgICAgICAgZXhlcmNpY2lvcyA9IHRvcGljby5nZXQoImV4ZXJjaWNpb3MiLCBbXSkKICAgICAgICAgICAgaW5kZXBlbmRlbnRlcyA9IDAKICAgICAgICAgICAgZm9yIGV4ZXJjaWNpbyBpbiBleGVyY2ljaW9zOgogICAgICAgICAgICAgICAgZXhlcmNpY2lvX2lkID0gZXhlcmNpY2lvWyJpZCJdCiAgICAgICAgICAgICAgICBzZWxmLmFzc2VydE5vdEluKGV4ZXJjaWNpb19pZCwgdG9kb3NfZXhlcmNpY2lvcykKICAgICAgICAgICAgICAgIHRvZG9zX2V4ZXJjaWNpb3MuYWRkKGV4ZXJjaWNpb19pZCkKICAgICAgICAgICAgICAgIHNlbGYuYXNzZXJ0SW4oZXhlcmNpY2lvLmdldCgidGlwb19leGVyY2ljaW8iKSwgeyJjb25jZWl0byIsICJwcmF0aWNhIn0pCiAgICAgICAgICAgICAgICBpZiBleGVyY2ljaW8uZ2V0KCJ0aXBvX3Jlc3Bvc3RhIikgaW4geyJ0ZXh0byIsICJudW1lcm8iLCAiY29kaWdvIiwgInNhaWRhIn06CiAgICAgICAgICAgICAgICAgICAgaW5kZXBlbmRlbnRlcyArPSAxCiAgICAgICAgICAgICAgICBpZiBleGVyY2ljaW8uZ2V0KCJ0aXBvX3Jlc3Bvc3RhIikgPT0gImNvZGlnbyI6CiAgICAgICAgICAgICAgICAgICAgc2VsZi5hc3NlcnRUcnVlKGV4ZXJjaWNpby5nZXQoInN0dWIiLCAiIikuc3RyaXAoKSwgZXhlcmNpY2lvX2lkKQogICAgICAgICAgICBzZWxmLmFzc2VydEdyZWF0ZXJFcXVhbChpbmRlcGVuZGVudGVzLCAzLCB0b3BpY29faWQpCiAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChsZW4odG9kb3NfZXhlcmNpY2lvcyksIDI0NSkKCiAgICBkZWYgdGVzdF9mYWNhZGVfZGVfYXVsYXNfcHJlc2VydmFfYXBpX3B1YmxpY2Eoc2VsZik6CiAgICAgICAgc2VsZi5hc3NlcnRUcnVlKGNhbGxhYmxlKEFVTEFTLkphbmVsYUF1bGFzKSkKICAgICAgICBzZWxmLmFzc2VydFRydWUoY2FsbGFibGUoQVVMQVMuZXhwbGljYXJfbGluaGEpKQogICAgICAgIHNlbGYuYXNzZXJ0VHJ1ZShjYWxsYWJsZShBVUxBUy5zaW11bGFyX3NhaWRhKSkKICAgICAgICBzZWxmLmFzc2VydFRydWUoY2FsbGFibGUoQVVMQVMuZXhlcmNpY2lvX3BhcmEpKQoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICB1bml0dGVzdC5tYWluKCkK
+"""Contratos entre interface, serviço central, agentes e catálogo."""
+import importlib
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SERVICO = importlib.import_module("01_sistema.aprendizado.servico").ServicoAprendizado
+BASE_AGENTES = importlib.import_module("01_sistema.agentes.base")
+AULAS = importlib.import_module("01_sistema.aulas")
+
+
+class TestContratosEtapa2(unittest.TestCase):
+    def test_interface_so_chama_metodos_existentes_na_fachada(self):
+        arquivos = (
+            "01_sistema/aulas.py",
+            "01_sistema/aulas_exercicio.py",
+            "01_sistema/aulas_recursos.py",
+            "01_sistema/aulas_sessoes.py",
+            "01_sistema/aulas_progresso.py",
+        )
+        chamadas = set()
+        for relativo in arquivos:
+            texto = (ROOT / relativo).read_text(encoding="utf-8")
+            chamadas.update(re.findall(r"self\.servico\.([A-Za-z_]\w*)\s*\(", texto))
+        metodos = {
+            nome for nome in dir(SERVICO)
+            if callable(getattr(SERVICO, nome, None)) and not nome.startswith("__")
+        }
+        self.assertTrue(chamadas)
+        self.assertEqual(sorted(chamadas - metodos), [])
+
+    def test_aplicacao_conecta_servico_central_aos_agentes(self):
+        aplicacao = (ROOT / "01_sistema" / "aplicacao.py").read_text(encoding="utf-8")
+        professor = (
+            ROOT / "01_sistema" / "agentes" / "agente2_professor" / "agente2.py"
+        ).read_text(encoding="utf-8")
+        memoria = (
+            ROOT / "01_sistema" / "agentes" / "agente4_memoria" / "agente4.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn("ServicoAprendizado(", aplicacao)
+        self.assertIn("configurar_servico_aprendizado(SERVICO_APRENDIZADO)", aplicacao)
+        self.assertIn("contexto_aprendizado", professor)
+        self.assertIn("contexto_aprendizado", memoria)
+
+    def test_contexto_dos_agentes_le_do_servico_configurado(self):
+        original = BASE_AGENTES._SERVICO_APRENDIZADO
+
+        class ServicoFalso:
+            def resumo(self):
+                return {
+                    "nivel": 3, "dominados": 4, "total_topicos": 59,
+                    "revisoes": ("if_elif_else",),
+                    "proximos": ("for",),
+                    "dificuldades": (("while", ("contador",)),),
+                }
+
+        try:
+            BASE_AGENTES.configurar_servico_aprendizado(ServicoFalso())
+            contexto = BASE_AGENTES.contexto_aprendizado()
+            self.assertIn("Nivel demonstrado: 3", contexto)
+            self.assertIn("if_elif_else", contexto)
+            self.assertIn("while (contador)", contexto)
+        finally:
+            BASE_AGENTES.configurar_servico_aprendizado(original)
+
+    def test_agentes_leem_catalogo_e_erros_pelo_servico(self):
+        catalogo = {"if_elif_else": {"assunto": "if/elif/else"}}
+
+        class ServicoFalso:
+            def __init__(self):
+                self.catalogo = catalogo
+
+            def nivel_atual(self):
+                return 4
+
+            def topico_liberado(self, topico_id):
+                return topico_id == "if_elif_else"
+
+            def buscar_erro_python(self, termo):
+                return {"nome": "NameError", "significado": "nome nao definido"}
+
+        original = BASE_AGENTES._SERVICO_APRENDIZADO
+        try:
+            BASE_AGENTES.configurar_servico_aprendizado(ServicoFalso())
+            self.assertEqual(BASE_AGENTES.carregar_comandos(), catalogo)
+            self.assertEqual(BASE_AGENTES.nivel_atual(), 4)
+            self.assertTrue(BASE_AGENTES.pode_mostrar(catalogo["if_elif_else"]))
+            self.assertEqual(
+                BASE_AGENTES.consultar_erro_python("NameError")["nome"], "NameError"
+            )
+        finally:
+            BASE_AGENTES.configurar_servico_aprendizado(original)
+
+    def test_sem_servico_agente_nao_le_catalogo_nem_libera_topico(self):
+        original = BASE_AGENTES._SERVICO_APRENDIZADO
+        try:
+            BASE_AGENTES.configurar_servico_aprendizado(None)
+            self.assertEqual(BASE_AGENTES.carregar_comandos(), {})
+            self.assertEqual(BASE_AGENTES.buscar_comando("if"), (None, None))
+            self.assertFalse(BASE_AGENTES.pode_mostrar({"nivel": 5}, nivel=5))
+            self.assertIsNone(BASE_AGENTES.consultar_erro_python("NameError"))
+        finally:
+            BASE_AGENTES.configurar_servico_aprendizado(original)
+
+    def test_servico_central_consulta_taxonomia_de_erros(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            servico = SERVICO(
+                ROOT / "02_estudo" / "manual_python" / "comandos.json",
+                Path(pasta) / "progresso.json",
+            )
+            erro = servico.buscar_erro_python("NameError")
+            self.assertEqual(erro["nome"], "NameError")
+
+    def test_catalogo_e_esquema_tem_ids_pre_requisitos_e_tipos_coerentes(self):
+        caminho = ROOT / "02_estudo" / "manual_python" / "comandos.json"
+        catalogo = json.loads(caminho.read_text(encoding="utf-8"))
+        ids = set(catalogo)
+        self.assertEqual(len(ids), 59)
+        todos_exercicios = set()
+        for topico_id, topico in catalogo.items():
+            self.assertTrue(topico.get("assunto"), topico_id)
+            self.assertIsInstance(topico.get("nivel"), int)
+            self.assertTrue(set(topico.get("pre_requisitos", ())).issubset(ids), topico_id)
+            exercicios = topico.get("exercicios", [])
+            independentes = 0
+            for exercicio in exercicios:
+                exercicio_id = exercicio["id"]
+                self.assertNotIn(exercicio_id, todos_exercicios)
+                todos_exercicios.add(exercicio_id)
+                self.assertIn(exercicio.get("tipo_exercicio"), {"conceito", "pratica"})
+                if exercicio.get("tipo_resposta") in {"texto", "numero", "codigo", "saida"}:
+                    independentes += 1
+                if exercicio.get("tipo_resposta") == "codigo":
+                    self.assertTrue(exercicio.get("stub", "").strip(), exercicio_id)
+            self.assertGreaterEqual(independentes, 3, topico_id)
+        self.assertEqual(len(todos_exercicios), 245)
+
+    def test_facade_de_aulas_preserva_api_publica(self):
+        self.assertTrue(callable(AULAS.JanelaAulas))
+        self.assertTrue(callable(AULAS.explicar_linha))
+        self.assertTrue(callable(AULAS.simular_saida))
+        self.assertTrue(callable(AULAS.exercicio_para))
+
+
+if __name__ == "__main__":
+    unittest.main()
