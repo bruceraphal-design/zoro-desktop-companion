@@ -65,15 +65,10 @@ def contexto_aprendizado():
 
 
 def consultar_erro_python(termo):
-    """Permite ao professor consultar a taxonomia local da Oficina."""
-    texto = str(termo).casefold()
-    from ..aprendizado.oficina import TAXONOMIA_ERROS
-    for nome, item in TAXONOMIA_ERROS.items():
-        if nome.casefold() in texto or item["nome"].casefold() in texto:
-            if _SERVICO_APRENDIZADO is not None:
-                return _SERVICO_APRENDIZADO.explicar_erro_python(nome)
-            return item
-    return None
+    """Consulta erros pela fachada central; sem serviço, não lê taxonomia direta."""
+    if _SERVICO_APRENDIZADO is None:
+        return None
+    return _SERVICO_APRENDIZADO.buscar_erro_python(termo)
 
 
 def _ler_json(caminho, padrao):
@@ -107,8 +102,11 @@ def formatar_linhas_codigo(codigo, largura=48):
 
 
 def carregar_comandos():
-    dados = _ler_json(MANUAL_FILE, {})
-    return dados if isinstance(dados, dict) else {}
+    """Expõe somente o catálogo já carregado pelo serviço central."""
+    if _SERVICO_APRENDIZADO is None:
+        return {}
+    dados = _SERVICO_APRENDIZADO.catalogo
+    return dict(dados) if isinstance(dados, dict) else {}
 
 
 def _normalizar_termo(texto):
@@ -142,32 +140,18 @@ def buscar_comando(termo):
 
 
 def nivel_atual():
-    if _SERVICO_APRENDIZADO is not None:
-        return _SERVICO_APRENDIZADO.nivel_atual()
-    dados = _ler_json(MEMORY_FILE, {})
-    if not isinstance(dados, dict):
+    """O nível demonstrado vem exclusivamente do serviço central."""
+    if _SERVICO_APRENDIZADO is None:
         return 1
-    try:
-        return max(1, int(dados.get("nivel", 1)))
-    except (TypeError, ValueError):
-        return 1
+    return _SERVICO_APRENDIZADO.nivel_atual()
 
 
 def pode_mostrar(comando, nivel=None):
-    if not isinstance(comando, dict):
+    """Nunca libera conteúdo sem validação do serviço central."""
+    if not isinstance(comando, dict) or _SERVICO_APRENDIZADO is None:
         return False
-    if _SERVICO_APRENDIZADO is not None:
-        topico_id = _identificar_topico(comando)
-        return bool(topico_id and _SERVICO_APRENDIZADO.topico_liberado(topico_id))
-    try:
-        nivel_comando = int(comando.get("nivel", 1))
-    except (TypeError, ValueError):
-        return False
-    try:
-        nivel_usuario = nivel_atual() if nivel is None else int(nivel)
-    except (TypeError, ValueError):
-        return False
-    return nivel_comando <= nivel_usuario
+    topico_id = _identificar_topico(comando)
+    return bool(topico_id and _SERVICO_APRENDIZADO.topico_liberado(topico_id))
 
 
 def consultar_observacao(chave):
