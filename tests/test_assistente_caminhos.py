@@ -25,7 +25,7 @@ class TestAssistenteCaminhos(unittest.TestCase):
         self._pasta.cleanup()
 
     def test_encontra_raiz_subindo_das_subpastas(self):
-        self.assertEqual(ASSISTENTE.encontrar_raiz(self.raiz / "01_sistema"), self.raiz)
+        self.assertEqual(ASSISTENTE.encontrar_raiz(self.raiz / "01_sistema"), self.raiz.resolve())
 
     def test_sem_marcadores_nao_inventa_raiz(self):
         with tempfile.TemporaryDirectory() as outra:
@@ -45,7 +45,7 @@ class TestAssistenteCaminhos(unittest.TestCase):
 
     def test_localizar_ignora_venv_e_respeita_limite(self):
         achados = ASSISTENTE.localizar("caminhos.py", self.raiz)
-        self.assertEqual(achados, [self.raiz / "01_sistema" / "caminhos.py"])
+        self.assertEqual(achados, [(self.raiz / "01_sistema" / "caminhos.py").resolve()])
         self.assertEqual(len(ASSISTENTE.localizar("py", self.raiz, limite=2)), 2)
 
     def test_formatar_declara_somente_leitura(self):
@@ -63,7 +63,7 @@ class TestAssistenteCaminhos(unittest.TestCase):
         )
         self.assertEqual(resultado["status"], "provavel_import_relativo")
         self.assertEqual(resultado["sugestao"], "from .aplicacao_constantes import ...")
-        self.assertEqual(resultado["candidatos"], [constantes])
+        self.assertEqual(resultado["candidatos"], [constantes.resolve()])
 
     def test_classifica_module_not_found_e_encontra_modulo_no_pacote(self):
         constantes = self.raiz / "01_sistema" / "aplicacao_constantes.py"
