@@ -137,6 +137,9 @@ class TestServicoAprendizado(unittest.TestCase):
 
     def test_questao_de_outro_topico_e_rejeitada(self):
         questao = self.catalogo["base"]["exercicios"][0]
+        self.servico.repositorio.salvar_progresso(
+            M.ProgressoTopico("base", estado=M.EstadoTopico.DOMINADO)
+        )
         with self.assertRaises(ValueError):
             self.servico.avaliar("seguinte", questao, "a")
 
