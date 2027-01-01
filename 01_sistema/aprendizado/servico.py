@@ -144,7 +144,7 @@ class ServicoAprendizado:
             self.hoje(),
             dica_forte=dica_forte,
             resposta_revelada=resposta_revelada,
-            revisao=(progresso.estado == EstadoTopico.DOMINADO),
+            revisao=(progresso.estado == EstadoTopico.DOMINADO and not transferencia),
             tipo_resposta=questao.get("tipo_resposta"),
             autoavaliacao=autoavaliacao,
             transferencia=transferencia,
@@ -162,6 +162,12 @@ class ServicoAprendizado:
     def diagnosticar(self, topico_id):
         """Retorna questoes independentes mesmo se o topico ainda estiver bloqueado."""
         return diagnostico_topico(self.catalogo, topico_id)
+
+    def usar_dica(self, topico_id, questao, nivel):
+        """Registra uma tentativa assistida antes de exibir a dica solicitada."""
+        if type(nivel) is not int or nivel not in (1, 2, 3):
+            raise ValueError("nivel da dica deve ser 1, 2 ou 3.")
+        return self.avaliar(topico_id, questao, resposta="", dica_forte=True)
 
     def registrar_contestacao(self, topico_id, questao, motivo):
         if topico_id not in self.catalogo or questao not in self.catalogo[topico_id].get("exercicios", []):
