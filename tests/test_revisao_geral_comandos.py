@@ -2,10 +2,12 @@
 import ast
 import importlib
 import sys
+import tempfile
 import threading
 import unittest
+from datetime import datetime
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "01_sistema"))
@@ -52,6 +54,87 @@ class TestComandosLocais(unittest.TestCase):
         self.assertEqual(dados["historico"], [])
         self.assertIsNone(cmd.executar("nao abrir youtube"))
         self.assertIsNone(cmd.executar("conversa comum sem comando"))
+
+
+class TestComandosLocaisComplementares(unittest.TestCase):
+    def test_ajuda_entradas_invalidas_e_flashcard_sem_pergunta(self):
+        cmd, _ = _comandos()
+        self.assertIn("Comandos que eu entendo", cmd.executar("ajuda"))
+        self.assertIn("Qual canal?", cmd.executar("abrir canal"))
+        self.assertIn("não parece um site", cmd.executar("abrir site oi"))
+        self.assertIn("Nenhum flashcard aberto", cmd.executar("mostrar resposta"))
+        self.assertIn("ainda não tem notas", cmd.executar("minhas notas"))
+        cmd.webbrowser.open.assert_not_called()
+
+    def test_flashcard_revela_resposta_e_limpa_estado(self):
+        cmd, _ = _comandos()
+        cmd.estado_ui["flashcard_atual"] = {
+            "pergunta": "O que while faz?", "resposta": "Repete enquanto verdadeiro."
+        }
+        resultado = cmd.executar("mostrar resposta")
+        self.assertIn("Repete enquanto verdadeiro.", resultado)
+        self.assertIsNone(cmd.estado_ui["flashcard_atual"])
+
+    def test_resumo_da_conversa_conta_historico_local(self):
+        cmd, dados = _comandos()
+        dados["historico"] = [{"texto": "um"}, {"texto": "dois"}]
+        self.assertIn("2 interações", cmd.executar("resumo da conversa"))
+
+    def test_lembrete_e_foco_aceitam_horas(self):
+        cmd, dados = _comandos()
+        resposta = cmd.executar("lembrar reunião em 2 horas")
+        self.assertIn("2 hora(s)", resposta)
+        quando = datetime.fromisoformat(dados["lembretes"][0]["quando"])
+        minutos = (quando - datetime.now()).total_seconds() / 60
+        self.assertGreater(minutos, 119)
+        self.assertLess(minutos, 121)
+        self.assertIn("60 min", cmd.executar("foco de 1 hora"))
+
+    def test_backup_copia_codigo_apenas_para_pasta_temporaria(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            raiz = Path(pasta)
+            origem = raiz / "robo.py"
+            origem.write_text("print('teste')", encoding="utf-8")
+            cmd, _ = _comandos()
+            cmd.PASTA = raiz
+            cmd.ARQUIVO_ENTRADA = origem
+            resposta = cmd.executar("fazer backup do codigo")
+            backups = list((raiz / "backup").glob("robo_backup_*.py"))
+            self.assertIn("Backup criado", resposta)
+            self.assertEqual(len(backups), 1)
+            self.assertEqual(backups[0].read_text(encoding="utf-8"), "print('teste')")
+
+    def test_ver_codigo_chama_editor_simulado(self):
+        cmd, _ = _comandos()
+        with patch("01_sistema.comandos_locais.subprocess.Popen") as abrir:
+            self.assertIn("Abri o código", cmd.executar("ver codigo"))
+        abrir.assert_called_once()
+
+    def test_downloads_abre_pasta_sem_mexer_nos_arquivos(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            downloads = Path(pasta) / "Downloads"
+            downloads.mkdir()
+            arquivo = downloads / "preservar.txt"
+            arquivo.write_text("nao mover", encoding="utf-8")
+            cmd, _ = _comandos()
+            with patch.object(Path, "home", return_value=Path(pasta)):
+                with patch("01_sistema.comandos_locais.os.startfile", create=True) as abrir:
+                    self.assertIn("Abri a pasta Downloads", cmd.executar("downloads"))
+            abrir.assert_called_once_with(downloads)
+            self.assertEqual(arquivo.read_text(encoding="utf-8"), "nao mover")
+
+    def test_confirmar_organizar_sem_pedido_nao_move_arquivos(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            downloads = Path(pasta) / "Downloads"
+            downloads.mkdir()
+            arquivo = downloads / "nota.txt"
+            arquivo.write_text("preservar", encoding="utf-8")
+            cmd, _ = _comandos()
+            with patch.object(Path, "home", return_value=Path(pasta)):
+                resposta = cmd.executar("confirmar organizar")
+            self.assertIn("Primeiro peça", resposta)
+            self.assertTrue(arquivo.exists())
+            self.assertEqual(list(downloads.iterdir()), [arquivo])
 
 
 class TestAtalhosEMenuDireito(unittest.TestCase):
