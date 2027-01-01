@@ -1,4 +1,4 @@
-> **Rascunho preparatório:** este roteiro foi criado antes da autorização posterior da subetapa 2.10. Será revisado na 2.11, após aprovação da reciclagem por Ludo. Ainda não representa validação executada.
+> **Rascunho preparatório:** este roteiro foi criado antes da autorização posterior da subetapa 2.10. Será revisado na 2.12, após aprovação da reciclagem e da organização da esteira. Ainda não representa validação executada.
 
 # Roteiro de validação visual — Etapas 1 + 2
 
