@@ -59,6 +59,7 @@ class EvidenciaAprendizado:
     resposta_revelada: bool = False
     dica_forte: bool = False
     revisao: bool = False
+    avaliacao_guiada: bool = False
 
     def __post_init__(self):
         for campo in ("topico_id", "questao_id", "habilidade_id", "sessao_id"):
@@ -69,14 +70,14 @@ class EvidenciaAprendizado:
             raise TypeError("correta deve ser bool.")
         if not isinstance(self.data, date) or isinstance(self.data, datetime):
             raise TypeError("data deve ser datetime.date, sem horario.")
-        for campo in ("resposta_revelada", "dica_forte", "revisao"):
+        for campo in ("resposta_revelada", "dica_forte", "revisao", "avaliacao_guiada"):
             if not isinstance(getattr(self, campo), bool):
                 raise TypeError(f"{campo} deve ser bool.")
 
     @property
     def independente(self):
         """Somente respostas sem revelacao ou dica forte contam para dominio."""
-        return not self.resposta_revelada and not self.dica_forte
+        return not self.resposta_revelada and not self.dica_forte and not self.avaliacao_guiada
 
 
 @dataclass(frozen=True)
