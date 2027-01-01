@@ -167,7 +167,7 @@ class TestPainelTarefas(unittest.TestCase):
         textos = {
             w.kwargs.get("text") for w in toolkit.widgets if w.tipo == "Button"
         }
-        self.assertTrue(any("Continuar estudando" in str(x) for x in textos))
+        self.assertTrue(any("Começar jornada de aprendizagem" in str(x) for x in textos))
         self.assertTrue(any("Abrir Agente Colaborador" in str(x) for x in textos))
         self.assertIn("Descansar", textos)
 
@@ -180,7 +180,7 @@ class TestPainelTarefas(unittest.TestCase):
             {"aulas": lambda: chamadas.append("aulas")},
             tk_module=toolkit,
         )
-        botao = self.localizar_botao(toolkit, "Continuar estudando")
+        botao = self.localizar_botao(toolkit, "Começar jornada de aprendizagem")
 
         botao.kwargs["command"]()
 
