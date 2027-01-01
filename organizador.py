@@ -485,8 +485,11 @@ def executar_comando_organizacao():
     sub = parser.add_subparsers(dest="comando", required=True)
     sub.add_parser("organizar-pastas", help="Mostra o plano; use --aplicar para mover pastas.")
     sub.add_parser("preparar-pacote-revisao", help="Cria um ZIP seguro com os arquivos do projeto para revisao.")
-    caminhos = sub.add_parser("caminhos", help="Diagnostico de caminhos somente leitura (Zoro Path Assistant).")
+    caminhos = sub.add_parser("caminhos", help="Diagnostico interativo de caminhos e imports (somente leitura).")
     caminhos.add_argument("buscar", nargs="?", help="Nome de arquivo ou pasta para localizar na raiz do projeto.")
+    caminhos.add_argument("--modulo", help="Diagnostica um modulo Python pelo nome.")
+    caminhos.add_argument("--origem", help="Arquivo Python que tentou importar o modulo.")
+    caminhos.add_argument("--erro", help="Mensagem completa de ModuleNotFoundError.")
     restaurar = sub.add_parser("restaurar-pastas", help="Restaura uma organizacao anterior.")
     restaurar.add_argument("--manifesto", required=True)
     args, extras = parser.parse_known_args()
@@ -495,11 +498,22 @@ def executar_comando_organizacao():
             parser.error("Argumentos adicionais invalidos.")
         from importlib import import_module
         assistente = import_module("01_sistema.assistente_caminhos")
-        diagnostico = assistente.diagnosticar()
+        diagnostico = assistente.diagnosticar(
+            pasta_atual=Path.cwd(),
+            raiz_projeto=PASTA,
+        )
         encontrados = ()
         if args.buscar and diagnostico["raiz_projeto"]:
             encontrados = assistente.localizar(args.buscar, diagnostico["raiz_projeto"])
-        print(assistente.formatar(diagnostico, encontrados))
+        if not any((args.buscar, args.modulo, args.erro)) and sys.stdin.isatty():
+            return assistente.menu_interativo(diagnostico)
+        print(assistente.formatar_diagnostico_completo(
+            diagnostico,
+            encontrados=encontrados,
+            modulo=args.modulo,
+            origem=args.origem,
+            erro=args.erro,
+        ))
         return 0 if diagnostico["raiz_projeto"] else 1
     if extras:
         if args.comando != "organizar-pastas" or extras != ["--aplicar"]:
