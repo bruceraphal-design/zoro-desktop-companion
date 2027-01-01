@@ -98,14 +98,14 @@ def _tem_referencia_ast(arvores, nome):
 class TestFuncoesPublicasEtapa2(unittest.TestCase):
     def test_comentario_nao_finge_ser_chamador(self):
         arvores = {
-            "definicao": ast.parse("def funcao_publica():\\n    return 1"),
+            "definicao": ast.parse("def funcao_publica():\n    return 1"),
             "comentario": ast.parse("# funcao_publica aparece só neste comentário"),
         }
         self.assertFalse(_tem_referencia_ast(arvores, "funcao_publica"))
 
     def test_referencia_real_e_reconhecida(self):
         arvores = {
-            "definicao": ast.parse("def funcao_publica():\\n    return 1"),
+            "definicao": ast.parse("def funcao_publica():\n    return 1"),
             "chamador": ast.parse("funcao_publica()"),
         }
         self.assertTrue(_tem_referencia_ast(arvores, "funcao_publica"))
