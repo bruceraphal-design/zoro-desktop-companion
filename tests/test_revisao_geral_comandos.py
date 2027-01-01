@@ -80,20 +80,53 @@ class TestAtalhosEMenuDireito(unittest.TestCase):
         abrir.assert_called_once()
 
 
+def _tem_referencia_ast(arvores, nome):
+    """Procura usos reais; comentários e docstrings não contam como chamadores."""
+    for arvore in arvores.values():
+        for referencia in ast.walk(arvore):
+            if (
+                isinstance(referencia, ast.Name)
+                and referencia.id == nome
+                and isinstance(referencia.ctx, ast.Load)
+            ):
+                return True
+            if isinstance(referencia, ast.Attribute) and referencia.attr == nome:
+                return True
+    return False
+
+
 class TestFuncoesPublicasEtapa2(unittest.TestCase):
+    def test_comentario_nao_finge_ser_chamador(self):
+        arvores = {
+            "definicao": ast.parse("def funcao_publica():\\n    return 1"),
+            "comentario": ast.parse("# funcao_publica aparece só neste comentário"),
+        }
+        self.assertFalse(_tem_referencia_ast(arvores, "funcao_publica"))
+
+    def test_referencia_real_e_reconhecida(self):
+        arvores = {
+            "definicao": ast.parse("def funcao_publica():\\n    return 1"),
+            "chamador": ast.parse("funcao_publica()"),
+        }
+        self.assertTrue(_tem_referencia_ast(arvores, "funcao_publica"))
+
     def test_nenhuma_funcao_publica_morta(self):
-        textos = {}
+        arvores = {}
         for caminho in ROOT.rglob("*.py"):
             if "__pycache__" in caminho.parts:
                 continue
-            textos[caminho] = caminho.read_text(encoding="utf-8", errors="ignore")
+            try:
+                arvores[caminho] = ast.parse(
+                    caminho.read_text(encoding="utf-8", errors="ignore")
+                )
+            except SyntaxError as erro:
+                self.fail(f"Python inválido em {caminho}: {erro}")
         mortas = []
         for modulo in sorted((ROOT / "01_sistema" / "aprendizado").glob("*.py")):
-            arvore = ast.parse(modulo.read_text(encoding="utf-8"))
+            arvore = arvores[modulo]
             for no in arvore.body:
                 if isinstance(no, (ast.FunctionDef, ast.ClassDef)) and not no.name.startswith("_"):
-                    usos = sum(t.count(no.name) for p, t in textos.items() if p != modulo)
-                    if usos == 0:
+                    if not _tem_referencia_ast(arvores, no.name):
                         mortas.append(f"{modulo.name}:{no.name}")
         self.assertEqual(mortas, [], "funcao publica sem chamador nem teste")
 
