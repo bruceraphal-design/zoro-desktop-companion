@@ -299,6 +299,9 @@ def gerar_variantes_do_catalogo(catalogo, topico_id):
     )
 
 
+_CACHE_VALIDACAO_DESAFIOS = {}
+
+
 def validar_desafio(desafio):
     obrigatorios = {
         "id", "topico_id", "habilidade", "classe_defeito", "formato",
@@ -318,6 +321,15 @@ def validar_desafio(desafio):
     ocultos = desafio["testes_ocultos"]
     if not isinstance(visiveis, list) or not visiveis or not isinstance(ocultos, list) or not ocultos:
         raise ValueError("Cada desafio precisa de testes visíveis e ocultos.")
+    chave_cache = (
+        desafio["codigo_defeituoso"],
+        desafio["codigo_referencia"],
+        json.dumps(visiveis + ocultos, sort_keys=True, ensure_ascii=False),
+    )
+    if chave_cache in _CACHE_VALIDACAO_DESAFIOS:
+        if not _CACHE_VALIDACAO_DESAFIOS[chave_cache]:
+            raise ValueError("Desafio não reproduz: defeito precisa falhar e referência passar.")
+        return True
     referencia_passou = all(
         _executar_caso(desafio["codigo_referencia"], caso)
         for caso in visiveis + ocultos
@@ -326,7 +338,9 @@ def validar_desafio(desafio):
         not _executar_caso(desafio["codigo_defeituoso"], caso)
         for caso in visiveis + ocultos
     )
-    if not referencia_passou or not defeituoso_falhou:
+    valido = referencia_passou and defeituoso_falhou
+    _CACHE_VALIDACAO_DESAFIOS[chave_cache] = valido
+    if not valido:
         raise ValueError("Desafio não reproduz: defeito precisa falhar e referência passar.")
     return True
 
