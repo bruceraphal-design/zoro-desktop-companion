@@ -131,18 +131,24 @@ def carregar_preferencias(caminho):
         return padrao
     if not isinstance(dados, dict) or dados.get("schema_version") != 1:
         return padrao
+    favoritos = dados.get("favoritos")
+    historico = dados.get("historico")
+    buscas = dados.get("buscas")
+    favoritos = favoritos if isinstance(favoritos, list) else []
+    historico = historico if isinstance(historico, list) else []
+    buscas = buscas if isinstance(buscas, list) else []
     return {
         "schema_version": 1,
         "favoritos": list(dict.fromkeys(
-            item for item in dados.get("favoritos", [])
+            item for item in favoritos
             if isinstance(item, str) and item
         ))[:100],
         "historico": [
-            item for item in dados.get("historico", [])
+            item for item in historico
             if isinstance(item, dict) and isinstance(item.get("id"), str)
         ][-20:],
         "buscas": [
-            item for item in dados.get("buscas", [])
+            item for item in buscas
             if isinstance(item, str) and item
         ][-10:],
     }
