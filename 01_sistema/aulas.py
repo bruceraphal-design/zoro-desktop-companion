@@ -1042,7 +1042,6 @@ class JanelaAulas:
                 text=f"Item {indice['valor'] + 1} de {len(fila)}  |  "
                      f"{item['tipo'].title()} · {categoria}  |  {item['topico_id']}"
             )
-            categoria = item.get("tipo_exercicio", "conceito").title()
             texto_item = f"{categoria} · {item['questao']['enunciado']}"
             enunciado.configure(text=texto_item)
             entrada.delete("1.0", "end")
@@ -1099,7 +1098,7 @@ class JanelaAulas:
             progresso_label.configure(text="Fila vazia")
             entrada.grid_remove()
             botao.configure(state="disabled")
-        janela.bind("<Return>", lambda _evento: botao.invoke())
+        janela.bind("<Control-Return>", lambda _evento: botao.invoke())
         botao.focus_set()
 
     def mostrar_oficina(self):
