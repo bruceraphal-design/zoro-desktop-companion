@@ -67,8 +67,8 @@ jobs:
         run: python -m unittest discover -s tests -p "test_servico_ia.py" -v
       - name: Testar AnimationPlayer independente do Tk
         run: python -m unittest discover -s tests -p "test_animation_player.py" -v
-      - name: Testar SpriteManager independente do Tk
-        run: python -m unittest discover -s tests -p "test_sprite_manager.py" -v
+      - name: Testar avatar vivo sem janela real
+        run: python -m unittest discover -s tests -p "test_avatar_vivo.py" -v
       - name: Testar controlador de movimento independente do Tk
         run: python -m unittest discover -s tests -p "test_movement_controller.py" -v
       - name: Testar DataManager independente do Tk
