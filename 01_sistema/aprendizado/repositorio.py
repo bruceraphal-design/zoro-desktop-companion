@@ -38,7 +38,7 @@ def validar_documento(documento):
     if not isinstance(documento, dict):
         raise DadosAprendizadoInvalidos("o documento deve ser um objeto JSON.")
     versao = documento.get("schema_version")
-    if isinstance(versao, bool) or versao != VERSAO_SCHEMA_APRENDIZADO:
+    if type(versao) is not int or versao != VERSAO_SCHEMA_APRENDIZADO:
         raise DadosAprendizadoInvalidos("versao do progresso de aprendizagem desconhecida.")
     if not isinstance(documento.get("topicos"), dict):
         raise DadosAprendizadoInvalidos("topicos deve ser um objeto.")
@@ -50,7 +50,8 @@ def validar_documento(documento):
     for topico_id, registro in documento["topicos"].items():
         if not isinstance(topico_id, str) or not topico_id.strip():
             raise DadosAprendizadoInvalidos("id de topico invalido.")
-        if not isinstance(registro, dict) or registro.get("estado") not in ESTADOS_VALIDOS:
+        estado = registro.get("estado") if isinstance(registro, dict) else None
+        if not isinstance(estado, str) or estado not in ESTADOS_VALIDOS:
             raise DadosAprendizadoInvalidos(f"registro invalido para o topico {topico_id}.")
     return documento
 
@@ -139,6 +140,8 @@ class RepositorioAprendizado:
         return registro_para_progresso(topico_id, registro)
 
     def salvar_progresso(self, progresso):
+        if not isinstance(progresso, ProgressoTopico):
+            raise TypeError("progresso deve ser ProgressoTopico.")
         documento = self.carregar_documento()
         documento["topicos"][progresso.topico_id] = progresso_para_registro(progresso)
         self.salvar_documento(documento)
