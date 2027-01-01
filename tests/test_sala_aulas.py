@@ -48,7 +48,7 @@ class TestSalaAulas(unittest.TestCase):
         self.assertIn("condição", AULAS.explicar_linha("if idade >= 18:"))
 
     def test_explica_regex_em_linha_de_codigo(self):
-        self.assertIn("dígito", AULAS.explicar_linha(r"padrao = r'\\d{11}'"))
+        self.assertIn("dígito", AULAS.explicar_linha(r"padrao = r'\d{11}'"))
         self.assertIn("texto inteiro", AULAS.explicar_linha("re.fullmatch(padrao, telefone)"))
 
     def test_exercicio_respeita_assunto_do_manual(self):
