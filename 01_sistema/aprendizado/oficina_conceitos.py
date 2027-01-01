@@ -1,258 +1,252 @@
-"""Conceitos usados num exemplo da Oficina, por topico da trilha.
+"""Deteccao de conceitos usados num codigo da Oficina.
 
-A variante automatica so pode ser entregue se todo recurso usado no
-exemplo for a propria aula ou um topico ja DOMINADO. A deteccao cobre
-todo o subconjunto Python permitido pela Oficina (oficina_execucao):
-cada no AST permitido mapeia para o topico correspondente e qualquer
-recurso nao classificado falha fechado (retorna None, sem variante).
+A variante automatica (mutacao do exemplo comentado) so pode ser
+entregue se todo conceito usado no exemplo for a propria aula ou ja
+estiver dominado. Este modulo mapeia a AST para os topicos do
+catalogo de forma conservadora: construcao, builtin, metodo ou modulo
+desconhecido devolve ``None`` (falha fechada) e nenhuma variante e
+gerada, em vez de presumir que o aluno ja domina o assunto.
 """
 import ast
 
-from .oficina_execucao import BUILTINS_PERMITIDOS
-
-
-_MODULO_TOPICO = {
-    "math": "math", "random": "random", "datetime": "datetime_time",
-    "re": "expressoes_regulares", "json": "json_arquivos",
-    "precos": "modulos_projeto", "keyword": "palavras_reservadas",
+_MODULOS = {
+    "math": {"import", "math"},
+    "random": {"import", "random"},
+    "datetime": {"import", "datetime_time"},
+    "time": {"import", "datetime_time"},
+    "re": {"import", "expressoes_regulares"},
+    "json": {"import", "json_arquivos"},
+    "keyword": {"import", "palavras_reservadas"},
+    "precos": {"import", "modulos_projeto"},
+    "tkinter": {"import", "tkinter"},
 }
-_CHAMADA_TOPICO = {
-    "print": "print", "input": "input", "open": "open_with",
-    "range": "range", "len": "funcoes_nativas", "type": "tipos",
-    "int": "conversao", "float": "conversao", "str": "conversao",
-    "bool": "conversao", "list": "listas", "dict": "dicionarios",
-    "tuple": "tuplas", "set": "conjuntos",
-    "sum": "funcoes_nativas", "min": "funcoes_nativas",
-    "max": "funcoes_nativas", "abs": "funcoes_nativas",
-    "round": "funcoes_nativas", "sorted": "funcoes_nativas",
-    "reversed": "funcoes_nativas",
-    "enumerate": "enumerate_zip", "zip": "enumerate_zip",
-    "Exception": "try_except", "ValueError": "try_except",
-    "TypeError": "try_except", "KeyError": "try_except",
-    "IndexError": "try_except", "ZeroDivisionError": "try_except",
-    "AssertionError": "raise_assert", "NameError": "try_except",
+
+_BUILTINS = {
+    "print": {"print"}, "input": {"input"},
+    "int": {"conversao"}, "float": {"conversao"},
+    "str": {"tipos"}, "bool": {"tipos"}, "type": {"tipos"},
+    "range": {"range"}, "list": {"listas"}, "dict": {"dicionarios"},
+    "set": {"conjuntos"}, "tuple": {"tuplas"},
+    "len": {"funcoes_nativas"}, "sum": {"funcoes_nativas"},
+    "min": {"funcoes_nativas"}, "max": {"funcoes_nativas"},
+    "sorted": {"funcoes_nativas"}, "abs": {"funcoes_nativas"},
+    "round": {"funcoes_nativas"}, "isinstance": {"funcoes_nativas"},
+    "enumerate": {"enumerate_zip"}, "zip": {"enumerate_zip"},
+    "open": {"open_with"}, "repr": {"fstring"}, "format": {"fstring"},
 }
-_METODO_TOPICO = {
-    "lower": "metodos_str", "upper": "metodos_str",
-    "strip": "metodos_str", "lstrip": "metodos_str",
-    "rstrip": "metodos_str", "split": "metodos_str",
-    "replace": "metodos_str", "startswith": "metodos_str",
-    "endswith": "metodos_str", "find": "metodos_str",
-    "title": "metodos_str", "capitalize": "metodos_str",
-    "isdigit": "metodos_str", "isalpha": "metodos_str",
-    "join": "juntar_repetir",
-    "append": "metodos_list", "extend": "metodos_list",
-    "insert": "metodos_list", "remove": "metodos_list",
-    "pop": "metodos_list", "clear": "metodos_list",
-    "copy": "metodos_list", "count": "metodos_list",
-    "index": "metodos_list", "sort": "metodos_list",
-    "reverse": "metodos_list",
-    "get": "metodos_dict", "keys": "metodos_dict",
-    "values": "metodos_dict", "items": "metodos_dict",
-    "setdefault": "metodos_dict", "update": "metodos_dict",
-    "add": "metodos_set", "discard": "metodos_set",
-    "union": "metodos_set", "intersection": "metodos_set",
-    "difference": "metodos_set",
-    "symmetric_difference": "metodos_set",
-    "write": "open_with", "read": "open_with",
-    "readlines": "open_with", "close": "open_with",
-    "sqrt": "math", "ceil": "math", "floor": "math",
-    "seed": "random", "randint": "random", "choice": "random",
-    "date": "datetime_time", "datetime": "datetime_time",
-    "timedelta": "datetime_time", "today": "datetime_time",
-    "strftime": "datetime_time", "strptime": "datetime_time",
-    "fullmatch": "expressoes_regulares",
-    "search": "expressoes_regulares", "match": "expressoes_regulares",
-    "sub": "expressoes_regulares", "findall": "expressoes_regulares",
-    "loads": "json_arquivos", "dumps": "json_arquivos",
-    "load": "json_arquivos", "dump": "json_arquivos",
-    "calcular_total": "modulos_projeto",
-    "iskeyword": "palavras_reservadas",
-}
-_NO_TOPICO = {
-    ast.Assign: "variaveis", ast.AnnAssign: "variaveis",
-    ast.AugAssign: "acumular", ast.If: "if_elif_else",
-    ast.IfExp: "ternario", ast.For: "for", ast.While: "while",
-    ast.Break: "while_true_break", ast.Continue: "continue",
-    ast.Pass: "pass", ast.FunctionDef: "def_return",
-    ast.Return: "def_return", ast.Lambda: "lambda",
-    ast.ClassDef: "classes_objetos", ast.Try: "try_except",
-    ast.ExceptHandler: "try_except", ast.Raise: "raise_assert",
-    ast.Assert: "raise_assert", ast.Match: "match_case",
-    ast.match_case: "match_case", ast.MatchValue: "match_case",
-    ast.MatchSingleton: "match_case", ast.MatchOr: "match_case",
-    ast.MatchAs: "match_case", ast.MatchStar: "match_case",
-    ast.MatchMapping: "match_case", ast.With: "open_with",
-    ast.withitem: "open_with", ast.List: "listas",
-    ast.Tuple: "tuplas", ast.Dict: "dicionarios",
-    ast.Set: "conjuntos", ast.ListComp: "compreensao",
-    ast.comprehension: "compreensao", ast.Subscript: "indice_fatia",
-    ast.Slice: "indice_fatia", ast.JoinedStr: "fstring",
-    ast.FormattedValue: "fstring", ast.NamedExpr: "morsa",
-    ast.keyword: "parametros", ast.alias: "import",
-    ast.Constant: "tipos",
-}
-# Nos estruturais sem conceito proprio (o conceito vem dos filhos).
-_NOS_NEUTROS = (ast.Module, ast.Expr, ast.Load, ast.Store)
-# Sem topico correspondente na trilha: falhar fechado, sem variante.
-_NOS_SEM_TOPICO = (ast.Starred, ast.Delete)
+
+_METODOS = {}
+for _metodo in ("strip", "lstrip", "rstrip", "lower", "upper", "title",
+                "capitalize", "replace", "split", "rsplit", "join",
+                "startswith", "endswith", "find", "rfind", "isdigit",
+                "isalpha", "isalnum", "isspace", "zfill", "center",
+                "ljust", "rjust", "format", "encode"):
+    _METODOS[_metodo] = {"metodos_str"}
+for _metodo in ("append", "extend", "insert", "sort", "reverse"):
+    _METODOS[_metodo] = {"metodos_list"}
+for _metodo in ("get", "keys", "values", "items", "update", "setdefault"):
+    _METODOS[_metodo] = {"metodos_dict"}
+for _metodo in ("union", "intersection", "difference",
+                "symmetric_difference", "issubset", "issuperset",
+                "isdisjoint"):
+    _METODOS[_metodo] = {"metodos_set"}
+for _metodo in ("read", "readline", "readlines", "write", "writelines",
+                "close", "seek", "tell"):
+    _METODOS[_metodo] = {"open_with"}
+# Metodos ambiguos: exige todos os topicos possiveis (conservador).
+_METODOS.update({
+    "pop": {"metodos_list", "metodos_dict", "metodos_set"},
+    "remove": {"metodos_list", "metodos_set"},
+    "discard": {"metodos_set"},
+    "add": {"metodos_set"},
+    "index": {"metodos_list", "metodos_str"},
+    "count": {"metodos_list", "metodos_str"},
+    "copy": {"metodos_list", "metodos_dict", "metodos_set"},
+    "clear": {"metodos_list", "metodos_dict", "metodos_set"},
+})
+
+# Nos estruturais sem conceito proprio (contexto, operadores simples).
+_NOS_NEUTROS = (
+    ast.Module, ast.Load, ast.Store, ast.Del, ast.alias, ast.keyword,
+    ast.arg, ast.arguments, ast.comprehension, ast.withitem,
+    ast.ExceptHandler, ast.match_case, ast.MatchValue,
+    ast.MatchSingleton, ast.MatchOr, ast.MatchAs, ast.MatchStar,
+    ast.MatchMapping, ast.MatchClass, ast.MatchSequence,
+    ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod,
+    ast.Pow, ast.BitOr, ast.BitAnd, ast.BitXor, ast.LShift, ast.RShift,
+    ast.And, ast.Or, ast.Not, ast.Invert, ast.UAdd, ast.USub,
+    ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE,
+    ast.In, ast.NotIn, ast.Is, ast.IsNot, ast.Slice, ast.Starred,
+    ast.FormattedValue, ast.Expression,
+)
 
 
-def _conceitos_usados(arvore):
-    """Topicos de todo recurso usado no codigo; None se nao classificado.
-
-    Cobre o subconjunto permitido inteiro: import, colecoes, metodos,
-    match, try, with, morsa, lambda, classe, funcao, comparacoes de
-    pertencimento/identidade etc. Recurso fora do mapa nao e presumido
-    como conhecido: retorna None e a variante nao e gerada.
-    """
-    nos = list(ast.walk(arvore))
-    funcoes = {no.name for no in nos if isinstance(no, ast.FunctionDef)}
-    classes = {no.name for no in nos if isinstance(no, ast.ClassDef)}
-    metodos_proprios = {
-        no.name for classe in nos if isinstance(classe, ast.ClassDef)
-        for no in classe.body if isinstance(no, ast.FunctionDef)
+def detectar_conceitos(arvore, codigo=""):
+    """Topicos usados na AST, ou ``None`` se algo nao for reconhecido."""
+    conceitos = set()
+    if "#" in codigo:
+        conceitos.add("comentarios")
+    definidas = {
+        no.name for no in ast.walk(arvore)
+        if isinstance(no, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
     }
-    lambdas = {
-        alvo.id for no in nos if isinstance(no, ast.Assign)
-        and isinstance(no.value, ast.Lambda)
-        for alvo in no.targets if isinstance(alvo, ast.Name)
-    }
-    importados = {}
-    for no in nos:
+    # Lambda atribuida a variavel e atributo criado via self.x tambem
+    # sao nomes do proprio codigo, nao recurso desconhecido.
+    atributos_classe = set()
+    for no in ast.walk(arvore):
+        if isinstance(no, ast.Assign) and isinstance(no.value, ast.Lambda):
+            definidas |= {alvo.id for alvo in no.targets
+                          if isinstance(alvo, ast.Name)}
+        if isinstance(no, ast.Attribute) and isinstance(no.value, ast.Name) \
+                and no.value.id == "self":
+            atributos_classe.add(no.attr)
+    apelidos_modulo = {}
+    for no in ast.walk(arvore):
         if isinstance(no, ast.Import):
-            for apelido in no.names:
-                importados[apelido.asname or apelido.name] = apelido.name
-        elif isinstance(no, ast.ImportFrom):
-            for apelido in no.names:
-                importados[apelido.asname or apelido.name] = no.module
-    # elif e um If aninhado como unico orelse: nao conta como varios_if.
-    elifs = {
-        id(no.orelse[0]) for no in nos if isinstance(no, ast.If)
-        and len(no.orelse) == 1 and isinstance(no.orelse[0], ast.If)
-    }
-    usados = set()
-    if sum(1 for no in nos
-           if isinstance(no, ast.If) and id(no) not in elifs) >= 2:
-        usados.add("varios_if")
-    for no in nos:
-        tipo = type(no)
-        if tipo in _NOS_NEUTROS:
-            continue
-        if tipo in _NOS_SEM_TOPICO:
-            return None
-        if isinstance(no, ast.Name):
-            if isinstance(no.ctx, ast.Store) or no.id not in (
-                    BUILTINS_PERMITIDOS | funcoes | classes | lambdas
-                    | set(importados)):
-                usados.add("variaveis")
-            continue
-        if isinstance(no, ast.arguments):
-            if (no.posonlyargs or no.args or no.kwonlyargs
-                    or no.vararg or no.kwarg or no.defaults
-                    or any(no.kw_defaults)):
-                usados.add("parametros")
-            continue
-        if isinstance(no, ast.arg):
-            usados.add("parametros")
-            continue
-        if tipo in _NO_TOPICO:
-            usados.add(_NO_TOPICO[tipo])
-            if isinstance(no, (ast.For, ast.While)) and no.orelse:
-                usados.add("else_no_laco")
-            continue
-        if isinstance(no, (ast.Import, ast.ImportFrom)):
-            usados.add("import")
-            modulo = no.names[0].name if isinstance(no, ast.Import) \
-                else no.module
-            for apelido in no.names:
-                nome_modulo = apelido.name if isinstance(no, ast.Import) \
-                    else modulo
-                if nome_modulo not in _MODULO_TOPICO:
+            for item in no.names:
+                raiz = item.name.split(".")[0]
+                if raiz not in _MODULOS:
                     return None
-                usados.add(_MODULO_TOPICO[nome_modulo])
+                conceitos |= _MODULOS[raiz]
+                apelidos_modulo[item.asname or raiz] = raiz
+        elif isinstance(no, ast.ImportFrom):
+            raiz = (no.module or "").split(".")[0]
+            if raiz not in _MODULOS:
+                return None
+            conceitos |= _MODULOS[raiz]
+
+    for no in ast.walk(arvore):
+        if isinstance(no, _NOS_NEUTROS):
             continue
-        if isinstance(no, ast.Call):
+        elif isinstance(no, ast.Constant):
+            conceitos.add("tipos")
+            if isinstance(no.value, bool) or no.value is None:
+                conceitos.add("comparacoes")
+        elif isinstance(no, ast.Name):
+            if isinstance(no.ctx, ast.Store):
+                conceitos.add("variaveis")
+        elif isinstance(no, (ast.Assign, ast.AnnAssign)):
+            conceitos.add("variaveis")
+        elif isinstance(no, ast.AugAssign):
+            conceitos |= {"variaveis", "acumular", "contas"}
+        elif isinstance(no, ast.BinOp):
+            conceitos |= {"contas"}
+            if isinstance(no.op, (ast.Add, ast.Mult)) and any(
+                    isinstance(parte, ast.Constant)
+                    and isinstance(parte.value, str)
+                    for parte in (no.left, no.right)):
+                conceitos.add("juntar_repetir")
+        elif isinstance(no, ast.BoolOp):
+            conceitos.add("and_or_not")
+        elif isinstance(no, ast.UnaryOp):
+            if isinstance(no.op, ast.Not):
+                conceitos.add("and_or_not")
+            elif isinstance(no.op, (ast.USub, ast.UAdd)):
+                conceitos.add("contas")
+            else:
+                return None
+        elif isinstance(no, ast.Compare):
+            conceitos.add("comparacoes")
+            if any(isinstance(op, (ast.In, ast.NotIn, ast.Is, ast.IsNot))
+                   for op in no.ops):
+                conceitos.add("in_is")
+        elif isinstance(no, ast.If):
+            conceitos.add("if_elif_else")
+        elif isinstance(no, ast.IfExp):
+            conceitos |= {"ternario", "comparacoes"}
+        elif isinstance(no, ast.While):
+            conceitos.add("while")
+            if no.orelse:
+                conceitos.add("else_no_laco")
+        elif isinstance(no, ast.For):
+            conceitos.add("for")
+            if no.orelse:
+                conceitos.add("else_no_laco")
+        elif isinstance(no, ast.Break):
+            conceitos.add("while_true_break")
+        elif isinstance(no, ast.Continue):
+            conceitos.add("continue")
+        elif isinstance(no, ast.Pass):
+            conceitos.add("pass")
+        elif isinstance(no, ast.Try):
+            conceitos.add("try_except")
+        elif isinstance(no, (ast.Raise, ast.Assert)):
+            conceitos.add("raise_assert")
+        elif isinstance(no, ast.Match):
+            conceitos.add("match_case")
+        elif isinstance(no, ast.NamedExpr):
+            conceitos |= {"morsa", "variaveis"}
+        elif isinstance(no, ast.With):
+            conceitos.add("open_with")
+        elif isinstance(no, (ast.Import, ast.ImportFrom)):
+            continue  # ja tratado acima
+        elif isinstance(no, ast.List):
+            conceitos.add("listas")
+        elif isinstance(no, ast.Tuple):
+            conceitos.add("tuplas")
+        elif isinstance(no, ast.Set):
+            conceitos.add("conjuntos")
+        elif isinstance(no, ast.Dict):
+            conceitos.add("dicionarios")
+        elif isinstance(no, ast.Subscript):
+            conceitos.add("indice_fatia")
+        elif isinstance(no, (ast.ListComp, ast.SetComp, ast.DictComp,
+                             ast.GeneratorExp)):
+            conceitos |= {"compreensao", "for"}
+        elif isinstance(no, ast.FunctionDef):
+            conceitos.add("def_return")
+            args = no.args
+            if (args.defaults or args.kw_defaults or args.vararg
+                    or args.kwarg or args.kwonlyargs or args.posonlyargs):
+                conceitos.add("parametros")
+        elif isinstance(no, ast.Lambda):
+            conceitos.add("lambda")
+        elif isinstance(no, ast.Return):
+            conceitos.add("def_return")
+        elif isinstance(no, ast.ClassDef):
+            conceitos.add("classes_objetos")
+        elif isinstance(no, (ast.Global, ast.Nonlocal)):
+            conceitos.add("escopo")
+        elif isinstance(no, ast.JoinedStr):
+            conceitos.add("fstring")
+        elif isinstance(no, ast.Call):
             if isinstance(no.func, ast.Name):
                 nome = no.func.id
-                if nome in _CHAMADA_TOPICO:
-                    usados.add(_CHAMADA_TOPICO[nome])
-                elif nome in funcoes:
-                    usados.add("def_return")
-                elif nome in classes:
-                    usados.add("classes_objetos")
-                elif nome in lambdas:
-                    usados.add("lambda")
-                elif nome in importados:
-                    modulo = importados[nome]
-                    if modulo not in _MODULO_TOPICO:
-                        return None
-                    usados.add("import")
-                    usados.add(_MODULO_TOPICO[modulo])
+                if nome in definidas:
+                    conceitos.add("def_return")
+                elif nome in _BUILTINS:
+                    conceitos |= _BUILTINS[nome]
                 else:
                     return None
             elif isinstance(no.func, ast.Attribute):
                 metodo = no.func.attr
-                if metodo in _METODO_TOPICO:
-                    usados.add(_METODO_TOPICO[metodo])
-                elif metodo in metodos_proprios:
-                    usados.add("classes_objetos")
+                base = no.func.value
+                while isinstance(base, ast.Attribute):
+                    base = base.value
+                if isinstance(base, ast.Name) and base.id in apelidos_modulo:
+                    conceitos |= _MODULOS[apelidos_modulo[base.id]]
+                elif metodo in _METODOS:
+                    conceitos |= _METODOS[metodo]
                 else:
                     return None
             else:
                 return None
-            continue
-        if isinstance(no, ast.Attribute):
-            # Atributo sem chamada: math.pi, objeto.atributo etc.
+        elif isinstance(no, ast.Attribute):
             base = no.value
-            if isinstance(base, ast.Name) and base.id in importados:
-                modulo = importados[base.id]
-                if modulo not in _MODULO_TOPICO:
-                    return None
-                usados.add("import")
-                usados.add(_MODULO_TOPICO[modulo])
-            else:
-                usados.add("classes_objetos")
-            continue
-        if isinstance(no, ast.BinOp):
-            texto = any(
-                isinstance(lado, ast.Constant)
-                and isinstance(lado.value, str)
-                for lado in (no.left, no.right)
-            )
-            usados.add("juntar_repetir" if texto
-                       and isinstance(no.op, (ast.Add, ast.Mult))
-                       else "contas")
-            continue
-        if isinstance(no, ast.UnaryOp):
-            if isinstance(no.op, ast.Not):
-                usados.add("and_or_not")
-            elif isinstance(no.op, (ast.USub, ast.UAdd)):
-                usados.add("contas")
+            while isinstance(base, ast.Attribute):
+                base = base.value
+            if isinstance(base, ast.Name) and base.id in apelidos_modulo:
+                conceitos |= _MODULOS[apelidos_modulo[base.id]]
+            elif isinstance(base, ast.Name) and base.id == "self":
+                conceitos.add("classes_objetos")
+            elif no.attr in atributos_classe:
+                conceitos.add("classes_objetos")
+            elif no.attr in _METODOS:
+                conceitos |= _METODOS[no.attr]
             else:
                 return None
+        elif isinstance(no, ast.Expr):
             continue
-        if isinstance(no, ast.BoolOp):
-            usados.add("and_or_not")
-            continue
-        if isinstance(no, ast.Compare):
-            for operador in no.ops:
-                if isinstance(operador, (ast.In, ast.NotIn,
-                                         ast.Is, ast.IsNot)):
-                    usados.add("in_is")
-                elif isinstance(operador, (ast.Eq, ast.NotEq, ast.Lt,
-                                           ast.LtE, ast.Gt, ast.GtE)):
-                    usados.add("comparacoes")
-                else:
-                    return None
-            continue
-        if isinstance(no, (ast.Add, ast.Sub, ast.Mult, ast.Div,
-                           ast.FloorDiv, ast.Mod, ast.Pow,
-                           ast.USub, ast.UAdd, ast.Not, ast.And, ast.Or,
-                           ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt,
-                           ast.GtE, ast.In, ast.NotIn, ast.Is, ast.IsNot)):
-            continue  # operador: conceito ja contado no no pai
-        return None
-    return usados
-
-
+        else:
+            return None
+    return conceitos

@@ -449,3 +449,16 @@ Correções aplicadas sobre o head `4c4fbff` (Issue #13), Etapa 2 apenas:
 ### Contagens atuais
 
 59 tópicos; **247 exercícios**; **118 modelos** da Oficina (112 de prática real + 6 de análise de simulação). Suíte completa: **533 testes, 1 skip, OK** (`python3 -m unittest discover -s tests`).
+
+## 16. Bloqueador da auditoria sobre o head fd1bf4f — variantes da Oficina
+
+Correção aplicada sobre o head `fd1bf4f` (Issue #13), Etapa 2 apenas:
+
+- **Variante automática detecta todos os conceitos do exemplo.** Novo `oficina_conceitos.py`: mapeia a AST do exemplo comentado para os tópicos do catálogo — import/módulos (math, random, datetime, re, json, keyword, precos, tkinter), listas/tuplas/conjuntos/dicionários, métodos de str/list/dict/set/arquivo (ambíguos exigem todos os tópicos possíveis), match, try, with/open, morsa, compreensão, lambda, classes, escopo, parâmetros, raise/assert, ternário, in/is, and/or/not, break/continue/pass, else no laço, enumerate/zip, funções nativas, f-string, acumuladores, comentários e demais construções.
+- **Falha fechada:** construção, builtin, método ou módulo não reconhecido devolve `None` e nenhuma variante é gerada, em vez de presumir domínio.
+- **Seleção e `requer` coerentes:** `gerar_variantes_do_catalogo` só entrega variante se todo conceito detectado for a própria aula ou estiver dominado no progresso real; a variante carrega `requer` com todos os conceitos detectados (antes era só o tópico). `gerar_variantes` direto também detecta e falha fechado.
+- Regressões em `tests/test_oficina_variantes_conceitos.py`: detector cobre cada conceito; desconhecido falha fechado; variante bloqueada sem domínio e liberada com domínio para import, listas, dicionários, métodos de str, match, try, morsa, compreensão, lambda e classes; no catálogo real, sem progresso, nenhuma variante exige além da própria aula.
+
+### Contagens atuais
+
+59 tópicos; **247 exercícios**; **118 modelos** da Oficina. Suíte completa: **544 testes, 1 skip, OK** (`python3 -m unittest discover -s tests`).

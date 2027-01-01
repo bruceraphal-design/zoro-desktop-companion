@@ -8,7 +8,7 @@ from .oficina_execucao import (  # noqa: F401  (reexportado)
     executar_codigo_isolado,
 )
 from .oficina_recurso import codigo_exercita_recurso  # noqa: F401
-from .oficina_conceitos import _conceitos_usados  # noqa: F401
+from .oficina_conceitos import detectar_conceitos
 from .oficina_modelos import (  # noqa: F401
     _casos, _modelos, _modelos_do_topico, _todos_modelos,
 )
@@ -172,14 +172,16 @@ def gerar_variantes_do_catalogo(catalogo, topico_id, progressos=None):
         arvore = _validar_codigo_restrito(codigo)
     except (CodigoDesafioInvalido, SyntaxError):
         return ()
-    # Variante tambem respeita o progresso real: todo recurso usado no
-    # exemplo precisa estar dominado (ou ser a propria aula). Sem
-    # progresso, nada e presumido; recurso nao classificado pela
-    # deteccao completa (_conceitos_usados) falha fechado.
-    usados = _conceitos_usados(arvore)
-    if usados is None or not usados <= (
-            _topicos_dominados(progressos) | {topico_id}):
+    # Variante tambem respeita o progresso real: todo conceito usado
+    # no exemplo (import, colecoes, metodos, match, try, with, morsa
+    # etc.) precisa ser a propria aula ou ja estar dominado. Conceito
+    # nao reconhecido falha fechado: nenhuma variante e gerada.
+    usados = detectar_conceitos(arvore, codigo)
+    if usados is None:
         return ()
+    if progressos is not None:
+        if not usados <= _topicos_dominados(progressos) | {topico_id}:
+            return ()
     quantidade_entradas = sum(
         1 for no in ast.walk(arvore)
         if isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
@@ -201,7 +203,8 @@ def gerar_variantes_do_catalogo(catalogo, topico_id, progressos=None):
     if len(casos) < 2:
         return ()
     return gerar_variantes(
-        codigo, topico_id, f"depuracao_{topico_id}_mutacao_exemplo", casos
+        codigo, topico_id, f"depuracao_{topico_id}_mutacao_exemplo", casos,
+        requer=sorted(usados | {topico_id}),
     )
 
 
@@ -402,7 +405,7 @@ def rastrear_codigo(codigo, entradas=()):
 
 
 def gerar_variantes(codigo_referencia, topico_id, habilidade, testes,
-                    modo="aula_atual", topico_avaliado=None):
+                    modo="aula_atual", topico_avaliado=None, requer=None):
     """Gera mutantes simples; só devolve variantes cujo defeito é reproduzido.
 
     A variante avalia ``topico_avaliado`` (por padrao o proprio
@@ -412,6 +415,15 @@ def gerar_variantes(codigo_referencia, topico_id, habilidade, testes,
     """
     if not isinstance(testes, (list, tuple)) or len(testes) < 2:
         return ()
+    if requer is None:
+        try:
+            conceitos = detectar_conceitos(
+                ast.parse(codigo_referencia), codigo_referencia)
+        except SyntaxError:
+            return ()
+        if conceitos is None:
+            return ()
+        requer = sorted(conceitos | {topico_id})
     operadores = (
         (">=", ">", "limite_inclusivo"),
         (" and ", " or ", "condicao_logica"),
@@ -443,7 +455,7 @@ def gerar_variantes(codigo_referencia, topico_id, habilidade, testes,
                       "Use os casos de teste para localizar a diferença.",
                       "Altere somente o operador incorreto."],
             "explicacao": "A mutação alterou uma operação; os testes demonstram o comportamento incorreto.",
-            "requer": [topico_id],
+            "requer": list(requer),
             "natureza": "pratica_real",
             "avaliacao_pratica": True,
             "simulacao": False,
