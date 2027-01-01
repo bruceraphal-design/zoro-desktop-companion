@@ -167,6 +167,15 @@ class ServicoAprendizado:
         """Registra uma tentativa assistida antes de exibir a dica solicitada."""
         if type(nivel) is not int or nivel not in (1, 2, 3):
             raise ValueError("nivel da dica deve ser 1, 2 ou 3.")
+        progresso = self.carregar_progresso(topico_id)
+        tentativa_previa = any(
+            item.questao_id == questao.get("id")
+            and item.sessao_id == self.sessao_id
+            and item.independente
+            for item in progresso.evidencias
+        )
+        if not tentativa_previa:
+            raise PermissionError("faça uma tentativa independente antes de pedir uma dica.")
         return self.avaliar(topico_id, questao, resposta="", dica_forte=True)
 
     def registrar_contestacao(self, topico_id, questao, motivo):
