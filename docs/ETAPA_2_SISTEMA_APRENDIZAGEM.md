@@ -157,3 +157,20 @@ caminhos, encerra somente a instância antiga do Zoro (processo Python rodando
 árvore estiver limpa (com alterações locais, avisa e não força nada) e abre o
 Zoro desacoplado do terminal, explicando cada passo em português. O comando
 `caminhos` continua somente leitura.
+
+## 13. Etapa 2 refeita camada por camada — camada 1
+
+A pedido de Raphael após a validação no notebook, a Etapa 2 está sendo refeita
+camada por camada, reaproveitando o que funciona. Camada 1: catálogo reordenado
+em sequência pedagógica real (print → comentários → variáveis → tipos → input →
+conversão → contas → f-string → acumuladores → indentação → erros comuns →
+comparações → if/elif/else na posição 13 → vários if → and/or/not → in/is →
+while → while True/break → for → range → continue → pass → palavras reservadas →
+try/except → depuração → textos → coleções → funções → import/módulos →
+bibliotecas → arquivos/JSON → regex → morsa → Git → venv → classes → Tkinter),
+sem nenhum pré-requisito depois do seu tópico e sem perder tópicos ou exercícios
+(59 tópicos, 245 exercícios, mesmos ids). Cada tópico ganhou `titulo` claro,
+as explicações de nível 1–2 foram fortalecidas em pt-BR simples (if/elif/else
+como escada de perguntas) e `erro_comum` está preenchido em todos. O mapa
+visual deriva do exemplo do próprio tópico, sem genérico de outro assunto, e a
+tela da aula ficou simples: objetivo, conceito, exemplo e um exercício por vez.
