@@ -77,7 +77,7 @@ class TestRecomendadorAprendizado(unittest.TestCase):
     def test_nivel_e_derivado_de_topicos_dominados_nao_de_leitura(self):
         progresso = {
             "base": M.ProgressoTopico("base", M.EstadoTopico.ESTUDADO),
-            "ramo_b": self.dominado("ramo_b"),
+            "ramo_b": M.ProgressoTopico("ramo_b", M.EstadoTopico.PRATICANDO),
             "ramo_a": self.dominado("ramo_a"),
         }
         resultado = R.recomendar_topicos(self.catalogo, progresso, date(2027, 1, 10))
