@@ -1257,6 +1257,14 @@ class JanelaAulas:
             if self.selecionar(topico_id):
                 janela.destroy()
 
+        def abrir_salvo(tipo, recurso_id):
+            escopos = {"topico": "topicos", "exercicio": "exercicios", "erro": "erros"}
+            resultados = buscar_recursos(self.catalogo, recurso_id, escopos.get(tipo, "todos"))
+            item = next((resultado for resultado in resultados
+                         if resultado["id"] == recurso_id and resultado["tipo"] == tipo), None)
+            if item is not None:
+                abrir_recurso(item)
+
         def executar_busca(_evento=None):
             for filho in lista.winfo_children():
                 filho.destroy()
@@ -1292,15 +1300,27 @@ class JanelaAulas:
                 ).pack(side="right")
             preferencias = carregar_preferencias(self.arquivo_recursos)
             if preferencias["favoritos"]:
-                tk.Label(lista, text="Favoritos salvos localmente: " +
-                         ", ".join(preferencias["favoritos"][-8:]),
-                         bg=FUNDO, fg=SUAVE, font=( "Segoe UI", 9 ),
-                         wraplength=680, justify="left").pack(anchor="w", pady=(10, 3))
+                tk.Label(lista, text="Favoritos", bg=FUNDO, fg=VERDE,
+                         font=("Segoe UI Semibold", 10)).pack(anchor="w", pady=(10, 3))
+                for favorito in preferencias["favoritos"][-8:]:
+                    tipo, separador, recurso_id = favorito.partition(":")
+                    if separador:
+                        tk.Button(
+                            lista, text=f"{tipo}: {recurso_id}",
+                            command=lambda t=tipo, i=recurso_id: abrir_salvo(t, i),
+                            bg=PAINEL_CLARO, fg=TEXTO, relief="flat",
+                            anchor="w", padx=9, pady=5
+                        ).pack(fill="x", pady=1)
             if preferencias["historico"]:
-                tk.Label(lista, text="Recentes: " + ", ".join(
-                    f"{item['tipo']}:{item['id']}" for item in preferencias["historico"][-5:]
-                ), bg=FUNDO, fg=SUAVE, font=("Segoe UI", 9),
-                    wraplength=680, justify="left").pack(anchor="w", pady=(3, 8))
+                tk.Label(lista, text="Acessados recentemente", bg=FUNDO, fg=VERDE,
+                         font=("Segoe UI Semibold", 10)).pack(anchor="w", pady=(8, 3))
+                for recente in reversed(preferencias["historico"][-5:]):
+                    tk.Button(
+                        lista, text=f"{recente['tipo']}: {recente['id']}",
+                        command=lambda t=recente["tipo"], i=recente["id"]: abrir_salvo(t, i),
+                        bg=PAINEL_CLARO, fg=SUAVE, relief="flat",
+                        anchor="w", padx=9, pady=5
+                    ).pack(fill="x", pady=1)
 
         tk.Button(controles, text="Buscar", command=executar_busca,
                   bg="#245d49", fg="white", relief="flat", padx=12, pady=7).pack(side="right")
