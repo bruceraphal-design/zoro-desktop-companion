@@ -97,3 +97,9 @@ jobs:
         run: python -m unittest discover -s tests -p "test_eventos_ui.py" -v
       - name: Testar renderizador com Canvas falso
         run: python -m unittest discover -s tests -p "test_renderizador_tk.py" -v
+      - name: Testar execucao restrita da Oficina no Windows
+        run: python -m unittest discover -s tests -p "test_oficina_consertos.py" -v
+      - name: Testar integracao da Oficina no Windows
+        run: python -m unittest discover -s tests -p "test_aprendizado_oficina_servico.py" -v
+      - name: Testar Professor e taxonomia da Oficina no Windows
+        run: python -m unittest discover -s tests -p "test_professor_oficina.py" -v
