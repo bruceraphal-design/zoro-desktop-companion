@@ -1,6 +1,6 @@
-# Etapa 2 — Sistema central de aprendizagem
+# Etapa 2 — Sistema central de aprendizagem (rascunho preparatório)
 
-**Estado:** fechamento técnico documentado; revisão independente aprovada; validação visual/de desempenho por Raphael pendente.  
+**Estado:** rascunho preparatório; não é o fechamento da Etapa 2. A sequência autorizada por Ludo foi redefinida: 2.10 reciclagem de referências (roadmap.sh, DevDocs, regex101 e Exercism); 2.11 fechamento final. Atualizar este documento na 2.11.  
 **PR:** #15 (Draft, sem merge)  
 **Branch:** `stage2/sistema-aprendizagem`  
 **Checkpoint da Etapa 1:** `5de96d2c9bac0a62cb95a000d82bbddacefd4170`  
@@ -40,14 +40,15 @@ Abrir uma aula registra estudo; concluir a leitura registra o estado estudado. N
 
 ### Catálogo e exercícios
 
-- Catálogo auditado: **58 tópicos**.
-- Banco: **240 exercícios**, sendo **184 independentes** e **56 guiados**.
+- Snapshot antes da reciclagem: 58 tópicos e 240 exercícios (184 independentes, 56 guiados).
+- Após a subetapa 2.10: **59 tópicos e 245 exercícios** (189 independentes, 56 guiados); cada tópico mantém pelo menos três exercícios independentes.
 - Todos os 58 tópicos possuem pelo menos três exercícios que podem ser avaliados independentemente; questões conceituais abertas permanecem guiadas em vez de receber uma correção textual artificial.
 - O avaliador é determinístico e não executa código do aluno. Tipos avaliados incluem texto, número, código e saída; respostas textuais alternativas usam igualdade normalizada, não busca por substring.
 
 ### Oficina de Consertos
 
-- Cobertura: **58/58 tópicos**, dois desafios-base por tópico, total de **116 desafios**.
+- Snapshot antes da 2.10: 58/58 tópicos e 116 desafios-base.
+- Após a inclusão do tópico de regex na 2.10: **59/59 tópicos e 118 desafios-base** (dois por tópico).
 - **15 padrões** de defeito cobrem sintaxe, execução e lógica silenciosa.
 - O teste de esquema exige que o exemplo defeituoso falhe em pelo menos um caso e que a referência corrigida passe em todos; casos ocultos complementam os visíveis.
 - Variantes por mutação só são aceitas quando reproduzíveis e detectadas por casos de teste.
@@ -84,8 +85,8 @@ Esses resultados são da CI e da reprodução independente registrada por Ludo. 
 7. **Conteúdo futuro:** bases de HTML, CSS e JavaScript, sincronização web, IRT/ML, FSRS completo e depurador gráfico ficam fora desta etapa.
 8. **Composição do runtime:** dívidas de arquitetura já registradas na documentação da Etapa 1 não são declaradas resolvidas por esta etapa.
 
-## 6. Decisão de fechamento
+## 6. Rascunho da decisão — fechamento ainda não realizado
 
-O fechamento **técnico/documental** da Etapa 2 está preparado e a revisão de Ludo está aprovada. A etapa não deve ser considerada integralmente validada nem integrada até Raphael concluir o roteiro visual/de desempenho em `validacao_visual/etapas_1_2/ROTEIRO.md` e registrar sua decisão.
+Este arquivo é apenas um rascunho preparatório criado antes da autorização posterior da subetapa 2.10. A reciclagem das quatro referências está documentada em `docs/RECICLAGEM_REFERENCIAS_2_10.md`. O fechamento real será a subetapa 2.11, após a revisão de Ludo da 2.10.
 
-A PR #15 deve permanecer Draft, aberta e sem merge. A base congelada da Etapa 1, a `main`, a PR #3, o stash protegido e os dados locais permanecem fora do escopo.
+A PR #15 permanece Draft, aberta e sem merge. O roteiro visual continua pendente. A base congelada da Etapa 1, a `main`, a PR #3, o stash protegido e os dados locais permanecem fora do escopo.
