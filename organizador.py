@@ -640,6 +640,18 @@ def main():
     print("python robo.py")
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] in {"organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao", "caminhos", "abrir", "acompanhar", "avatar"}:
+    comandos = {
+        "organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao",
+        "caminhos", "abrir", "acompanhar", "avatar",
+    }
+    if len(sys.argv) == 1:
+        print("Uso: python organizador.py <comando>")
+        print("Comandos: " + ", ".join(sorted(comandos)))
+        print("Nenhuma alteracao foi feita.")
+        raise SystemExit(0)
+    if sys.argv[1] in comandos:
         raise SystemExit(executar_comando_organizacao())
-    main()
+    print("Comando desconhecido. Nenhuma alteracao foi feita.")
+    print("Use: python organizador.py <comando>")
+    print("Comandos: " + ", ".join(sorted(comandos)))
+    raise SystemExit(2)
