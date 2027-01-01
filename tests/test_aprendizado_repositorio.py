@@ -137,6 +137,18 @@ class TestRepositorioAprendizado(unittest.TestCase):
             REPO.migrar_dados_legados(self.destino, aulas)
         self.assertFalse(self.destino.exists())
 
+    def test_origens_lidas_registram_apenas_nome_sem_caminho_pessoal(self):
+        aulas = self.escrever_json(
+            "progresso_aulas.json",
+            {"aulas": {"if": {"aberta": True}}},
+        )
+        documento = REPO.migrar_dados_legados(
+            self.destino, aulas, data_migracao="2027-01-03"
+        )
+        origem = documento["migracao"]["origens"]["progresso_aulas"]["arquivo"]
+        self.assertEqual(origem, "progresso_aulas.json")
+        self.assertNotIn(str(self.raiz), origem)
+
     def test_fontes_ausentes_sao_registradas_sem_criar_arquivos(self):
         documento = REPO.migrar_dados_legados(
             self.destino,
