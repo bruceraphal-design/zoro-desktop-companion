@@ -53,6 +53,12 @@ def validar_documento(documento):
         estado = registro.get("estado") if isinstance(registro, dict) else None
         if not isinstance(estado, str) or estado not in ESTADOS_VALIDOS:
             raise DadosAprendizadoInvalidos(f"registro invalido para o topico {topico_id}.")
+        try:
+            registro_para_progresso(topico_id, registro)
+        except (TypeError, ValueError) as erro:
+            raise DadosAprendizadoInvalidos(
+                f"evidencias invalidas para o topico {topico_id}: {erro}"
+            ) from erro
     return documento
 
 
@@ -198,9 +204,9 @@ def migrar_dados_legados(
     for topico_id, legado in registros_aulas.items():
         if not isinstance(legado, dict):
             continue
-        if legado.get("concluida"):
+        if legado.get("concluida") is True:
             estado = EstadoTopico.ESTUDADO.value
-        elif legado.get("aberta"):
+        elif legado.get("aberta") is True:
             estado = EstadoTopico.ESTUDANDO.value
         else:
             estado = EstadoTopico.NAO_INICIADO.value
