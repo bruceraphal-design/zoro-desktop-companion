@@ -1,4 +1,6 @@
 """Dialogo de entrada de texto isolado da composicao do aplicativo."""
+
+from .tema_tk import CORES, FONTES, PLACEHOLDER_CONVERSA, posicao_caixa_conversa, texto_real
  
 
 class CaixaEntradaTk:
@@ -57,26 +59,47 @@ class CaixaEntradaTk:
 
         largura_tela, altura_tela = self.dimensoes_tela()
         posicao_x, posicao_y = self.posicao()
-        cx = max(0, min(int(posicao_x), largura_tela - 320))
-        cy = int(posicao_y) + 390
-        if cy + 90 > altura_tela:
-            cy = max(0, int(posicao_y) - 95)
-        cy = max(0, min(cy, altura_tela - 90))
-        janela.geometry(f"320x90+{cx}+{cy}")
+        cx, cy = posicao_caixa_conversa(posicao_x, posicao_y, largura_tela, altura_tela)
+        janela.geometry(f"420x150+{cx}+{cy}")
         janela.configure(
-            bg="white",
-            highlightbackground="#22c55e",
+            bg=CORES["painel"],
+            highlightbackground=CORES["verde"],
             highlightthickness=2,
         )
+        self.tk.Label(
+            janela, text="💬 Conversar com o Zoro", bg=CORES["painel"],
+            fg=CORES["texto"], font=FONTES["subtitulo"], anchor="w",
+        ).pack(fill="x", padx=16, pady=(12, 2))
+        self.tk.Label(
+            janela, text="Enter envia · Esc fecha", bg=CORES["painel"],
+            fg=CORES["secundario"], font=FONTES["pequena"], anchor="w",
+        ).pack(fill="x", padx=16)
 
         entrada = self.tk.Entry(
             janela,
-            font=("Arial", 12),
-            width=30,
+            font=("Segoe UI", 13),
             relief="flat",
+            bg=CORES["entrada_fundo"],
+            fg=CORES["placeholder"],
+            insertbackground=CORES["texto"],
         )
         self.entrada = entrada
-        entrada.pack(padx=10, pady=8)
+        entrada.pack(fill="x", padx=16, pady=(8, 10), ipady=8)
+        entrada.insert(0, PLACEHOLDER_CONVERSA)
+
+        def _limpar_placeholder(_evento=None):
+            if entrada.get() == PLACEHOLDER_CONVERSA:
+                entrada.delete(0, "end")
+                entrada.configure(fg=CORES["texto"])
+
+        def _restaurar_placeholder(_evento=None):
+            if not entrada.get().strip():
+                entrada.delete(0, "end")
+                entrada.insert(0, PLACEHOLDER_CONVERSA)
+                entrada.configure(fg=CORES["placeholder"])
+
+        entrada.bind("<FocusIn>", _limpar_placeholder)
+        entrada.bind("<FocusOut>", _restaurar_placeholder)
         entrada.focus_set()
 
         def fechar():
@@ -84,19 +107,26 @@ class CaixaEntradaTk:
                 self.fechar()
 
         def enviar(_evento=None):
-            texto = entrada.get().strip()
+            texto = texto_real(entrada.get())
             fechar()
             if texto:
                 self.ao_enviar(texto)
 
         self.tk.Button(
             janela,
-            text="Enviar",
+            text="Enviar ▶",
             command=enviar,
-            bg="#22c55e",
+            bg=CORES["destaque"],
             fg="white",
+            activebackground=CORES["destaque_hover"],
+            activeforeground="white",
+            font=FONTES["botao"],
             relief="flat",
-        ).pack()
+            bd=0,
+            padx=18,
+            pady=8,
+            cursor="hand2",
+        ).pack(side="right", padx=16, pady=(0, 12))
         entrada.bind("<Return>", enviar)
         entrada.bind("<Escape>", lambda _evento: fechar())
         janela.protocol("WM_DELETE_WINDOW", fechar)
