@@ -113,6 +113,7 @@ class TestServicoRecursosNovos(unittest.TestCase):
 
     def test_dica_registra_evidencia_assistida(self):
         questao = self.servico.catalogo["base"]["exercicios"][0]
+        self.servico.avaliar("base", questao, "resposta errada")
         self.servico.usar_dica("base", questao, 1)
         evidencia = self.servico.carregar_progresso("base").evidencias[-1]
         self.assertTrue(evidencia.dica_forte)
