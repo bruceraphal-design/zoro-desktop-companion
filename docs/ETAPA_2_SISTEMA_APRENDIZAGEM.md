@@ -1,6 +1,6 @@
 # Etapa 2 — Sistema central de aprendizagem (rascunho preparatório)
 
-**Estado:** rascunho preparatório; não é o fechamento da Etapa 2. A sequência autorizada por Ludo foi redefinida: 2.10 reciclagem de referências (roadmap.sh, DevDocs, regex101 e Exercism); 2.11 fechamento final. Atualizar este documento na 2.11.  
+**Estado:** rascunho preparatório; não é o fechamento da Etapa 2. A sequência autorizada por Ludo foi redefinida: 2.10 reciclagem de referências (roadmap.sh, DevDocs, regex101 e Exercism); 2.11 organização da esteira; 2.12 fechamento final. Atualizar este documento na 2.11.  
 **PR:** #15 (Draft, sem merge)  
 **Branch:** `stage2/sistema-aprendizagem`  
 **Checkpoint da Etapa 1:** `5de96d2c9bac0a62cb95a000d82bbddacefd4170`  
@@ -87,6 +87,6 @@ Esses resultados são da CI e da reprodução independente registrada por Ludo. 
 
 ## 6. Rascunho da decisão — fechamento ainda não realizado
 
-Este arquivo é apenas um rascunho preparatório criado antes da autorização posterior da subetapa 2.10. A reciclagem das quatro referências está documentada em `docs/RECICLAGEM_REFERENCIAS_2_10.md`. O fechamento real será a subetapa 2.11, após a revisão de Ludo da 2.10.
+Este arquivo é apenas um rascunho preparatório criado antes da autorização posterior da subetapa 2.10. A reciclagem das quatro referências está documentada em `docs/RECICLAGEM_REFERENCIAS_2_10.md`. O fechamento real será a subetapa 2.12, após a revisão da 2.10 e a organização aprovada na 2.11.
 
 A PR #15 permanece Draft, aberta e sem merge. O roteiro visual continua pendente. A base congelada da Etapa 1, a `main`, a PR #3, o stash protegido e os dados locais permanecem fora do escopo.
