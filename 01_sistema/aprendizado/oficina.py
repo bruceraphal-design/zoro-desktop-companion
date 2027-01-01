@@ -1,227 +1,17 @@
-"""Oficina de Consertos: desafios reproduziveis e execucao restrita."""
+"""Oficina de Consertos: desafios reproduziveis e selecao por progresso."""
 import ast
 import json
-import subprocess
-import sys
-import tempfile
-import textwrap
-from dataclasses import dataclass
 
-from .oficina_windows import executar_com_limite_windows
-
-
-BUILTINS_PERMITIDOS = {
-    "print", "input", "range", "len", "int", "float", "str", "bool",
-    "list", "dict", "tuple", "set", "sum", "min", "max", "abs",
-    "round", "enumerate", "zip", "sorted", "reversed",
-}
-METODOS_PERMITIDOS = {
-    "append", "extend", "insert", "remove", "pop", "clear", "copy",
-    "count", "index", "sort", "reverse", "get", "keys", "values",
-    "items", "lower", "upper", "strip", "lstrip", "rstrip", "split",
-    "join", "replace", "startswith", "endswith", "find",
-}
-_NOS_PERMITIDOS = (
-    ast.Module, ast.Expr, ast.Assign, ast.AugAssign, ast.If, ast.For,
-    ast.While, ast.Break, ast.Continue, ast.Pass, ast.Name, ast.Load,
-    ast.Store, ast.Constant, ast.List, ast.Tuple, ast.Dict, ast.Set,
-    ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.Call, ast.keyword,
-    ast.Subscript, ast.Slice, ast.Attribute, ast.FunctionDef, ast.arguments,
-    ast.arg, ast.Return, ast.IfExp, ast.ListComp, ast.comprehension,
-    ast.JoinedStr, ast.FormattedValue, ast.Add, ast.Sub, ast.Mult, ast.Div,
-    ast.FloorDiv, ast.Mod, ast.Pow, ast.USub, ast.UAdd, ast.Not, ast.And,
-    ast.Or, ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.In,
-    ast.NotIn, ast.Is, ast.IsNot,
+from .oficina_execucao import (  # noqa: F401  (reexportado)
+    BUILTINS_PERMITIDOS, METODOS_PERMITIDOS, MODULOS_PERMITIDOS,
+    CodigoDesafioInvalido, _ResultadoExecucao, _validar_codigo_restrito,
+    executar_codigo_isolado,
 )
-
-_RUNNER = r"""
-import json, sys, traceback, reprlib
-_repr = reprlib.Repr()
-_repr.maxstring = 1000
-_repr.maxother = 1000
-_repr.maxlist = 8
-_repr.maxtuple = 8
-_repr.maxdict = 8
-_repr.maxset = 8
-if sys.platform != "win32":
-    try:
-        import resource
-        resource.setrlimit(resource.RLIMIT_CPU, (1, 1))
-        memoria = 160 * 1024 * 1024
-        resource.setrlimit(resource.RLIMIT_AS, (memoria, memoria))
-        resource.setrlimit(resource.RLIMIT_FSIZE, (1024 * 1024, 1024 * 1024))
-        resource.setrlimit(resource.RLIMIT_NOFILE, (16, 16))
-    except (ImportError, OSError, ValueError):
-        pass
-payload = json.loads(sys.stdin.read())
-entrada = iter(payload.get("entradas", []))
-saida = []
-tamanho_saida = 0
-rastreio = []
-def entrada_segura(prompt=""):
-    try:
-        return str(next(entrada))
-    except StopIteration:
-        return ""
-def saida_segura(*valores, sep=" ", end="\n"):
-    global tamanho_saida
-    texto = sep.join(v[:10000] if isinstance(v, str) else _repr.repr(v)
-                     for v in valores) + end
-    restante = 10000 - tamanho_saida
-    if restante > 0:
-        trecho = texto[:restante]
-        saida.append(trecho)
-        tamanho_saida += len(trecho)
-def rastrear(frame, evento, argumento):
-    if evento == "line" and frame.f_code.co_filename == "<desafio>":
-        visiveis = {}
-        for nome, valor in frame.f_locals.items():
-            if not nome.startswith("_") and nome != "__builtins__":
-                try:
-                    texto = _repr.repr(valor)
-                except Exception:
-                    texto = "<valor>"
-                visiveis[nome] = texto[:120]
-        if len(rastreio) < 100:
-            rastreio.append({"linha": frame.f_lineno, "variaveis": visiveis})
-    return rastrear
-permitidos = {
-    "print": saida_segura, "input": entrada_segura,
-    "range": range, "len": len, "int": int, "float": float,
-    "str": str, "bool": bool, "list": list, "dict": dict,
-    "tuple": tuple, "set": set, "sum": sum, "min": min,
-    "max": max, "abs": abs, "round": round,
-    "enumerate": enumerate, "zip": zip, "sorted": sorted,
-    "reversed": reversed, "True": True, "False": False, "None": None,
-}
-namespace = {"__builtins__": permitidos}
-try:
-    codigo = compile(payload["codigo"], "<desafio>", "exec")
-    sys.settrace(rastrear)
-    exec(codigo, namespace, namespace)
-    sys.settrace(None)
-    resultado = {"ok": True, "saida": "".join(saida), "erro": "", "rastreio": rastreio}
-except BaseException as erro:
-    sys.settrace(None)
-    resultado = {
-        "ok": False, "saida": "".join(saida),
-        "erro": type(erro).__name__ + ": " + str(erro),
-        "traceback": traceback.format_exc(limit=3),
-        "rastreio": rastreio,
-    }
-sys.stdout.write(json.dumps(resultado, ensure_ascii=False))
-"""
-
-
-class CodigoDesafioInvalido(ValueError):
-    """Codigo fora do subconjunto seguro aceito pela oficina."""
-
-
-@dataclass(frozen=True)
-class _ResultadoExecucao:
-    ok: bool
-    saida: str
-    erro: str
-    traceback: str
-    rastreio: tuple
-
-
-def _validar_codigo_restrito(codigo):
-    if not isinstance(codigo, str) or not codigo.strip() or len(codigo) > 10000:
-        raise CodigoDesafioInvalido("O código precisa ter conteúdo e até 10.000 caracteres.")
-    try:
-        arvore = ast.parse(codigo)
-    except SyntaxError:
-        raise
-    nos = list(ast.walk(arvore))
-    funcoes_definidas = {no.name for no in nos if isinstance(no, ast.FunctionDef)}
-    if len(nos) > 500:
-        raise CodigoDesafioInvalido("O código excedeu o limite de 500 elementos.")
-    for no in nos:
-        if not isinstance(no, _NOS_PERMITIDOS):
-            raise CodigoDesafioInvalido(
-                f"Instrução não permitida na oficina: {type(no).__name__}."
-            )
-        if isinstance(no, ast.Name):
-            if no.id.startswith("__"):
-                raise CodigoDesafioInvalido("Nomes especiais não são permitidos.")
-            if isinstance(no.ctx, ast.Load) and no.id not in BUILTINS_PERMITIDOS:
-                # Variáveis locais são permitidas; builtins não listados não são.
-                if no.id in {"open", "eval", "exec", "compile", "globals", "locals",
-                             "getattr", "setattr", "delattr", "__import__"}:
-                    raise CodigoDesafioInvalido(f"Recurso não permitido: {no.id}.")
-        if isinstance(no, ast.Attribute):
-            if no.attr.startswith("__") or no.attr not in METODOS_PERMITIDOS:
-                raise CodigoDesafioInvalido("Acesso a atributo não permitido.")
-        if isinstance(no, ast.Call):
-            if isinstance(no.func, ast.Name):
-                if no.func.id not in BUILTINS_PERMITIDOS and no.func.id not in funcoes_definidas:
-                    raise CodigoDesafioInvalido(f"Função não permitida: {no.func.id}.")
-            elif isinstance(no.func, ast.Attribute):
-                if no.func.attr not in METODOS_PERMITIDOS:
-                    raise CodigoDesafioInvalido("Método não permitido.")
-            else:
-                raise CodigoDesafioInvalido("Forma de chamada não permitida.")
-    return arvore
-
-
-def executar_codigo_isolado(codigo, entradas=(), timeout=1.0):
-    """Executa apenas o subconjunto validado em processo temporario e limitado."""
-    _validar_codigo_restrito(codigo)
-    if not isinstance(entradas, (list, tuple)) or len(entradas) > 50:
-        raise ValueError("Entradas de teste inválidas.")
-    try:
-        limite = float(timeout)
-    except (TypeError, ValueError) as erro:
-        raise ValueError("timeout deve ser um numero.") from erro
-    if limite != limite or limite in (float("inf"), float("-inf")):
-        raise ValueError("timeout deve ser um numero finito.")
-    limite = max(0.1, min(limite, 2.0))
-    with tempfile.TemporaryDirectory(prefix="zoro-oficina-") as pasta:
-        ambiente = {"PYTHONIOENCODING": "utf-8", "PYTHONNOUSERSITE": "1"}
-        try:
-            comando = [sys.executable, "-I", "-S", "-c", _RUNNER]
-            entrada_json = json.dumps(
-                {"codigo": codigo, "entradas": list(entradas)},
-                ensure_ascii=False,
-            )
-            if sys.platform == "win32":
-                processo = executar_com_limite_windows(
-                    comando, entrada_json, limite, pasta, ambiente
-                )
-            else:
-                processo = subprocess.run(
-                    comando,
-                    input=entrada_json,
-                    text=True, encoding="utf-8", errors="replace",
-                    capture_output=True, timeout=limite, cwd=pasta, env=ambiente,
-                    check=False,
-                )
-        except subprocess.TimeoutExpired:
-            return _ResultadoExecucao(False, "", "TimeoutError: limite de execução excedido.",
-                                      "O programa ultrapassou o tempo permitido.", ())
-        except OSError as erro:
-            return _ResultadoExecucao(
-                False, "", f"IsolationError: não foi possível aplicar os limites do processo: {erro}",
-                str(erro)[:2000], (),
-            )
-        try:
-            dados = json.loads(processo.stdout)
-        except (json.JSONDecodeError, TypeError):
-            return _ResultadoExecucao(False, "", "ProcessError: não foi possível ler o resultado.",
-                                     processo.stderr[:2000], ())
-    return _ResultadoExecucao(
-        bool(dados.get("ok")) and processo.returncode == 0,
-        str(dados.get("saida", ""))[:10000],
-        str(dados.get("erro", ""))[:2000],
-        str(dados.get("traceback", ""))[:4000],
-        tuple(dados.get("rastreio", ())),
-    )
-
-
+from .oficina_recurso import codigo_exercita_recurso  # noqa: F401
 from .oficina_modelos import (  # noqa: F401
     _casos, _modelos, _modelos_do_topico, _todos_modelos,
 )
+
 
 
 def _pre_requisitos_transitivos(catalogo, topico_id):
@@ -270,25 +60,79 @@ def _desafio_do_modelo(catalogo, topico_id, modelo, modo):
                            for caso in modelo["testes_ocultos"]],
         "dicas": list(modelo["dicas"]),
         "explicacao": modelo["explicacao"],
+        "requer": list(modelo["requer"]),
+        "natureza": modelo.get("natureza", "pratica_real"),
+        "avaliacao_pratica": bool(modelo.get("avaliacao_pratica", True)),
+        "simulacao": modelo.get("natureza") == "analise_simulacao",
     }
 
 
-def construir_desafios(catalogo, topico_id, reforco=False):
+def _topicos_dominados(progressos):
+    """Topicos DOMINADO no progresso real; sem progresso, nenhum.
+
+    Aceita o mapeamento topico -> ProgressoTopico do servico (ou dicts
+    com ``estado``) e, para testes/chamadas simples, um conjunto/lista
+    de ids ja dominados. Estado diferente de dominado nao libera
+    requisito: ter lido ou praticado nao prova a base.
+    """
+    if progressos is None:
+        return set()
+    if isinstance(progressos, (set, frozenset, list, tuple)):
+        return {item for item in progressos if isinstance(item, str)}
+    if not isinstance(progressos, dict):
+        raise TypeError("progressos deve ser mapeamento de progresso por topico.")
+    dominados = set()
+    for topico_id, progresso in progressos.items():
+        estado = progresso.get("estado") if isinstance(progresso, dict) \
+            else getattr(progresso, "estado", None)
+        valor = getattr(estado, "value", estado)
+        if valor == "dominado":
+            dominados.add(topico_id)
+    return dominados
+
+
+def _modelo_elegivel(modelo, dominados, modo):
+    """Requer conferido contra o progresso real do aluno.
+
+    Na aula atual, o proprio topico avaliado esta sendo aprendido e nao
+    precisa estar dominado; todo outro topico em ``requer`` precisa
+    estar DOMINADO. No reforco, o topico avaliado e pre-requisito e
+    tambem precisa estar dominado. Modelo com requisito nao garantido
+    simplesmente nao e entregue (nada de desafio com assunto que o
+    aluno ainda nao dominou).
+    """
+    avaliado = modelo["topico_id"]
+    for requisito in modelo["requer"]:
+        if requisito == avaliado and modo == "aula_atual":
+            continue
+        if requisito not in dominados:
+            return False
+    return True
+
+
+def construir_desafios(catalogo, topico_id, reforco=False, progressos=None):
     """Desafios especificos da aula atual; reforco so se pedido.
+
+    A selecao valida ``requer`` de cada modelo contra o progresso real
+    (``progressos``): requisito alem da aula atual so entra se estiver
+    DOMINADO. Sem ``progressos``, nenhum requisito e presumido, entao
+    so modelos que usam apenas a propria aula sao entregues.
 
     Por padrao (``modo='aula_atual'``) entrega apenas modelos cujo
     ``topico_id`` e o proprio topico: nenhum desafio generico de outro
     assunto substitui o da aula. Com ``reforco=True`` entrega ate dois
-    modelos de pre-requisitos (transitivos), marcados
+    modelos de pre-requisitos (transitivos) elegiveis, marcados
     ``modo='reforco'`` e com ``topico_avaliado`` do modelo, para a
     evidencia nao ser confundida com a da aula atual.
     """
     if not isinstance(catalogo, dict) or topico_id not in catalogo:
         raise KeyError(f"Tópico desconhecido: {topico_id}")
+    dominados = _topicos_dominados(progressos)
     if not reforco:
         return tuple(
             _desafio_do_modelo(catalogo, topico_id, modelo, "aula_atual")
             for modelo in _modelos_do_topico(topico_id)
+            if _modelo_elegivel(modelo, dominados, "aula_atual")
         )
     ordem = list(catalogo)
     requisitos = _pre_requisitos_transitivos(catalogo, topico_id)
@@ -299,7 +143,11 @@ def construir_desafios(catalogo, topico_id, reforco=False):
         requisito not in diretos,
         ordem.index(requisito) if requisito in ordem else len(ordem),
     ))
-    por_topico = [_modelos_do_topico(requisito) for requisito in requisitos]
+    por_topico = [
+        [modelo for modelo in _modelos_do_topico(requisito)
+         if _modelo_elegivel(modelo, dominados, "reforco")]
+        for requisito in requisitos
+    ]
     modelos = []
     for posicao in range(max((len(lista) for lista in por_topico), default=0)):
         for lista in por_topico:
@@ -311,7 +159,7 @@ def construir_desafios(catalogo, topico_id, reforco=False):
     )
 
 
-def gerar_variantes_do_catalogo(catalogo, topico_id):
+def gerar_variantes_do_catalogo(catalogo, topico_id, progressos=None):
     """Cria mutantes apenas de exemplos comentados que executam e produzem saida."""
     if topico_id not in catalogo:
         raise KeyError(f"Tópico desconhecido: {topico_id}")
@@ -323,6 +171,26 @@ def gerar_variantes_do_catalogo(catalogo, topico_id):
         arvore = _validar_codigo_restrito(codigo)
     except (CodigoDesafioInvalido, SyntaxError):
         return ()
+    if progressos is not None:
+        # Variante tambem respeita o progresso real: recurso usado no
+        # exemplo precisa estar dominado (ou ser a propria aula).
+        usados = {"print"}
+        for no in ast.walk(arvore):
+            if isinstance(no, ast.Call) and isinstance(no.func, ast.Name):
+                usados |= {"input": {"input"}, "int": {"conversao"},
+                           "float": {"conversao"}}.get(no.func.id, set())
+            elif isinstance(no, ast.If):
+                usados.add("if_elif_else")
+            elif isinstance(no, ast.For):
+                usados.add("for")
+            elif isinstance(no, ast.While):
+                usados.add("while")
+            elif isinstance(no, ast.BinOp):
+                usados.add("contas")
+            elif isinstance(no, ast.JoinedStr):
+                usados.add("fstring")
+        if not usados <= _topicos_dominados(progressos) | {topico_id}:
+            return ()
     quantidade_entradas = sum(
         1 for no in ast.walk(arvore)
         if isinstance(no, ast.Call) and isinstance(no.func, ast.Name)
@@ -371,6 +239,19 @@ def validar_desafio(desafio):
         raise ValueError("Desafio da aula atual precisa avaliar o próprio tópico.")
     if desafio["modo"] == "reforco" and desafio["topico_avaliado"] == desafio["topico_id"]:
         raise ValueError("Reforço precisa avaliar um pré-requisito, não a aula atual.")
+    natureza = desafio.get("natureza", "pratica_real")
+    if natureza not in {"pratica_real", "analise_simulacao"}:
+        raise ValueError("Natureza de desafio inválida.")
+    if natureza == "analise_simulacao":
+        # Simulacao (git/venv/tkinter) e analise explicita: nunca pode
+        # se passar por avaliacao pratica do recurso.
+        if desafio.get("avaliacao_pratica", True):
+            raise ValueError("Simulação não pode ser avaliação prática.")
+        if not str(desafio.get("objetivo", "")).startswith(
+                "Análise de simulação:"):
+            raise ValueError("Simulação precisa estar marcada no objetivo.")
+    elif not desafio.get("avaliacao_pratica", True):
+        raise ValueError("Prática real precisa ser avaliação prática.")
     if desafio["classe_defeito"] not in {"sintaxe", "execucao", "logica"}:
         raise ValueError("Classe de defeito inválida.")
     if desafio["formato"] not in {
@@ -410,6 +291,10 @@ def validar_desafio(desafio):
         if not _CACHE_VALIDACAO_DESAFIOS[chave_cache]:
             raise ValueError("Desafio não reproduz: defeito precisa falhar e referência passar.")
         return True
+    if not codigo_exercita_recurso(desafio, desafio["codigo_referencia"]):
+        raise ValueError(
+            "Referência não exercita o recurso da habilidade "
+            f"{desafio['habilidade_id']}.")
     referencia_passou = all(
         _executar_caso(desafio["codigo_referencia"], caso)
         for caso in visiveis + ocultos
@@ -471,6 +356,22 @@ def testar_conserto(desafio, codigo_aluno):
                 "significado": str(erro),
                 "causas": ["A oficina aceita somente um subconjunto didático de Python."],
                 "primeiro_passo": "Remova imports, acesso a arquivos, atributos especiais e funções não permitidas.",
+            },
+            "rastreio": (),
+        }
+    if not codigo_exercita_recurso(desafio, codigo_aluno):
+        return {
+            "correto": False, "testes_passaram": 0,
+            "total_testes": len(casos),
+            "testes_visiveis": len(desafio.get("testes_visiveis") or []),
+            "erro": {
+                "nome": "Recurso da aula não usado",
+                "significado": "A saída pode até bater, mas o código não "
+                               "usa o recurso que esta habilidade avalia.",
+                "causas": ["Imprimir a saída esperada sem usar o recurso "
+                           "não prova o conserto."],
+                "primeiro_passo": "Releia o objetivo e use o recurso da "
+                                  "aula no código.",
             },
             "rastreio": (),
         }
@@ -553,6 +454,10 @@ def gerar_variantes(codigo_referencia, topico_id, habilidade, testes,
                       "Use os casos de teste para localizar a diferença.",
                       "Altere somente o operador incorreto."],
             "explicacao": "A mutação alterou uma operação; os testes demonstram o comportamento incorreto.",
+            "requer": [topico_id],
+            "natureza": "pratica_real",
+            "avaliacao_pratica": True,
+            "simulacao": False,
         }
         try:
             if validar_desafio(desafio):

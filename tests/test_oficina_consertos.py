@@ -25,8 +25,8 @@ class TestExecucaoRestrita(unittest.TestCase):
         self.assertEqual(resultado.saida.strip(), "6")
 
     def test_bloqueia_import_e_acesso_a_arquivo(self):
-        for codigo in ("import os", "open('segredo.txt')", "eval('1+1')",
-                       "print.__class__"):
+        for codigo in ("import os", "import time", "eval('1+1')",
+                       "print.__class__", "print(type('x', (), {}))"):
             with self.subTest(codigo=codigo):
                 with self.assertRaises((O.CodigoDesafioInvalido, SyntaxError)):
                     O.executar_codigo_isolado(codigo)
@@ -65,7 +65,10 @@ class TestBaseDesafios(unittest.TestCase):
         classes = set()
         modelos = set()
         for topico_id in CATALOGO:
-            desafios = O.construir_desafios(CATALOGO, topico_id)
+            # Cobertura dos 118 modelos: progresso completo (tudo
+            # dominado); a selecao por progresso real tem teste proprio.
+            desafios = O.construir_desafios(
+                CATALOGO, topico_id, progressos=set(CATALOGO))
             self.assertEqual(len(desafios), 2, topico_id)
             self.assertEqual(len({item["id"] for item in desafios}), 2)
             self.assertEqual(len({item["modelo_id"] for item in desafios}), 2)
@@ -89,7 +92,8 @@ class TestBaseDesafios(unittest.TestCase):
         padrao = O.construir_desafios(CATALOGO, "if_elif_else")
         self.assertTrue(all(item["topico_avaliado"] == "if_elif_else"
                             and item["modo"] == "aula_atual" for item in padrao))
-        reforco = O.construir_desafios(CATALOGO, "if_elif_else", reforco=True)
+        reforco = O.construir_desafios(
+            CATALOGO, "if_elif_else", reforco=True, progressos=set(CATALOGO))
         self.assertTrue(reforco)
         pre_requisitos = {"comparacoes", "indentacao", "tipos", "variaveis",
                           "print", "acumular", "contas"}
@@ -171,7 +175,7 @@ class TestBaseDesafios(unittest.TestCase):
 
     def test_formato_parsons_entrega_linhas_para_reordenar(self):
         desafio = next(
-            item for item in O.construir_desafios(CATALOGO, "range")
+            item for item in O.construir_desafios(CATALOGO, "range", progressos=set(CATALOGO))
             if item["formato"] == "parsons")
         self.assertEqual(desafio["topico_avaliado"], "range")
         self.assertNotEqual(desafio["pecas_parsons"], desafio["codigo_referencia"].splitlines())

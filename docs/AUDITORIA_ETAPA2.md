@@ -436,3 +436,16 @@ Correções aplicadas sobre o head `dac178a` (Issue #13), sem sair da Etapa 2:
 ### Contagens atuais
 
 59 tópicos; **247 exercícios** (193 independentes, 54 guiados; 212 de conceito e 35 de prática); **118 modelos** da Oficina (2 por tópico). Suíte completa: **524 testes, 1 skip, OK** (`python3 -m unittest discover -s tests`).
+
+## 15. Bloqueadores da auditoria sobre o head 4c4fbff — Oficina
+
+Correções aplicadas sobre o head `4c4fbff` (Issue #13), Etapa 2 apenas:
+
+- **Seleção valida `requer` contra o progresso real.** `construir_desafios(..., progressos=...)`: na aula atual, todo requisito fora do próprio tópico precisa estar **dominado**; no reforço, o tópico avaliado também. Sem informação de progresso, nada é presumido (só modelo que usa apenas a própria aula). Serviço e busca offline passam o progresso real; variantes de mutação também são filtradas. Cenários provados em teste: Contas sem Input/Conversão dominados não recebe o modelo que os exige (recebe o elegível, sem substituto genérico); Morsa sem While True/break dominados recebe os dois modelos reais com `:=`, sem `break`.
+- **Recurso real em vez de simulação.** Executor restrito ganhou lista fechada segura: imports didáticos (`math`, `random` com seed, `datetime`, `re`, `json`, `keyword`, módulo do projeto `precos`), `:=`, `match/case`, `try/except/finally`, `lambda` como `key`, `raise`/`assert`, `class` com `__init__`/`self`, `open/with` real confinado à pasta temporária, `type()` de um argumento, `setdefault`/`union`/`discard`. Sistema/rede/dunder/`type()` criador de classe continuam bloqueados. Modelos reescritos com o recurso de verdade: morsa, math, random, datetime, regex, metodos_set, classes, match, try, lambda, raise/assert, import/alias, módulos do projeto, open/with, json, setdefault, tipos com `type()`, conjuntos observável, escopo local, parâmetros com `*args`/`**kwargs`/nomeado, `not` em and_or_not.
+- **Simulação só onde não há prática segura:** git_github, venv_pip e tkinter (6 modelos) marcados `natureza='analise_simulacao'`, objetivo com prefixo “Análise de simulação:”, `avaliacao_pratica=False`; a evidência fica no histórico como guiada, fora do domínio. Lista fechada em teste impede simulação silenciosa nova.
+- **Correspondência semântica habilidade/código** (`oficina_recurso.py`): predicado AST por habilidade exigido na referência (`validar_desafio`) e no código do aluno (`testar_conserto`); comentário citando o recurso não conta e imprimir a saída esperada sem usar o recurso não aprova (exceção natural: aula de print, cujo recurso é o próprio print). `oficina.py` dividido em `oficina_execucao.py`/`oficina_recurso.py` pelo limite de tamanho.
+
+### Contagens atuais
+
+59 tópicos; **247 exercícios**; **118 modelos** da Oficina (112 de prática real + 6 de análise de simulação). Suíte completa: **533 testes, 1 skip, OK** (`python3 -m unittest discover -s tests`).

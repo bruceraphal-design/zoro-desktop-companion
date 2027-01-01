@@ -39,7 +39,7 @@ def _pontuar(consulta, conteudo):
     return max(cobertura * 0.78, similaridade * 0.72)
 
 
-def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None):
+def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None, progressos=None):
     """Busca offline em tópicos, erros, exercícios e oficina; não executa código."""
     consulta = _normalizar_busca(termo)
     if not consulta:
@@ -94,7 +94,7 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None):
         for chave_topico, topico in catalogo.items():
             if topico_id is not None and chave_topico != topico_id:
                 continue
-            for desafio in construir_desafios(catalogo, chave_topico):
+            for desafio in construir_desafios(catalogo, chave_topico, progressos=progressos):
                 texto = " ".join(str(desafio.get(campo, "")) for campo in (
                     "id", "objetivo", "classe_defeito", "formato",
                     "codigo_defeituoso", "explicacao",

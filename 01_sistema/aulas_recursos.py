@@ -116,7 +116,7 @@ class RecursosMixin:
         def abrir_salvo(tipo, recurso_id):
             escopos = {"topico": "topicos", "exercicio": "exercicios",
                        "erro": "erros", "oficina": "oficina"}
-            resultados = buscar_recursos(self.catalogo, recurso_id, escopos.get(tipo, "todos"))
+            resultados = buscar_recursos(self.catalogo, recurso_id, escopos.get(tipo, "todos"), progressos=self.servico.carregar_progressos())
             item = next((resultado for resultado in resultados
                          if resultado["id"] == recurso_id and resultado["tipo"] == tipo), None)
             if item is not None:
@@ -174,7 +174,8 @@ class RecursosMixin:
             try:
                 resultados = buscar_recursos(
                     self.catalogo, termo, escopos.get(escopo.get(), "todos"),
-                    topico_id=mapa_assuntos.get(assunto.get())
+                    topico_id=mapa_assuntos.get(assunto.get()),
+                    progressos=self.servico.carregar_progressos()
                 )
             except ValueError as erro:
                 status.configure(text=str(erro), fg=AMARELO)

@@ -230,8 +230,13 @@ class ServicoAprendizado:
     def _desafios_completos(self, topico_id):
         if topico_id not in self.catalogo:
             raise KeyError(f"topico desconhecido: {topico_id}")
-        desafios = list(construir_desafios(self.catalogo, topico_id))
-        desafios.extend(gerar_variantes_do_catalogo(self.catalogo, topico_id))
+        # Requer conferido contra o progresso real: desafio que usa assunto
+        # ainda nao dominado nao e entregue ao aluno.
+        progressos = self.carregar_progressos()
+        desafios = list(construir_desafios(
+            self.catalogo, topico_id, progressos=progressos))
+        desafios.extend(gerar_variantes_do_catalogo(
+            self.catalogo, topico_id, progressos=progressos))
         for desafio in desafios:
             validar_desafio(desafio)
         return tuple(desafios)
@@ -346,10 +351,15 @@ class ServicoAprendizado:
             sessao_id=self.sessao_id,
             dica_forte=assistida,
             revisao=self._revisao_devida(progresso),
+            # Analise de simulacao (git/venv/tkinter) nao e pratica do
+            # recurso: fica no historico como guiada, fora do dominio.
+            avaliacao_guiada=not desafio.get("avaliacao_pratica", True),
         )
         novo_progresso = registrar_evidencia(progresso, evidencia)
         self.repositorio.salvar_progresso(novo_progresso)
         resultado["assistida"] = assistida
+        resultado["avaliacao_pratica"] = bool(
+            desafio.get("avaliacao_pratica", True))
         resultado["progresso"] = novo_progresso
         return resultado
 

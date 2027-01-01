@@ -135,7 +135,8 @@ class TestCoerenciaAulas(unittest.TestCase):
                     if req not in permitidos:
                         permitidos.add(req)
                         fila.append(req)
-            desafios = OFICINA.construir_desafios(CATALOGO, topico)
+            desafios = OFICINA.construir_desafios(
+                CATALOGO, topico, progressos=set(CATALOGO))
             self.assertEqual(len(desafios), 2, topico)
             for desafio in desafios:
                 # Aula atual so avalia o proprio topico; reforco de

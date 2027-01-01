@@ -48,7 +48,8 @@ class TestOficinaNoServico(unittest.TestCase):
         oficina = importlib.import_module("01_sistema.aprendizado.oficina")
         return next(
             item["codigo_referencia"]
-            for item in oficina.construir_desafios(self.catalogo, topico_id)
+            for item in oficina.construir_desafios(
+                self.catalogo, topico_id, progressos=set(self.catalogo))
             if item["id"] == desafio_id
         )
 
@@ -93,10 +94,13 @@ class TestOficinaNoServico(unittest.TestCase):
         self.assertFalse(outra_tentativa["progresso"].evidencias[-1].independente)
 
     def test_topico_bloqueado_nao_aceita_conserto(self):
-        desafio = self.servico.listar_desafios_conserto("comentarios")[0]
-        with self.assertRaises(PermissionError):
+        # Sem print dominado, nenhum modelo de comentarios e elegivel:
+        # a selecao valida requer contra o progresso real do aluno.
+        self.assertEqual(list(self.servico.listar_desafios_conserto("comentarios")), [])
+        with self.assertRaises((PermissionError, ValueError)):
             self.servico.avaliar_conserto(
-                "comentarios", desafio["id"], self.referencia("comentarios", desafio["id"])
+                "comentarios", "comentarios_conserto_comentarios_codigo_escondido",
+                "print('oi')",
             )
 
     def test_desafio_alterado_e_rejeitado(self):
@@ -110,7 +114,8 @@ class TestOficinaNoServico(unittest.TestCase):
         catalogo = json.loads(caminho.read_text(encoding="utf-8"))
         total = 0
         for topico_id in catalogo:
-            desafios = oficina.construir_desafios(catalogo, topico_id)
+            desafios = oficina.construir_desafios(
+                catalogo, topico_id, progressos=set(catalogo))
             self.assertEqual(len(desafios), 2, topico_id)
             for desafio in desafios:
                 self.assertEqual(desafio["topico_avaliado"], topico_id)
@@ -124,7 +129,8 @@ class TestOficinaNoServico(unittest.TestCase):
         oficina = importlib.import_module("01_sistema.aprendizado.oficina")
         caminho = Path(__file__).resolve().parents[1] / "02_estudo" / "manual_python" / "comandos.json"
         catalogo = json.loads(caminho.read_text(encoding="utf-8"))
-        desafios = oficina.construir_desafios(catalogo, "expressoes_regulares")
+        desafios = oficina.construir_desafios(
+            catalogo, "expressoes_regulares", progressos=set(catalogo))
         self.assertEqual(len(desafios), 2)
         self.assertTrue(all(
             item["topico_avaliado"] == "expressoes_regulares"
