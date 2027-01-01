@@ -22,6 +22,12 @@ class TestBuscaLocal(unittest.TestCase):
         self.assertTrue(any(item["topico_id"] == "expressoes_regulares" for item in exercicios))
         self.assertTrue(any(item["id"] == "NameError" for item in erros))
 
+    def test_busca_offline_inclui_desafios_da_oficina(self):
+        resultados = R.buscar_recursos(CATALOGO, "range", escopo="oficina")
+        self.assertTrue(resultados)
+        self.assertTrue(all(item["tipo"] == "oficina" for item in resultados))
+        self.assertTrue(all(item["topico_id"] in CATALOGO for item in resultados))
+
     def test_busca_vazia_e_escopo_invalido(self):
         self.assertEqual(R.buscar_recursos(CATALOGO, "   "), ())
         with self.assertRaises(ValueError):
