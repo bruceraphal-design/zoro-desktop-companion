@@ -185,7 +185,7 @@ def _executar(ciclo, encerrar):
     )
     perguntar_ia = controlador_ia.perguntar
 
-    from responder_tarefas import ResponderTarefas
+    from .responder_tarefas import ResponderTarefas
     _responder = ResponderTarefas(
         carregar_json=carregar_json, salvar_json_atomico=salvar_json_atomico,
         manual_arq=MANUAL_ARQ, observador_arq=OBSERVADOR_ARQ,
@@ -198,13 +198,13 @@ def _executar(ciclo, encerrar):
         try: subprocess.Popen(comando); return f"[emocao: feliz] Abri {nome}."
         except Exception as e: return f"[emocao: bravo] Nao consegui abrir {nome}: {e}"
     
-    from comandos_locais import ComandosLocais
+    from .comandos_locais import ComandosLocais
     comando_local = ComandosLocais(
         abrir_programa=abrir_programa, pasta=PASTA,
         arquivo_entrada=ARQUIVO_ENTRADA, dados=dados, dados_mgr=dados_mgr,
         lock=lock, estado_ui=estado_ui, memoria_conversa=MEMORIA_CONVERSA,
     ).executar
-    from cerebro import Cerebro
+    from .cerebro import Cerebro
     _cerebro = Cerebro(
         fila=fila, encerrar=encerrar, enviar_ui=enviar_ui,
         comando_local=comando_local, responder_agentes=responder_agentes,
