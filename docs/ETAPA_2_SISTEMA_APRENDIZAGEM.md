@@ -107,3 +107,14 @@ O protocolo `colaboracao/PROTOCOLO.md` inclui checklist de revisão especializad
 O fechamento técnico/documental da Etapa 2 está preparado, sujeito à revisão independente final de Ludo. Depois da aprovação técnica, Raphael ainda precisa executar e registrar a validação visual/de desempenho antes de a Etapa 2 ser considerada concluída.
 
 A PR #15 permanece Draft, aberta e sem merge. A base congelada da Etapa 1, `main`, PR #3, stash protegido, organizador/limpador e dados locais permanecem fora do escopo. A Etapa 3 não deve começar antes da aprovação final e da validação visual de Raphael.
+
+## 10. Zoro Path Assistant — diagnóstico de caminhos
+
+A pedido de Raphael durante a validação visual, o organizador ganhou o comando
+somente leitura `python organizador.py caminhos [nome]`, implementado em
+`01_sistema/assistente_caminhos.py` sem duplicar `01_sistema/caminhos.py` e sem
+tocar na inicialização do Zoro. Ele mostra a pasta atual do terminal, a raiz do
+projeto, se o terminal está na pasta certa, o Python e o ambiente virtual em uso,
+o comando para entrar na pasta certa e localiza arquivos/pastas pelo nome
+ignorando `.git`, `.venv`, `__pycache__` e backups. Não apaga, move, renomeia
+nem modifica nada; qualquer alteração continua dependendo de autorização expressa.
