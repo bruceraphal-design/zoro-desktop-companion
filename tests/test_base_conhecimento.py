@@ -82,11 +82,10 @@ class TestBaseConhecimentoInicial(unittest.TestCase):
                     self.assertTrue(exercicio[campo].strip())
                 ids.append(exercicio["id"])
                 self.assertTrue(exercicio["id"].startswith(topico_id + "_"))
-                if "tipo_resposta" in exercicio:
-                    self.assertIn(
-                        exercicio["tipo_resposta"],
-                        {"texto", "numero", "codigo", "saida", "guiada"},
-                    )
+                self.assertIn(
+                    exercicio["tipo_resposta"],
+                    {"texto", "numero", "codigo", "saida", "guiada"},
+                )
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_catalogo_identifica_tipos_de_resposta_que_nao_sao_texto_simples(self):
