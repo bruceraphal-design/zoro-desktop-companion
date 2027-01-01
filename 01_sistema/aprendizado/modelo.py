@@ -45,7 +45,10 @@ class CriterioDominio:
 
 @dataclass(frozen=True)
 class EvidenciaAprendizado:
-    """Uma tentativa avaliada, preservando contexto e independencia da resposta."""
+    """Uma tentativa avaliada; sessao_id identifica uma execucao do aplicativo.
+
+    A sessao nao substitui o espaçamento entre dias exigido para dominio.
+    """
 
     topico_id: str
     questao_id: str
