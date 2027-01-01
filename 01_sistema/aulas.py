@@ -1405,8 +1405,13 @@ class JanelaAulas:
             linha = tk.Frame(lista, bg=PAINEL, padx=12, pady=9)
             linha.pack(fill="x", pady=3)
             nivel = f"Nível {no['nivel']}" if no["nivel"] is not None else "Trilha futura"
+            dependencias = (
+                "\\nPré-requisitos: " + ", ".join(no["pre_requisitos"])
+                if no["pre_requisitos"] else ""
+            )
             tk.Label(
-                linha, text=f"{nivel} · {no['nome']} · {rotulos[no['estado']]}\\n{no['motivo']}",
+                linha, text=f"{nivel} · {no['nome']} · {rotulos[no['estado']]}\\n"
+                            f"{no['motivo']}{dependencias}",
                 bg=PAINEL, fg=TEXTO, font=FONTE, justify="left",
                 wraplength=560, anchor="w"
             ).pack(side="left", fill="x", expand=True)
