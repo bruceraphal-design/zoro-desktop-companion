@@ -15,15 +15,15 @@ def montar_mapa_trilha(catalogo, progressos, recomendacao, hoje):
             if progressos.get(requisito, ProgressoTopico(requisito)).estado
             != EstadoTopico.DOMINADO
         )
-        if progresso.estado == EstadoTopico.DOMINADO:
-            estado, motivo = "dominado", "Critério objetivo de domínio cumprido."
-        elif topico_id in revisoes or revisao_vencida(progresso, hoje):
+        if topico_id in revisoes or revisao_vencida(progresso, hoje):
             estado, motivo = "revisao_vencida", "Há uma revisão agendada que já venceu."
-        elif progresso.estado == EstadoTopico.PRATICANDO:
-            estado, motivo = "praticando", "Há tentativas registradas; continue consolidando."
+        elif progresso.estado == EstadoTopico.DOMINADO:
+            estado, motivo = "dominado", "Critério objetivo de domínio cumprido."
         elif faltantes:
             estado = "bloqueado"
             motivo = "Domine primeiro: " + ", ".join(faltantes) + "."
+        elif progresso.estado == EstadoTopico.PRATICANDO:
+            estado, motivo = "praticando", "Há tentativas registradas; continue consolidando."
         elif topico_id in proximos:
             estado, motivo = "proximo", "Liberado; é um dos próximos passos recomendados."
         elif progresso.estado in (EstadoTopico.ESTUDANDO, EstadoTopico.ESTUDADO):
