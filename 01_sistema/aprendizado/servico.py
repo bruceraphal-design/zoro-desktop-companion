@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from .avaliador import avaliar_tentativa
 from .modelo import EvidenciaAprendizado, registrar_evidencia
-from .oficina import construir_desafios, validar_desafio, testar_conserto, TAXONOMIA_ERROS
+from .oficina import construir_desafios, gerar_variantes_do_catalogo, validar_desafio, testar_conserto, TAXONOMIA_ERROS
 from .modelo import (
     EstadoTopico,
     abrir_topico,
@@ -200,10 +200,11 @@ class ServicoAprendizado:
         """Entrega dois desafios reproduziveis do topico, sem expor testes ocultos."""
         if topico_id not in self.catalogo:
             raise KeyError(f"topico desconhecido: {topico_id}")
-        desafios = construir_desafios(self.catalogo, topico_id)
+        desafios = list(construir_desafios(self.catalogo, topico_id))
+        desafios.extend(gerar_variantes_do_catalogo(self.catalogo, topico_id))
         for desafio in desafios:
             validar_desafio(desafio)
-        return desafios
+        return tuple(desafios)
 
     def explicar_erro_python(self, nome):
         """Consulta a taxonomia local de erros, sem IA ou rede."""
