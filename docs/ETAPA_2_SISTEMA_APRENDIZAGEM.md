@@ -118,3 +118,17 @@ projeto, se o terminal está na pasta certa, o Python e o ambiente virtual em us
 o comando para entrar na pasta certa e localiza arquivos/pastas pelo nome
 ignorando `.git`, `.venv`, `__pycache__` e backups. Não apaga, move, renomeia
 nem modifica nada; qualquer alteração continua dependendo de autorização expressa.
+
+## 11. Reforma visual da Etapa 2
+
+Apos a validacao no notebook (menu de tarefas seco, caixa de conversa mal
+feita, painel cortado na borda), a Etapa 2 ganhou um tema central em
+`01_sistema/tema_tk.py` (cores, fontes, espacamentos e posicionamento puro
+testavel), reutilizado pela sala de estudos, pelo painel de tarefas e pela
+caixa de conversa. O painel virou cards com icone, titulo e subtitulo, com a
+proxima acao em destaque no topo e hierarquia por secoes, sem gamificacao
+punitiva. A caixa de conversa ficou maior (420x150), com titulo, placeholder
+que nunca e enviado, botao de envio claro, Enter envia, Esc fecha e foco
+automatico. Janelas sao limitadas a area da tela (`limitar_posicao`), o que
+corrige o painel cortado; a caixa sobe acima do personagem quando nao cabe
+abaixo. Nenhum comportamento de aprendizagem mudou.
