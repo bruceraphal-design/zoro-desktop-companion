@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from .avaliador import avaliar_tentativa
 from .modelo import EvidenciaAprendizado, registrar_evidencia
-from .oficina import construir_desafios, gerar_variantes_do_catalogo, validar_desafio, testar_conserto, TAXONOMIA_ERROS
+from .oficina import construir_desafios, gerar_variantes_do_catalogo, validar_desafio, testar_conserto, rastrear_codigo, TAXONOMIA_ERROS
 from .modelo import (
     EstadoTopico,
     abrir_topico,
@@ -226,6 +226,10 @@ class ServicoAprendizado:
             if nome.casefold() in texto or rotulo in texto:
                 return self.explicar_erro_python(nome)
         return None
+
+    def rastrear_codigo(self, codigo, entradas=()):
+        """Tabela leve de rastreio para a Oficina, pela fachada central."""
+        return rastrear_codigo(codigo, entradas)
 
     def dica_conserto(self, topico_id, desafio_id, nivel):
         """Libera dica em camadas somente depois de uma tentativa independente."""
