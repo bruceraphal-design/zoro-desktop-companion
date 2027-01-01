@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatar Live2D do Zoro</title>
+<link rel="stylesheet" href="palco.css">
+<!--
+  Palco Live2D do Zoro.
+  - Cubism SDK Core: arquivo do USUARIO em ../sdk/live2dcubismcore.min.js
+    (licenca propria da Live2D; nunca versionado neste repositorio).
+  - Bibliotecas de renderizacao via CDN, licenca MIT:
+    PixiJS 6.5.10 e pixi-live2d-display 0.4.0 (build Cubism 4).
+    Alternativa offline: baixar os dois arquivos MIT e colocar em
+    palco/vendor/, trocando os src abaixo (ver avatar_modelo/README.md).
+-->
+<script src="../sdk/live2dcubismcore.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@6.5.10/dist/browser/pixi.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pixi-live2d-display@0.4.0/dist/cubism4.min.js"></script>
+</head>
+<body>
+<canvas id="palco"></canvas>
+<div id="aviso" hidden></div>
+<script src="palco.js"></script>
+</body>
+</html>

@@ -22,3 +22,5 @@ referencias_estudo.json
 # Modelo/SDK Live2D do usuario: licenca propria, nunca versionar
 avatar_modelo/*
 !avatar_modelo/README.md
+!avatar_modelo/palco/
+!avatar_modelo/palco/**
