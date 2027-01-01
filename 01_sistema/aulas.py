@@ -47,11 +47,11 @@ def explicar_linha(linha):
         return "fullmatch compara o padrão com o texto inteiro; só aceita quando todo o campo corresponde."
     if "re.search(" in texto:
         return "search procura uma correspondência em qualquer trecho do texto."
-    if ("r'" in texto or 'r"' in texto) and "\\\\" in texto:
+    if ("r'" in texto or 'r"' in texto) and "\\" in texto:
         tokens = []
-        if r"\\d" in texto:
+        if r"\d" in texto:
             tokens.append(r"\\d representa um dígito")
-        if r"\\w" in texto:
+        if r"\w" in texto:
             tokens.append(r"\\w representa letra, dígito ou sublinhado")
         if "[" in texto and "]" in texto:
             tokens.append("colchetes definem um conjunto de caracteres aceitos")
@@ -59,8 +59,8 @@ def explicar_linha(linha):
             tokens.append("{11} exige exatamente onze ocorrências")
         if "{2,}" in texto:
             tokens.append("{2,} exige pelo menos duas ocorrências")
-        if r"\\." in texto:
-            tokens.append(r"\\. representa um ponto literal")
+        if r"\." in texto:
+            tokens.append(r"\. representa um ponto literal")
         return "String raw com padrão regex: " + "; ".join(tokens or ["preserva barras invertidas do padrão"])
     if texto.startswith("if "):
         return "Verifica uma condição. O bloco indentado roda se ela for verdadeira."
