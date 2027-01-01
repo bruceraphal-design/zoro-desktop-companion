@@ -43,6 +43,16 @@ class ExercicioMixin:
             # Autoavaliacao so depois de ver o gabarito: sem comparar,
             # "Entendi" seria chute e nao ensinaria nada.
             def comparar():
+                # Registra a revelacao antes de mostrar o gabarito. Se a janela
+                # fechar antes da autoavaliacao, a questao continua contaminada.
+                try:
+                    self.servico.avaliar(
+                        chave, exercicio, resposta="", resposta_revelada=True
+                    )
+                except (ValueError, PermissionError) as erro:
+                    feedback.configure(text=str(erro), fg=AMARELO)
+                    return
+                self._atualizar_lista_aulas(chave)
                 resposta = exercicio.get("resposta_esperada") or ""
                 explicacao = exercicio.get("explicacao") or ""
                 texto = f"Resposta esperada: {resposta}"
