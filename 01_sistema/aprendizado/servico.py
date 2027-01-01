@@ -218,6 +218,15 @@ class ServicoAprendizado:
             }
         )
 
+    def buscar_erro_python(self, termo):
+        """Busca um erro na taxonomia local sem expor o catálogo aos agentes."""
+        texto = str(termo).casefold()
+        for nome, item in TAXONOMIA_ERROS.items():
+            rotulo = str(item.get("nome", nome)).casefold()
+            if nome.casefold() in texto or rotulo in texto:
+                return self.explicar_erro_python(nome)
+        return None
+
     def dica_conserto(self, topico_id, desafio_id, nivel):
         """Libera dica em camadas somente depois de uma tentativa independente."""
         if type(nivel) is not int or nivel not in (1, 2, 3):
