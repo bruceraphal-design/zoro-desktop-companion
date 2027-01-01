@@ -70,6 +70,10 @@ class TestEtapa2Camada1(unittest.TestCase):
         self.assertTrue(mapa["ramos"][1][0].startswith("Senão, se "))
         self.assertEqual(mapa["ramos"][-1][0], "Senão")
 
+    def test_exemplo_if_elif_else_simula_o_ramo_correto(self):
+        saida = BASE.simular_saida(CATALOGO["if_elif_else"]["exemplo_comentado"])
+        self.assertEqual(saida, "5% de desconto")
+
     def test_ordem_termina_nos_avancados(self):
         self.assertEqual(list(CATALOGO)[-1], "tkinter")
         self.assertGreater(list(CATALOGO).index("morsa"), 40)
