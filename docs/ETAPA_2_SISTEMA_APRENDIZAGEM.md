@@ -1,6 +1,6 @@
 # Etapa 2 — Sistema central de aprendizagem
 
-**Estado:** fechamento técnico/documental da 2.12 em preparação; validação visual/de desempenho por Raphael pendente.  
+**Estado:** fechamento técnico/documental da 2.12 preparado para revisão final de Ludo; validação visual/de desempenho por Raphael pendente.  
 **PR:** #15 (Draft, aberta, sem merge)  
 **Branch:** `stage2/sistema-aprendizagem`  
 **Base congelada da Etapa 1:** `5de96d2c9bac0a62cb95a000d82bbddacefd4170`  
@@ -63,7 +63,7 @@ Ludo publicou o commit `5399ca39edd1c98905dc263bc48188cb1c5af783`, ancestral do 
 
 - `aulas.py`: fachada de 358 linhas, preservando `JanelaAulas` e helpers públicos.
 - Mixins separados: `aulas_base.py`, `aulas_exercicio.py`, `aulas_montagem.py`, `aulas_progresso.py`, `aulas_recursos.py`, `aulas_sessoes.py`.
-- `aplicacao.py`: 597 linhas; constantes em `aplicacao_constantes.py`; ciclo de vida em `ciclo_vida.py`.
+- `aplicacao.py`: 597 linhas (limite CI: 600); constantes em `aplicacao_constantes.py`; ciclo de vida em `ciclo_vida.py`.
 - `oficina.py`: 452 linhas; modelos didáticos em `oficina_modelos.py`.
 - `tests/test_organizacao_tamanhos.py`: trava para módulos até 600 linhas e classes até 400, sem exceções.
 - `colaboracao/ESTEIRA_ETAPA2.md` e `docs/INVENTARIO_FUNCOES_ETAPA_2.md`: responsabilidades, chamadores, testes, funções sem chamador e dívidas residuais.
@@ -87,7 +87,7 @@ CI #53090506308 no head 88bc, após o commit 2.11:
 - Python 3.12: **443 testes, 2 skips esperados**.
 - Windows: job de compatibilidade aprovado.
 
-A execução #53091015236 no head adc1 falhou por uma expressão regular inválida no novo teste de contrato. O arquivo foi reconstruído no commit 740f; Ludo corrigiu a expectativa do nome localizado do erro no commit 8bc3a00. Ludo reportou **452 testes, 2 skips, OK** no head 8bc3a00. O head final `f6ae948` é descendente de 8bc3a00 e difere depois dele apenas por esclarecimento de docstring. Não há execução GitHub Actions registrada no head final; o resultado 452/2 é evidência de execução local reportada por Ludo, não deve ser descrito como CI. Nenhum teste local foi alegado por ChatGPT.
+A execução #53091015236 no head adc1 falhou por uma expressão regular inválida no novo teste de contrato. O arquivo foi reconstruído no commit 740f; Ludo corrigiu a expectativa do nome localizado do erro no commit 8bc3a00. Ludo reportou **452 testes, 2 skips, OK** no head 8bc3a00. Os commits posteriores `f6ae948` e `4a8e824` são descendentes de 8bc3a00: o primeiro altera apenas uma docstring e o segundo apenas esta documentação. Ludo reportou a execução local de 452 testes/2 skips no código do commit 8bc3a00. Não há execução GitHub Actions registrada no head documental atual; o resultado 452/2 é evidência local reportada por Ludo, não CI. Nenhum teste local foi alegado por ChatGPT.
 
 ### Limites conhecidos
 
@@ -98,8 +98,12 @@ A execução #53091015236 no head adc1 falhou por uma expressão regular inváli
 5. BKT é estimativa gradual com parâmetros fixos, não diagnóstico científico nem substituto do critério oficial de domínio. O agendador é leve, não FSRS completo.
 6. A extração de callbacks de `aplicacao.py` permanece dívida documentada; o módulo está abaixo do limite de tamanho da CI.
 
-## 8. Decisão de integração
+## 8. Processo de revisão e publicação
 
-O fechamento técnico/documental da Etapa 2 está preparado, sujeito à revisão independente final de Ludo e à validação visual/de desempenho de Raphael.
+O protocolo `colaboracao/PROTOCOLO.md` inclui checklist de revisão especializada (arquitetura, segurança, falhas silenciosas, testes e simplificação) e portão pré-publicação: diff/branch/head, suíte e CI no SHA exato, trava de tamanho, inspeção de arquivos e varredura de segredos/dados pessoais. É um processo de equipe, sem novos agentes no runtime e sem automação de modelos.
+
+## 9. Decisão de integração
+
+O fechamento técnico/documental da Etapa 2 está preparado, sujeito à revisão independente final de Ludo. Depois da aprovação técnica, Raphael ainda precisa executar e registrar a validação visual/de desempenho antes de a Etapa 2 ser considerada concluída.
 
 A PR #15 permanece Draft, aberta e sem merge. A base congelada da Etapa 1, `main`, PR #3, stash protegido, organizador/limpador e dados locais permanecem fora do escopo. A Etapa 3 não deve começar antes da aprovação final e da validação visual de Raphael.
