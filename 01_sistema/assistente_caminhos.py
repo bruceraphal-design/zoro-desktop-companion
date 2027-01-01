@@ -218,6 +218,14 @@ def formatar_importacao(diagnostico):
     return "\n".join(linhas)
 
 
+def _ler_entrada(prompt):
+    """Le uma resposta sem deixar EOF derrubar o assistente."""
+    try:
+        return input(prompt).strip()
+    except EOFError:
+        return None
+
+
 def menu_interativo(diagnostico_base):
     """Menu para uso por duplo clique no Windows ou pelo organizador."""
     raiz = diagnostico_base["raiz_projeto"]
@@ -231,24 +239,35 @@ def menu_interativo(diagnostico_base):
         print("3. Analisar um ModuleNotFoundError")
         print("4. Ver caminhos e ambiente Python")
         print("0. Sair")
-        try:
-            escolha = input("Escolha: ").strip()
-        except EOFError:
+        escolha = _ler_entrada("Escolha: ")
+        if escolha is None:
             print("Entrada encerrada. Saindo do assistente.")
             return 0
         if escolha == "0":
             return 0
         if escolha == "1":
-            termo = input("Nome ou parte do caminho: ").strip()
+            termo = _ler_entrada("Nome ou parte do caminho: ")
+            if termo is None:
+                return 0
             encontrados = localizar(termo, raiz)
             print("\n".join(str(item) for item in encontrados) if encontrados else "Nada encontrado.")
         elif escolha == "2":
-            modulo = input("Nome do modulo (ex.: aplicacao_constantes): ").strip()
-            origem = input("Arquivo que tentou importar (opcional): ").strip() or None
+            modulo = _ler_entrada("Nome do modulo (ex.: aplicacao_constantes): ")
+            if modulo is None:
+                return 0
+            origem = _ler_entrada("Arquivo que tentou importar (opcional): ")
+            if origem is None:
+                return 0
+            origem = origem or None
             print(formatar_importacao(diagnosticar_importacao(raiz, modulo, origem)))
         elif escolha == "3":
-            erro = input("Cole a mensagem ModuleNotFoundError: ").strip()
-            origem = input("Arquivo que tentou importar (opcional): ").strip() or None
+            erro = _ler_entrada("Cole a mensagem ModuleNotFoundError: ")
+            if erro is None:
+                return 0
+            origem = _ler_entrada("Arquivo que tentou importar (opcional): ")
+            if origem is None:
+                return 0
+            origem = origem or None
             resultado = classificar_erro_importacao(erro, raiz, origem)
             if resultado.get("status"):
                 print(formatar_importacao(resultado))
