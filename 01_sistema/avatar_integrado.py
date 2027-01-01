@@ -16,7 +16,6 @@ try:
         PORTA_CASCA, PonteAvatar, _abrir_janela, _agendar_trazer_para_frente,
         _palco_ja_aberto, criar_servidor, detectar, detectar_casca,
         diagnosticar_confirmacao, encerrar_palco_antigo,
-        registrar_erro_avatar, encerrar_palco_antigo,
         registrar_erro_avatar,
     )
 except ImportError:  # execucao direta, sem pacote
@@ -24,7 +23,6 @@ except ImportError:  # execucao direta, sem pacote
         PORTA_CASCA, PonteAvatar, _abrir_janela, _agendar_trazer_para_frente,
         _palco_ja_aberto, criar_servidor, detectar, detectar_casca,
         diagnosticar_confirmacao, encerrar_palco_antigo,
-        registrar_erro_avatar, encerrar_palco_antigo,
         registrar_erro_avatar,
     )
 

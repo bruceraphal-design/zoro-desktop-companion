@@ -236,13 +236,26 @@ class TestInstalarAvatar(unittest.TestCase):
             self._zip(downloads / "CubismSdkForWeb.zip",
                       {"CubismSdkForWeb/Core/live2dcubismcore.min.js": "core"})
             self._zip(downloads / "hiyori.zip",
-                      {"hiyori/hiyori.model3.json": "{}",
+                      {"hiyori/hiyori.model3.json": json.dumps(
+                           {"FileReferences": {
+                               "Moc": "hiyori.moc3",
+                               "Textures": ["texturas/00.png"],
+                               "Motions": {"Idle": [
+                                   {"File": "motions/idle.motion3.json"}]},
+                               "Expressions": [
+                                   {"Name": "feliz",
+                                    "File": "expressoes/feliz.exp3.json"}]}}),
                        "hiyori/hiyori.moc3": "moc",
-                       "hiyori/texturas/00.png": "png"})
+                       "hiyori/texturas/00.png": "png",
+                       "hiyori/motions/idle.motion3.json": "{}",
+                       "hiyori/expressoes/feliz.exp3.json": "{}",
+                       "hiyori/LEIA-ME.txt": "raiz completa preservada"})
             codigo = live2d.instalar_avatar(raiz, [downloads], abrir=False)
             self.assertEqual(codigo, 0)
             self.assertTrue((raiz / "avatar_modelo/sdk/live2dcubismcore.min.js").is_file())
             self.assertTrue((raiz / "avatar_modelo/modelo/hiyori.model3.json").is_file())
+            self.assertTrue((raiz / "avatar_modelo/modelo/LEIA-ME.txt").is_file())
+            self.assertTrue((raiz / "avatar_modelo/modelo/motions/idle.motion3.json").is_file())
             self.assertTrue((downloads / "hiyori.zip").exists())
 
     def test_zip_slip_recusado_e_backup(self):
@@ -252,7 +265,11 @@ class TestInstalarAvatar(unittest.TestCase):
             (modelo / "antigo.model3.json").write_text("{}")
             downloads.mkdir()
             self._zip(downloads / "mau.zip", {"../fora.model3.json": "{}"})
-            self._zip(downloads / "novo.zip", {"novo/novo.model3.json": "{}"})
+            self._zip(downloads / "novo.zip",
+                      {"novo/novo.model3.json": json.dumps(
+                           {"FileReferences": {"Moc": "novo.moc3",
+                                               "Textures": ["00.png"]}}),
+                       "novo/novo.moc3": "moc", "novo/00.png": "png"})
             live2d.instalar_avatar(raiz, [downloads], abrir=False)
             self.assertFalse((Path(tmp) / "fora.model3.json").exists())
             backups = list((raiz / "avatar_modelo").glob("modelo-backup-*"))
@@ -448,3 +465,155 @@ class TestDiagnosticoAvatar(unittest.TestCase):
             self.assertEqual(live2d.ultimo_erro_avatar(tmp), "")
             live2d.registrar_erro_avatar("causa exata", tmp)
             self.assertIn("causa exata", live2d.ultimo_erro_avatar(tmp))
+
+
+class TestInstaladorTransacional(unittest.TestCase):
+    def _zip(self, caminho, arquivos):
+        with zipfile.ZipFile(caminho, "w") as zf:
+            for nome, conteudo in arquivos.items():
+                zf.writestr(nome, conteudo)
+
+    def _raiz_com_antigo(self, tmp):
+        raiz = Path(tmp) / "projeto"; downloads = Path(tmp) / "Downloads"
+        modelo = raiz / "avatar_modelo/modelo"; modelo.mkdir(parents=True)
+        (modelo / "antigo.model3.json").write_text("{}")
+        (modelo / "antigo.moc3").write_text("moc antigo")
+        (raiz / "avatar_modelo/palco").mkdir(parents=True)
+        (raiz / "avatar_modelo/palco/index.html").write_text("x")
+        downloads.mkdir()
+        return raiz, downloads
+
+    def test_pacote_incompleto_mantem_modelo_antigo_sem_backup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz, downloads = self._raiz_com_antigo(tmp)
+            # Falta a textura referenciada: nada pode trocar.
+            self._zip(downloads / "incompleto.zip",
+                      {"novo/novo.model3.json": json.dumps(
+                           {"FileReferences": {
+                               "Moc": "novo.moc3",
+                               "Textures": ["texturas/00.png"],
+                               "Motions": {"Idle": [
+                                   {"File": "idle.motion3.json"}]}}}),
+                       "novo/novo.moc3": "moc",
+                       "novo/idle.motion3.json": "{}"})
+            codigo = live2d.instalar_avatar(raiz, [downloads], abrir=False)
+            self.assertEqual(codigo, 1)
+            modelo = raiz / "avatar_modelo/modelo"
+            self.assertTrue((modelo / "antigo.model3.json").is_file())
+            self.assertEqual((modelo / "antigo.moc3").read_text(),
+                             "moc antigo")
+            self.assertEqual(list((raiz / "avatar_modelo").glob(
+                "modelo-backup-*")), [])
+            self.assertFalse((raiz / "avatar_modelo/.instalando-avatar").exists())
+
+    def test_referencia_fora_do_pacote_recusada(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz, downloads = self._raiz_com_antigo(tmp)
+            self._zip(downloads / "fuga.zip",
+                      {"novo/novo.model3.json": json.dumps(
+                           {"FileReferences": {"Moc": "../../fora.moc3",
+                                               "Textures": ["00.png"]}}),
+                       "novo/00.png": "png", "fora.moc3": "moc"})
+            self.assertEqual(
+                live2d.instalar_avatar(raiz, [downloads], abrir=False), 1)
+            self.assertTrue(
+                (raiz / "avatar_modelo/modelo/antigo.model3.json").is_file())
+
+
+class TestPostValidacao(unittest.TestCase):
+    def _servidor(self, tmp):
+        raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
+        servidor, ponte = live2d.criar_servidor(raiz)
+        import threading
+        threading.Thread(target=servidor.serve_forever, daemon=True).start()
+        return servidor, ponte, servidor.server_address[1]
+
+    def _post_cru(self, porta, corpo, cabecalho):
+        import socket
+        pedido = ("POST /comando HTTP/1.1\r\nHost: 127.0.0.1\r\n"
+                  "Content-Type: application/json\r\n" + cabecalho +
+                  "Connection: close\r\n\r\n").encode() + corpo
+        with socket.create_connection(("127.0.0.1", porta), timeout=5) as s:
+            s.sendall(pedido)
+            resposta = s.recv(4096).decode("utf-8", "replace")
+        return int(resposta.split()[1])
+
+    def test_post_invalido_nunca_chega_na_ponte(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            servidor, ponte, porta = self._servidor(tmp)
+            try:
+                casos = [
+                    (b"[1,2]", None), (b"null", None), (b"42", None),
+                    (b'{"tipo":"estado","estado":123}', None),
+                    (b'{"tipo":"falar","duracao":"x"}', None),
+                    (b'{"tipo":"falar","texto":7}', None),
+                    (b'{"tipo":"desconhecido"}', None),
+                    (b'{"tipo":"estado","estado":"HAPPY"}', ""),  # sem CL
+                    (b"{}", "Content-Length: -1\r\n"),
+                    (b"{}", "Content-Length: abc\r\n"),
+                    (b"{}", "Content-Length: %d\r\n"
+                     % (live2d.LIMITE_POST + 1)),
+                ]
+                for corpo, cabecalho in casos:
+                    if cabecalho is None:
+                        cabecalho = "Content-Length: %d\r\n" % len(corpo)
+                    codigo = self._post_cru(porta, corpo, cabecalho)
+                    self.assertIn(codigo, (400, 411, 413), (corpo, codigo))
+                self.assertEqual(ponte.foto()["estado"], "IDLE")
+                # Valido continua funcionando.
+                corpo = b'{"tipo":"estado","estado":"HAPPY"}'
+                self.assertEqual(self._post_cru(
+                    porta, corpo,
+                    "Content-Length: %d\r\n" % len(corpo)), 200)
+                self.assertEqual(ponte.foto()["estado"], "HAPPY")
+            finally:
+                servidor.shutdown(); servidor.server_close()
+
+
+class TestTauriUrlEfetiva(unittest.TestCase):
+    def test_casca_recebe_url_efetiva_como_argumento(self):
+        from unittest import mock
+        casca = {"tipo": "tauri", "executavel": Path("casca.exe"),
+                 "detalhe": "x"}
+        with mock.patch.object(live2d.subprocess, "Popen") as popen:
+            live2d._abrir_janela(
+                "http://127.0.0.1:54321/palco/index.html", casca=casca)
+        argumentos = popen.call_args[0][0]
+        self.assertEqual(argumentos[1],
+                         "http://127.0.0.1:54321/palco/index.html"
+                         "?transparente=1")
+        main_rs = (Path(__file__).resolve().parent.parent
+                   / "avatar_modelo/casca/src-tauri/src/main.rs").read_text()
+        self.assertIn("args().nth(1)", main_rs)
+        self.assertIn("navigate", main_rs)
+
+    def test_colisao_porta_fixa_usa_porta_livre_na_url(self):
+        import socket
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
+            ocupada = socket.socket()
+            ocupada.bind(("127.0.0.1", 0)); ocupada.listen(1)
+            porta_ocupada = ocupada.getsockname()[1]
+            urls = []
+            try:
+                with mock.patch.object(live2d, "PORTA_CASCA", porta_ocupada), \
+                        mock.patch.object(live2d, "_palco_ja_aberto",
+                                          return_value=False):
+                    codigo = live2d.abrir_palco(
+                        raiz,
+                        abrir_janela=lambda url: urls.append(url) or object(),
+                        aguardar=False)
+            finally:
+                ocupada.close()
+            self.assertEqual(codigo, 0)
+            self.assertNotIn(":%d/" % porta_ocupada, urls[0])
+
+
+class TestOlhosPalco(unittest.TestCase):
+    def test_acordar_restaura_abertura_sem_matar_piscar(self):
+        js = (Path(__file__).resolve().parent.parent
+              / "avatar_modelo/palco/palco.js").read_text(encoding="utf-8")
+        self.assertIn("olhosAplicados !== expr.olhos", js)
+        self.assertIn('parametro("ParamEyeLOpen", expr.olhos)', js)
+        self.assertIn('parametro("ParamEyeROpen", expr.olhos)', js)

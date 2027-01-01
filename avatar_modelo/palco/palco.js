@@ -224,6 +224,7 @@
 
     var inicio = performance.now();
     var expressaoAplicada = "";
+    var olhosAplicados = null;
     app.ticker.add(function () {
       var agora = performance.now();
       var t = (agora - inicio) / 1000;
@@ -254,11 +255,17 @@
       parametro("ParamBrowLY", expr.sobrancelha);
       parametro("ParamBrowRY", expr.sobrancelha);
 
-      // Piscar e abertura dos olhos: o runtime ja pisca sozinho; dormindo
-      // forca olho fechado por cima do piscar automatico.
+      // Piscar e abertura dos olhos: dormindo forca olho fechado todo
+      // frame; acordado, restaura a abertura da expressao UMA vez (na
+      // troca) e nao mexe mais, pro piscar natural do runtime viver.
       if (expr.olhos === 0) {
+        olhosAplicados = 0;
         parametro("ParamEyeLOpen", 0);
         parametro("ParamEyeROpen", 0);
+      } else if (olhosAplicados !== expr.olhos) {
+        olhosAplicados = expr.olhos;
+        parametro("ParamEyeLOpen", expr.olhos);
+        parametro("ParamEyeROpen", expr.olhos);
       }
 
       // Boca ao falar: lip-sync por vogal do texto; sem texto, abertura

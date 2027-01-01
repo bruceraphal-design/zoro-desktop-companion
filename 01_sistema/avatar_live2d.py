@@ -17,17 +17,12 @@ palco le ``/estado.json`` do servidor local e tambem aceita ``postMessage``
 do avatar procedural: ``definir_estado``, ``falar``, ``mostrar``, ``ocultar``.
 """
 import ctypes
-import os
-import time
 import importlib.util
 import json
 import shutil
 import subprocess
 import threading
 import unicodedata
-import zipfile
-from datetime import datetime
-import webbrowser
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -37,11 +32,13 @@ RAIZ_PADRAO = Path(__file__).resolve().parent.parent
 try:
     from .avatar_diagnostico import (  # noqa: F401
         _palco_ja_aberto, caminho_log_avatar, encerrar_palco_antigo,
-        localizar_navegador, registrar_erro_avatar, ultimo_erro_avatar)
+        ler_comando_post, localizar_navegador, registrar_erro_avatar,
+        ultimo_erro_avatar)
 except ImportError:
     from avatar_diagnostico import (  # noqa: F401
         _palco_ja_aberto, caminho_log_avatar, encerrar_palco_antigo,
-        localizar_navegador, registrar_erro_avatar, ultimo_erro_avatar)
+        ler_comando_post, localizar_navegador, registrar_erro_avatar,
+        ultimo_erro_avatar)
 PASTA_AVATAR = "avatar_modelo"
 SDK_ESPERADO = "sdk/live2dcubismcore.min.js"
 PALCO = "palco/index.html"
@@ -55,6 +52,7 @@ TITULO_JANELA = "Avatar Live2D do Zoro"
 PERFIL_NAVEGADOR = ".perfil-navegador"  # perfil proprio: nunca reaproveita aba/janela
 TEMPO_CONFIRMACAO_PALCO = 8.0  # segundos esperando o palco confirmar o modelo
 VERSAO_PALCO = 2  # identidade do servidor: palco antigo nao e reaproveitado
+LIMITE_POST = 65536  # bytes: comando da ponte e pequeno, sempre
 
 
 FORMAS_VOGAL = {
@@ -364,6 +362,8 @@ class PonteAvatar:
             return dados
 
 
+
+
 def _criar_handler(raiz, ponte, diag):
     base = (Path(raiz) / PASTA_AVATAR).resolve()
     tipos = {
@@ -410,6 +410,12 @@ def _criar_handler(raiz, ponte, diag):
 
         def do_POST(self):
             caminho = unquote(urlparse(self.path).path)
+            if caminho not in ("/comando", "/palco-confirmacao",
+                               "/encerrar-palco"):
+                return self._responder(404, {"erro": "rota desconhecida"})
+            cmd, codigo, erro = ler_comando_post(self, LIMITE_POST)
+            if erro:
+                return self._responder(codigo, {"erro": erro})
             if caminho == "/encerrar-palco":
                 # Palco antigo na porta: encerra para o novo assumir.
                 servidor = getattr(self.server, "_servidor_palco", None)
@@ -418,26 +424,17 @@ def _criar_handler(raiz, ponte, diag):
                     threading.Thread(target=servidor.shutdown,
                                      daemon=True).start()
                 return
-            if caminho not in ("/comando", "/palco-confirmacao"):
-                return self._responder(404, {"erro": "rota desconhecida"})
-            try:
-                tamanho = int(self.headers.get("Content-Length") or 0)
-                cmd = json.loads(self.rfile.read(tamanho) or b"{}")
-            except (ValueError, OSError):
-                return self._responder(400, {"erro": "JSON invalido"})
             tipo = cmd.get("tipo")
             if caminho == "/palco-confirmacao" or tipo == "palco":
-                ponte.registrar_palco(cmd.get("status"), cmd.get("detalhe", ""))
+                ponte.registrar_palco(cmd["status"], cmd.get("detalhe", ""))
             elif tipo == "estado":
-                ponte.definir_estado(cmd.get("estado", "IDLE"))
+                ponte.definir_estado(cmd["estado"])
             elif tipo == "falar":
                 ponte.falar(cmd.get("duracao"), cmd.get("texto", ""))
             elif tipo == "mostrar":
                 ponte.mostrar()
             elif tipo == "ocultar":
                 ponte.ocultar()
-            else:
-                return self._responder(400, {"erro": "tipo desconhecido"})
             return self._responder(200, {"ok": True})
 
     return Handler
@@ -463,7 +460,11 @@ def _abrir_janela(url, titulo="Avatar Live2D do Zoro", casca=None, raiz=None):
     """
     casca = casca or detectar_casca(raiz)
     if casca["tipo"] == "tauri":
-        return subprocess.Popen([str(casca["executavel"])])
+        # URL efetiva (porta real do servidor) vai como argumento: com a
+        # porta fixa ocupada, a casca nao pode abrir na porta errada.
+        separador = "&" if "?" in url else "?"
+        return subprocess.Popen(
+            [str(casca["executavel"]), url + separador + "transparente=1"])
     if casca["tipo"] == "pywebview":
         import webview  # opcional; nao e dependencia do projeto
         x, y = posicao_janela(_area_trabalho_windows())
@@ -526,7 +527,7 @@ def abrir_palco(raiz=None, ponte=None, abrir_janela=None, aguardar=True):
     if not diag.pronto:
         return 1
 
-    if _palco_ja_aberto() and not encerrar_palco_antigo():
+    if _palco_ja_aberto(PORTA_CASCA) and not encerrar_palco_antigo(PORTA_CASCA):
         print("Avatar Live2D: palco antigo na porta %d nao encerrou; "
               "abrindo janela nova em porta livre." % PORTA_CASCA)
     # Porta fixa para a casca Tauri saber onde conectar; se ocupada, livre.

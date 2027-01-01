@@ -1,4 +1,5 @@
-"""Diagnostico do avatar Live2D: log de erro e navegador de verdade."""
+"""Diagnostico do avatar Live2D: log, navegador e validacao da ponte."""
+import math
 import os
 import shutil
 from datetime import datetime
@@ -61,6 +62,7 @@ def localizar_navegador():
 
 import json
 import time
+from urllib.parse import unquote, urlparse
 
 
 def _palco_ja_aberto(porta=8765, timeout=0.3):
@@ -105,3 +107,51 @@ def encerrar_palco_antigo(porta=8765, timeout=2.0):
     return False
 
 
+
+def ler_comando_post(handler, limite):
+    """Le e valida POST da ponte: (cmd, codigo, erro).
+
+    Content-Length obrigatorio, inteiro, 0 < tamanho <= limite;
+    corpo JSON objeto; tipos de cada campo conferidos. Nada de array,
+    null, numero ou campo com tipo errado chegando na ponte.
+    """
+    bruto = handler.headers.get("Content-Length")
+    if bruto is None:
+        return None, 411, "Content-Length ausente"
+    try:
+        tamanho = int(bruto)
+    except ValueError:
+        return None, 400, "Content-Length invalido"
+    if tamanho <= 0:
+        return None, 400, "Content-Length invalido"
+    if tamanho > limite:
+        return None, 413, "corpo grande demais"
+    try:
+        cmd = json.loads(handler.rfile.read(tamanho))
+    except (ValueError, UnicodeDecodeError, OSError):
+        return None, 400, "JSON invalido"
+    if not isinstance(cmd, dict):
+        return None, 400, "JSON precisa ser objeto"
+    caminho = unquote(urlparse(handler.path).path)
+    if caminho == "/encerrar-palco":
+        return cmd, 200, ""
+    tipo = cmd.get("tipo")
+    if caminho == "/palco-confirmacao" or tipo == "palco":
+        if cmd.get("status") not in ("carregado", "erro"):
+            return None, 400, "status invalido"
+        if not isinstance(cmd.get("detalhe", ""), str):
+            return None, 400, "detalhe precisa ser texto"
+    elif tipo == "estado":
+        if not isinstance(cmd.get("estado"), str) or not cmd["estado"]:
+            return None, 400, "estado precisa ser texto"
+    elif tipo == "falar":
+        duracao = cmd.get("duracao")
+        if duracao is not None and (isinstance(duracao, bool)
+                or not isinstance(duracao, (int, float))
+                or not math.isfinite(duracao) or duracao < 0):
+            return None, 400, "duracao invalida"
+        if not isinstance(cmd.get("texto", ""), str):
+            return None, 400, "texto precisa ser texto"
+    elif tipo not in ("mostrar", "ocultar"):
+        return None, 400, "tipo desconhecido"
+    return cmd, 200, ""
