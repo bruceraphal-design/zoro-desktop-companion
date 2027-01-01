@@ -107,7 +107,11 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
                 })
 
     if recomendacao is not None:
-        ids_novos = recomendacao.proximos_topicos
+        ids_novos = tuple(
+            topico_id for topico_id in recomendacao.proximos_topicos
+            if progressos.get(topico_id, ProgressoTopico(topico_id)).estado
+            in (EstadoTopico.NAO_INICIADO, EstadoTopico.ESTUDANDO, EstadoTopico.ESTUDADO)
+        )
     else:
         ids_novos = tuple(
             topico_id for topico_id, topico in catalogo.items()
@@ -115,7 +119,8 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
                 progressos.get(req, ProgressoTopico(req)).estado == EstadoTopico.DOMINADO
                 for req in topico.get("pre_requisitos", [])
             )
-            and progressos.get(topico_id, ProgressoTopico(topico_id)).estado != EstadoTopico.DOMINADO
+            and progressos.get(topico_id, ProgressoTopico(topico_id)).estado in
+                (EstadoTopico.NAO_INICIADO, EstadoTopico.ESTUDANDO, EstadoTopico.ESTUDADO)
         )
     for topico_id in ids_novos:
         topico = catalogo[topico_id]
