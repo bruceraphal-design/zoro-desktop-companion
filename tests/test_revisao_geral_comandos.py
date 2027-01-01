@@ -110,7 +110,7 @@ class TestComandosLocaisComplementares(unittest.TestCase):
 
     def test_ver_codigo_chama_editor_simulado(self):
         cmd, _ = _comandos()
-        with patch("01_sistema.comandos_locais.subprocess.Popen") as abrir:
+        with patch.object(importlib.import_module("01_sistema.comandos_locais").subprocess, "Popen") as abrir:
             self.assertIn("Abri o código", cmd.executar("ver codigo"))
         abrir.assert_called_once()
 
@@ -122,7 +122,7 @@ class TestComandosLocaisComplementares(unittest.TestCase):
             arquivo.write_text("nao mover", encoding="utf-8")
             cmd, _ = _comandos()
             with patch.object(Path, "home", return_value=Path(pasta)):
-                with patch("01_sistema.comandos_locais.os.startfile", create=True) as abrir:
+                with patch.object(importlib.import_module("01_sistema.comandos_locais").os, "startfile", create=True) as abrir:
                     self.assertIn("Abri a pasta Downloads", cmd.executar("downloads"))
             abrir.assert_called_once_with(downloads)
             self.assertEqual(arquivo.read_text(encoding="utf-8"), "nao mover")
