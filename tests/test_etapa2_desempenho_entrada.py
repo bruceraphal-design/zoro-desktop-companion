@@ -1,6 +1,7 @@
 """Camada desempenho+entrada: cache, sem reescrita a toa, dicas e guiada."""
 import importlib
 import json
+import os
 import re
 import tempfile
 import unicodedata
@@ -60,6 +61,32 @@ class TestCacheProgresso(unittest.TestCase):
         documento = self.repo.carregar_documento()
         documento["topicos"].clear()
         self.assertIn("print", self.repo.carregar_progressos())
+
+    def test_substituicao_externa_mesmo_tamanho_e_mtime_e_detectada(self):
+        self.repo.salvar_progresso(
+            REPO.ProgressoTopico("print", REPO.EstadoTopico.ESTUDANDO))
+        chave_antes = self.caminho.stat()
+        documento = self.repo.carregar_documento()
+        documento["topicos"]["input"] = {
+            "estado": "estudado", "evidencias": []}
+        temporario = self.caminho.with_name("progresso-novo.json")
+        temporario.write_text(
+            json.dumps(documento, ensure_ascii=False), encoding="utf-8")
+        os.utime(
+            temporario,
+            ns=(chave_antes.st_atime_ns, chave_antes.st_mtime_ns),
+        )
+        os.replace(temporario, self.caminho)
+        self.assertEqual(
+            self.repo.carregar_progresso("input").estado,
+            REPO.EstadoTopico.ESTUDADO,
+        )
+
+    def test_erro_de_permissao_nao_e_tratado_como_arquivo_ausente(self):
+        with patch.object(self.caminho, "stat", side_effect=PermissionError("sem acesso")):
+            with self.assertRaises(PermissionError):
+                self.repo.carregar_documento()
+
 
 
 class TestSemReescritaAtoa(unittest.TestCase):
