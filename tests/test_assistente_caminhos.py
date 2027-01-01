@@ -33,7 +33,11 @@ class TestAssistenteCaminhos(unittest.TestCase):
         dentro = ASSISTENTE.diagnosticar(self.raiz, ambiente_virtual="")
         self.assertTrue(dentro["terminal_na_pasta_certa"])
         self.assertIn("robo.py", dentro["comando_para_rodar"])
-        fora = ASSISTENTE.diagnosticar(self.raiz.parent, ambiente_virtual="")
+        fora = ASSISTENTE.diagnosticar(
+            self.raiz.parent,
+            ambiente_virtual="",
+            raiz_projeto=self.raiz,
+        )
         self.assertFalse(fora["terminal_na_pasta_certa"])
         self.assertIn("Set-Location", fora["comando_para_entrar"])
 
