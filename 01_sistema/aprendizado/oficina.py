@@ -33,7 +33,14 @@ _NOS_PERMITIDOS = (
 )
 
 _RUNNER = r"""
-import json, sys, traceback
+import json, sys, traceback, reprlib
+_repr = reprlib.Repr()
+_repr.maxstring = 1000
+_repr.maxother = 1000
+_repr.maxlist = 8
+_repr.maxtuple = 8
+_repr.maxdict = 8
+_repr.maxset = 8
 if sys.platform != "win32":
     try:
         import resource
@@ -47,6 +54,7 @@ if sys.platform != "win32":
 payload = json.loads(sys.stdin.read())
 entrada = iter(payload.get("entradas", []))
 saida = []
+tamanho_saida = 0
 rastreio = []
 def entrada_segura(prompt=""):
     try:
@@ -54,14 +62,21 @@ def entrada_segura(prompt=""):
     except StopIteration:
         return ""
 def saida_segura(*valores, sep=" ", end="\n"):
-    saida.append(sep.join(str(v) for v in valores) + end)
+    global tamanho_saida
+    texto = sep.join(v[:10000] if isinstance(v, str) else _repr.repr(v)
+                     for v in valores) + end
+    restante = 10000 - tamanho_saida
+    if restante > 0:
+        trecho = texto[:restante]
+        saida.append(trecho)
+        tamanho_saida += len(trecho)
 def rastrear(frame, evento, argumento):
     if evento == "line" and frame.f_code.co_filename == "<desafio>":
         visiveis = {}
         for nome, valor in frame.f_locals.items():
             if not nome.startswith("_") and nome != "__builtins__":
                 try:
-                    texto = repr(valor)
+                    texto = _repr.repr(valor)
                 except Exception:
                     texto = "<valor>"
                 visiveis[nome] = texto[:120]
@@ -107,6 +122,109 @@ class _ResultadoExecucao:
     erro: str
     traceback: str
     rastreio: tuple
+
+
+def _executar_com_limite_windows(comando, entrada, timeout, cwd, env):
+    """Executa o filho suspenso dentro de Job Object com memória limitada.
+
+    Se o Windows não permitir criar/aplicar o Job Object, falha fechado:
+    nunca executa o código didático sem o limite de memória.
+    """
+    import ctypes
+    from ctypes import wintypes
+
+    class _IoCounters(ctypes.Structure):
+        _fields_ = [(nome, ctypes.c_ulonglong) for nome in (
+            "ReadOperationCount", "WriteOperationCount", "OtherOperationCount",
+            "ReadTransferCount", "WriteTransferCount", "OtherTransferCount",
+        )]
+
+    class _BasicLimitInformation(ctypes.Structure):
+        _fields_ = [
+            ("PerProcessUserTimeLimit", ctypes.c_longlong),
+            ("PerJobUserTimeLimit", ctypes.c_longlong),
+            ("LimitFlags", wintypes.DWORD),
+            ("MinimumWorkingSetSize", ctypes.c_size_t),
+            ("MaximumWorkingSetSize", ctypes.c_size_t),
+            ("ActiveProcessLimit", wintypes.DWORD),
+            ("Affinity", ctypes.c_size_t),
+            ("PriorityClass", wintypes.DWORD),
+            ("SchedulingClass", wintypes.DWORD),
+        ]
+
+    class _ExtendedLimitInformation(ctypes.Structure):
+        _fields_ = [
+            ("BasicLimitInformation", _BasicLimitInformation),
+            ("IoInfo", _IoCounters),
+            ("ProcessMemoryLimit", ctypes.c_size_t),
+            ("JobMemoryLimit", ctypes.c_size_t),
+            ("PeakProcessMemoryUsed", ctypes.c_size_t),
+            ("PeakJobMemoryUsed", ctypes.c_size_t),
+        ]
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateJobObjectW.argtypes = (wintypes.LPVOID, wintypes.LPCWSTR)
+    kernel32.CreateJobObjectW.restype = wintypes.HANDLE
+    kernel32.SetInformationJobObject.argtypes = (
+        wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD,
+    )
+    kernel32.SetInformationJobObject.restype = wintypes.BOOL
+    kernel32.AssignProcessToJobObject.argtypes = (wintypes.HANDLE, wintypes.HANDLE)
+    kernel32.AssignProcessToJobObject.restype = wintypes.BOOL
+    kernel32.ResumeThread.argtypes = (wintypes.HANDLE,)
+    kernel32.ResumeThread.restype = wintypes.DWORD
+    kernel32.CloseHandle.argtypes = (wintypes.HANDLE,)
+    kernel32.CloseHandle.restype = wintypes.BOOL
+
+    job = kernel32.CreateJobObjectW(None, None)
+    if not job:
+        raise ctypes.WinError(ctypes.get_last_error())
+
+    processo = None
+    try:
+        limites = _ExtendedLimitInformation()
+        # 160 MiB por processo + encerramento do filho se o Job Object fechar.
+        limites.BasicLimitInformation.LimitFlags = 0x00000100 | 0x00002000
+        limites.ProcessMemoryLimit = 160 * 1024 * 1024
+        aplicado = kernel32.SetInformationJobObject(
+            job, 9, ctypes.byref(limites), ctypes.sizeof(limites)
+        )
+        if not aplicado:
+            raise ctypes.WinError(ctypes.get_last_error())
+
+        processo = subprocess.Popen(
+            comando,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            cwd=cwd,
+            env=env,
+            creationflags=0x00000004,  # CREATE_SUSPENDED
+        )
+        if not kernel32.AssignProcessToJobObject(job, processo._handle):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+        thread = getattr(processo, "_thread", None)
+        if thread is None or kernel32.ResumeThread(thread) == 0xFFFFFFFF:
+            raise ctypes.WinError(ctypes.get_last_error())
+
+        try:
+            stdout, stderr = processo.communicate(input=entrada, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            processo.kill()
+            stdout, stderr = processo.communicate()
+            raise subprocess.TimeoutExpired(
+                comando, timeout, output=stdout, stderr=stderr
+            )
+        return subprocess.CompletedProcess(comando, processo.returncode, stdout, stderr)
+    finally:
+        if processo is not None and processo.poll() is None:
+            processo.kill()
+            processo.wait()
+        kernel32.CloseHandle(job)
 
 
 def _validar_codigo_restrito(codigo):
@@ -163,16 +281,31 @@ def executar_codigo_isolado(codigo, entradas=(), timeout=1.0):
     with tempfile.TemporaryDirectory(prefix="zoro-oficina-") as pasta:
         ambiente = {"PYTHONIOENCODING": "utf-8", "PYTHONNOUSERSITE": "1"}
         try:
-            processo = subprocess.run(
-                [sys.executable, "-I", "-S", "-c", _RUNNER],
-                input=json.dumps({"codigo": codigo, "entradas": list(entradas)}, ensure_ascii=False),
-                text=True, encoding="utf-8", errors="replace",
-                capture_output=True, timeout=limite, cwd=pasta, env=ambiente,
-                check=False,
+            comando = [sys.executable, "-I", "-S", "-c", _RUNNER]
+            entrada_json = json.dumps(
+                {"codigo": codigo, "entradas": list(entradas)},
+                ensure_ascii=False,
             )
+            if sys.platform == "win32":
+                processo = _executar_com_limite_windows(
+                    comando, entrada_json, limite, pasta, ambiente
+                )
+            else:
+                processo = subprocess.run(
+                    comando,
+                    input=entrada_json,
+                    text=True, encoding="utf-8", errors="replace",
+                    capture_output=True, timeout=limite, cwd=pasta, env=ambiente,
+                    check=False,
+                )
         except subprocess.TimeoutExpired:
             return _ResultadoExecucao(False, "", "TimeoutError: limite de execução excedido.",
                                       "O programa ultrapassou o tempo permitido.", ())
+        except OSError as erro:
+            return _ResultadoExecucao(
+                False, "", "IsolationError: não foi possível aplicar os limites do processo.",
+                str(erro)[:2000], (),
+            )
         try:
             dados = json.loads(processo.stdout)
         except (json.JSONDecodeError, TypeError):
