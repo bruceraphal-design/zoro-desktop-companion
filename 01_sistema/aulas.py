@@ -422,6 +422,9 @@ class JanelaAulas:
         tk.Button(lateral, text="Sessão mista", command=self.mostrar_sessao_mista,
                   bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
                   relief="flat", padx=8, pady=7).pack(fill="x", pady=(10, 4))
+        tk.Button(lateral, text="Oficina de consertos", command=self.mostrar_oficina,
+                  bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
+                  relief="flat", padx=8, pady=7).pack(fill="x", pady=(4, 4))
         tk.Button(lateral, text="Meu progresso", command=self.mostrar_progresso,
                   bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
                   relief="flat", padx=8, pady=7).pack(fill="x", pady=(16, 4))
@@ -998,6 +1001,109 @@ class JanelaAulas:
         janela.bind("<Return>", lambda _evento: botao.invoke())
         botao.focus_set()
 
+    def mostrar_oficina(self):
+        """Abre a oficina guiada de depuracao do topico atual."""
+        if not self.aulas:
+            return
+        from tkinter import messagebox
+        topico_id, comando = self.aulas[self.indice]
+        try:
+            desafios = self.servico.listar_desafios_conserto(topico_id)
+        except (KeyError, ValueError, OSError) as erro:
+            messagebox.showerror("Oficina", str(erro), parent=self.janela)
+            return
+        janela = tk.Toplevel(self.janela)
+        janela.title("Zoro | Oficina de consertos")
+        janela.geometry("860x700")
+        janela.minsize(680, 560)
+        janela.configure(bg=FUNDO)
+        janela.transient(self.janela)
+        janela.protocol("WM_DELETE_WINDOW", janela.destroy)
+        janela.columnconfigure(0, weight=1)
+        janela.rowconfigure(5, weight=1)
+        tk.Label(janela, text=f"OFICINA — {comando.get('assunto', topico_id)}",
+                 bg=FUNDO, fg=VERDE, font=FONTE_TITULO).grid(row=0, column=0, sticky="w", padx=16, pady=12)
+        tk.Label(janela, text="Preveja → execute → leia o erro → indique a linha → formule uma hipótese → corrija uma coisa → teste.",
+                 bg=FUNDO, fg=SUAVE, wraplength=820, justify="left").grid(row=1, column=0, sticky="w", padx=16)
+        seletor = ttk.Combobox(janela, state="readonly", values=[item['id'] + ' — ' + item['classe_defeito'] for item in desafios])
+        seletor.current(0)
+        seletor.grid(row=2, column=0, sticky="ew", padx=16, pady=8)
+        objetivo = tk.Label(janela, text="", bg=PAINEL, fg=TEXTO, wraplength=800, justify="left", padx=12, pady=8)
+        objetivo.grid(row=3, column=0, sticky="ew", padx=16)
+        codigo_ruim = tk.Text(janela, height=7, bg="#0c121b", fg=TEXTO, font=FONTE_CODIGO)
+        codigo_ruim.grid(row=4, column=0, sticky="ew", padx=16, pady=6)
+        editor = tk.Text(janela, height=10, bg="#0c121b", fg=TEXTO, insertbackground=TEXTO, font=FONTE_CODIGO)
+        editor.grid(row=5, column=0, sticky="nsew", padx=16, pady=6)
+        campos = tk.Frame(janela, bg=FUNDO)
+        campos.grid(row=6, column=0, sticky="ew", padx=16)
+        campos.columnconfigure(1, weight=1)
+        tk.Label(campos, text="Previsão:", bg=FUNDO, fg=TEXTO).grid(row=0, column=0, sticky="w")
+        previsao = tk.Entry(campos)
+        previsao.grid(row=0, column=1, sticky="ew", pady=2)
+        tk.Label(campos, text="Linha suspeita:", bg=FUNDO, fg=TEXTO).grid(row=1, column=0, sticky="w")
+        linha = tk.Entry(campos)
+        linha.grid(row=1, column=1, sticky="ew", pady=2)
+        tk.Label(campos, text="Hipótese:", bg=FUNDO, fg=TEXTO).grid(row=2, column=0, sticky="w")
+        hipotese = tk.Entry(campos)
+        hipotese.grid(row=2, column=1, sticky="ew", pady=2)
+        feedback = tk.Label(janela, text="", bg=PAINEL, fg=SUAVE, wraplength=820, justify="left", padx=12, pady=8)
+        feedback.grid(row=7, column=0, sticky="ew", padx=16, pady=6)
+        atual = {"desafio": desafios[0]}
+        def carregar(_evento=None):
+            item = desafios[max(0, seletor.current())]
+            atual["desafio"] = item
+            objetivo.configure(text=item["objetivo"] + "\nClasse: " + item["classe_defeito"] + " | Formato: " + item["formato"])
+            codigo_ruim.configure(state="normal")
+            codigo_ruim.delete("1.0", "end")
+            codigo_ruim.insert("1.0", item["codigo_defeituoso"])
+            codigo_ruim.configure(state="disabled")
+            editor.delete("1.0", "end")
+            editor.insert("1.0", item["codigo_defeituoso"])
+            previsao.delete(0, "end")
+            linha.delete(0, "end")
+            hipotese.delete(0, "end")
+            feedback.configure(text="Teste visível: entrada " + repr(item['testes_visiveis'][0].get('entradas', [])) + " → saída esperada " + repr(item['testes_visiveis'][0]['saida_esperada']) + "\nOs testes ocultos não revelam seus resultados.")
+        def testar():
+            if not all(campo.get().strip() for campo in (previsao, linha, hipotese)):
+                messagebox.showinfo("Método de depuração", "Preencha previsão, linha suspeita e hipótese antes de testar.", parent=janela)
+                return
+            item = atual["desafio"]
+            try:
+                resultado = self.servico.avaliar_conserto(topico_id, item["id"], editor.get("1.0", "end-1c"))
+            except (ValueError, PermissionError, OSError, TypeError) as erro:
+                feedback.configure(text="Execução recusada: " + str(erro), fg=AMARELO)
+                return
+            if resultado["correto"]:
+                feedback.configure(text=f"Todos os testes passaram ({resultado['testes_passaram']}/{resultado['total_testes']}). Evidência registrada. " + ("Tentativa assistida." if resultado['assistida'] else "Evidência independente."), fg=VERDE)
+            else:
+                detalhe = resultado.get("erro") or {}
+                feedback.configure(text=f"Testes: {resultado['testes_passaram']}/{resultado['total_testes']}. " + detalhe.get("significado", "A saída não corresponde ao esperado.") + " " + detalhe.get("primeiro_passo", "Confira a linha indicada."), fg=AMARELO)
+        def dica(nivel):
+            try:
+                texto = self.servico.dica_conserto(topico_id, atual["desafio"]["id"], nivel)
+            except (ValueError, PermissionError) as erro:
+                feedback.configure(text=str(erro), fg=AMARELO)
+                return
+            messagebox.showinfo("Dica " + str(nivel), texto, parent=janela)
+        def catalogo_erros():
+            from .aprendizado.oficina import TAXONOMIA_ERROS
+            tela = tk.Toplevel(janela)
+            tela.title("Catálogo de erros Python")
+            tela.geometry("700x580")
+            texto = tk.Text(tela, wrap="word", bg=PAINEL, fg=TEXTO, font=FONTE)
+            texto.pack(fill="both", expand=True, padx=12, pady=12)
+            for nome, item in TAXONOMIA_ERROS.items():
+                texto.insert("end", nome + " — " + item["nome"] + "\n" + item["significado"] + "\nCausas: " + "; ".join(item["causas"]) + "\nPrimeiro passo: " + item["primeiro_passo"] + "\n\n")
+            texto.configure(state="disabled")
+        seletor.bind("<<ComboboxSelected>>", carregar)
+        botoes = tk.Frame(janela, bg=PAINEL, padx=12, pady=10)
+        botoes.grid(row=8, column=0, sticky="ew")
+        tk.Button(botoes, text="Testar conserto", command=testar, bg="#245d49", fg="white", relief="flat", padx=12, pady=7).pack(side="left")
+        for nivel in (1, 2, 3):
+            tk.Button(botoes, text=f"Dica {nivel}", command=lambda n=nivel: dica(n), bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=9, pady=7).pack(side="left", padx=4)
+        tk.Button(botoes, text="Catálogo de erros", command=catalogo_erros, bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=9, pady=7).pack(side="right")
+        carregar()
+        janela.bind("<Control-Return>", lambda _evento: testar())
     def mostrar_progresso(self):
         from .aprendizado.painel import montar_dados_painel
 
