@@ -167,6 +167,7 @@ class TestGuiadaDoisPassos(unittest.TestCase):
         tela.servico = MagicMock()
         tela.servico.catalogo = {}
         tela.conteudo = MagicMock()
+        tela._atualizar_lista_aulas = MagicMock()
         botoes = {}
 
         def fake_button(pai, text="", command=None, **kw):
