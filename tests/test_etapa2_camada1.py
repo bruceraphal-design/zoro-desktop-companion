@@ -63,6 +63,13 @@ class TestEtapa2Camada1(unittest.TestCase):
         mapa = str(BASE.mapa_visual(CATALOGO["variaveis"]) or "")
         self.assertTrue(mapa.strip())
 
+    def test_mapa_if_elif_else_mostra_a_escada_de_condicoes(self):
+        mapa = BASE.mapa_visual(CATALOGO["if_elif_else"])
+        self.assertEqual(mapa["tipo"], "decisao")
+        self.assertTrue(mapa["ramos"][0][0].startswith("Se "))
+        self.assertTrue(mapa["ramos"][1][0].startswith("Senão, se "))
+        self.assertEqual(mapa["ramos"][-1][0], "Senão")
+
     def test_ordem_termina_nos_avancados(self):
         self.assertEqual(list(CATALOGO)[-1], "tkinter")
         self.assertGreater(list(CATALOGO).index("morsa"), 40)
