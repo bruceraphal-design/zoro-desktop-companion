@@ -31,7 +31,7 @@ class ResultadoAvaliacao:
     progresso: ProgressoTopico
 
 
-def normalizar_texto(valor):
+def _normalizar_texto(valor):
     """Normaliza caixa, acentos e espacos sem procurar texto dentro da resposta."""
     texto = unicodedata.normalize("NFKD", str(valor))
     texto = "".join(caractere for caractere in texto if not unicodedata.combining(caractere))
@@ -48,9 +48,9 @@ def _numero(valor):
 def _resposta_correta(tipo, resposta, esperada, tolerancia, respostas_aceitas=()):
     if tipo == "texto":
         aceitas = (esperada,) + tuple(respostas_aceitas)
-        resposta_normalizada = normalizar_texto(resposta)
+        resposta_normalizada = _normalizar_texto(resposta)
         return any(
-            resposta_normalizada == normalizar_texto(item)
+            resposta_normalizada == _normalizar_texto(item)
             for item in aceitas
         )
     if tipo == "numero":
@@ -71,7 +71,7 @@ def _resposta_correta(tipo, resposta, esperada, tolerancia, respostas_aceitas=()
         aluno = [linha.strip() for linha in str(resposta).strip().splitlines()]
         gabarito = [linha.strip() for linha in str(esperada).strip().splitlines()]
         return aluno == gabarito
-    return normalizar_texto(resposta) == normalizar_texto(esperada)
+    return _normalizar_texto(resposta) == _normalizar_texto(esperada)
 
 
 def _resposta_quase_correta(tipo, resposta, questao, tolerancia):
@@ -84,8 +84,8 @@ def _resposta_quase_correta(tipo, resposta, questao, tolerancia):
         except (InvalidOperation, TypeError, ValueError):
             return False
     if tipo == "texto":
-        aluno = normalizar_texto(resposta)
-        alvo = normalizar_texto(esperada)
+        aluno = _normalizar_texto(resposta)
+        alvo = _normalizar_texto(esperada)
         if not aluno or not alvo or len(aluno) > len(alvo) + 2:
             return False
         return SequenceMatcher(None, aluno, alvo).ratio() >= 0.90
