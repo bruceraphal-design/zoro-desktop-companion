@@ -265,7 +265,6 @@ class ServicoAprendizado:
         self.repositorio.salvar_progresso(novo_progresso)
         resultado["assistida"] = assistida
         resultado["progresso"] = novo_progresso
-        self._consertos_assistidos.discard(desafio_id)
         return resultado
 
     def resumo(self):
