@@ -1051,7 +1051,22 @@ class JanelaAulas:
                     "guiada": "Reflexão registrada.",
                     "incorreta": "Ainda não. Revise o conceito.",
                 }.get(resultado.status, resultado.status)
-                feedback.configure(text=f"{status} {resultado.explicacao}", fg=VERDE if resultado.correta else AMARELO)
+                mensagem = f"{status} {resultado.explicacao}"
+                if resultado.status == "correta" and item["questao"].get("tipo_resposta") == "codigo":
+                    from .aprendizado.analisador import analisar_codigo
+                    nivel = int(self.catalogo[item["topico_id"]].get("nivel", 1))
+                    try:
+                        sugestoes = analisar_codigo(
+                            entrada.get("1.0", "end-1c"), nivel=nivel
+                        )
+                    except SyntaxError:
+                        sugestoes = ()
+                    if sugestoes:
+                        mensagem += "\\nSugestões opcionais: " + " ".join(
+                            sugestao["sugestao"] for sugestao in sugestoes[:2]
+                        )
+                    mensagem += "\\nSe quiser, refatore e tente outra versão."
+                feedback.configure(text=mensagem, fg=VERDE if resultado.correta else AMARELO)
                 botao.configure(text="Próximo item")
                 return
             indice["valor"] += 1
