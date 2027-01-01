@@ -98,8 +98,6 @@ class TestFuncoesPublicasEtapa2(unittest.TestCase):
                     continue
                 usos = 0
                 for caminho, arvore_externa in arvores.items():
-                    if caminho == modulo:
-                        continue
                     for referencia in ast.walk(arvore_externa):
                         if (
                             isinstance(referencia, ast.Name)
