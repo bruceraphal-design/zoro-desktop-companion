@@ -28,6 +28,13 @@ class TestBuscaLocal(unittest.TestCase):
         self.assertTrue(all(item["tipo"] == "oficina" for item in resultados))
         self.assertTrue(all(item["topico_id"] in CATALOGO for item in resultados))
 
+    def test_busca_pode_ser_limitada_a_um_assunto(self):
+        resultados = R.buscar_recursos(CATALOGO, "while", topico_id="while")
+        self.assertTrue(resultados)
+        self.assertTrue(all(item["topico_id"] == "while" for item in resultados))
+        with self.assertRaises(ValueError):
+            R.buscar_recursos(CATALOGO, "while", topico_id="topico_inexistente")
+
     def test_busca_vazia_e_escopo_invalido(self):
         self.assertEqual(R.buscar_recursos(CATALOGO, "   "), ())
         with self.assertRaises(ValueError):
