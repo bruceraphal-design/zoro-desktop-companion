@@ -1,5 +1,7 @@
 """Testes do Zoro Path Assistant: diagnostico somente leitura."""
 import importlib
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -79,6 +81,32 @@ class TestAssistenteCaminhos(unittest.TestCase):
         resultado = ASSISTENTE.diagnosticar_importacao(self.raiz, "modulo_inexistente")
         self.assertEqual(resultado["status"], "nao_encontrado")
         self.assertIsNone(resultado["sugestao"])
+
+    def test_subcomando_do_organizador_diagnostica_import(self):
+        raiz = Path(__file__).resolve().parents[1]
+        resultado = subprocess.run(
+            [
+                sys.executable,
+                str(raiz / "organizador.py"),
+                "caminhos",
+                "--modulo",
+                "aplicacao_constantes",
+                "--origem",
+                "01_sistema/aplicacao.py",
+            ],
+            cwd=raiz,
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        self.assertEqual(
+            resultado.returncode,
+            0,
+            msg=f"stdout: {resultado.stdout}\\nstderr: {resultado.stderr}",
+        )
+        self.assertIn("provavel_import_relativo", resultado.stdout)
+        self.assertIn("from .aplicacao_constantes import", resultado.stdout)
 
     def test_comando_powershell_escapa_apostrofo(self):
         caminho = self.raiz / "Pasta d' teste"
