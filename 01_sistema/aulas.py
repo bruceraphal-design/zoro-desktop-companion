@@ -616,9 +616,9 @@ class JanelaAulas:
         if not dicas:
             comando = self.servico.catalogo[chave]
             dicas = [
-                f"Pista 1: pense no objetivo do tópico: {comando.get('objetivo', comando.get('serve', ''))}",
-                f"Pista 2: observe o exemplo comentado e procure a habilidade '{exercicio.get('habilidade', '')}'.",
-                f"Pista 3: revise o erro comum: {comando.get('erro_comum', 'confira o conceito e o formato solicitado.')}",
+                f"Pense no objetivo do tópico: {comando.get('objetivo', comando.get('serve', ''))}",
+                f"Observe o exemplo comentado e procure a habilidade '{exercicio.get('habilidade', '')}'.",
+                f"Revise o erro comum: {comando.get('erro_comum', 'confira o conceito e o formato solicitado.')}",
             ]
         estado_dica = {"nivel": 0}
         controle_dica = {"tentou": False}
@@ -703,11 +703,11 @@ class JanelaAulas:
         self, chave, exercicio, entrada, feedback, autoavaliacao=None, controle_dica=None
     ):
         resposta = "" if entrada is None else entrada.get()
-        if controle_dica is not None:
-            controle_dica["tentou"] = True
         resultado = self.servico.avaliar(
             chave, exercicio, resposta=resposta, autoavaliacao=autoavaliacao
         )
+        if controle_dica is not None:
+            controle_dica["tentou"] = True
         if resultado.status == "guiada":
             feedback.configure(
                 text="Autoavaliação registrada. Perguntas guiadas não contam como evidência independente. "
