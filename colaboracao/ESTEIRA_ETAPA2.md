@@ -25,11 +25,18 @@ aluno -> interface (aulas*/painel/mapa) -> ServicoAprendizado (única porta)
 | `aprendizado/painel.py` / `mapa.py` | Projeções puras para a interface |
 | `aprendizado/servico.py` | Fachada única: interface e agentes só falam com ela |
 | `aulas.py` + `aulas_*.py` | Interface da sala de aulas por responsabilidade |
-| `aplicacao.py` | Composição e ciclo de vida do aplicativo |
+| `aplicacao.py` | Composição do runtime e callbacks; ciclo de vida delegado a `ciclo_vida.py` |
 | `aplicacao_constantes.py` | Constantes, configuração e ajudantes puros |
+| `ciclo_vida.py` | Registro ordenado e idempotente de limpeza/encerramento |
 | `comandos_locais.py` | Comandos sem IA (navegador, notas, lembretes) |
 | `responder_tarefas.py` | Respostas do manual Python e dos agentes |
 | `cerebro.py` | Fila de tarefas, respostas e lembretes |
+
+## Inventário de funções e contratos
+
+O inventário função a função, com chamadores, testes, duplicações, código sem chamador e dívidas residuais está em `docs/INVENTARIO_FUNCOES_ETAPA_2.md`.
+
+A interface e os agentes usam `ServicoAprendizado` como única porta para progresso, catálogo, nível, bloqueios e taxonomia de erros. Sem serviço configurado, o agente não carrega o catálogo nem libera conteúdo. Observações do Agente Memória são um domínio separado.
 
 ## Onde informação nova entra
 
