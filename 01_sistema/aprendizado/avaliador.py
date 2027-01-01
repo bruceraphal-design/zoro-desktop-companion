@@ -158,6 +158,10 @@ def avaliar_tentativa(
         correta=correta,
         assistida=assistida,
         explicacao=questao["explicacao"],
-        resposta_esperada=questao["resposta_esperada"],
+        resposta_esperada=(
+            questao["resposta_esperada"]
+            if resposta_revelada or ja_revelada_na_sessao
+            else None
+        ),
         progresso=novo_progresso,
     )
