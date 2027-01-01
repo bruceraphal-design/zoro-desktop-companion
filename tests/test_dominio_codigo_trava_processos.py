@@ -5,6 +5,7 @@ from pathlib import Path
 M = importlib.import_module("01_sistema.aprendizado.modelo")
 R = importlib.import_module("01_sistema.aprendizado.repositorio")
 O = importlib.import_module("01_sistema.aprendizado.oficina")
+AV = importlib.import_module("01_sistema.aprendizado.avaliador")
 
 def ev(topico, questao, dia, codigo=False, correta=True):
     return M.EvidenciaAprendizado(topico, questao, "h", correta,
@@ -44,9 +45,7 @@ class TestDominioExigeCodigo(unittest.TestCase):
             desafios = [d for d in O.construir_desafios(catalogo, tid, progressos=progressos)
                         if d.get("avaliacao_pratica", True)]
             variantes = O.gerar_variantes_do_catalogo(catalogo, tid, progressos=progressos)
-            codigo = sum(1 for e in catalogo[tid]["exercicios"]
-                         if (e.get("tipo_resposta") or e.get("tipo")) == "codigo")
-            self.assertGreaterEqual(len(desafios)+len(variantes)+codigo, 2, tid)
+            self.assertGreaterEqual(len(desafios)+len(variantes), 2, tid)
 
 def _trabalhador(caminho, topico, n):
     repo = R.RepositorioAprendizado(caminho)
@@ -66,6 +65,18 @@ class TestTravaEntreProcessos(unittest.TestCase):
             repo = R.RepositorioAprendizado(caminho)
             self.assertEqual(len(repo.carregar_progresso("a").evidencias), 40)
             self.assertEqual(len(repo.carregar_progresso("b").evidencias), 40)
+
+class TestExercicioCodigoNaoExecuta(unittest.TestCase):
+    def test_questao_codigo_nao_marca_codigo_executado(self):
+        # O avaliador compara ASTs e nao executa a resposta: nao pode
+        # satisfazer o requisito de codigo escrito e executado do dominio.
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = R.RepositorioAprendizado(str(Path(tmp)/"p.json"))
+            questao = {"id":"q_codigo","habilidade":"h","tipo_resposta":"codigo",
+                       "resposta_esperada":"print(1)","explicacao":"e"}
+            r = AV.avaliar_tentativa(repo, "print", questao, "print(1)", "s", date(2027,1,1))
+            self.assertTrue(r.correta)
+            self.assertFalse(r.progresso.evidencias[-1].codigo_executado)
 
 if __name__ == "__main__":
     unittest.main()

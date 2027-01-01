@@ -94,6 +94,17 @@ class TestServicoAprendizado(unittest.TestCase):
         for questao, resposta, data in tentativas:
             self.data[0] = data
             self.servico.avaliar("base", questao, resposta)
+        # Exercicio codigo do avaliador nao executa: sem Oficina pratica
+        # ainda nao ha dominio, mesmo com aproveitamento suficiente.
+        progresso = self.servico.carregar_progresso("base")
+        self.assertNotEqual(progresso.estado, M.EstadoTopico.DOMINADO)
+        # Duas evidencias de codigo executado de verdade (Oficina) fecham
+        # o criterio de dominio.
+        for i in range(2):
+            progresso = M.registrar_evidencia(progresso, M.EvidenciaAprendizado(
+                "base", f"oficina_{i}", "condicao", True, date(2027, 1, 2),
+                "sessao-unica", codigo_executado=True))
+        self.servico.repositorio.salvar_progresso(progresso)
         progresso = self.servico.carregar_progresso("base")
         self.assertEqual(progresso.estado, M.EstadoTopico.DOMINADO)
         self.assertEqual(self.servico.nivel_atual(), 1)

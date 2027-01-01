@@ -35,8 +35,9 @@ class CriterioDominio:
     # que o aluno ja domina o assunto.
     janela_evidencias: int = 10
     # Dominio exige programar: pelo menos 2 questoes distintas de codigo
-    # escrito e executado (Oficina pratica ou exercicio codigo), corretas e
-    # independentes. Resposta curta repetida nao basta.
+    # escrito e executado de verdade (Oficina pratica, que roda testes),
+    # corretas e independentes. Exercicio codigo do avaliador compara ASTs
+    # sem executar e nao conta aqui. Resposta curta repetida nao basta.
     minimo_evidencias_codigo: int = 2
 
     def __post_init__(self):
