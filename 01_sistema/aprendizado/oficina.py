@@ -317,8 +317,28 @@ def _executar_caso(codigo, caso):
 
 def testar_conserto(desafio, codigo_aluno):
     """Executa todos os testes sem revelar as saídas esperadas dos testes ocultos."""
-    validar_codigo_restrito(codigo_aluno)
     casos = desafio["testes_visiveis"] + desafio["testes_ocultos"]
+    try:
+        validar_codigo_restrito(codigo_aluno)
+    except SyntaxError as erro:
+        return {
+            "correto": False, "testes_passaram": 0, "total_testes": len(casos),
+            "testes_visiveis": len(desafio["testes_visiveis"]),
+            "erro": traduzir_erro(f"SyntaxError: {erro.msg}"),
+            "rastreio": (),
+        }
+    except CodigoDesafioInvalido as erro:
+        return {
+            "correto": False, "testes_passaram": 0, "total_testes": len(casos),
+            "testes_visiveis": len(desafio["testes_visiveis"]),
+            "erro": {
+                "nome": "Código fora do limite seguro",
+                "significado": str(erro),
+                "causas": ["A oficina aceita somente um subconjunto didático de Python."],
+                "primeiro_passo": "Remova imports, acesso a arquivos, atributos especiais e funções não permitidas.",
+            },
+            "rastreio": (),
+        }
     resultados = []
     for caso in casos:
         try:
