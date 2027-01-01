@@ -34,6 +34,15 @@ def montar_dados_painel(servico):
         topicos[topico_id] = item
         por_estado[estado].append(item)
 
+    liberados = set(recomendacao.topicos_revisao) | set(recomendacao.proximos_topicos)
+    liberados.update(
+        topico_id for topico_id, item in topicos.items()
+        if item["estado"] == EstadoTopico.DOMINADO.value
+    )
+
+    for topico_id in topicos:
+        topicos[topico_id]["liberado"] = topico_id in liberados
+
     revisoes = []
     for topico_id in recomendacao.topicos_revisao:
         progresso = progressos.get(topico_id, ProgressoTopico(topico_id))
