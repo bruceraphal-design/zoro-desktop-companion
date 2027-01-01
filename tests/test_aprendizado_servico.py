@@ -104,6 +104,23 @@ class TestServicoAprendizado(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.servico.abrir("seguinte")
 
+    def test_topico_bloqueado_nao_aceita_tentativa(self):
+        questao = {
+            "id": "seguinte_01", "habilidade": "base", "enunciado": "Q",
+            "resposta_esperada": "x", "explicacao": "E", "tipo_resposta": "texto",
+        }
+        self.catalogo["seguinte"]["exercicios"] = [questao]
+        self.catalogo_path.write_text(
+            json.dumps(self.catalogo, ensure_ascii=False), encoding="utf-8"
+        )
+        self.servico = self.criar_servico()
+        with self.assertRaises(PermissionError):
+            self.servico.avaliar("seguinte", questao, "x")
+
+    def test_topico_bloqueado_nao_pode_ser_marcado_como_estudado(self):
+        with self.assertRaises(PermissionError):
+            self.servico.concluir_leitura("seguinte")
+
     def test_gabarito_revelado_registra_evidencia_assistida(self):
         questao = self.catalogo["base"]["exercicios"][0]
         resultado = self.servico.avaliar(

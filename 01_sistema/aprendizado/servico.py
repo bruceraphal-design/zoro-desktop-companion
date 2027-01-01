@@ -107,6 +107,8 @@ class ServicoAprendizado:
         return self.repositorio.salvar_progresso(progresso)
 
     def concluir_leitura(self, topico_id):
+        if not self.topico_liberado(topico_id):
+            raise PermissionError(f"topico bloqueado pelos pre-requisitos: {topico_id}")
         progresso = marcar_estudado(self.carregar_progresso(topico_id))
         return self.repositorio.salvar_progresso(progresso)
 
@@ -121,6 +123,8 @@ class ServicoAprendizado:
     ):
         if topico_id not in self.catalogo:
             raise KeyError(f"topico desconhecido: {topico_id}")
+        if not self.topico_liberado(topico_id):
+            raise PermissionError(f"topico bloqueado pelos pre-requisitos: {topico_id}")
         questoes = self.catalogo[topico_id].get("exercicios", [])
         if not isinstance(questoes, list) or not any(
             isinstance(item, dict) and item.get("id") == questao.get("id")
