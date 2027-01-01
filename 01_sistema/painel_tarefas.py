@@ -172,10 +172,10 @@ class PainelTarefas:
         self.area.bind("<Button-4>", self._rolar_mouse)
         self.area.bind("<Button-5>", self._rolar_mouse)
 
-        self._secao(conteudo, "Proxima acao", "Um passo de cada vez, sem pressa e sem punicao.")
-        self._botao(conteudo, "Continuar estudando", "aulas", True,
-                    icone="▶", subtitulo="Sala de estudos: licao, exercicios e revisoes")
-        self._secao(conteudo, "Conversa e aprendizado", "Estude, revise ou fale com o Zoro.")
+        self._secao(conteudo, "Jornada de aprendizagem", "Um passo de cada vez, com acompanhamento.")
+        self._botao(conteudo, "Começar jornada de aprendizagem", "aulas", True,
+                    icone="▶", subtitulo="Aula atual, exercícios e acompanhamento do seu progresso")
+        self._secao(conteudo, "Conversa", "Fale com o Zoro ou revise rapidinho.")
         self._botao(conteudo, "Conversar com o Zoro", "conversar",
                     icone="💬", subtitulo="Pergunte qualquer coisa ao professor")
         self._botao(conteudo, "Consultar minhas notas", "notas",
@@ -183,10 +183,9 @@ class PainelTarefas:
         self._botao(conteudo, "Revisar flashcards", "flashcards",
                     icone="🃏", subtitulo="Revisao rapida do que ja estudou")
 
-        self._secao(conteudo, "Colaboracao com IA", "Tarefas compartilhadas pelo GitHub e revisao cruzada.")
-        self._botao(conteudo, "Abrir Agente Colaborador", "colaborador", True, icone="🤝", subtitulo="Trabalho em equipe pelo GitHub")
+        self._botao(conteudo, "Abrir Agente Colaborador", "colaborador", icone="🤝", subtitulo="Trabalho em equipe pelo GitHub")
 
-        self._secao(conteudo, "Movimentos", "Comandos rápidos para o personagem.")
+        self._secao(conteudo, "Personagem", "Movimentos e controles do Zoro.")
         self._linha_botoes(
             conteudo,
             (("Caminhar", "caminhar"), ("Correr", "correr"), ("Pular", "pular"))
@@ -195,7 +194,6 @@ class PainelTarefas:
         self._botao(conteudo, "Executar golpe de espada", "espada")
         self._botao(conteudo, "Descansar", "descansar")
 
-        self._secao(conteudo, "Sistema", "Controles do companheiro.")
         self._linha_botoes(
             conteudo,
             (("Pausar", "pausar"), ("Ocultar", "ocultar"), ("Sair", "sair"))
