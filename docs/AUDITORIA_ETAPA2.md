@@ -394,7 +394,7 @@ Legenda: [CORRIGIDO] com regressão em `tests/test_auditoria_logica_etapa2.py`
 
 ## 13. Reforço independente do ChatGPT — após o head 3f37315
 
-**Head revisado após correções:** `143d1646bfbff19dc59e97c076768aed5c1a76ac` (branch `stage2/sistema-aprendizagem`, PR #15 Draft).
+**Head revisado após correções:** `cc6e6c64a7d08f8062a8283d7485e3dd1d94070f` (branch `stage2/sistema-aprendizagem`, PR #15 Draft).
 
 ### Divergências e correções
 
@@ -404,6 +404,8 @@ Legenda: [CORRIGIDO] com regressão em `tests/test_auditoria_logica_etapa2.py`
 - `if_elif_else` tinha exercícios independentes majoritariamente de recordação. Foi acrescentado `if_elif_else_05`, uma questão prática de rastreamento de cadeia; `if_elif_else_01` e `variaveis_03` foram reclassificados como conceito.
 - O mapa de decisão rotulava todos os ramos como “Se”, apagando a relação de alternativa do `elif`. Agora o ramo seguinte aparece como “Senão, se”, com regressão que simula a saída correta.
 - O motivo de bloqueio do mapa da trilha mostrava IDs internos dos pré-requisitos. Agora mostra os nomes legíveis.
+- A cobertura de comandos locais foi ampliada: ajuda, argumentos inválidos, resposta de flashcard, resumo do histórico, lembretes/foco em horas, backup em pasta temporária, abertura do editor simulada, Downloads com abertura simulada e organização com confirmação em diretório temporário. A limpeza do histórico também prova que notas e flashcards permanecem.
+- Foi acrescentado teste do ciclo de vida das janelas secundárias: reuso/elevação da janela existente, limpeza do registro no fechamento e verificação AST de guarda (ou substituição controlada) + registro para cada `Toplevel` secundário.
 - A Oficina não limitava memória do subprocesso no Windows. Foi extraído `oficina_windows.py`: Job Object com limite de 160 MiB, processo recebe o código somente após entrar no Job Object, falha fechada se o isolamento não puder ser aplicado, timeout preservado. A saída foi limitada a 10.000 caracteres e a representação de variáveis passou a usar `reprlib` limitada.
 
 ### Contagens atuais do catálogo
@@ -412,14 +414,12 @@ Legenda: [CORRIGIDO] com regressão em `tests/test_auditoria_logica_etapa2.py`
 
 ### CI após o reforço
 
-Workflow [#53163664253](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53163664253), no head `524811803518c41f70ce174d001467d40a3f3f8b`: **568 testes, 2 skips, OK** em Python 3.10, 3.11 e 3.12; job Windows aprovado, incluindo os testes de memória, saída limitada e timeout da Oficina.
-
-A contagem subiu para 569 testes após a última regressão da simulação de `if/elif/else` e da recusa do ramo incorreto; a nova CI desse head precisa confirmar a contagem final.
+Workflow [#53164709259](https://github.com/bruceraphal-design/zoro-desktop-companion/actions/runs/53164709259), no head `cc6e6c64a7d08f8062a8283d7485e3dd1d94070f`: **581 testes, 2 skips, OK** em Python 3.10, 3.11 e 3.12; job Windows aprovado, incluindo os testes de memória, saída limitada e timeout da Oficina.
 
 ### Limites que continuam sem prova completa
 
-- A suíte usa Tk falso em grande parte dos testes. Não substitui abrir e fechar cada janela secundária nem inspeção visual real no Windows 10.
+- O teste novo cobre a lógica comum de ciclo de vida e verifica estruturalmente todos os `Toplevel` secundários; ainda não é uma execução gráfica real. A suíte usa Tk falso em grande parte dos testes e não substitui inspeção visual/desempenho no Windows 10.
 - Os comandos locais têm navegador/programas simulados nos testes. Não foi feita execução real contra os arquivos pessoais; organização de Downloads continua sem teste destrutivo.
-- O teste automatizado dos exemplos comentados compila os exemplos; a execução 56/56 descrita na auditoria original foi um procedimento manual em pasta temporária e não foi reproduzida independentemente nesta rodada.
+- O teste automatizado dos exemplos comentados compila os exemplos; a execução 56/56 descrita na auditoria original foi um procedimento manual em pasta temporária e não foi reproduzida independentemente nesta rodada. A suíte completa foi confirmada pela CI, não executada localmente por mim.
 - O teste de gabaritos verifica a resposta cadastrada e uma resposta-sentinela errada. Isso não prova que todas as respostas equivalentes ou todos os erros plausíveis sejam tratados perfeitamente. Código continua sujeito à regra AST e pode rejeitar uma solução semanticamente equivalente com estrutura diferente.
 - Permanecem os residuais de aprendizagem/persistência já listados nas seções anteriores: agenda e janela de dificuldade, relógio local, lock apenas dentro do processo, legado ilegível e decisões de fila. São riscos documentados, não declarados corrigidos nesta rodada.
