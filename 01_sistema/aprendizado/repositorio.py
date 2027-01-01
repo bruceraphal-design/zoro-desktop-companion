@@ -153,7 +153,7 @@ def _ler_legado(caminho, nome):
         return None, {"arquivo": None, "estado": "nao_configurado"}
     arquivo = Path(caminho)
     if not arquivo.exists():
-        return None, {"arquivo": str(arquivo), "estado": "ausente"}
+        return None, {"arquivo": arquivo.name, "estado": "ausente"}
     try:
         dados = ler_json(arquivo)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as erro:
