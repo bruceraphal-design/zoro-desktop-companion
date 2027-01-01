@@ -6,6 +6,7 @@ from .modelo import (
     ProgressoTopico,
     registrar_evidencia,
 )
+from .avaliador import ResultadoAvaliacao, avaliar_tentativa
 from .repositorio import (
     DadosAprendizadoInvalidos,
     RepositorioAprendizado,
@@ -17,6 +18,8 @@ __all__ = [
     "DadosAprendizadoInvalidos",
     "EstadoTopico",
     "EvidenciaAprendizado",
+    "ResultadoAvaliacao",
+    "avaliar_tentativa",
     "ProgressoTopico",
     "RepositorioAprendizado",
     "migrar_dados_legados",
