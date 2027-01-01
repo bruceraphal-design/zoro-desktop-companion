@@ -77,6 +77,7 @@ class EvidenciaAprendizado:
     dica_forte: bool = False
     revisao: bool = False
     avaliacao_guiada: bool = False
+    transferencia: bool = False
 
     def __post_init__(self):
         for campo in ("topico_id", "questao_id", "habilidade_id", "sessao_id"):
@@ -87,7 +88,7 @@ class EvidenciaAprendizado:
             raise TypeError("correta deve ser bool.")
         if not isinstance(self.data, date) or isinstance(self.data, datetime):
             raise TypeError("data deve ser datetime.date, sem horario.")
-        for campo in ("resposta_revelada", "dica_forte", "revisao", "avaliacao_guiada"):
+        for campo in ("resposta_revelada", "dica_forte", "revisao", "avaliacao_guiada", "transferencia"):
             if not isinstance(getattr(self, campo), bool):
                 raise TypeError(f"{campo} deve ser bool.")
 
@@ -107,6 +108,8 @@ class ProgressoTopico:
     inicio_ciclo_dominio: int = 0
     proxima_revisao: date = None
     indice_intervalo_revisao: int = 0
+    estabilidade_dias: float = 1.0
+    dificuldade_revisao: float = 0.3
 
     def __post_init__(self):
         if not isinstance(self.topico_id, str) or not self.topico_id.strip():
@@ -127,6 +130,10 @@ class ProgressoTopico:
             not isinstance(self.proxima_revisao, date) or isinstance(self.proxima_revisao, datetime)
         ):
             raise TypeError("proxima_revisao deve ser datetime.date ou None.")
+        if not isinstance(self.estabilidade_dias, (int, float)) or isinstance(self.estabilidade_dias, bool) or not 1 <= self.estabilidade_dias <= 60:
+            raise ValueError("estabilidade_dias deve estar entre 1 e 60.")
+        if not isinstance(self.dificuldade_revisao, (int, float)) or isinstance(self.dificuldade_revisao, bool) or not 0 <= self.dificuldade_revisao <= 1:
+            raise ValueError("dificuldade_revisao deve estar entre 0 e 1.")
         if (
             isinstance(self.indice_intervalo_revisao, bool)
             or not isinstance(self.indice_intervalo_revisao, int)
@@ -238,19 +245,26 @@ def registrar_evidencia(progresso, evidencia, criterio=CRITERIO_DOMINIO_PADRAO):
             inicio_ciclo_dominio=len(historico),
             proxima_revisao=None,
             indice_intervalo_revisao=0,
+            estabilidade_dias=max(1.0, progresso.estabilidade_dias * 0.5),
+            dificuldade_revisao=min(1.0, progresso.dificuldade_revisao + 0.12),
         )
 
-    # Acerto de revisao avanca 1 -> 3 -> 7 -> 14 dias, sem mudar o dominio.
+    # Revisao adaptativa leve: atraso e estabilidade influenciam o proximo intervalo.
     if progresso.estado == EstadoTopico.DOMINADO:
         if evidencia.revisao and evidencia.independente and evidencia.correta:
+            atraso = max(0, (evidencia.data - (progresso.proxima_revisao or evidencia.data)).days)
+            multiplicador = 2.0 + min(atraso, 14) / 28
+            intervalo = min(60, max(1, round(progresso.estabilidade_dias * multiplicador)))
+            estabilidade = float(intervalo)
+            dificuldade = max(0.0, progresso.dificuldade_revisao * 0.9)
             indice = min(progresso.indice_intervalo_revisao + 1, 3)
             return replace(
                 progresso,
                 evidencias=historico,
-                proxima_revisao=evidencia.data + timedelta(
-                    days=INTERVALOS_REVISAO_DIAS[indice]
-                ),
+                proxima_revisao=evidencia.data + timedelta(days=intervalo),
                 indice_intervalo_revisao=indice,
+                estabilidade_dias=estabilidade,
+                dificuldade_revisao=dificuldade,
             )
         return replace(progresso, evidencias=historico)
 
@@ -262,9 +276,18 @@ def registrar_evidencia(progresso, evidencia, criterio=CRITERIO_DOMINIO_PADRAO):
             evidencias=historico,
             proxima_revisao=evidencia.data + timedelta(days=INTERVALOS_REVISAO_DIAS[0]),
             indice_intervalo_revisao=0,
+            estabilidade_dias=max(1.0, progresso.estabilidade_dias),
+        )
+    dificuldade = progresso.dificuldade_revisao
+    if evidencia.independente:
+        dificuldade = (
+            min(1.0, dificuldade + 0.08)
+            if not evidencia.correta
+            else max(0.0, dificuldade * 0.95)
         )
     return replace(
         progresso,
         estado=EstadoTopico.PRATICANDO,
         evidencias=historico,
+        dificuldade_revisao=dificuldade,
     )
