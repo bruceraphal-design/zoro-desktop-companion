@@ -1254,6 +1254,23 @@ class JanelaAulas:
         )
         escopo.set("todos")
         escopo.pack(side="left", padx=6)
+        tk.Button(controles, text="Buscar", command=lambda: executar_busca(),
+                  bg="#245d49", fg="white", relief="flat", padx=12, pady=7).pack(side="right")
+        filtro_assunto = tk.Frame(topo, bg=FUNDO)
+        filtro_assunto.pack(fill="x", pady=(7, 0))
+        tk.Label(filtro_assunto, text="Assunto:", bg=FUNDO, fg=SUAVE).pack(side="left")
+        rotulos_assuntos = ["Todos os assuntos"] + [
+            f"{chave} — {valor.get('assunto', chave)}"
+            for chave, valor in self.catalogo.items()
+        ]
+        mapa_assuntos = {
+            rotulo: chave for rotulo, chave in zip(rotulos_assuntos[1:], self.catalogo)
+        }
+        assunto = ttk.Combobox(
+            filtro_assunto, state="readonly", values=rotulos_assuntos
+        )
+        assunto.set("Todos os assuntos")
+        assunto.pack(side="left", fill="x", expand=True, padx=(8, 0))
         area = tk.Frame(janela, bg=FUNDO)
         area.grid(row=2, column=0, sticky="nsew", padx=16, pady=8)
         area.columnconfigure(0, weight=1)
@@ -1317,7 +1334,7 @@ class JanelaAulas:
                 status.configure(text="Digite um termo; a busca funciona sem internet.", fg=SUAVE)
                 return
             try:
-                resultados = buscar_recursos(self.catalogo, termo, escopo.get())
+                resultados = buscar_recursos(\n                    self.catalogo, termo, escopo.get(),\n                    topico_id=mapa_assuntos.get(assunto.get())\n                )
             except ValueError as erro:
                 status.configure(text=str(erro), fg=AMARELO)
                 return
@@ -1373,10 +1390,10 @@ class JanelaAulas:
                         anchor="w", padx=9, pady=5
                     ).pack(fill="x", pady=1)
 
-        tk.Button(controles, text="Buscar", command=executar_busca,
-                  bg="#245d49", fg="white", relief="flat", padx=12, pady=7).pack(side="right")
         consulta.bind("<Return>", executar_busca)
         consulta.bind("<KeyRelease>", executar_busca)
+        escopo.bind("<<ComboboxSelected>>", executar_busca)
+        assunto.bind("<<ComboboxSelected>>", executar_busca)
         janela.bind("<Control-f>", lambda _evento: consulta.focus_set())
         janela.bind("<Escape>", lambda _evento: janela.destroy())
         consulta.focus_set()
