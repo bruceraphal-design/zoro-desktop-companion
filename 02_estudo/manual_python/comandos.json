@@ -578,7 +578,48 @@
     "serve": "Escolher em uma linha",
     "como": "valor_sim if condicao else valor_nao",
     "exemplo": "print('passou' if nota>=6 else 'reprovou')",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "comparacoes",
+      "if_elif_else"
+    ],
+    "objetivo": "Escolher um entre dois valores e guardar ou exibir o resultado de forma curta.",
+    "explicacao": "A expressão condicional tem a forma `valor_se_verdadeiro if condição else valor_se_falso`. Ela sempre produz um valor, por isso pode ser atribuída a uma variável ou usada em uma f-string. Use apenas para escolhas simples. Se houver várias condições, cálculos longos ou ações diferentes, prefira if/elif/else para manter a leitura clara.",
+    "exemplo_comentado": "# Define a mensagem do comprovante conforme o valor.\ntotal = 120\nmensagem = 'Frete gratis' if total >= 100 else 'Frete a calcular'\nprint(mensagem)",
+    "erros_comuns": [
+      {
+        "equivoco": "Tentar usar elif dentro da expressão",
+        "causa": "O ternário tem apenas uma condição e duas alternativas; para várias faixas use if/elif/else."
+      },
+      {
+        "equivoco": "Colocar uma expressão longa em uma linha",
+        "causa": "Se a leitura exigir decifrar várias operações, use uma estrutura condicional normal."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "ternario_01",
+        "habilidade": "estrutura",
+        "enunciado": "Qual é a ordem da expressão condicional em Python?",
+        "resposta_esperada": "valor_se_verdadeiro if condição else valor_se_falso",
+        "explicacao": "A condição fica entre o valor verdadeiro e o else."
+      },
+      {
+        "id": "ternario_02",
+        "habilidade": "resultado",
+        "enunciado": "O que mensagem recebe se total for 80 no exemplo de frete grátis?",
+        "resposta_esperada": "Frete a calcular",
+        "explicacao": "A condição total >= 100 é falsa, então o valor depois de else é escolhido."
+      },
+      {
+        "id": "ternario_03",
+        "habilidade": "escolha",
+        "enunciado": "Quando é melhor usar if/else em vez de ternário?",
+        "resposta_esperada": "Quando há várias condições ou ações mais complexas",
+        "explicacao": "O ternário é indicado para uma escolha curta que produz um valor."
+      }
+    ],
+    "mini_projeto": "Gerar a situação de pagamento de um agendamento em uma variável, usando uma escolha simples."
   },
   "morsa": {
     "assunto": "Operadores",
@@ -692,7 +733,48 @@
     "serve": "Escolher valores exatos",
     "como": "Python 3.10+, case _ padrao",
     "exemplo": "opcao = '1'\n\nmatch opcao:\n    case '1':\n        print('banho')\n    case '2':\n        print('tosa')\n    case _:\n        print('opcao invalida')",
-    "erro_comum": "Versao antiga = SyntaxError"
+    "erro_comum": "Versao antiga = SyntaxError",
+    "pre_requisitos": [
+      "if_elif_else",
+      "comparacoes"
+    ],
+    "objetivo": "Direcionar o programa conforme o valor exato de uma opção.",
+    "explicacao": "`match` compara um valor com padrões em blocos `case`. O `case _` funciona como padrão final, semelhante ao else. É útil em menus com várias opções exatas. Não substitui comparações por intervalos, para as quais if/elif costuma ser mais claro. A estrutura exige Python 3.10 ou superior.",
+    "exemplo_comentado": "# Direciona a opção escolhida no menu do pet shop.\nopcao = '2'\nmatch opcao:\n    case '1':\n        print('Banho')\n    case '2':\n        print('Tosa')\n    case _:\n        print('Opcao invalida')",
+    "erros_comuns": [
+      {
+        "equivoco": "Executar em Python anterior ao 3.10",
+        "causa": "match/case não existe nas versões anteriores; verifique a versão do interpretador."
+      },
+      {
+        "equivoco": "Esperar que case compare intervalos automaticamente",
+        "causa": "Padrões simples tratam valores específicos; para faixas numéricas use if/elif."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "match_case_01",
+        "habilidade": "padrao",
+        "enunciado": "O que case _ representa?",
+        "resposta_esperada": "O caso padrão quando nenhum case anterior combina",
+        "explicacao": "O sublinhado funciona como alternativa final geral."
+      },
+      {
+        "id": "match_case_02",
+        "habilidade": "versao",
+        "enunciado": "A partir de qual versão match/case está disponível?",
+        "resposta_esperada": "Python 3.10",
+        "explicacao": "A sintaxe foi introduzida no Python 3.10."
+      },
+      {
+        "id": "match_case_03",
+        "habilidade": "aplicacao",
+        "enunciado": "Para escolher entre opções exatas 1, 2 e 3 de um menu, match/case é adequado?",
+        "resposta_esperada": "Sim",
+        "explicacao": "É uma seleção por padrões/valores específicos, cenário adequado para match/case."
+      }
+    ],
+    "mini_projeto": "Criar um menu de serviços com opções de banho, tosa, consulta e opção inválida."
   },
   "for": {
     "assunto": "Repeticoes",
@@ -942,7 +1024,49 @@
     "serve": "Rodar se laco terminou sem break",
     "como": "Util em buscas",
     "exemplo": "for numero in range(3):\n    if numero == 5:\n        print('encontrado')\n        break\nelse:\n    print('nao encontrei')",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "for",
+      "while",
+      "if_elif_else"
+    ],
+    "objetivo": "Executar uma ação especial quando um laço termina sem encontrar break.",
+    "explicacao": "O `else` de um `for` ou `while` executa quando o laço termina normalmente, sem passar por `break`. Em uma busca, coloque a mensagem de não encontrado no else. Ele não significa simplesmente que o if interno foi falso. Se o laço for encerrado por break, o else é ignorado.",
+    "exemplo_comentado": "# Procura um horário livre na agenda.\nhorarios = ('09:00', '10:00', '11:00')\nfor horario in horarios:\n    if horario == '10:00':\n        print('Horario ocupado:', horario)\n        break\nelse:\n    print('Horario nao encontrado')",
+    "erros_comuns": [
+      {
+        "equivoco": "Confundir else do laço com else do if",
+        "causa": "A indentação determina a qual estrutura o else pertence; alinhe-o com for/while."
+      },
+      {
+        "equivoco": "Esperar que else execute depois de break",
+        "causa": "break encerra o laço e impede o else do laço de executar."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "else_no_laco_01",
+        "habilidade": "condicao",
+        "enunciado": "Quando o else de um for executa?",
+        "resposta_esperada": "Quando o laço termina sem executar break",
+        "explicacao": "O else está ligado ao término normal do laço."
+      },
+      {
+        "id": "else_no_laco_02",
+        "habilidade": "break",
+        "enunciado": "Se o laço executar break, o else do laço roda?",
+        "resposta_esperada": "Não",
+        "explicacao": "break interrompe o laço e pula o else associado a ele."
+      },
+      {
+        "id": "else_no_laco_03",
+        "habilidade": "busca",
+        "enunciado": "Onde colocar a mensagem 'não encontrado' em uma busca com for/else?",
+        "resposta_esperada": "No else alinhado com o for",
+        "explicacao": "Esse else só será executado se nenhum break interromper a busca."
+      }
+    ],
+    "mini_projeto": "Pesquisar um cliente em uma sequência e informar quando ele não estiver cadastrado."
   },
   "pass": {
     "assunto": "Repeticoes",
@@ -1047,7 +1171,49 @@
     "serve": "Pegar partes",
     "como": "Comeca em 0, -1 ultimo, [inicio:fim:passo]",
     "exemplo": "s='python'; print(s[0],s[-1],s[0:3],s[::-1])",
-    "erro_comum": "IndexError posicao nao existe"
+    "erro_comum": "IndexError posicao nao existe",
+    "pre_requisitos": [
+      "tipos",
+      "for",
+      "comparacoes"
+    ],
+    "objetivo": "Acessar caracteres ou extrair partes de um texto usando posições.",
+    "explicacao": "Strings são sequências indexadas a partir de zero. Índices negativos contam a partir do fim (`-1` é o último caractere). A fatia `texto[inicio:fim:passo]` inclui o início e exclui o fim; omitir limites usa o começo ou final. Índice direto fora do alcance gera IndexError; uma fatia fora do alcance normalmente retorna o trecho disponível sem erro.",
+    "exemplo_comentado": "# Extrai partes de um código de agendamento.\ncodigo = 'PET-2027'\nprint(codigo[0])       # P\nprint(codigo[-4:])    # 2027\nprint(codigo[:3])     # PET\nprint(codigo[::-1])   # texto invertido",
+    "erros_comuns": [
+      {
+        "equivoco": "Achar que o fim da fatia é incluído",
+        "causa": "O índice final é exclusivo; para incluir a posição 3, o limite precisa ser 4."
+      },
+      {
+        "equivoco": "Acessar índice inexistente",
+        "causa": "Confira len(texto) ou use uma fatia quando quiser um trecho tolerante aos limites."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "indice_fatia_01",
+        "habilidade": "indice",
+        "enunciado": "Qual caractere texto[-1] acessa?",
+        "resposta_esperada": "O último caractere",
+        "explicacao": "Índices negativos contam a partir do final da sequência."
+      },
+      {
+        "id": "indice_fatia_02",
+        "habilidade": "fatia",
+        "enunciado": "Em texto[1:4], quais posições entram?",
+        "resposta_esperada": "1, 2 e 3",
+        "explicacao": "O início entra e o limite final 4 fica de fora."
+      },
+      {
+        "id": "indice_fatia_03",
+        "habilidade": "erro",
+        "enunciado": "Qual erro pode ocorrer em texto[20] se o texto for curto?",
+        "resposta_esperada": "IndexError",
+        "explicacao": "O índice direto está fora do alcance da sequência."
+      }
+    ],
+    "mini_projeto": "Extrair prefixo e ano de códigos de agendamento."
   },
   "juntar_repetir": {
     "assunto": "Textos",
@@ -1055,7 +1221,49 @@
     "serve": "Juntar repetir separar",
     "como": "split separa em lista, join junta",
     "exemplo": "partes='a,b,c'.split(',')",
-    "erro_comum": "Somar texto com numero = TypeError"
+    "erro_comum": "Somar texto com numero = TypeError",
+    "pre_requisitos": [
+      "tipos",
+      "for",
+      "contas"
+    ],
+    "objetivo": "Separar textos em partes, unir textos e repetir uma sequência textual.",
+    "explicacao": "O operador `+` concatena strings e `*` repete uma string por um inteiro. `split(separador)` divide um texto e devolve uma lista; `join(iteravel)` une strings usando o texto antes do ponto como separador. `join` exige que os elementos sejam strings. Use conversão explícita para números antes de concatenar.",
+    "exemplo_comentado": "# Converte os serviços de um cadastro em uma lista e depois em resumo.\ntexto = 'banho,tosa,consulta'\nservicos = texto.split(',')\nresumo = ' | '.join(servicos)\nlinha = '-' * 20\nprint(resumo)\nprint(linha)",
+    "erros_comuns": [
+      {
+        "equivoco": "Chamar join na lista como se fosse método dela",
+        "causa": "A forma é separador.join(lista); o separador define o que fica entre os itens."
+      },
+      {
+        "equivoco": "Tentar juntar número diretamente com texto",
+        "causa": "Converta o número com str ou use uma f-string antes de concatenar."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "juntar_repetir_01",
+        "habilidade": "split",
+        "enunciado": "O que 'a,b,c'.split(',') devolve?",
+        "resposta_esperada": "Uma lista com 'a', 'b' e 'c'",
+        "explicacao": "split divide a string pelo separador e produz uma lista."
+      },
+      {
+        "id": "juntar_repetir_02",
+        "habilidade": "join",
+        "enunciado": "Como unir nomes com vírgula e espaço entre eles?",
+        "resposta_esperada": "', '.join(nomes)",
+        "explicacao": "join é chamado no separador e recebe um iterável de strings."
+      },
+      {
+        "id": "juntar_repetir_03",
+        "habilidade": "repetir",
+        "enunciado": "O que '-' * 5 produz?",
+        "resposta_esperada": "'-----'",
+        "explicacao": "A multiplicação repete o conteúdo da string pelo número indicado."
+      }
+    ],
+    "mini_projeto": "Montar um resumo de serviços escolhidos a partir de texto separado por vírgulas."
   },
   "listas": {
     "assunto": "Colecoes",
@@ -1063,7 +1271,54 @@
     "serve": "Guardar varios itens em ordem",
     "como": "[] append, remove, len, sorted",
     "exemplo": "frutas=['uva']; frutas.append('caqui')",
-    "erro_comum": "Remover item que nao existe"
+    "erro_comum": "Remover item que nao existe",
+    "pre_requisitos": [
+      "variaveis",
+      "tipos",
+      "for",
+      "range"
+    ],
+    "objetivo": "Guardar uma coleção ordenada e mutável de itens para percorrer e atualizar.",
+    "explicacao": "Uma lista usa colchetes e mantém a ordem dos itens; pode conter valores repetidos e ser alterada. `append` acrescenta um item ao final, `len` informa a quantidade e `sorted` cria uma nova lista ordenada sem alterar a original. Use lista quando a coleção precisa crescer, diminuir ou ter itens atualizados. Não remova itens da mesma lista enquanto percorre diretamente com for, pois elementos podem ser pulados.",
+    "exemplo_comentado": "# Mantém os serviços oferecidos pelo pet shop.\nservicos = ['banho', 'tosa']\nservicos.append('consulta')\nprint('Quantidade:', len(servicos))\nprint('Em ordem:', sorted(servicos))\nprint('Original:', servicos)",
+    "erros_comuns": [
+      {
+        "equivoco": "Acessar uma posição que não existe",
+        "causa": "Índices começam em zero e precisam estar entre -len(lista) e len(lista)-1."
+      },
+      {
+        "equivoco": "Remover elementos enquanto percorre a mesma lista",
+        "causa": "A remoção desloca os índices e pode pular elementos; percorra uma cópia ou construa outra lista."
+      },
+      {
+        "equivoco": "Confundir sort com sorted",
+        "causa": "sort altera a própria lista e retorna None; sorted devolve uma nova lista ordenada."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "listas_01",
+        "habilidade": "mutabilidade",
+        "enunciado": "Uma lista pode receber novos itens depois de criada?",
+        "resposta_esperada": "Sim",
+        "explicacao": "Listas são mutáveis; métodos como append alteram a coleção."
+      },
+      {
+        "id": "listas_02",
+        "habilidade": "indice",
+        "enunciado": "Qual índice acessa o primeiro item de uma lista?",
+        "resposta_esperada": "0",
+        "explicacao": "A indexação começa em zero."
+      },
+      {
+        "id": "listas_03",
+        "habilidade": "ordenacao",
+        "enunciado": "Qual diferença entre lista.sort() e sorted(lista)?",
+        "resposta_esperada": "sort altera a lista original; sorted cria uma nova lista",
+        "explicacao": "O método sort modifica a lista e sorted retorna outra sequência ordenada."
+      }
+    ],
+    "mini_projeto": "Criar e atualizar a lista de serviços disponíveis em uma agenda."
   },
   "tuplas": {
     "assunto": "Colecoes",
@@ -1071,7 +1326,49 @@
     "serve": "Itens que nao mudam",
     "como": "() desempacotar x,y=ponto",
     "exemplo": "ponto=(3,4); x,y=ponto",
-    "erro_comum": "Tentar alterar = TypeError"
+    "erro_comum": "Tentar alterar = TypeError",
+    "pre_requisitos": [
+      "listas",
+      "variaveis",
+      "tipos"
+    ],
+    "objetivo": "Agrupar valores em uma sequência ordenada que não deve ser alterada.",
+    "explicacao": "Tuplas são sequências ordenadas e imutáveis, normalmente escritas entre parênteses. Permitem índices, fatias e desempacotamento (`nome, preco = item`). Use para representar registros pequenos e fixos, como coordenadas ou um par nome/preço. Se precisar adicionar, remover ou substituir elementos, use uma lista.",
+    "exemplo_comentado": "# Representa um serviço com nome e preço fixos neste registro.\nservico = ('banho', 45.0)\nnome, preco = servico\nprint(nome)\nprint(preco)",
+    "erros_comuns": [
+      {
+        "equivoco": "Tentar alterar um item da tupla",
+        "causa": "Tuplas são imutáveis; crie outra tupla ou use lista se os dados precisam mudar."
+      },
+      {
+        "equivoco": "Desempacotar quantidade diferente de valores",
+        "causa": "A quantidade de variáveis deve corresponder aos elementos, salvo uso explícito de *."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "tuplas_01",
+        "habilidade": "propriedade",
+        "enunciado": "Uma tupla permite substituir diretamente um de seus itens?",
+        "resposta_esperada": "Não",
+        "explicacao": "Tuplas são imutáveis depois de criadas."
+      },
+      {
+        "id": "tuplas_02",
+        "habilidade": "desempacotar",
+        "enunciado": "O que nome, preco = ('tosa', 30) faz?",
+        "resposta_esperada": "Atribui 'tosa' a nome e 30 a preco",
+        "explicacao": "O desempacotamento distribui os elementos nas variáveis correspondentes."
+      },
+      {
+        "id": "tuplas_03",
+        "habilidade": "escolha",
+        "enunciado": "Para uma coleção que precisa receber e remover serviços, tupla ou lista?",
+        "resposta_esperada": "Lista",
+        "explicacao": "Lista é mutável e oferece operações de inclusão e remoção."
+      }
+    ],
+    "mini_projeto": "Representar cada serviço como um par fixo de nome e preço."
   },
   "conjuntos": {
     "assunto": "Colecoes",
@@ -1079,7 +1376,53 @@
     "serve": "Sem repeticao",
     "como": "set, sem ordem, vazio e set()",
     "exemplo": "a={1,2,2,3}; print(a)",
-    "erro_comum": "{} vazio e dict, nao set"
+    "erro_comum": "{} vazio e dict, nao set",
+    "pre_requisitos": [
+      "listas",
+      "tipos",
+      "for"
+    ],
+    "objetivo": "Manter valores únicos e realizar operações de união, interseção e diferença.",
+    "explicacao": "Um set é uma coleção mutável sem posições indexadas e sem duplicatas. Crie com `{1, 2}` ou `set()` para vazio; `{}` cria um dicionário vazio. `add` inclui um item, `discard` remove sem erro se não existir. União (`|`), interseção (`&`) e diferença (`-`) comparam conjuntos. Use para remover duplicatas ou verificar pertencimento; não dependa de ordem.",
+    "exemplo_comentado": "# Identifica serviços distintos escolhidos pelos clientes.\nservicos = {'banho', 'tosa', 'banho'}\nservicos.add('consulta')\nservicos.discard('tosa')\nprint(servicos)\nprint('banho' in servicos)",
+    "erros_comuns": [
+      {
+        "equivoco": "Esperar manter duplicatas ou ordem",
+        "causa": "Set elimina duplicatas e não oferece acesso por índice; use lista quando ordem/importância de repetição contar."
+      },
+      {
+        "equivoco": "Usar {} para criar conjunto vazio",
+        "causa": "{} cria dict; use set() para um conjunto vazio."
+      },
+      {
+        "equivoco": "Remover item ausente com remove",
+        "causa": "remove gera KeyError se não encontrar; discard é adequado quando a ausência é aceitável."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "conjuntos_01",
+        "habilidade": "duplicatas",
+        "enunciado": "Um set mantém dois valores iguais?",
+        "resposta_esperada": "Não",
+        "explicacao": "Conjuntos guardam elementos únicos."
+      },
+      {
+        "id": "conjuntos_02",
+        "habilidade": "vazio",
+        "enunciado": "Como criar um conjunto vazio?",
+        "resposta_esperada": "set()",
+        "explicacao": "As chaves vazias representam um dicionário, não um set."
+      },
+      {
+        "id": "conjuntos_03",
+        "habilidade": "operacao",
+        "enunciado": "Qual operador representa a interseção de dois sets?",
+        "resposta_esperada": "&",
+        "explicacao": "A interseção contém elementos presentes nos dois conjuntos."
+      }
+    ],
+    "mini_projeto": "Encontrar serviços distintos solicitados por uma lista de clientes."
   },
   "dicionarios": {
     "assunto": "Colecoes",
@@ -1087,7 +1430,53 @@
     "serve": "Chave ligada a valor",
     "como": "d[chave] busca, get nao da erro",
     "exemplo": "pet={'nome':'Rex'}; pet.get('cor','sem cor')",
-    "erro_comum": "KeyError chave nao existe"
+    "erro_comum": "KeyError chave nao existe",
+    "pre_requisitos": [
+      "tipos",
+      "listas",
+      "comparacoes"
+    ],
+    "objetivo": "Relacionar chaves a valores para representar registros com campos nomeados.",
+    "explicacao": "Dicionários guardam pares chave/valor. Acesse com `dados[chave]` quando a chave deve existir; use `get(chave, padrão)` quando ela pode faltar. `keys`, `values` e `items` permitem percorrer chaves, valores ou pares. Chaves precisam ser hashable e únicas. Use para cadastro de clientes, pets e agendamentos. Não suponha que toda chave recebida existe.",
+    "exemplo_comentado": "# Cadastro simples de um pet.\npet = {'nome': 'Rex', 'idade': 4}\nprint(pet['nome'])\nprint(pet.get('raca', 'nao informada'))\nfor campo, valor in pet.items():\n    print(campo, valor)",
+    "erros_comuns": [
+      {
+        "equivoco": "Acessar chave ausente com colchetes",
+        "causa": "dados[chave] gera KeyError se a chave não existir; use get ou valide a presença."
+      },
+      {
+        "equivoco": "Confundir chave com posição",
+        "causa": "Dicionário é acessado pela chave, não por índice numérico de posição."
+      },
+      {
+        "equivoco": "Esperar que duas chaves iguais coexistam",
+        "causa": "Uma chave é única; atribuir novamente substitui o valor associado."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "dicionarios_01",
+        "habilidade": "acesso",
+        "enunciado": "Qual é a diferença entre pet['nome'] e pet.get('nome')?",
+        "resposta_esperada": "Colchetes geram KeyError se a chave faltar; get pode devolver None ou um padrão",
+        "explicacao": "get é útil quando a chave pode não existir."
+      },
+      {
+        "id": "dicionarios_02",
+        "habilidade": "iteracao",
+        "enunciado": "O que for chave, valor in pet.items() percorre?",
+        "resposta_esperada": "Os pares de chave e valor",
+        "explicacao": "items devolve pares que podem ser desempacotados no laço."
+      },
+      {
+        "id": "dicionarios_03",
+        "habilidade": "aplicacao",
+        "enunciado": "Qual estrutura é adequada para guardar nome, idade e raça de um pet?",
+        "resposta_esperada": "Dicionário",
+        "explicacao": "Cada informação pode ser associada a uma chave descritiva."
+      }
+    ],
+    "mini_projeto": "Criar cadastro de pets com nome, idade e serviço agendado."
   },
   "compreensao": {
     "assunto": "Colecoes",
@@ -1103,7 +1492,50 @@
     "serve": "Posicao ou duas listas juntas",
     "como": "enumerate numero+item, zip pares",
     "exemplo": "for i,nome in enumerate(nomes,1): print(i,nome)",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "for",
+      "range",
+      "listas",
+      "tuplas"
+    ],
+    "objetivo": "Percorrer sequências obtendo índice e item ou pares de elementos de coleções.",
+    "explicacao": "`enumerate(iteravel, inicio)` produz pares de índice e item, evitando controlar um contador manualmente. `zip(a, b)` combina elementos das sequências por posição e para quando a menor termina. Use enumerate quando precisar numerar itens e zip quando listas paralelas representam dados correspondentes. Se precisar incluir todos os elementos de tamanhos diferentes, avalie outras ferramentas; zip simples não completa os faltantes.",
+    "exemplo_comentado": "# Numera clientes e combina nomes com horários.\nclientes = ['Ana', 'Beto']\nhorarios = ['09:00', '10:00']\nfor numero, nome in enumerate(clientes, start=1):\n    print(numero, nome)\nfor nome, horario in zip(clientes, horarios):\n    print(nome, horario)",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar range(len(lista)) sem necessidade",
+        "causa": "enumerate já fornece índice e item juntos e costuma deixar o código mais claro."
+      },
+      {
+        "equivoco": "Esperar que zip percorra até a lista maior",
+        "causa": "zip para na menor sequência; itens restantes da maior ficam de fora."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "enumerate_zip_01",
+        "habilidade": "enumerate",
+        "enunciado": "O que enumerate(nomes, start=1) fornece a cada volta?",
+        "resposta_esperada": "Um par com número e item",
+        "explicacao": "enumerate combina um contador com cada elemento."
+      },
+      {
+        "id": "enumerate_zip_02",
+        "habilidade": "zip",
+        "enunciado": "Se uma lista tem 4 itens e outra tem 2, quantos pares zip produz?",
+        "resposta_esperada": "2",
+        "explicacao": "zip encerra quando a menor sequência termina."
+      },
+      {
+        "id": "enumerate_zip_03",
+        "habilidade": "escolha",
+        "enunciado": "Para exibir número e nome de cada cliente, qual ferramenta é indicada?",
+        "resposta_esperada": "enumerate",
+        "explicacao": "Ela fornece índice e elemento sem contador manual."
+      }
+    ],
+    "mini_projeto": "Numerar clientes e associar cada nome ao horário correspondente."
   },
   "def_return": {
     "assunto": "Funcoes",
@@ -1209,7 +1641,53 @@
     "serve": "Trazer modulo",
     "como": "import math, from datetime import datetime",
     "exemplo": "import math; print(math.pi)",
-    "erro_comum": "ModuleNotFoundError"
+    "erro_comum": "ModuleNotFoundError",
+    "pre_requisitos": [
+      "variaveis",
+      "tipos",
+      "erros_comuns"
+    ],
+    "objetivo": "Reutilizar código e recursos de módulos da biblioteca padrão ou do próprio projeto.",
+    "explicacao": "`import modulo` disponibiliza o módulo e seus nomes pelo prefixo (`math.pi`). `from modulo import nome` importa um nome específico. O alias `as` cria um apelido. Importe no início do arquivo e prefira nomes claros. `ModuleNotFoundError` indica que o módulo não foi localizado no ambiente ou caminho de importação. Evite nomes de arquivos que conflitam com módulos padrão, como `json.py` ou `random.py`.",
+    "exemplo_comentado": "# Usa funções da biblioteca padrão para arredondar um cálculo.\nimport math\n\nvalor = 18.2\nprint(math.ceil(valor))",
+    "erros_comuns": [
+      {
+        "equivoco": "Nomear arquivo local igual a módulo padrão",
+        "causa": "Um arquivo como json.py pode sombrear a biblioteca padrão e quebrar imports."
+      },
+      {
+        "equivoco": "Instalar pacote para todo import",
+        "causa": "Módulos da biblioteca padrão já vêm com Python; identifique primeiro se o pacote é externo."
+      },
+      {
+        "equivoco": "Importar sem saber de onde vem o nome",
+        "causa": "Use o prefixo do módulo ou importe explicitamente para deixar a origem clara."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "import_01",
+        "habilidade": "forma",
+        "enunciado": "O que import math disponibiliza?",
+        "resposta_esperada": "O módulo math, acessado por math.nome",
+        "explicacao": "O nome do módulo fica disponível no escopo atual."
+      },
+      {
+        "id": "import_02",
+        "habilidade": "alias",
+        "enunciado": "Para que serve import math as m?",
+        "resposta_esperada": "Cria o apelido m para acessar o módulo",
+        "explicacao": "as define um nome alternativo no arquivo atual."
+      },
+      {
+        "id": "import_03",
+        "habilidade": "erro",
+        "enunciado": "O que ModuleNotFoundError geralmente indica?",
+        "resposta_esperada": "Que o módulo não foi encontrado no ambiente ou caminho de importação",
+        "explicacao": "Confira o nome, ambiente Python e se o pacote externo foi instalado."
+      }
+    ],
+    "mini_projeto": "Separar cálculos de preço em um módulo e importar esse recurso no programa principal."
   },
   "math": {
     "assunto": "Bibliotecas",
@@ -1308,7 +1786,53 @@
     "serve": "strip lower upper replace split join title capitalize find count startswith endswith",
     "como": "Texto nao muda, metodo devolve novo",
     "exemplo": "nome.strip().lower()",
-    "erro_comum": "Achar que strip muda variavel sozinho"
+    "erro_comum": "Achar que strip muda variavel sozinho",
+    "pre_requisitos": [
+      "tipos",
+      "conversao",
+      "juntar_repetir"
+    ],
+    "objetivo": "Limpar, padronizar, localizar e dividir textos usando métodos de string.",
+    "explicacao": "Métodos como `strip`, `lower`, `upper`, `title`, `replace`, `split`, `find`, `count`, `startswith` e `endswith` ajudam a tratar texto. Strings são imutáveis: esses métodos devolvem um novo texto e não alteram a variável original. Encadeie métodos simples quando a ordem for clara. Use `in` para verificar se um trecho aparece e `find` quando precisar da posição (ou -1 se não encontrar).",
+    "exemplo_comentado": "# Normaliza o nome digitado no cadastro.\nnome_digitado = '  mARIA silva  '\nnome = nome_digitado.strip().title()\ntelefone = '(81) 9999-0000'.replace('-', '')\nprint(nome)\nprint(telefone)",
+    "erros_comuns": [
+      {
+        "equivoco": "Achar que strip ou lower altera a variável original",
+        "causa": "O método retorna outra string; atribua o resultado se quiser guardá-lo."
+      },
+      {
+        "equivoco": "Usar find como se sempre retornasse posição válida",
+        "causa": "find devolve -1 quando não encontra; verifique o resultado antes de usar como índice."
+      },
+      {
+        "equivoco": "Confundir split com join",
+        "causa": "split divide uma string em lista; join une uma sequência de strings em uma string."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "metodos_str_01",
+        "habilidade": "imutabilidade",
+        "enunciado": "nome.strip() altera a string guardada em nome?",
+        "resposta_esperada": "Não",
+        "explicacao": "Strings são imutáveis; o método devolve um novo texto."
+      },
+      {
+        "id": "metodos_str_02",
+        "habilidade": "busca",
+        "enunciado": "O que find devolve quando não encontra o trecho?",
+        "resposta_esperada": "-1",
+        "explicacao": "Esse retorno indica que o texto procurado não aparece."
+      },
+      {
+        "id": "metodos_str_03",
+        "habilidade": "normalizacao",
+        "enunciado": "Qual sequência remove espaços externos e padroniza para minúsculas?",
+        "resposta_esperada": "texto.strip().lower()",
+        "explicacao": "strip remove espaços externos e lower converte letras para minúsculas."
+      }
+    ],
+    "mini_projeto": "Normalizar nome e telefone antes de salvar um cadastro."
   },
   "metodos_list": {
     "assunto": "Metodos",
@@ -1316,7 +1840,53 @@
     "serve": "append extend insert pop remove sort reverse clear copy count index",
     "como": "sort ordena a propria, sorted cria nova",
     "exemplo": "lista.append(x)",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "listas",
+      "for",
+      "comparacoes"
+    ],
+    "objetivo": "Adicionar, remover, localizar, copiar e reorganizar elementos de uma lista.",
+    "explicacao": "Métodos comuns: `append` adiciona um item; `extend` adiciona vários; `insert` insere em uma posição; `pop` remove e devolve por índice; `remove` remove a primeira ocorrência de um valor; `sort` e `reverse` alteram a própria lista; `copy` cria uma cópia rasa; `count` conta ocorrências e `index` localiza a primeira posição. `remove` e `index` falham se o valor não existir. Para ordenar sem alterar a original, use sorted.",
+    "exemplo_comentado": "# Atualiza a agenda de serviços.\nservicos = ['banho', 'tosa']\nservicos.append('consulta')\nservicos.insert(0, 'vacina')\nremovido = servicos.pop()\nprint(removido)\nprint(sorted(servicos))",
+    "erros_comuns": [
+      {
+        "equivoco": "Confundir append e extend",
+        "causa": "append adiciona um objeto; extend percorre e adiciona cada elemento do iterável."
+      },
+      {
+        "equivoco": "Remover valor inexistente",
+        "causa": "remove gera ValueError quando o valor não está na lista; confira antes ou trate a exceção."
+      },
+      {
+        "equivoco": "Achar que sort devolve lista ordenada",
+        "causa": "sort altera a própria lista e retorna None; use sorted(lista) para obter uma nova."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "metodos_list_01",
+        "habilidade": "append_extend",
+        "enunciado": "Qual diferença entre append([1, 2]) e extend([1, 2])?",
+        "resposta_esperada": "append adiciona a lista como um único item; extend adiciona os elementos separadamente",
+        "explicacao": "append acrescenta um objeto; extend percorre o iterável."
+      },
+      {
+        "id": "metodos_list_02",
+        "habilidade": "pop",
+        "enunciado": "O que lista.pop() devolve?",
+        "resposta_esperada": "O último item removido",
+        "explicacao": "Sem índice, pop remove e retorna o último elemento."
+      },
+      {
+        "id": "metodos_list_03",
+        "habilidade": "ordenacao",
+        "enunciado": "Qual opção mantém a lista original sem alteração: sort ou sorted?",
+        "resposta_esperada": "sorted",
+        "explicacao": "sorted cria uma nova lista ordenada."
+      }
+    ],
+    "mini_projeto": "Gerenciar uma lista de serviços, incluindo inserção, remoção e ordenação."
   },
   "metodos_dict": {
     "assunto": "Metodos",
@@ -1324,7 +1894,53 @@
     "serve": "get keys values items pop update setdefault",
     "como": "get sem erro",
     "exemplo": "pet.get('nome')",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "dicionarios",
+      "for",
+      "comparacoes"
+    ],
+    "objetivo": "Consultar, percorrer, atualizar e remover campos de um dicionário com segurança.",
+    "explicacao": "`get` consulta sem KeyError; `keys`, `values` e `items` fornecem visões para percorrer; `update` incorpora pares; `pop(chave, padrão)` remove e devolve um valor; `setdefault` devolve o valor existente ou cria a chave com o padrão. Use get para leitura opcional e update para atualizar vários campos. Tenha cuidado com pop sem padrão, pois chave ausente gera KeyError.",
+    "exemplo_comentado": "# Atualiza o cadastro de um pet.\npet = {'nome': 'Rex', 'idade': 4}\npet.update({'servico': 'banho'})\nraca = pet.setdefault('raca', 'nao informada')\nidade = pet.get('idade', 0)\nprint(pet.items())",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar get esperando criar a chave",
+        "causa": "get apenas consulta; para criar quando ausente use atribuição ou setdefault."
+      },
+      {
+        "equivoco": "Usar pop sem tratar chave ausente",
+        "causa": "pop(chave) gera KeyError se ela não existir; forneça padrão quando a ausência for normal."
+      },
+      {
+        "equivoco": "Modificar o dicionário durante a iteração de items",
+        "causa": "Alterar tamanho durante a iteração pode gerar RuntimeError; percorra uma lista de itens se precisar mudar a estrutura."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "metodos_dict_01",
+        "habilidade": "get",
+        "enunciado": "O que pet.get('telefone', 'nao informado') devolve se telefone não existir?",
+        "resposta_esperada": "nao informado",
+        "explicacao": "O segundo argumento é o valor padrão para chave ausente."
+      },
+      {
+        "id": "metodos_dict_02",
+        "habilidade": "update",
+        "enunciado": "O que update faz em um dicionário?",
+        "resposta_esperada": "Adiciona ou substitui os pares recebidos",
+        "explicacao": "Chaves existentes recebem o novo valor; chaves novas são incluídas."
+      },
+      {
+        "id": "metodos_dict_03",
+        "habilidade": "setdefault",
+        "enunciado": "O que setdefault('raca', 'sem raca') faz se raca não existir?",
+        "resposta_esperada": "Cria a chave com 'sem raca' e devolve esse valor",
+        "explicacao": "setdefault só insere o padrão quando a chave está ausente."
+      }
+    ],
+    "mini_projeto": "Atualizar um cadastro de cliente sem perder os campos já existentes."
   },
   "metodos_set": {
     "assunto": "Metodos",
@@ -1340,7 +1956,56 @@
     "serve": "print input int float str bool list dict set tuple len type range sum min max sorted round abs enumerate zip open",
     "como": "268 fichas no guia de comandos",
     "exemplo": "print(len('oi'),sum([1,2]))",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "tipos",
+      "variaveis",
+      "for",
+      "range",
+      "listas",
+      "dicionarios"
+    ],
+    "objetivo": "Usar funções embutidas comuns para converter, medir, resumir, ordenar e percorrer dados.",
+    "explicacao": "Python já oferece funções como `len`, `type`, `int`, `float`, `str`, `bool`, `list`, `dict`, `set`, `tuple`, `range`, `sum`, `min`, `max`, `sorted`, `round`, `abs`, `enumerate`, `zip`, `print`, `input` e `open`. Elas resolvem tarefas recorrentes sem criar tudo manualmente. `min` e `max` exigem coleção não vazia; `sum` espera valores somáveis; `sorted` devolve nova lista. `open` trabalha com arquivos e deve ser usado com `with` para fechar corretamente.",
+    "exemplo_comentado": "# Resume os valores de três atendimentos.\nvalores = [25.5, 40.0, 34.5]\nprint('Quantidade:', len(valores))\nprint('Total:', sum(valores))\nprint('Menor:', min(valores))\nprint('Maior:', max(valores))\nprint('Media:', round(sum(valores) / len(valores), 2))",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar min, max ou média em coleção vazia",
+        "causa": "Verifique se há itens antes de calcular; min/max geram ValueError e a divisão por zero falha."
+      },
+      {
+        "equivoco": "Confundir sorted com sort",
+        "causa": "sorted devolve uma nova lista; sort altera a lista original."
+      },
+      {
+        "equivoco": "Abrir arquivo sem garantir fechamento",
+        "causa": "Use with open(...) para que o arquivo seja fechado ao sair do bloco."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "funcoes_nativas_01",
+        "habilidade": "len_sum",
+        "enunciado": "O que len(valores) e sum(valores) calculam?",
+        "resposta_esperada": "A quantidade de itens e a soma dos valores",
+        "explicacao": "len mede o tamanho; sum soma os elementos numéricos."
+      },
+      {
+        "id": "funcoes_nativas_02",
+        "habilidade": "sorted",
+        "enunciado": "sorted(lista) altera a lista recebida?",
+        "resposta_esperada": "Não",
+        "explicacao": "sorted devolve uma nova lista ordenada."
+      },
+      {
+        "id": "funcoes_nativas_03",
+        "habilidade": "empty",
+        "enunciado": "Por que verificar se a lista tem itens antes de min(lista)?",
+        "resposta_esperada": "Porque min em uma coleção vazia gera ValueError",
+        "explicacao": "Não existe menor elemento quando não há elementos."
+      }
+    ],
+    "mini_projeto": "Gerar um pequeno relatório de vendas com quantidade, total, menor, maior e média."
   },
   "palavras_reservadas": {
     "assunto": "Nativas",
