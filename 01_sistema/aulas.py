@@ -613,7 +613,7 @@ class JanelaAulas:
         tk.Button(
             quadro, text="Conferir resposta",
             command=lambda: self._corrigir_exercicio(
-                chave, exercicio, entrada, feedback
+                chave, exercicio, entrada, feedback, controle_dica=controle_dica
             ),
             bg="#245d49", fg="white", relief="flat", padx=12, pady=6
         ).pack(anchor="w", pady=(8, 0))
@@ -628,10 +628,11 @@ class JanelaAulas:
                 f"Pista 3: revise o erro comum: {comando.get('erro_comum', 'confira o conceito e o formato solicitado.')}",
             ]
         estado_dica = {"nivel": 0}
+        controle_dica = {"tentou": False}
         tk.Button(
             quadro, text="Pedir próxima dica",
             command=lambda: self._mostrar_dica(
-                chave, exercicio, dicas, estado_dica, feedback
+                chave, exercicio, dicas, estado_dica, feedback, controle_dica
             ),
             bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=12, pady=6
         ).pack(anchor="w", pady=(6, 0))
@@ -649,7 +650,13 @@ class JanelaAulas:
             bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=12, pady=6
         ).pack(anchor="w", pady=(6, 0))
 
-    def _mostrar_dica(self, chave, exercicio, dicas, estado, feedback):
+    def _mostrar_dica(self, chave, exercicio, dicas, estado, feedback, controle_dica):
+        if not controle_dica["tentou"]:
+            feedback.configure(
+                text="Faça uma tentativa primeiro. As dicas aparecem em etapas depois da sua resposta.",
+                fg=SUAVE,
+            )
+            return
         if estado["nivel"] >= 3:
             feedback.configure(text="Você já recebeu as três pistas. Tente responder sem pressa.", fg=SUAVE)
             return
@@ -679,6 +686,8 @@ class JanelaAulas:
         if revelacao["feita"]:
             return
         revelacao["feita"] = True
+        if controle_dica is not None:
+            controle_dica["tentou"] = True
         resultado = self.servico.avaliar(
             chave, exercicio, resposta="", resposta_revelada=True
         )
@@ -693,7 +702,7 @@ class JanelaAulas:
         self._atualizar_lista_aulas(chave)
 
     def _corrigir_exercicio(
-        self, chave, exercicio, entrada, feedback, autoavaliacao=None
+        self, chave, exercicio, entrada, feedback, autoavaliacao=None, controle_dica=None
     ):
         resposta = "" if entrada is None else entrada.get()
         resultado = self.servico.avaliar(
