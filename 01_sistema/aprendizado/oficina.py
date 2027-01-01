@@ -101,7 +101,7 @@ class CodigoDesafioInvalido(ValueError):
 
 
 @dataclass(frozen=True)
-class ResultadoExecucao:
+class _ResultadoExecucao:
     ok: bool
     saida: str
     erro: str
@@ -109,7 +109,7 @@ class ResultadoExecucao:
     rastreio: tuple
 
 
-def validar_codigo_restrito(codigo):
+def _validar_codigo_restrito(codigo):
     if not isinstance(codigo, str) or not codigo.strip() or len(codigo) > 10000:
         raise CodigoDesafioInvalido("O código precisa ter conteúdo e até 10.000 caracteres.")
     try:
@@ -150,7 +150,7 @@ def validar_codigo_restrito(codigo):
 
 def executar_codigo_isolado(codigo, entradas=(), timeout=1.0):
     """Executa apenas o subconjunto validado em processo temporario e limitado."""
-    validar_codigo_restrito(codigo)
+    _validar_codigo_restrito(codigo)
     if not isinstance(entradas, (list, tuple)) or len(entradas) > 50:
         raise ValueError("Entradas de teste inválidas.")
     limite = max(0.1, min(float(timeout), 2.0))
@@ -165,14 +165,14 @@ def executar_codigo_isolado(codigo, entradas=(), timeout=1.0):
                 check=False,
             )
         except subprocess.TimeoutExpired:
-            return ResultadoExecucao(False, "", "TimeoutError: limite de execução excedido.",
+            return _ResultadoExecucao(False, "", "TimeoutError: limite de execução excedido.",
                                       "O programa ultrapassou o tempo permitido.", ())
         try:
             dados = json.loads(processo.stdout)
         except (json.JSONDecodeError, TypeError):
-            return ResultadoExecucao(False, "", "ProcessError: não foi possível ler o resultado.",
+            return _ResultadoExecucao(False, "", "ProcessError: não foi possível ler o resultado.",
                                      processo.stderr[:2000], ())
-    return ResultadoExecucao(
+    return _ResultadoExecucao(
         bool(dados.get("ok")) and processo.returncode == 0,
         str(dados.get("saida", ""))[:10000],
         str(dados.get("erro", ""))[:2000],
@@ -230,7 +230,7 @@ def gerar_variantes_do_catalogo(catalogo, topico_id):
     if not isinstance(codigo, str) or not codigo.strip():
         return ()
     try:
-        arvore = validar_codigo_restrito(codigo)
+        arvore = _validar_codigo_restrito(codigo)
     except (CodigoDesafioInvalido, SyntaxError):
         return ()
     quantidade_entradas = sum(
@@ -333,7 +333,7 @@ def testar_conserto(desafio, codigo_aluno):
     """Executa todos os testes sem revelar as saídas esperadas dos testes ocultos."""
     casos = desafio["testes_visiveis"] + desafio["testes_ocultos"]
     try:
-        validar_codigo_restrito(codigo_aluno)
+        _validar_codigo_restrito(codigo_aluno)
     except SyntaxError as erro:
         return {
             "correto": False, "testes_passaram": 0, "total_testes": len(casos),
@@ -359,7 +359,7 @@ def testar_conserto(desafio, codigo_aluno):
             execucao = executar_codigo_isolado(codigo_aluno, caso.get("entradas", ()))
             passou = execucao.ok and execucao.saida.strip() == str(caso["saida_esperada"]).strip()
         except (CodigoDesafioInvalido, SyntaxError, ValueError) as erro:
-            execucao = ResultadoExecucao(False, "", f"{type(erro).__name__}: {erro}", "", ())
+            execucao = _ResultadoExecucao(False, "", f"{type(erro).__name__}: {erro}", "", ())
             passou = False
         resultados.append((passou, execucao))
     primeiro_erro = next((item.erro or item.traceback for passou, item in resultados if not passou), "")
