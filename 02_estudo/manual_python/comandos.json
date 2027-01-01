@@ -145,7 +145,15 @@
         "enunciado": "O Python calcula primeiro qual lado em uma atribuição?",
         "resposta_esperada": "lado direito",
         "explicacao": "O resultado da expressão à direita é atribuído ao nome à esquerda.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "variaveis_04",
+        "habilidade": "variaveis",
+        "enunciado": "Qual operador atualiza uma variável somando um valor a ela?",
+        "resposta_esperada": "+=",
+        "explicacao": "O operador += soma e atribui o resultado à variável.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Guardar nome do cliente, preço e quantidade de serviços em variáveis."
@@ -298,6 +306,14 @@
         "resposta_esperada": "O motivo ou contexto de uma decisão",
         "explicacao": "O código já mostra a instrução; o comentário acrescenta contexto.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "comentarios_04",
+        "habilidade": "comentarios",
+        "enunciado": "Qual símbolo inicia um comentário de linha?",
+        "resposta_esperada": "#",
+        "explicacao": "O interpretador ignora o conteúdo após # na mesma linha.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -337,7 +353,7 @@
         "enunciado": "O que normalmente vem depois de if condição?",
         "resposta_esperada": "dois-pontos e um bloco indentado",
         "explicacao": "Os dois-pontos abrem o bloco que será identificado pela indentação.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "indentacao_03",
@@ -345,6 +361,14 @@
         "enunciado": "Uma linha sem recuo depois do bloco if pertence ao if?",
         "resposta_esperada": "Não",
         "explicacao": "A indentação indica que o bloco terminou.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "indentacao_04",
+        "habilidade": "indentacao",
+        "enunciado": "Qual palavra-chave pode iniciar um bloco condicional?",
+        "resposta_esperada": "if",
+        "explicacao": "if abre uma condição e exige dois-pontos ao final da linha.",
         "tipo_resposta": "texto"
       }
     ]
@@ -440,7 +464,7 @@
         "enunciado": "Onde inicializar total para somar todas as vendas de um for?",
         "resposta_esperada": "Antes do for",
         "explicacao": "Assim o total não é reiniciado em cada repetição.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "acumular_03",
@@ -449,6 +473,14 @@
         "resposta_esperada": "Soma preco a total e guarda o resultado em total",
         "explicacao": "É uma forma curta de escrever total = total + preco.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "acumular_04",
+        "habilidade": "acumular",
+        "enunciado": "Qual operador soma um valor ao acumulador e atualiza a variável?",
+        "resposta_esperada": "+=",
+        "explicacao": "+= equivale a total = total + valor.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Somar o faturamento de cinco atendimentos."
@@ -536,7 +568,7 @@
         "enunciado": "Em idade >= 18 and cadastro_ativo, quantas condições precisam ser verdadeiras?",
         "resposta_esperada": "As duas",
         "explicacao": "and só resulta verdadeiro quando ambos os lados são verdadeiros.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "and_or_not_02",
@@ -552,6 +584,14 @@
         "enunciado": "O que not True produz?",
         "resposta_esperada": "False",
         "explicacao": "not inverte o valor lógico.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "and_or_not_04",
+        "habilidade": "and_or_not",
+        "enunciado": "Qual operador exige que as duas condições sejam verdadeiras?",
+        "resposta_esperada": "and",
+        "explicacao": "and só resulta verdadeiro quando os dois lados são verdadeiros.",
         "tipo_resposta": "texto"
       }
     ],
@@ -639,7 +679,7 @@
         "enunciado": "Qual é a ordem da expressão condicional em Python?",
         "resposta_esperada": "valor_se_verdadeiro if condição else valor_se_falso",
         "explicacao": "A condição fica entre o valor verdadeiro e o else.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "ternario_02",
@@ -656,6 +696,14 @@
         "resposta_esperada": "Quando há várias condições ou ações mais complexas",
         "explicacao": "O ternário é indicado para uma escolha curta que produz um valor.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "ternario_04",
+        "habilidade": "ternario",
+        "enunciado": "Qual palavra-chave introduz o valor escolhido quando a condição é falsa?",
+        "resposta_esperada": "else",
+        "explicacao": "else define a alternativa da expressão condicional.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Gerar a situação de pagamento de um agendamento em uma variável, usando uma escolha simples."
@@ -713,6 +761,22 @@
         "resposta_esperada": "Quando a atribuição tornar a expressão difícil de ler",
         "explicacao": "Clareza é mais importante do que reduzir uma linha.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "morsa_04",
+        "habilidade": "morsa",
+        "enunciado": "Qual operador faz atribuição dentro de uma expressão?",
+        "resposta_esperada": ":=",
+        "explicacao": "O operador := atribui e produz o valor atribuído.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "morsa_05",
+        "habilidade": "morsa",
+        "enunciado": "Qual nome é dado ao operador :=?",
+        "resposta_esperada": "Walrus",
+        "explicacao": "Walrus é o apelido comum do operador de atribuição expressiva.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -755,7 +819,7 @@
         "enunciado": "Quando o else é executado?",
         "resposta_esperada": "Quando nenhuma condição anterior foi verdadeira",
         "explicacao": "else representa o caso restante, sem condição própria.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "if_elif_else_03",
@@ -764,6 +828,14 @@
         "resposta_esperada": "Para não capturar antes um valor que pertence à faixa maior",
         "explicacao": "A primeira condição verdadeira encerra a cadeia.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "if_elif_else_04",
+        "habilidade": "if_elif_else",
+        "enunciado": "Qual palavra-chave testa uma condição alternativa na mesma cadeia?",
+        "resposta_esperada": "elif",
+        "explicacao": "elif testa outra condição depois do if.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Criar faixas de desconto para compras de uma pequena loja."
@@ -815,7 +887,15 @@
         "enunciado": "Desconto e brinde podem ocorrer juntos. Como verificar?",
         "resposta_esperada": "Com dois if independentes",
         "explicacao": "As condições não são alternativas exclusivas.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "varios_if_04",
+        "habilidade": "varios_if",
+        "enunciado": "Qual palavra-chave inicia uma segunda condição independente?",
+        "resposta_esperada": "if",
+        "explicacao": "Um segundo if é avaliado independentemente do primeiro.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Implementar regras independentes de desconto, brinde e frete grátis."
@@ -851,7 +931,7 @@
         "enunciado": "O que case _ representa?",
         "resposta_esperada": "O caso padrão quando nenhum case anterior combina",
         "explicacao": "O sublinhado funciona como alternativa final geral.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "match_case_02",
@@ -867,6 +947,14 @@
         "enunciado": "Para escolher entre opções exatas 1, 2 e 3 de um menu, match/case é adequado?",
         "resposta_esperada": "Sim",
         "explicacao": "É uma seleção por padrões/valores específicos, cenário adequado para match/case.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "match_case_04",
+        "habilidade": "match_case",
+        "enunciado": "Qual caractere é usado no padrão curinga case _?",
+        "resposta_esperada": "_",
+        "explicacao": "O sublinhado funciona como padrão que aceita qualquer valor restante.",
         "tipo_resposta": "texto"
       }
     ],
@@ -902,7 +990,7 @@
         "enunciado": "O que a variável servico recebe em cada volta?",
         "resposta_esperada": "Um item da sequência",
         "explicacao": "for entrega os elementos um por vez.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "for_02",
@@ -919,6 +1007,14 @@
         "resposta_esperada": "Quando já existe uma sequência ou conjunto de itens para percorrer",
         "explicacao": "O laço visita cada elemento do iterável.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "for_04",
+        "habilidade": "for",
+        "enunciado": "Qual palavra-chave inicia um laço que percorre uma sequência?",
+        "resposta_esperada": "for",
+        "explicacao": "for visita os elementos de um iterável.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Percorrer uma lista de serviços e exibir cada opção."
@@ -970,7 +1066,7 @@
         "enunciado": "O que faz o terceiro argumento de range(1, 8, 2)?",
         "resposta_esperada": "Define o passo de 2 em 2",
         "explicacao": "O passo controla quanto o valor avança a cada volta.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -1022,6 +1118,30 @@
         "resposta_esperada": "Quando a repetição depende de uma condição",
         "explicacao": "while continua até a condição deixar de ser verdadeira.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "while_04",
+        "habilidade": "while",
+        "enunciado": "Qual palavra-chave cria um laço controlado por condição?",
+        "resposta_esperada": "while",
+        "explicacao": "while repete enquanto a condição for verdadeira.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "while_05",
+        "habilidade": "while",
+        "enunciado": "Se a condição de while já começa falsa, quantas vezes o bloco executa?",
+        "resposta_esperada": "0",
+        "explicacao": "A condição é verificada antes da primeira repetição.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "while_06",
+        "habilidade": "while",
+        "enunciado": "Qual comando pode encerrar um while antes da condição ficar falsa?",
+        "resposta_esperada": "break",
+        "explicacao": "break interrompe o laço imediatamente.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Criar uma validação que repita a pergunta até receber uma opção válida."
@@ -1074,6 +1194,30 @@
         "resposta_esperada": "O laço continua repetindo",
         "explicacao": "while True não termina sozinho.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "while_true_break_04",
+        "habilidade": "while_true_break",
+        "enunciado": "Qual comando encerra imediatamente um while True?",
+        "resposta_esperada": "break",
+        "explicacao": "break sai do laço mesmo que a condição seja sempre verdadeira.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "while_true_break_05",
+        "habilidade": "while_true_break",
+        "enunciado": "Qual método remove espaços das extremidades de uma string?",
+        "resposta_esperada": "strip",
+        "explicacao": "strip remove espaços do começo e do fim.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "while_true_break_06",
+        "habilidade": "while_true_break",
+        "enunciado": "Qual valor booleano mantém while True repetindo?",
+        "resposta_esperada": "True",
+        "explicacao": "A condição literal True permanece verdadeira até uma saída explícita.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Criar um menu que só encerra quando a pessoa escolhe Sair."
@@ -1125,7 +1269,7 @@
         "enunciado": "Quando continue é útil?",
         "resposta_esperada": "Quando um item deve ser ignorado sem parar o laço",
         "explicacao": "Ele permite seguir processando os próximos itens.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -1161,7 +1305,7 @@
         "enunciado": "Quando o else de um for executa?",
         "resposta_esperada": "Quando o laço termina sem executar break",
         "explicacao": "O else está ligado ao término normal do laço.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "else_no_laco_02",
@@ -1178,6 +1322,14 @@
         "resposta_esperada": "No else alinhado com o for",
         "explicacao": "Esse else só será executado se nenhum break interromper a busca.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "else_no_laco_04",
+        "habilidade": "else_no_laco",
+        "enunciado": "Qual comando impede o else do laço de executar?",
+        "resposta_esperada": "break",
+        "explicacao": "O else do laço não executa quando o laço termina por break.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Pesquisar um cliente em uma sequência e informar quando ele não estiver cadastrado."
@@ -1213,7 +1365,7 @@
         "enunciado": "O que pass faz?",
         "resposta_esperada": "Não faz nada",
         "explicacao": "É uma instrução vazia usada como marcador.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "pass_02",
@@ -1229,6 +1381,14 @@
         "enunciado": "Qual comando pula para a próxima volta do laço?",
         "resposta_esperada": "continue",
         "explicacao": "pass não altera o fluxo de execução.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "pass_04",
+        "habilidade": "pass",
+        "enunciado": "Qual instrução vazia funciona como marcador de bloco?",
+        "resposta_esperada": "pass",
+        "explicacao": "pass não executa ação e mantém o bloco sintaticamente válido.",
         "tipo_resposta": "texto"
       }
     ]
@@ -1272,7 +1432,7 @@
         "enunciado": "O que :.2f faz em um valor decimal?",
         "resposta_esperada": "Mostra duas casas decimais",
         "explicacao": "A especificação .2f formata um número com duas casas.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "fstring_03",
@@ -1317,7 +1477,7 @@
         "enunciado": "Qual caractere texto[-1] acessa?",
         "resposta_esperada": "O último caractere",
         "explicacao": "Índices negativos contam a partir do final da sequência.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "indice_fatia_02",
@@ -1325,7 +1485,7 @@
         "enunciado": "Em texto[1:4], quais posições entram?",
         "resposta_esperada": "1, 2 e 3",
         "explicacao": "O início entra e o limite final 4 fica de fora.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "indice_fatia_03",
@@ -1370,7 +1530,7 @@
         "enunciado": "O que 'a,b,c'.split(',') devolve?",
         "resposta_esperada": "Uma lista com 'a', 'b' e 'c'",
         "explicacao": "split divide a string pelo separador e produz uma lista.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "juntar_repetir_02",
@@ -1386,6 +1546,14 @@
         "enunciado": "O que '-' * 5 produz?",
         "resposta_esperada": "'-----'",
         "explicacao": "A multiplicação repete o conteúdo da string pelo número indicado.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "juntar_repetir_04",
+        "habilidade": "juntar_repetir",
+        "enunciado": "Qual método divide uma string em uma lista usando um separador?",
+        "resposta_esperada": "split",
+        "explicacao": "split divide o texto e retorna uma lista.",
         "tipo_resposta": "texto"
       }
     ],
@@ -1445,6 +1613,14 @@
         "resposta_esperada": "sort altera a lista original; sorted cria uma nova lista",
         "explicacao": "O método sort modifica a lista e sorted retorna outra sequência ordenada.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "listas_04",
+        "habilidade": "listas",
+        "enunciado": "Qual método adiciona um item ao final de uma lista?",
+        "resposta_esperada": "append",
+        "explicacao": "append acrescenta um objeto ao final da lista.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Criar e atualizar a lista de serviços disponíveis em uma agenda."
@@ -1497,6 +1673,14 @@
         "enunciado": "Para uma coleção que precisa receber e remover serviços, tupla ou lista?",
         "resposta_esperada": "Lista",
         "explicacao": "Lista é mutável e oferece operações de inclusão e remoção.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "tuplas_04",
+        "habilidade": "tuplas",
+        "enunciado": "Qual símbolo é a forma usual de escrever uma tupla com dois elementos?",
+        "resposta_esperada": "()",
+        "explicacao": "Parênteses são a forma usual; a vírgula é o que define a tupla.",
         "tipo_resposta": "texto"
       }
     ],
@@ -1603,7 +1787,7 @@
         "enunciado": "O que for chave, valor in pet.items() percorre?",
         "resposta_esperada": "Os pares de chave e valor",
         "explicacao": "items devolve pares que podem ser desempacotados no laço.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "dicionarios_03",
@@ -1611,6 +1795,14 @@
         "enunciado": "Qual estrutura é adequada para guardar nome, idade e raça de um pet?",
         "resposta_esperada": "Dicionário",
         "explicacao": "Cada informação pode ser associada a uma chave descritiva.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "dicionarios_04",
+        "habilidade": "dicionarios",
+        "enunciado": "Qual método percorre pares de chave e valor de um dicionário?",
+        "resposta_esperada": "items",
+        "explicacao": "items fornece pares que podem ser desempacotados no laço.",
         "tipo_resposta": "texto"
       }
     ],
@@ -1668,7 +1860,7 @@
         "enunciado": "Para executar várias ações diferentes em cada item, compreensão ou for tradicional?",
         "resposta_esperada": "for tradicional",
         "explicacao": "O laço tradicional deixa várias instruções claras e organizadas.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -1705,7 +1897,7 @@
         "enunciado": "O que enumerate(nomes, start=1) fornece a cada volta?",
         "resposta_esperada": "Um par com número e item",
         "explicacao": "enumerate combina um contador com cada elemento.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "enumerate_zip_02",
@@ -1761,7 +1953,7 @@
         "enunciado": "Qual é a função de return?",
         "resposta_esperada": "Encerrar a função e devolver um valor",
         "explicacao": "O valor retornado pode ser guardado ou usado por outra expressão.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "def_return_02",
@@ -1778,6 +1970,14 @@
         "resposta_esperada": "calcular_total(...) com os argumentos necessários",
         "explicacao": "A chamada usa parênteses e fornece os argumentos.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "def_return_04",
+        "habilidade": "def_return",
+        "enunciado": "Qual palavra-chave envia um resultado de volta ao código que chamou a função?",
+        "resposta_esperada": "return",
+        "explicacao": "return encerra a função e devolve o valor indicado.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -1834,6 +2034,30 @@
         "resposta_esperada": "Em um dicionário",
         "explicacao": "As chaves são os nomes dos argumentos e os valores são seus conteúdos.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "parametros_04",
+        "habilidade": "parametros",
+        "enunciado": "Qual símbolo reúne argumentos nomeados extras em uma função?",
+        "resposta_esperada": "**",
+        "explicacao": "**kwargs reúne argumentos nomeados extras em um dicionário.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "parametros_05",
+        "habilidade": "parametros",
+        "enunciado": "Como se chama o valor definido na assinatura quando o argumento é omitido?",
+        "resposta_esperada": "Valor padrão",
+        "explicacao": "O parâmetro usa seu valor padrão quando a chamada não fornece outro.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "parametros_06",
+        "habilidade": "parametros",
+        "enunciado": "Como se chama o valor enviado na chamada de uma função?",
+        "resposta_esperada": "Argumento",
+        "explicacao": "Argumento é o valor fornecido ao parâmetro na chamada.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -1890,6 +2114,22 @@
         "resposta_esperada": "Receber o valor por parâmetro e devolver o resultado",
         "explicacao": "Parâmetros e retorno deixam dependências explícitas.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "escopo_04",
+        "habilidade": "escopo",
+        "enunciado": "Qual palavra-chave declara que uma atribuição usa o nome global do módulo?",
+        "resposta_esperada": "global",
+        "explicacao": "global permite atribuir ao nome global dentro da função.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "escopo_05",
+        "habilidade": "escopo",
+        "enunciado": "Como se chama uma variável criada dentro de uma função?",
+        "resposta_esperada": "Variável local",
+        "explicacao": "Uma variável local pertence ao escopo da função.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -1998,6 +2238,14 @@
         "resposta_esperada": "Porque pode esconder erros que não sabemos tratar",
         "explicacao": "Trate falhas previstas e deixe defeitos inesperados visíveis.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "try_except_04",
+        "habilidade": "try_except",
+        "enunciado": "Qual bloco trata uma exceção prevista?",
+        "resposta_esperada": "except",
+        "explicacao": "except recebe o fluxo quando ocorre uma exceção compatível no try.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Validar idade e preço digitados sem encerrar o programa em entradas inválidas."
@@ -2038,7 +2286,7 @@
         "enunciado": "Para que serve raise ValueError('mensagem')?",
         "resposta_esperada": "Lançar uma exceção ValueError",
         "explicacao": "raise interrompe o fluxo normal e sinaliza uma condição inválida.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "raise_assert_02",
@@ -2054,6 +2302,14 @@
         "enunciado": "Qual exceção é adequada para um valor numericamente válido no tipo, mas fora da regra, como preço negativo?",
         "resposta_esperada": "ValueError",
         "explicacao": "ValueError representa um valor inadequado para a operação.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "raise_assert_04",
+        "habilidade": "raise_assert",
+        "enunciado": "Qual palavra-chave lança uma exceção explicitamente?",
+        "resposta_esperada": "raise",
+        "explicacao": "raise interrompe o fluxo normal e sinaliza uma condição excepcional.",
         "tipo_resposta": "texto"
       }
     ]
@@ -2102,7 +2358,7 @@
         "enunciado": "O que acontece ao abrir um arquivo existente com modo w?",
         "resposta_esperada": "O conteúdo anterior é apagado",
         "explicacao": "w cria ou sobrescreve o arquivo.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "open_with_03",
@@ -2111,6 +2367,14 @@
         "resposta_esperada": "O arquivo é fechado automaticamente ao sair do bloco",
         "explicacao": "O gerenciador de contexto cuida do fechamento mesmo se ocorrer exceção.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "open_with_04",
+        "habilidade": "open_with",
+        "enunciado": "Qual modo abre um arquivo para leitura?",
+        "resposta_esperada": "r",
+        "explicacao": "O modo r abre o arquivo para leitura.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -2167,6 +2431,30 @@
         "resposta_esperada": "Que o módulo não foi encontrado no ambiente ou caminho de importação",
         "explicacao": "Confira o nome, ambiente Python e se o pacote externo foi instalado.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "import_04",
+        "habilidade": "import",
+        "enunciado": "Qual palavra-chave carrega um módulo Python?",
+        "resposta_esperada": "import",
+        "explicacao": "import disponibiliza o módulo no escopo atual.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "import_05",
+        "habilidade": "import",
+        "enunciado": "Qual palavra-chave importa um nome específico de um módulo?",
+        "resposta_esperada": "from",
+        "explicacao": "from módulo import nome seleciona um nome para importar.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "import_06",
+        "habilidade": "import",
+        "enunciado": "Qual palavra-chave define um apelido em uma importação?",
+        "resposta_esperada": "as",
+        "explicacao": "as cria um nome alternativo para o módulo ou objeto importado.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Separar cálculos de preço em um módulo e importar esse recurso no programa principal."
@@ -2271,7 +2559,7 @@
         "enunciado": "O que random.choice(horarios) faz?",
         "resposta_esperada": "Escolhe um elemento da sequência",
         "explicacao": "choice retorna um item escolhido da sequência.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "random_03",
@@ -2279,7 +2567,23 @@
         "enunciado": "random é indicado para gerar token de recuperação de senha?",
         "resposta_esperada": "Não, use secrets",
         "explicacao": "random é voltado a sorteios comuns e não a segurança criptográfica.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "random_04",
+        "habilidade": "random",
+        "enunciado": "Qual função escolhe um elemento aleatório de uma sequência?",
+        "resposta_esperada": "choice",
+        "explicacao": "choice retorna um item da sequência.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "random_05",
+        "habilidade": "random",
+        "enunciado": "Qual módulo é apropriado para gerar tokens seguros?",
+        "resposta_esperada": "secrets",
+        "explicacao": "secrets oferece aleatoriedade criptograficamente segura.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -2336,6 +2640,14 @@
         "resposta_esperada": "Porque bloqueia a interface e impede o processamento de eventos",
         "explicacao": "A interface deixa de responder enquanto a thread está pausada.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "datetime_time_04",
+        "habilidade": "datetime_time",
+        "enunciado": "Qual diretiva de strftime representa o ano com quatro dígitos?",
+        "resposta_esperada": "%Y",
+        "explicacao": "%Y formata o ano com quatro dígitos.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -2384,7 +2696,7 @@
         "enunciado": "Como associar uma função ao clique de um Button?",
         "resposta_esperada": "Usando o parâmetro command",
         "explicacao": "command recebe a função que será chamada quando o botão for acionado.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "tkinter_03",
@@ -2392,6 +2704,14 @@
         "enunciado": "Qual recurso pode agendar uma ação futura sem bloquear a interface?",
         "resposta_esperada": "after",
         "explicacao": "after agenda um callback no ciclo de eventos.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "tkinter_04",
+        "habilidade": "tkinter",
+        "enunciado": "Qual método agenda um callback sem bloquear o ciclo de eventos?",
+        "resposta_esperada": "after",
+        "explicacao": "after agenda uma função para execução posterior no loop de eventos.",
         "tipo_resposta": "texto"
       }
     ]
@@ -2432,7 +2752,7 @@
         "enunciado": "Onde executar python -m venv .venv?",
         "resposta_esperada": "No terminal do sistema",
         "explicacao": "Esse comando administra o ambiente Python e não é sintaxe de um arquivo .py.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "venv_pip_02",
@@ -2448,6 +2768,14 @@
         "enunciado": "A pasta .venv deve ser enviada ao Git?",
         "resposta_esperada": "Não",
         "explicacao": "Ela é específica da máquina; compartilhe uma lista de dependências, não o ambiente inteiro.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "venv_pip_04",
+        "habilidade": "venv_pip",
+        "enunciado": "Qual comando do pip instala o pacote requests no ambiente Python ativo?",
+        "resposta_esperada": "python -m pip install requests",
+        "explicacao": "Executar pip como módulo do interpretador reduz ambiguidades de ambiente.",
         "tipo_resposta": "texto"
       }
     ]
@@ -2502,6 +2830,30 @@
         "resposta_esperada": "Ler a mensagem e conferir a linha indicada e os valores usados",
         "explicacao": "A mensagem orienta a investigação em vez de adivinhar mudanças.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "erros_comuns_04",
+        "habilidade": "erros_comuns",
+        "enunciado": "Qual exceção indica que um nome não foi definido?",
+        "resposta_esperada": "NameError",
+        "explicacao": "NameError ocorre quando o código usa um nome não definido no escopo.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "erros_comuns_05",
+        "habilidade": "erros_comuns",
+        "enunciado": "Qual exceção ocorre em int('abc')?",
+        "resposta_esperada": "ValueError",
+        "explicacao": "ValueError indica que o conteúdo não pode ser convertido para inteiro.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "erros_comuns_06",
+        "habilidade": "erros_comuns",
+        "enunciado": "Qual exceção indica acesso a índice inexistente em uma lista?",
+        "resposta_esperada": "IndexError",
+        "explicacao": "IndexError ocorre quando o índice está fora do alcance.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Investigar e corrigir três erros simples de um programa de cadastro."
@@ -2607,7 +2959,7 @@
         "enunciado": "O que lista.pop() devolve?",
         "resposta_esperada": "O último item removido",
         "explicacao": "Sem índice, pop remove e retorna o último elemento.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "metodos_list_03",
@@ -2615,6 +2967,14 @@
         "enunciado": "Qual opção mantém a lista original sem alteração: sort ou sorted?",
         "resposta_esperada": "sorted",
         "explicacao": "sorted cria uma nova lista ordenada.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "metodos_list_04",
+        "habilidade": "metodos_list",
+        "enunciado": "Qual método remove e devolve o último item de uma lista por padrão?",
+        "resposta_esperada": "pop",
+        "explicacao": "pop remove e retorna o último item sem índice informado.",
         "tipo_resposta": "texto"
       }
     ],
@@ -2673,6 +3033,30 @@
         "resposta_esperada": "Cria a chave com 'sem raca' e devolve esse valor",
         "explicacao": "setdefault só insere o padrão quando a chave está ausente.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "metodos_dict_04",
+        "habilidade": "metodos_dict",
+        "enunciado": "Qual método devolve um valor padrão quando a chave não existe?",
+        "resposta_esperada": "get",
+        "explicacao": "get pode devolver um padrão em vez de lançar KeyError.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "metodos_dict_05",
+        "habilidade": "metodos_dict",
+        "enunciado": "Qual método adiciona ou substitui pares em um dicionário?",
+        "resposta_esperada": "update",
+        "explicacao": "update inclui novas chaves ou atualiza as existentes.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "metodos_dict_06",
+        "habilidade": "metodos_dict",
+        "enunciado": "Qual método insere um valor somente quando a chave está ausente?",
+        "resposta_esperada": "setdefault",
+        "explicacao": "setdefault preserva o valor existente e cria a chave apenas se faltar.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Atualizar um cadastro de cliente sem perder os campos já existentes."
@@ -2730,6 +3114,30 @@
         "resposta_esperada": "discard não gera erro se o elemento faltar; remove gera KeyError",
         "explicacao": "Escolha discard quando a ausência do elemento é aceitável.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "metodos_set_04",
+        "habilidade": "metodos_set",
+        "enunciado": "Qual operador representa a interseção entre dois conjuntos?",
+        "resposta_esperada": "&",
+        "explicacao": "A interseção contém os elementos comuns aos dois conjuntos.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "metodos_set_05",
+        "habilidade": "metodos_set",
+        "enunciado": "Qual método remove um elemento sem erro se ele estiver ausente?",
+        "resposta_esperada": "discard",
+        "explicacao": "discard não gera erro quando o elemento não pertence ao conjunto.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "metodos_set_06",
+        "habilidade": "metodos_set",
+        "enunciado": "Qual método reúne elementos de dois conjuntos sem duplicatas?",
+        "resposta_esperada": "union",
+        "explicacao": "union retorna um conjunto com os elementos de ambos.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -2789,6 +3197,22 @@
         "resposta_esperada": "Porque min em uma coleção vazia gera ValueError",
         "explicacao": "Não existe menor elemento quando não há elementos.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "funcoes_nativas_04",
+        "habilidade": "funcoes_nativas",
+        "enunciado": "Qual função retorna a quantidade de elementos de uma coleção?",
+        "resposta_esperada": "len",
+        "explicacao": "len retorna o tamanho de uma coleção.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "funcoes_nativas_05",
+        "habilidade": "funcoes_nativas",
+        "enunciado": "Qual função soma os valores de um iterável numérico?",
+        "resposta_esperada": "sum",
+        "explicacao": "sum calcula a soma dos elementos numéricos.",
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Gerar um pequeno relatório de vendas com quantidade, total, menor, maior e média."
@@ -2899,6 +3323,30 @@
         "resposta_esperada": "Um objeto de caminho do pathlib",
         "explicacao": "Path representa um caminho de arquivo de forma independente do sistema operacional.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "json_arquivos_04",
+        "habilidade": "json_arquivos",
+        "enunciado": "Qual função lê JSON diretamente de um objeto de arquivo?",
+        "resposta_esperada": "load",
+        "explicacao": "json.load recebe um objeto de arquivo aberto.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "json_arquivos_05",
+        "habilidade": "json_arquivos",
+        "enunciado": "Qual função converte uma string JSON em objeto Python?",
+        "resposta_esperada": "loads",
+        "explicacao": "json.loads recebe uma string que contém JSON.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "json_arquivos_06",
+        "habilidade": "json_arquivos",
+        "enunciado": "Qual classe de pathlib representa um caminho de arquivo?",
+        "resposta_esperada": "Path",
+        "explicacao": "Path representa caminhos de arquivos e diretórios.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -2957,6 +3405,30 @@
         "resposta_esperada": "Erro lógico",
         "explicacao": "O fluxo executa, mas a regra ou o cálculo está incorreto.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "depuracao_04",
+        "habilidade": "depuracao",
+        "enunciado": "Qual categoria de falha aparece com tipo e mensagem no fim do traceback?",
+        "resposta_esperada": "Exceção",
+        "explicacao": "A última linha apresenta o tipo da exceção e sua mensagem.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "depuracao_05",
+        "habilidade": "depuracao",
+        "enunciado": "Qual técnica reduz um problema a um caso simples que ainda reproduz o erro?",
+        "resposta_esperada": "Caso mínimo",
+        "explicacao": "Um caso mínimo ajuda a isolar a causa.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "depuracao_06",
+        "habilidade": "depuracao",
+        "enunciado": "Como se chama um defeito em que o programa roda, mas produz resultado incorreto?",
+        "resposta_esperada": "Erro lógico",
+        "explicacao": "Erro lógico afeta a regra ou o cálculo sem necessariamente gerar exceção.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -3012,6 +3484,30 @@
         "resposta_esperada": "Revisar e integrar mudanças de uma branch em outra",
         "explicacao": "A PR é o espaço de discussão e revisão antes da integração.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "git_github_04",
+        "habilidade": "git_github",
+        "enunciado": "Qual comando mostra arquivos modificados e a situação do repositório?",
+        "resposta_esperada": "git status",
+        "explicacao": "git status mostra a árvore de trabalho e a área de stage.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "git_github_05",
+        "habilidade": "git_github",
+        "enunciado": "Qual comando registra um commit local?",
+        "resposta_esperada": "git commit",
+        "explicacao": "git commit cria um registro local das mudanças preparadas.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "git_github_06",
+        "habilidade": "git_github",
+        "enunciado": "Qual comando envia commits locais para o repositório remoto?",
+        "resposta_esperada": "git push",
+        "explicacao": "git push publica commits no remoto configurado.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -3050,7 +3546,7 @@
         "enunciado": "O que é um módulo Python?",
         "resposta_esperada": "Um arquivo Python que pode ser importado por outro arquivo",
         "explicacao": "Módulos permitem separar e reutilizar código.",
-        "tipo_resposta": "guiada"
+        "tipo_resposta": "texto"
       },
       {
         "id": "modulos_projeto_02",
@@ -3067,6 +3563,14 @@
         "resposta_esperada": "Em um módulo próprio de regras/preços",
         "explicacao": "Separar responsabilidades facilita manutenção e testes.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "modulos_projeto_04",
+        "habilidade": "modulos_projeto",
+        "enunciado": "Qual variável especial permite verificar se o arquivo foi executado diretamente?",
+        "resposta_esperada": "__name__",
+        "explicacao": "A condição __name__ == '__main__' distingue execução direta de importação.",
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -3124,6 +3628,30 @@
         "resposta_esperada": "Inicializar os atributos do novo objeto",
         "explicacao": "O método configura o estado inicial da instância.",
         "tipo_resposta": "guiada"
+      },
+      {
+        "id": "classes_objetos_04",
+        "habilidade": "classes_objetos",
+        "enunciado": "Qual palavra-chave declara uma classe Python?",
+        "resposta_esperada": "class",
+        "explicacao": "class inicia a definição de uma classe.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "classes_objetos_05",
+        "habilidade": "classes_objetos",
+        "enunciado": "Qual método costuma inicializar atributos de uma instância?",
+        "resposta_esperada": "__init__",
+        "explicacao": "__init__ configura o estado inicial do objeto.",
+        "tipo_resposta": "texto"
+      },
+      {
+        "id": "classes_objetos_06",
+        "habilidade": "classes_objetos",
+        "enunciado": "Qual nome convencional representa a instância atual em um método?",
+        "resposta_esperada": "self",
+        "explicacao": "self referencia o objeto que recebeu a chamada.",
+        "tipo_resposta": "texto"
       }
     ]
   }
