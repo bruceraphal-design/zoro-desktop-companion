@@ -121,6 +121,11 @@ class TestAvaliadorAprendizado(unittest.TestCase):
     def test_feedback_retorna_explicacao_da_questao(self):
         resultado = self.avaliar("10")
         self.assertEqual(resultado.explicacao, self.questao["explicacao"])
+        self.assertIsNone(resultado.resposta_esperada)
+
+    def test_gabarito_so_e_devolvido_quando_revelado(self):
+        resultado = self.avaliar("10", resposta_revelada=True)
+        self.assertEqual(resultado.resposta_esperada, "10")
 
     def test_tentativa_e_persistida_e_reconstruida(self):
         self.avaliar("resposta", tipo_resposta="guiada", autoavaliacao=True)
