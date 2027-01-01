@@ -108,24 +108,55 @@ class RenderizadorZoroTk:
             desloca_x, desloca_y, angulo, escala_x, escala_y = (
                 c.personagem.frame.movimento()
             )
-            nova_foto = c.personagem.frame.foto(
-                c.personagem.direcao,
-                angulo,
-                escala_x,
-                escala_y,
-            )
             item_sprite = c.itens_canvas["sprite"]
-            if nova_foto is not c.personagem.foto:
-                c.personagem.foto = nova_foto
-                c.tela.itemconfigure(
-                    item_sprite,
-                    image=c.personagem.foto,
+            avatar = getattr(c, "avatar_vivo", None)
+            desenhou_avatar = False
+            if avatar is not None and c.config.get("avatar_vivo", True):
+                try:
+                    avatar.definir_estado(c.personagem.estado)
+                    if c.estado_ui.get("texto") and c.personagem.estado == "TALK":
+                        avatar.falar(0.4)
+                    mouse_relativo = (
+                        c.janela.winfo_pointerx() - (c.pos_x() + 160),
+                        c.janela.winfo_pointery() - (c.pos_y() + 234),
+                    )
+                    avatar.desenhar_frame(
+                        mouse_relativo,
+                        desloca_x,
+                        c.personagem.pulo_y + desloca_y,
+                    )
+                    desenhou_avatar = True
+                except Exception as erro:
+                    # Fallback seguro: avatar desliga e o sprite assume.
+                    self._registrar_erro("Avatar vivo falhou, usando sprite:", erro)
+                    c.avatar_vivo = None
+                    try:
+                        avatar.ocultar()
+                    except Exception:
+                        pass
+            if desenhou_avatar:
+                if c.estado_mudou(self.estados_canvas, item_sprite, "hidden"):
+                    c.tela.itemconfigure(item_sprite, state="hidden")
+            else:
+                if c.estado_mudou(self.estados_canvas, item_sprite, "normal"):
+                    c.tela.itemconfigure(item_sprite, state="normal")
+                nova_foto = c.personagem.frame.foto(
+                    c.personagem.direcao,
+                    angulo,
+                    escala_x,
+                    escala_y,
                 )
-            c.tela.coords(
-                item_sprite,
-                160 + desloca_x,
-                330 + c.personagem.pulo_y + desloca_y,
-            )
+                if nova_foto is not c.personagem.foto:
+                    c.personagem.foto = nova_foto
+                    c.tela.itemconfigure(
+                        item_sprite,
+                        image=c.personagem.foto,
+                    )
+                c.tela.coords(
+                    item_sprite,
+                    160 + desloca_x,
+                    330 + c.personagem.pulo_y + desloca_y,
+                )
 
             item_corte = c.itens_canvas["corte"]
             item_corte_brilho = c.itens_canvas["corte_brilho"]

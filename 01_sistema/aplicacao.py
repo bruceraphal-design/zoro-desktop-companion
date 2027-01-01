@@ -293,6 +293,9 @@ def _executar(ciclo, encerrar):
     item_zzz = [tela.create_text(255+i*14,120, text="Z", fill="#111111",
                 font=("Arial",14+i*4,"bold"), state="hidden") for i in range(3)]
     item_pensando = tela.create_text(270,120, text="...", font=("Arial",18,"bold"), fill="#111111", state="hidden")
+    # Avatar vivo vetorial (padrao); sprite atual continua como reserva.
+    avatar_vivo = importlib.import_module("01_sistema.avatar_vivo").criar_avatar(
+        tela, config, [item_balao, item_bico, item_texto, item_pensando, *item_zzz])
     
     ACOES = [
         ("IDLE", "*confere as espadas*", 2.0),
@@ -575,7 +578,7 @@ def _executar(ciclo, encerrar):
             "zzz": item_zzz,
             "pensando": item_pensando,
         },
-        "estado_ui": estado_ui,
+        "estado_ui": estado_ui, "avatar_vivo": avatar_vivo,
         "texto_protegido": texto_protegido,
         "pos_x": pos_x,
         "pos_y": pos_y,

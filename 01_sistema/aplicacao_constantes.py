@@ -25,7 +25,7 @@ def validar_config(config, padrao, fps_maximo):
     try:
         config["fps"] = max(10, min(fps_maximo, int(config["fps"])))
         config["velocidade"] = max(0.25, min(2.0, float(config["velocidade"])))
-        for chave in ("animacoes", "som", "pausado"):
+        for chave in ("animacoes", "som", "pausado", "avatar_vivo"):
             if type(config[chave]) is not bool:
                 config[chave] = padrao[chave]
     except (TypeError, ValueError):
@@ -36,7 +36,7 @@ def validar_config(config, padrao, fps_maximo):
 CANVAS_SPRITE = (280, 360)
 FPS_MAXIMO = 30
 FUNDO_TRANSPARENTE = "#FF00FF"
-CONFIG_PADRAO = {"velocidade":1.0,"fps":30,"animacoes":True,"som":False,"pausado":False}
+CONFIG_PADRAO = {"velocidade":1.0,"fps":30,"animacoes":True,"som":False,"pausado":False,"avatar_vivo":True}
 # Registro central: (duracao_por_frame, repetir, estado_apos_concluir).
 ANIMATION_REGISTRY = {
  "idle": (0.34, True, None), "walk": (0.16, True, None),
