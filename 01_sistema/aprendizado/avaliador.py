@@ -68,10 +68,18 @@ def _resposta_correta(tipo, resposta, esperada, tolerancia, respostas_aceitas=()
             gabarito, include_attributes=False
         )
     if tipo == "saida":
-        aluno = [linha.strip() for linha in str(resposta).strip().splitlines()]
-        gabarito = [linha.strip() for linha in str(esperada).strip().splitlines()]
-        return aluno == gabarito
+        return _linhas_saida(resposta) == _linhas_saida(esperada)
     return _normalizar_texto(resposta) == _normalizar_texto(esperada)
+
+
+def _linhas_saida(valor):
+    """Saida como aparece na tela: sem aspas em volta e sem espacos extras."""
+    linhas = []
+    for linha in str(valor).strip().splitlines():
+        limpa = " ".join(linha.strip().strip("\"'").split())
+        if limpa:
+            linhas.append(limpa)
+    return linhas
 
 
 def _resposta_quase_correta(tipo, resposta, questao, tolerancia):
@@ -83,6 +91,10 @@ def _resposta_quase_correta(tipo, resposta, questao, tolerancia):
             return tolerancia < diferenca <= tolerancia * 5
         except (InvalidOperation, TypeError, ValueError):
             return False
+    if tipo == "saida":
+        aluno = [linha.casefold() for linha in _linhas_saida(resposta)]
+        gabarito = [linha.casefold() for linha in _linhas_saida(esperada)]
+        return bool(aluno) and aluno == gabarito
     if tipo == "texto":
         aluno = _normalizar_texto(resposta)
         alvo = _normalizar_texto(esperada)
