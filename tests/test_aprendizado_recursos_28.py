@@ -118,6 +118,19 @@ class TestServicoRecursosNovos(unittest.TestCase):
         self.assertTrue(evidencia.dica_forte)
         self.assertFalse(evidencia.independente)
 
+    def test_dica_exige_tentativa_independente_previa(self):
+        questao = self.servico.catalogo["base"]["exercicios"][0]
+        with self.assertRaises(PermissionError):
+            self.servico.usar_dica("base", questao, 1)
+
+    def test_resposta_apos_dica_permanece_assistida_na_sessao(self):
+        questao = self.servico.catalogo["base"]["exercicios"][0]
+        self.servico.avaliar("base", questao, "resposta errada")
+        self.servico.usar_dica("base", questao, 1)
+        resultado = self.servico.avaliar("base", questao, "1")
+        self.assertEqual(resultado.status, "assistida")
+        self.assertFalse(resultado.progresso.evidencias[-1].independente)
+
     def test_contestacao_e_salva_sem_alterar_gabarito(self):
         questao = self.servico.catalogo["base"]["exercicios"][0]
         self.servico.registrar_contestacao("base", questao, "Enunciado ambíguo.")
