@@ -75,7 +75,7 @@ class TestAssistenteCaminhos(unittest.TestCase):
         )
         self.assertEqual(resultado["tipo"], "modulo_nao_encontrado_no_caminho_de_importacao")
         self.assertEqual(resultado["status"], "provavel_import_relativo")
-        self.assertEqual(resultado["candidatos"], [constantes])
+        self.assertEqual(resultado["candidatos"], [constantes.resolve()])
 
     def test_modulo_ausente_nao_inventa_sugestao(self):
         resultado = ASSISTENTE.diagnosticar_importacao(self.raiz, "modulo_inexistente")
