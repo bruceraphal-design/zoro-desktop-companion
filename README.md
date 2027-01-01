@@ -35,6 +35,22 @@ Também é possível iniciar sem abrir o VS Code executando `Iniciar_Zoro.bat` n
 
 Se o PowerShell bloquear a ativação do ambiente virtual, também é possível instalar as dependências com `python -m pip install -r requirements.txt` e iniciar com `python robo.py`.
 
+## Acompanhar ao vivo no VS Code
+
+Código de um lado, Zoro rodando do outro, reiniciando sozinho a cada mudança:
+
+1. VS Code → **Arquivo → Abrir Pasta** → pasta do projeto.
+2. No canto inferior esquerdo, confira a branch `stage2/sistema-aprendizagem`.
+3. **Terminal → Novo Terminal** (Ctrl+`) e rode:
+
+```powershell
+python organizador.py acompanhar
+```
+
+O Zoro abre e o terminal fica vigiando. Ao salvar um arquivo `.py`/`.json` ou dar `git pull` em outro terminal, ele espera o salvamento terminar, mostra o que mudou e reinicia o Zoro com a versão nova. Se o código novo tiver erro de sintaxe, ele não reinicia: mostra o erro e espera a correção. Dados locais e progresso são ignorados (não disparam reinício). Para parar, **Ctrl+C** no terminal — isso também fecha o Zoro aberto pelo acompanhamento.
+
+Para ver o que mudou linha por linha, use o ícone de **Controle de Código-Fonte** na lateral esquerda do VS Code.
+
 ## Chaves de IA
 
 As chaves são opcionais. Crie um arquivo local chamado `chaves_locais.json` na pasta do projeto:
