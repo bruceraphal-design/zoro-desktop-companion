@@ -30,7 +30,7 @@ class TestExecucaoRestrita(unittest.TestCase):
 
     def test_erro_de_sintaxe_vira_resultado_didatico(self):
         desafio = O.construir_desafios({"loja": {"nivel": 1}}, "loja")[0]
-        resultado = O.testar_conserto(desafio, "if True\\n    print('oi')")
+        resultado = O.testar_conserto(desafio, "if True\n    print('oi')")
         self.assertFalse(resultado["correto"])
         self.assertEqual(resultado["erro"]["nome"], "Erro de sintaxe")
 
@@ -80,6 +80,17 @@ class TestBaseDesafios(unittest.TestCase):
         for variante in variantes:
             self.assertTrue(O.validar_desafio(variante))
 
+
+    def test_mutacao_e_gerada_a_partir_de_exemplo_comentado(self):
+        codigo = "valor = 1\\nif valor >= 1:\\n    print('sim')\\nelse:\\n    print('nao')"
+        variantes = O.gerar_variantes_do_catalogo({"condicoes": {"exemplo_comentado": codigo}}, "condicoes")
+        self.assertTrue(variantes)
+        self.assertTrue(all(O.validar_desafio(item) for item in variantes))
+
+    def test_formato_parsons_entrega_linhas_para_reordenar(self):
+        desafio = O.construir_desafios({"topico_1": {"nivel": 1}}, "topico_1")[0]
+        self.assertEqual(desafio["formato"], "parsons")
+        self.assertNotEqual(desafio["pecas_parsons"], desafio["codigo_referencia"].splitlines())
 
 if __name__ == "__main__":
     unittest.main()
