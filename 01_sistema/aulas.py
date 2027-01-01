@@ -17,6 +17,7 @@ from .aulas_base import (
     exercicio_para,
     explicar_linha,
     ler_json,
+    mapa_visual,
     salvar_json,
     simular_saida,
 )
@@ -220,55 +221,36 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         self.estado_zoro.configure(text="COPIADO", fg=VERDE)
 
     def _desenho(self, chave):
+        """Mapa visual derivado do exemplo deste topico; sem mapa generico."""
+        mapa = mapa_visual(self.catalogo.get(chave, {}))
+        if not mapa:
+            return
         quadro = tk.Frame(self.conteudo, bg=PAINEL, padx=12, pady=10)
         quadro.pack(fill="x", pady=3)
-        area = tk.Canvas(quadro, height=175, bg=PAINEL, highlightthickness=0)
-        area.pack(fill="x")
-        area.create_text(18, 12, anchor="nw", text="MAPA VISUAL",
-                         fill=SUAVE, font=("Segoe UI Semibold", 9))
-        if chave in ("if_elif_else", "varios_if"):
-            area.create_rectangle(260, 35, 520, 75, fill=PAINEL_CLARO, outline=AZUL, width=2)
-            area.create_text(390, 55, text="Condição?", fill=TEXTO, font=FONTE)
-            area.create_line(310, 75, 160, 115, fill=VERDE, width=2, arrow="last")
-            area.create_line(470, 75, 620, 115, fill=AMARELO, width=2, arrow="last")
-            area.create_text(160, 98, text="SIM", fill=VERDE)
-            area.create_text(620, 98, text="NÃO", fill=AMARELO)
-            area.create_rectangle(65, 118, 260, 158, fill="#214b3b", outline=VERDE)
-            area.create_rectangle(520, 118, 715, 158, fill="#4b4024", outline=AMARELO)
-            area.create_text(162, 138, text='if total >= 60:\\nprint("desconto")',
-                             fill=TEXTO, font=("Consolas", 9), justify="center")
-            area.create_text(617, 138, text='else:\\nprint("sem desconto")',
-                             fill=TEXTO, font=("Consolas", 9), justify="center")
-        elif chave in ("while", "for", "range", "while_true_break"):
-            area.create_oval(300, 28, 500, 78, fill=PAINEL_CLARO, outline=AZUL, width=2)
-            area.create_text(400, 53, text="while n > 0:", fill=TEXTO,
-                             font=("Consolas", 11))
-            area.create_line(400, 78, 400, 112, fill=VERDE, arrow="last", width=2)
-            area.create_rectangle(300, 115, 500, 155, fill="#214b3b", outline=VERDE)
-            area.create_text(400, 135, text="print(n)   |   n -= 1", fill=TEXTO,
-                             font=("Consolas", 9))
-            area.create_arc(235, 28, 565, 172, start=20, extent=320,
-                            style="arc", outline=AMARELO, width=2)
-            area.create_text(120, 145, text="Repete enquanto\nhouver condição",
-                             fill=AMARELO, justify="center")
-        elif chave in ("listas", "tuplas", "conjuntos", "dicionarios"):
-            for i, valor in enumerate(("uva", "maçã", "pera")):
-                x = 115 + i * 190
-                area.create_rectangle(x, 65, x + 150, 115,
-                                      fill=PAINEL_CLARO, outline=AZUL, width=2)
-                area.create_text(x + 75, 90, text=f"frutas[{i}]", fill=SUAVE)
-                area.create_text(x + 75, 108, text=f'"{valor}"', fill=TEXTO,
-                                 font=("Consolas", 10))
-                area.create_text(x + 75, 145, text=f"índice {i}", fill=SUAVE)
+        tk.Label(quadro, text="MAPA VISUAL DO EXEMPLO", bg=PAINEL, fg=SUAVE,
+                 font=("Segoe UI Semibold", 9)).pack(anchor="w")
+        if mapa["tipo"] == "decisao":
+            linhas = [f"{condicao}  ->  {acao}" for condicao, acao in mapa["ramos"]]
+            rodape = "Só um caminho executa: o primeiro verdadeiro."
+        elif mapa["tipo"] == "repeticao":
+            linhas = [mapa["cabecalho"]] + ["    " + item for item in mapa["corpo"]]
+            rodape = "Repete enquanto a condição for verdadeira."
+        elif mapa["tipo"] == "colecao":
+            linhas = [f"{mapa['nome']}[{i}] = {item}"
+                      for i, item in enumerate(mapa["itens"])]
+            rodape = "Cada item tem um índice, começando do zero."
+        elif mapa["tipo"] == "variavel":
+            linhas = [f"{mapa['nome']}  ->  {mapa['valor']}"]
+            rodape = "O nome guarda o valor para usar depois."
         else:
-            area.create_rectangle(250, 50, 530, 110, fill=PAINEL_CLARO,
-                                  outline=AZUL, width=2)
-            area.create_text(390, 68, text="idade = 18",
-                             fill=TEXTO, font=("Consolas", 13))
-            area.create_text(390, 98, text="idade  →  18",
-                             fill=VERDE, font=("Consolas", 13))
-            area.create_text(390, 140, text="O nome aponta para o valor guardado.",
-                             fill=SUAVE, font=("Segoe UI", 10))
+            linhas = mapa["linhas"]
+            rodape = "Leia de cima para baixo, na ordem em que executa."
+        for linha in linhas:
+            tk.Label(quadro, text=linha, bg=PAINEL_CLARO, fg=TEXTO,
+                     font=FONTE_CODIGO, anchor="w", padx=12, pady=6).pack(
+                         fill="x", pady=2)
+        tk.Label(quadro, text=rodape, bg=PAINEL, fg=SUAVE,
+                 font=("Segoe UI", 10)).pack(anchor="w", pady=(6, 0))
 
     def exibir_aula(self):
         if not self.aulas:
@@ -281,30 +263,36 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         self.servico.abrir(nome)
         registro = self._registro(nome)
         self.progresso["ultima_aula"] = nome
-        codigo = str(comando.get("exemplo", "")).replace("\\n", "\n")
-        assunto = str(comando.get("assunto", "Python"))
-        nivel = int(comando.get("nivel", 1) or 1)
-        self.titulo.configure(text=f"Aula {self.indice + 1} — {nome.replace('_', ' ').title()}")
+        codigo = str(comando.get("exemplo_comentado") or comando.get("exemplo", ""))
+        codigo = codigo.replace("\\n", "\n")
+        titulo = str(comando.get("titulo") or nome.replace("_", " ").title())
+        self.titulo.configure(text=f"Aula {self.indice + 1} — {titulo}")
         self.objetivo.configure(
-            text=f"Objetivo: {comando.get('serve', 'Entender este recurso.')} | "
-                 f"Assunto: {assunto} | Nível: {nivel}"
+            text=f"Objetivo: {comando.get('objetivo') or comando.get('serve', '')}"
         )
         self._atualizar_progresso_ui(nome)
-        self._secao("1. Entenda o conceito")
-        self._texto(str(comando.get("serve", "")) + ". " + str(comando.get("como", "")))
-        self._secao("2. Exemplo de código")
-        self._codigo(codigo)
-        self._secao("3. Saída do exemplo")
-        self._texto(simular_saida(codigo), cor=VERDE)
-        self._secao("4. Desenho do conceito")
-        self._desenho(nome)
+        self._secao("1. Conceito")
+        self._texto(str(comando.get("explicacao") or comando.get("serve", "")))
         if comando.get("erro_comum"):
-            self._secao("Atenção: erro comum")
-            self._texto(str(comando["erro_comum"]), cor=AMARELO)
-        self._secao("5. Exercícios para você")
+            self._texto("Cuidado: " + str(comando["erro_comum"]), cor=AMARELO)
+        self._secao("2. Exemplo")
+        self._codigo(codigo)
+        self._texto("Saída: " + simular_saida(codigo), cor=VERDE)
+        self._desenho(nome)
+        self._secao("3. Exercício")
         exercicios = comando.get("exercicios", [])
-        for exercicio in exercicios:
-            self._exercicio(nome, exercicio)
+        if exercicios:
+            if getattr(self, "_topico_exercicio", None) != nome:
+                self._topico_exercicio = nome
+                self._indice_exercicio = 0
+            self._indice_exercicio %= len(exercicios)
+            self._exercicio(nome, exercicios[self._indice_exercicio])
+            if len(exercicios) > 1:
+                tk.Button(
+                    self.conteudo, text="Outro exercício desta aula",
+                    command=self._outro_exercicio, bg=PAINEL_CLARO, fg=TEXTO,
+                    relief="flat", padx=12, pady=6,
+                ).pack(anchor="w", pady=(8, 0))
         self.botao_anterior.configure(state="normal" if self.indice > 0 else "disabled")
         self.botao_proxima.configure(
             state="normal" if self.indice < len(self.aulas) - 1 else "disabled"
@@ -320,6 +308,10 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         self.canvas.update_idletasks()
         self.estado_zoro.configure(text="PENSANDO", fg=AZUL)
         self.on_state("think")
+
+    def _outro_exercicio(self):
+        self._indice_exercicio = getattr(self, "_indice_exercicio", 0) + 1
+        self.exibir_aula()
 
     def concluir(self):
         nome = self.aulas[self.indice][0]
