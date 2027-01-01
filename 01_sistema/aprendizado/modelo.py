@@ -1,16 +1,15 @@
 """Modelo puro de dominio para o progresso de aprendizagem do Zoro.
 
 Este modulo nao acessa arquivos, interface grafica, rede ou provedores de IA.
-As regras de persistencia e integracao serao adicionadas em subetapas posteriores.
 """
 from dataclasses import dataclass, replace
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from enum import Enum
 from typing import Tuple
 
 
 class EstadoTopico(str, Enum):
-    """Estado principal do estudo; revisao e dificuldade sao sinais derivados."""
+    """Estado principal; revisao e dificuldade sao sinais derivados."""
 
     NAO_INICIADO = "nao_iniciado"
     ESTUDANDO = "estudando"
@@ -20,7 +19,7 @@ class EstadoTopico(str, Enum):
 
 
 class TransicaoAprendizadoInvalida(ValueError):
-    """Operacao incompatível com o estado atual do topico."""
+    """Operacao incompativel com o estado atual do topico."""
 
 
 @dataclass(frozen=True)
@@ -33,22 +32,40 @@ class CriterioDominio:
     minimo_dias_distintos: int = 2
 
     def __post_init__(self):
-        if isinstance(self.minimo_evidencias, bool) or not isinstance(self.minimo_evidencias, int) or self.minimo_evidencias < 1:
-            raise ValueError("minimo_evidencias deve ser inteiro maior que zero.")
-        if isinstance(self.aproveitamento_minimo_percentual, bool) or not isinstance(self.aproveitamento_minimo_percentual, int) or not 1 <= self.aproveitamento_minimo_percentual <= 100:
-            raise ValueError("aproveitamento_minimo_percentual deve ser inteiro entre 1 e 100.")
-        if isinstance(self.minimo_questoes_distintas, bool) or not isinstance(self.minimo_questoes_distintas, int) or self.minimo_questoes_distintas < 1:
-            raise ValueError("minimo_questoes_distintas deve ser inteiro maior que zero.")
-        if isinstance(self.minimo_dias_distintos, bool) or not isinstance(self.minimo_dias_distintos, int) or self.minimo_dias_distintos < 1:
-            raise ValueError("minimo_dias_distintos deve ser inteiro maior que zero.")
+        limites = (
+            ("minimo_evidencias", self.minimo_evidencias, 1, None),
+            ("aproveitamento_minimo_percentual", self.aproveitamento_minimo_percentual, 1, 100),
+            ("minimo_questoes_distintas", self.minimo_questoes_distintas, 1, None),
+            ("minimo_dias_distintos", self.minimo_dias_distintos, 1, None),
+        )
+        for nome, valor, minimo, maximo in limites:
+            if isinstance(valor, bool) or not isinstance(valor, int):
+                raise ValueError(f"{nome} deve ser inteiro.")
+            if valor < minimo or (maximo is not None and valor > maximo):
+                raise ValueError(f"{nome} fora do limite permitido.")
+
+
+@dataclass(frozen=True)
+class CriterioDificuldade:
+    """Regra para sinalizar erros recorrentes recentes por habilidade."""
+
+    minimo_erros: int = 2
+    janela_evidencias: int = 5
+
+    def __post_init__(self):
+        for nome, valor in (
+            ("minimo_erros", self.minimo_erros),
+            ("janela_evidencias", self.janela_evidencias),
+        ):
+            if isinstance(valor, bool) or not isinstance(valor, int) or valor < 1:
+                raise ValueError(f"{nome} deve ser inteiro maior que zero.")
+        if self.minimo_erros > self.janela_evidencias:
+            raise ValueError("minimo_erros nao pode superar a janela de evidencias.")
 
 
 @dataclass(frozen=True)
 class EvidenciaAprendizado:
-    """Uma tentativa avaliada; sessao_id identifica uma execucao do aplicativo.
-
-    A sessao nao substitui o espaçamento entre dias exigido para dominio.
-    """
+    """Uma tentativa; sessao_id identifica uma execucao do aplicativo."""
 
     topico_id: str
     questao_id: str
@@ -76,7 +93,7 @@ class EvidenciaAprendizado:
 
     @property
     def independente(self):
-        """Somente respostas sem revelacao ou dica forte contam para dominio."""
+        """Tentativas assistidas ficam no historico, mas nao contam para dominio."""
         return not self.resposta_revelada and not self.dica_forte and not self.avaliacao_guiada
 
 
@@ -88,6 +105,8 @@ class ProgressoTopico:
     estado: EstadoTopico = EstadoTopico.NAO_INICIADO
     evidencias: Tuple[EvidenciaAprendizado, ...] = ()
     inicio_ciclo_dominio: int = 0
+    proxima_revisao: date = None
+    indice_intervalo_revisao: int = 0
 
     def __post_init__(self):
         if not isinstance(self.topico_id, str) or not self.topico_id.strip():
@@ -104,9 +123,21 @@ class ProgressoTopico:
             raise TypeError("inicio_ciclo_dominio deve ser inteiro.")
         if not 0 <= self.inicio_ciclo_dominio <= len(self.evidencias):
             raise ValueError("inicio_ciclo_dominio fora do historico de evidencias.")
+        if self.proxima_revisao is not None and (
+            not isinstance(self.proxima_revisao, date) or isinstance(self.proxima_revisao, datetime)
+        ):
+            raise TypeError("proxima_revisao deve ser datetime.date ou None.")
+        if (
+            isinstance(self.indice_intervalo_revisao, bool)
+            or not isinstance(self.indice_intervalo_revisao, int)
+            or not 0 <= self.indice_intervalo_revisao <= 3
+        ):
+            raise ValueError("indice_intervalo_revisao deve ser inteiro entre 0 e 3.")
 
 
 CRITERIO_DOMINIO_PADRAO = CriterioDominio()
+CRITERIO_DIFICULDADE_PADRAO = CriterioDificuldade()
+INTERVALOS_REVISAO_DIAS = (1, 3, 7, 14)
 
 
 def evidencias_independentes(evidencias):
@@ -120,18 +151,46 @@ def criterio_dominio_atingido(evidencias, criterio=CRITERIO_DOMINIO_PADRAO):
     total = len(validas)
     if total < criterio.minimo_evidencias:
         return False
-
     corretas = sum(1 for item in validas if item.correta)
     if corretas * 100 < total * criterio.aproveitamento_minimo_percentual:
         return False
-
     evidencias_corretas = tuple(item for item in validas if item.correta)
     questoes = {item.questao_id for item in evidencias_corretas}
     if len(questoes) < criterio.minimo_questoes_distintas:
         return False
-
     dias = {item.data for item in evidencias_corretas}
     return len(dias) >= criterio.minimo_dias_distintos
+
+
+def revisao_vencida(progresso, hoje):
+    """Retorna sinal derivado; nao altera o estado principal do topico."""
+    if not isinstance(progresso, ProgressoTopico):
+        raise TypeError("progresso deve ser ProgressoTopico.")
+    if not isinstance(hoje, date) or isinstance(hoje, datetime):
+        raise TypeError("hoje deve ser datetime.date.")
+    return (
+        progresso.estado == EstadoTopico.DOMINADO
+        and progresso.proxima_revisao is not None
+        and hoje >= progresso.proxima_revisao
+    )
+
+
+def habilidades_com_dificuldade(
+    evidencias, criterio=CRITERIO_DIFICULDADE_PADRAO
+):
+    """Habilidades com erros independentes repetidos na janela mais recente."""
+    recentes = evidencias_independentes(evidencias)[-criterio.janela_evidencias:]
+    erros_por_habilidade = {}
+    for item in recentes:
+        if not item.correta:
+            erros_por_habilidade[item.habilidade_id] = (
+                erros_por_habilidade.get(item.habilidade_id, 0) + 1
+            )
+    return tuple(sorted(
+        habilidade
+        for habilidade, total in erros_por_habilidade.items()
+        if total >= criterio.minimo_erros
+    ))
 
 
 def abrir_topico(progresso):
@@ -153,17 +212,11 @@ def marcar_estudado(progresso):
         return progresso
     if progresso.estado in (EstadoTopico.PRATICANDO, EstadoTopico.DOMINADO):
         return progresso
-    raise TransicaoAprendizadoInvalida(
-        "abra o topico antes de marca-lo como estudado."
-    )
+    raise TransicaoAprendizadoInvalida("abra o topico antes de marca-lo como estudado.")
 
 
-def registrar_evidencia(
-    progresso,
-    evidencia,
-    criterio=CRITERIO_DOMINIO_PADRAO,
-):
-    """Acrescenta uma tentativa e recalcula o estado sem apagar historico."""
+def registrar_evidencia(progresso, evidencia, criterio=CRITERIO_DOMINIO_PADRAO):
+    """Registra tentativa, agenda revisoes e preserva o historico."""
     if not isinstance(progresso, ProgressoTopico):
         raise TypeError("progresso deve ser ProgressoTopico.")
     if not isinstance(evidencia, EvidenciaAprendizado):
@@ -172,8 +225,6 @@ def registrar_evidencia(
         raise ValueError("a evidencia pertence a outro topico.")
 
     historico = progresso.evidencias + (evidencia,)
-
-    # Uma revisao errada retira o dominio e inicia um novo ciclo de comprovacao.
     if (
         progresso.estado == EstadoTopico.DOMINADO
         and evidencia.revisao
@@ -185,16 +236,35 @@ def registrar_evidencia(
             estado=EstadoTopico.PRATICANDO,
             evidencias=historico,
             inicio_ciclo_dominio=len(historico),
+            proxima_revisao=None,
+            indice_intervalo_revisao=0,
         )
+
+    # Acerto de revisao avanca 1 -> 3 -> 7 -> 14 dias, sem mudar o dominio.
+    if progresso.estado == EstadoTopico.DOMINADO:
+        if evidencia.revisao and evidencia.independente and evidencia.correta:
+            indice = min(progresso.indice_intervalo_revisao + 1, 3)
+            return replace(
+                progresso,
+                evidencias=historico,
+                proxima_revisao=evidencia.data + timedelta(
+                    days=INTERVALOS_REVISAO_DIAS[indice]
+                ),
+                indice_intervalo_revisao=indice,
+            )
+        return replace(progresso, evidencias=historico)
 
     ciclo_atual = historico[progresso.inicio_ciclo_dominio:]
     if criterio_dominio_atingido(ciclo_atual, criterio):
-        novo_estado = EstadoTopico.DOMINADO
-    else:
-        novo_estado = EstadoTopico.PRATICANDO
-
+        return replace(
+            progresso,
+            estado=EstadoTopico.DOMINADO,
+            evidencias=historico,
+            proxima_revisao=evidencia.data + timedelta(days=INTERVALOS_REVISAO_DIAS[0]),
+            indice_intervalo_revisao=0,
+        )
     return replace(
         progresso,
-        estado=novo_estado,
+        estado=EstadoTopico.PRATICANDO,
         evidencias=historico,
     )
