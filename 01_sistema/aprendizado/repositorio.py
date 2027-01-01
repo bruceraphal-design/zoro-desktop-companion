@@ -30,6 +30,7 @@ def documento_vazio():
         "topicos": {},
         "legado": {},
         "migracao": None,
+        "contestacoes": [],
     }
 
 
@@ -44,6 +45,9 @@ def validar_documento(documento):
         raise DadosAprendizadoInvalidos("topicos deve ser um objeto.")
     if not isinstance(documento.get("legado"), dict):
         raise DadosAprendizadoInvalidos("legado deve ser um objeto.")
+    contestacoes = documento.get("contestacoes", [])
+    if not isinstance(contestacoes, list) or any(not isinstance(item, dict) for item in contestacoes):
+        raise DadosAprendizadoInvalidos("contestacoes deve ser uma lista de objetos.")
     migracao = documento.get("migracao")
     if migracao is not None and not isinstance(migracao, dict):
         raise DadosAprendizadoInvalidos("migracao deve ser um objeto ou null.")
@@ -89,6 +93,7 @@ def progresso_para_registro(progresso):
                 "revisao": item.revisao,
                 "avaliacao_guiada": item.avaliacao_guiada,
                 "transferencia": item.transferencia,
+                "transferencia": item.transferencia,
             }
             for item in progresso.evidencias
         ],
@@ -112,6 +117,7 @@ def registro_para_progresso(topico_id, registro):
                 dica_forte=item.get("dica_forte", False),
                 revisao=item.get("revisao", False),
                 avaliacao_guiada=item.get("avaliacao_guiada", False),
+                transferencia=item.get("transferencia", False),
                 transferencia=item.get("transferencia", False),
             )
             for item in registro.get("evidencias", [])
@@ -162,6 +168,22 @@ class RepositorioAprendizado:
         if registro is None:
             return ProgressoTopico(topico_id)
         return registro_para_progresso(topico_id, registro)
+
+    def registrar_contestacao(self, topico_id, questao_id, motivo, data_registro):
+        """Armazena contestacao local para triagem; nao muda o gabarito."""
+        if not all(isinstance(item, str) and item.strip() for item in (topico_id, questao_id, motivo)):
+            raise ValueError("topico, questao e motivo devem ser textos nao vazios.")
+        documento = self.carregar_documento()
+        contestacoes = documento.setdefault("contestacoes", [])
+        contestacoes.append({
+            "topico_id": topico_id,
+            "questao_id": questao_id,
+            "motivo": motivo.strip()[:1000],
+            "data": data_registro.isoformat(),
+            "estado": "pendente",
+        })
+        self.salvar_documento(documento)
+        return len(contestacoes)
 
     def salvar_progresso(self, progresso):
         if not isinstance(progresso, ProgressoTopico):
