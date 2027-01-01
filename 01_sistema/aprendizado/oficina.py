@@ -400,10 +400,10 @@ def gerar_variantes_do_catalogo(catalogo, topico_id):
     if quantidade_entradas == 0:
         return ()
     casos = []
-    for valor in ("0", "1", "2", "3", "10", "18", "20"):
+    for valor in ("0", "1", "2", "18"):
         entradas = [valor] * quantidade_entradas
         try:
-            execucao = executar_codigo_isolado(codigo, entradas)
+            execucao = executar_codigo_isolado(codigo, entradas, timeout=0.25)
         except (CodigoDesafioInvalido, SyntaxError, ValueError):
             continue
         if execucao.ok and execucao.saida.strip():
