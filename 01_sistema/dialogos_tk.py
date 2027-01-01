@@ -45,11 +45,17 @@ class CaixaEntradaTk:
         if self.janela is not None:
             try:
                 if self.janela.winfo_exists():
+                    deiconify = getattr(self.janela, "deiconify", None)
+                    if deiconify is not None:
+                        deiconify()
                     self.janela.lift()
+                    if self.entrada is not None:
+                        self.entrada.focus_set()
                     return
             except self.tk.TclError:
                 pass
             self.janela = None
+            self.entrada = None
 
         self.ao_abrir()
         janela = self.criar_janela()
@@ -70,10 +76,12 @@ class CaixaEntradaTk:
             janela, text="💬 Conversar com o Zoro", bg=CORES["painel"],
             fg=CORES["texto"], font=FONTES["subtitulo"], anchor="w",
         ).pack(fill="x", padx=16, pady=(12, 2))
-        self.tk.Label(
+        dica = self.tk.Label(
             janela, text="Enter envia · Esc fecha", bg=CORES["painel"],
             fg=CORES["secundario"], font=FONTES["pequena"], anchor="w",
-        ).pack(fill="x", padx=16)
+        )
+        dica.pack(fill="x", padx=16)
+        self._dica = dica
 
         entrada = self.tk.Entry(
             janela,
@@ -108,9 +116,17 @@ class CaixaEntradaTk:
 
         def enviar(_evento=None):
             texto = texto_real(entrada.get())
+            if not texto:
+                # Enter vazio não fecha fingindo que enviou.
+                try:
+                    dica.configure(
+                        text="Escreva uma mensagem antes de enviar.")
+                except Exception:
+                    pass
+                entrada.focus_set()
+                return
             fechar()
-            if texto:
-                self.ao_enviar(texto)
+            self.ao_enviar(texto)
 
         self.tk.Button(
             janela,
@@ -126,9 +142,28 @@ class CaixaEntradaTk:
             padx=18,
             pady=8,
             cursor="hand2",
-        ).pack(side="right", padx=16, pady=(0, 12))
+        ).pack(side="right", padx=(0, 16), pady=(0, 12))
+        self.tk.Button(
+            janela,
+            text="Fechar",
+            command=fechar,
+            bg=CORES["painel_claro"],
+            fg=CORES["texto"],
+            activebackground=CORES["cartao_hover"],
+            activeforeground="white",
+            font=FONTES["botao"],
+            relief="flat",
+            bd=0,
+            padx=14,
+            pady=8,
+            cursor="hand2",
+        ).pack(side="right", padx=(0, 8), pady=(0, 12))
         entrada.bind("<Return>", enviar)
+        entrada.bind("<KP_Enter>", enviar)
         entrada.bind("<Escape>", lambda _evento: fechar())
+        bind_janela = getattr(janela, "bind", None)
+        if bind_janela is not None:
+            bind_janela("<Escape>", lambda _evento: fechar())
         janela.protocol("WM_DELETE_WINDOW", fechar)
 
 
@@ -201,13 +236,13 @@ class VisualizadorCodigoTk:
         desenho.rectangle([0, 0, largura, 64], fill=(34, 197, 94))
         desenho.text(
             (22, 16),
-            str(info.get("nome", "codigo")).upper(),
+            str(info.get("nome", "código")).replace("_", " ").upper(),
             font=self.fonte_factory(30, True),
             fill=(0, 0, 0),
         )
         desenho.text(
             (22, 76),
-            "CODIGO CERTO:",
+            "CÓDIGO CERTO:",
             font=self.fonte_factory(19, True),
             fill=(134, 239, 172),
         )
@@ -278,20 +313,36 @@ class VisualizadorCodigoTk:
             yscrollcommand=barra.set,
             scrollregion=(0, 0, largura, altura),
         )
-        area_codigo.pack(side="left", fill="both", expand=True)
-        barra.pack(side="right", fill="y")
-        area_codigo.create_image(
-            0, 0, anchor="nw", image=self.foto
-        )
         self.tk.Button(
             janela,
-            text="Fechar imagem",
+            text="Fechar imagem (Esc)",
             command=self.fechar,
             bg="#22c55e",
             fg="white",
             font=("Arial", 12, "bold"),
             relief="flat",
         ).pack(side="bottom", fill="x", pady=4)
+        barra.pack(side="right", fill="y")
+        area_codigo.pack(side="left", fill="both", expand=True)
+        area_codigo.create_image(
+            0, 0, anchor="nw", image=self.foto
+        )
+
+        def _rolar(evento):
+            delta = getattr(evento, "delta", 0) or 0
+            if delta:
+                area_codigo.yview_scroll(-1 if delta > 0 else 1, "units")
+            elif getattr(evento, "num", None) == 4:
+                area_codigo.yview_scroll(-1, "units")
+            elif getattr(evento, "num", None) == 5:
+                area_codigo.yview_scroll(1, "units")
+
+        bind_janela = getattr(janela, "bind", None)
+        if bind_janela is not None:
+            bind_janela("<Escape>", lambda _evento: self.fechar())
+            bind_janela("<MouseWheel>", _rolar)
+            bind_janela("<Button-4>", _rolar)
+            bind_janela("<Button-5>", _rolar)
         janela.after(
             45000,
             lambda: self.fechar()

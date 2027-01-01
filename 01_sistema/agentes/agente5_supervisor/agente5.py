@@ -39,8 +39,8 @@ def processar(pergunta, codigo=None):
         resposta = modulo.responder()
     elif agente == "boneco":
         resposta = (
-            "Agente 3 Boneco: a interface e as animacoes sao controladas "
-            "pelo modulo visual do robo.py."
+            "A interface e as animações são controladas "
+            "pelo módulo visual. Clique duas vezes no Zoro para abrir o menu."
         )
     else:
         modulo = import_module("01_sistema.agentes.agente2_professor.agente2")

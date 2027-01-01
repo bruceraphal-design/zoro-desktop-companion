@@ -164,7 +164,7 @@ def _executar(ciclo, encerrar):
     ciclo.registrar_limpeza(salvar_config, prioridade=80)
     
     fila, fila_ui = queue.Queue(), queue.Queue()
-    estado_ui = {"texto":"Oi! Clique 2x em mim","emocao":"pronto","ocupado":False,"proteger_ate":0.0,"confirmar_limpar_historico_ate":0.0}
+    estado_ui = {"texto":"Oi! Clique duas vezes em mim para abrir o menu.","emocao":"pronto","ocupado":False,"proteger_ate":0.0,"confirmar_limpar_historico_ate":0.0}
     def enviar_ui(**msg): fila_ui.put(msg)
     def texto_protegido():
         return time.monotonic() < estado_ui.get("proteger_ate", 0.0)
@@ -387,7 +387,7 @@ def _executar(ciclo, encerrar):
             falar("Bora pra aula de hoje?", "pensativo", 4)
         except Exception as erro:
             print("Erro ao abrir sala de aulas:", type(erro).__name__, erro)
-            falar("Nao consegui abrir a sala de aulas.", "bravo", 5)
+            falar("Não consegui abrir a sala de estudos. Tente de novo pelo menu.", "bravo", 5)
     def mostrar_codigo(info):
         visualizador_codigo.mostrar(info)
 
@@ -542,6 +542,7 @@ def _executar(ciclo, encerrar):
         mostrar_codigo,
         PROTEGIDOS,
         solicitar_encerramento=ciclo.encerrar,
+        abrir_painel=abrir_painel_tarefas,
     )
 
     RenderizadorZoroTk = importlib.import_module(

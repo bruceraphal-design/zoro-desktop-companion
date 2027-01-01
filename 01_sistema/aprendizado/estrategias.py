@@ -36,6 +36,15 @@ def _selecionar_exercicio(exercicios, preferido):
     )
 
 
+def _exercicios_validos(topico_id, topico):
+    exercicios = topico.get("exercicios", []) if isinstance(topico, dict) else None
+    if not isinstance(exercicios, list) or any(
+        not isinstance(item, dict) for item in exercicios
+    ):
+        raise ValueError(f"exercicios invalidos no topico {topico_id}.")
+    return exercicios
+
+
 def _item_fila(tipo, topico_id, questao, motivo, transferencia):
     return {
         "tipo": tipo,
@@ -48,16 +57,22 @@ def _item_fila(tipo, topico_id, questao, motivo, transferencia):
 
 
 def estimar_dominio_habilidades(progressos):
-    """Aplica BKT simplificado por habilidade, usando somente evidencias independentes."""
+    """BKT simplificado por (topico, habilidade), so evidencias independentes.
+
+    Rotulos de habilidade se repetem entre topicos ("uso", "escolha"); juntar
+    topicos diferentes misturaria aprendizagens distintas na mesma estimativa.
+    A ordem e a do historico, estavel por data: o id da sessao nao pode
+    reordenar tentativas do mesmo dia.
+    """
     probabilidades = {}
     historico = defaultdict(list)
     for progresso in progressos.values():
         for evidencia in evidencias_independentes(progresso.evidencias):
-            historico[evidencia.habilidade_id].append(evidencia)
+            historico[(evidencia.topico_id, evidencia.habilidade_id)].append(evidencia)
 
     for habilidade, evidencias in historico.items():
         probabilidade = BKT_INICIAL
-        for evidencia in sorted(evidencias, key=lambda item: (item.data, item.sessao_id)):
+        for evidencia in sorted(evidencias, key=lambda item: item.data):
             if evidencia.correta:
                 numerador = probabilidade * (1 - BKT_DESLIZE)
                 denominador = numerador + (1 - probabilidade) * BKT_CHUTE
@@ -78,7 +93,8 @@ def questoes_problematicas(progressos):
             por_questao[(evidencia.topico_id, evidencia.questao_id)].append(evidencia)
     problematicas = set()
     for chave, evidencias in por_questao.items():
-        recentes = evidencias[-JANELA_LEECH:]
+        ordenadas = sorted(evidencias, key=lambda item: item.data)
+        recentes = ordenadas[-JANELA_LEECH:]
         if sum(not item.correta for item in recentes) >= ERROS_LEECH:
             problematicas.add(chave)
     return frozenset(problematicas)
@@ -98,21 +114,27 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
     problematicas = questoes_problematicas(progressos)
     bkt = estimar_dominio_habilidades(progressos)
     revisoes, reforcos, transferencias, novos = [], [], [], []
-    revisoes_feitas_hoje = sum(
-        1 for progresso in progressos.values()
+    # O teto diario e de topicos revisados: varias questoes do mesmo topico
+    # no dia nao podem consumir as vagas dos outros topicos vencidos.
+    revisoes_feitas_hoje = len({
+        evidencia.topico_id
+        for progresso in progressos.values()
         for evidencia in progresso.evidencias
         if evidencia.revisao and evidencia.data == hoje and evidencia.independente
-    )
+    })
     vagas_revisao = max(0, revisoes_diarias - revisoes_feitas_hoje)
 
     for topico_id, topico in catalogo.items():
         progresso = progressos.get(topico_id, ProgressoTopico(topico_id))
-        exercicios = topico.get("exercicios", [])
+        exercicios = _exercicios_validos(topico_id, topico)
         if not exercicios:
             continue
+        # Guiada nunca gera evidencia independente: nao serve para revisao,
+        # reforco, transferencia nem topico novo na fila mista.
         disponiveis = [
             item for item in exercicios
             if (topico_id, item.get("id")) not in problematicas
+            and item.get("tipo_resposta", "texto") != "guiada"
         ]
         if not disponiveis:
             continue
@@ -131,7 +153,8 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
             ))
         elif progresso.estado == EstadoTopico.PRATICANDO:
             habilidades = {item.get("habilidade") for item in disponiveis}
-            fracas = [h for h in habilidades if bkt.get(h, BKT_INICIAL) < LIMIAR_REFORCO_HABILIDADE]
+            fracas = [h for h in habilidades
+                      if bkt.get((topico_id, h), BKT_INICIAL) < LIMIAR_REFORCO_HABILIDADE]
             if fracas or progresso.dificuldade_revisao >= 0.4:
                 candidatos = [item for item in disponiveis if item.get("habilidade") in fracas]
                 alvo = _selecionar_exercicio(candidatos or disponiveis, "conceito")
@@ -156,11 +179,13 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
                 (EstadoTopico.NAO_INICIADO, EstadoTopico.ESTUDANDO, EstadoTopico.ESTUDADO)
         )
     for topico_id in ids_novos:
-        topico = catalogo[topico_id]
-        exercicios = topico.get("exercicios", [])
+        if topico_id not in catalogo:
+            continue
+        exercicios = _exercicios_validos(topico_id, catalogo[topico_id])
         candidatos = [
             item for item in exercicios
             if (topico_id, item.get("id")) not in problematicas
+            and item.get("tipo_resposta", "texto") != "guiada"
         ]
         candidato = _selecionar_exercicio(candidatos, "conceito")
         if candidato:
@@ -170,20 +195,44 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
 
     # Questoes sinalizadas como leech ficam fora da fila ate reforco do pre-requisito.
     ids_com_leech = {topico_id for topico_id, _ in problematicas}
+    ja_na_fila = {
+        item["topico_id"]
+        for item in revisoes + reforcos + transferencias + novos
+    }
     for topico_id in ids_com_leech:
+        if topico_id not in catalogo:
+            continue
         for requisito in catalogo[topico_id].get("pre_requisitos", []):
-            prereq = catalogo.get(requisito, {})
-            questoes_prereq = prereq.get("exercicios", [])
+            if requisito not in catalogo:
+                continue
+            if requisito in ja_na_fila:
+                # Ja estava como topico novo: promove a reforco do pre-requisito
+                # em vez de duplicar o topico na mesma fila.
+                novos[:] = [i for i in novos if i["topico_id"] != requisito]
+                if any(i["topico_id"] == requisito
+                       for i in revisoes + reforcos + transferencias):
+                    continue
+            questoes_prereq = _exercicios_validos(requisito, catalogo[requisito])
             candidato = next(
                 (item for item in questoes_prereq
-                 if (requisito, item.get("id")) not in problematicas),
+                 if (requisito, item.get("id")) not in problematicas
+                 and item.get("tipo_resposta", "texto") != "guiada"),
                 None,
             )
-            if candidato and not any(item["topico_id"] == requisito for item in reforcos):
+            if candidato:
                 reforcos.append(_item_fila(
                     "reforco", requisito, candidato, "reforco_pre_requisito", True
                 ))
+                ja_na_fila.add(requisito)
 
+    # Mais vencida primeiro: o teto diario nao pode deixar a revisao mais
+    # atrasada para tras so por ela estar no fim do catalogo.
+    revisoes.sort(key=lambda item: (
+        progressos.get(item["topico_id"], ProgressoTopico(item["topico_id"]))
+        .proxima_revisao is not None,
+        progressos.get(item["topico_id"], ProgressoTopico(item["topico_id"]))
+        .proxima_revisao,
+    ))
     total_revisoes_vencidas = len(revisoes)
     revisoes = revisoes[:vagas_revisao]
     resultado = list(revisoes)
@@ -216,7 +265,22 @@ def diagnostico_topico(catalogo, topico_id, quantidade=3):
     if type(quantidade) is not int or quantidade < 1:
         raise ValueError("quantidade deve ser inteiro positivo.")
     questoes = [
-        item for item in catalogo[topico_id].get("exercicios", [])
+        item for item in _exercicios_validos(topico_id, catalogo[topico_id])
         if item.get("tipo_resposta") in {"texto", "numero", "codigo", "saida"}
     ]
-    return tuple(questoes[:quantidade])
+    # Test-out cobre habilidades distintas primeiro; completa na ordem do
+    # catalogo se nao houver habilidades suficientes.
+    selecionadas, habilidades_vistas = [], set()
+    for item in questoes:
+        habilidade = item.get("habilidade")
+        if habilidade not in habilidades_vistas:
+            selecionadas.append(item)
+            habilidades_vistas.add(habilidade)
+        if len(selecionadas) == quantidade:
+            return tuple(selecionadas)
+    for item in questoes:
+        if item not in selecionadas:
+            selecionadas.append(item)
+        if len(selecionadas) == quantidade:
+            break
+    return tuple(selecionadas)

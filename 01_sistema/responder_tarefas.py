@@ -23,7 +23,19 @@ class ResponderTarefas:
         self._avisou_manual = False
 
     def responder_python(self, tarefa):
-        
+        termo_inicial = sem_acento(tarefa)
+        if termo_inicial in (
+                "abrir sala de estudos", "sala de estudos", "abrir aulas",
+                "aulas", "aula de hoje", "estudar", "comecar jornada",
+                "jornada de aprendizagem"):
+            self.enviar_ui(aulas=True, texto="Bora pra aula de hoje?")
+            return "[emocao: determinado] Abrindo a sala de estudos."
+        if termo_inicial in (
+                "abrir menu", "menu", "abrir painel", "painel de tarefas",
+                "central de tarefas"):
+            self.enviar_ui(painel=True, texto="Aqui está o menu.")
+            return "[emocao: determinado] Abrindo a central de tarefas."
+
         comandos = self.carregar_json(self.MANUAL_ARQ, {})
         if not comandos:
             if not self._avisou_manual:
@@ -48,7 +60,7 @@ class ResponderTarefas:
             if self.SERVICOS_AGENTES is not None else obs.get(nome)
         )
         if isinstance(item_obs, dict):
-            aviso = f"Voce ja perguntou {nome} {item_obs.get('vezes',1)}x, travou em: {item_obs.get('onde_travou','ainda nao sei')}. "
+            aviso = f"Você já perguntou {nome} {item_obs.get('vezes',1)}x, travou em: {item_obs.get('onde_travou','ainda não sei')}. "
         nivel = (
             self.SERVICOS_AGENTES.nivel_atual()
             if self.SERVICOS_AGENTES is not None
@@ -62,7 +74,7 @@ class ResponderTarefas:
             else int(cmd.get("nivel", 1) or 1) <= nivel
         )
         if not liberado:
-            resposta = f"[emocao: pensativo] {aviso}{nome} ainda depende de topicos que voce precisa dominar primeiro. Nivel demonstrado: {nivel}."
+            resposta = f"[emocao: pensativo] {aviso}{str(cmd.get('titulo') or nome)} ainda depende de tópicos que você precisa dominar primeiro. Nível demonstrado: {nivel}. Veja o mapa da trilha na sala de estudos."
         else:
             resposta = f"[emocao: determinado] {aviso}A aula está aberta."
             self.enviar_ui(aulas=nome, texto="Bora pra aula?")

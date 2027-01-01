@@ -35,7 +35,15 @@ class Cerebro:
             if resposta is None:
                 resposta = self.responder_python(tarefa); eh_python = resposta is not None
             if resposta is None and sem_acento(tarefa).startswith("criar flashcards"):
-                texto_ia = self.perguntar_ia("Crie exatamente 5 flashcards, PERGUNTA | RESPOSTA, 1 por linha. Tema: " + tarefa)
+                tema = sem_acento(tarefa)[len("criar flashcards"):].strip(" :")
+                if tema.startswith("sobre "):
+                    tema = tema[len("sobre "):].strip()
+                if not tema:
+                    resposta = ("[emocao: pensativo] Flashcards sobre o que? "
+                                "Exemplo: criar flashcards sobre while")
+                    texto_ia = None
+                else:
+                    texto_ia = self.perguntar_ia("Crie exatamente 5 flashcards, PERGUNTA | RESPOSTA, 1 por linha. Tema: " + tema)
                 novos = []
                 if texto_ia:
                     for linha in texto_ia.splitlines():
@@ -43,10 +51,16 @@ class Cerebro:
                             p, s = linha.split("|",1)
                             p = re.sub(r"^\s*[-*]?\s*\d+[.)]\s*", "", p).strip(); s = s.strip()
                             if p and s: novos.append({"pergunta":p,"resposta":s})
-                with self.lock: self.dados["flashcards"].extend(novos); self.dados_mgr.salvar()
-                resposta = f"[emocao: feliz] Criei {len(novos)} flashcards."
+                if novos:
+                    with self.lock: self.dados.setdefault("flashcards", []).extend(novos); self.dados_mgr.salvar()
+                    resposta = (f"[emocao: feliz] Criei {len(novos)} flashcards. "
+                                "Digite revisar para praticar.")
+                elif resposta is None:
+                    resposta = ("[emocao: bravo] Não consegui criar os flashcards "
+                                "agora (IA indisponível ou resposta fora do formato). "
+                                "Tente de novo: criar flashcards sobre while")
             if resposta is None: resposta = self.perguntar_ia(tarefa)
-            if not resposta: resposta = "[emocao: bravo] Nao consegui falar com a IA. Verifique a chave e a internet."
+            if not resposta: resposta = "[emocao: bravo] Não consegui falar com a IA. Verifique a chave e a internet. Enquanto isso, digite ajuda para ver os comandos locais."
             if self.CONVERSA is not None:
                 emocao, resposta = self.CONVERSA.separar_emocao(resposta)
             else:

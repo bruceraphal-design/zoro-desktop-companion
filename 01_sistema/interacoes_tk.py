@@ -99,6 +99,9 @@ class ControladorGestos:
             self.abrir_menu()
         else:
             estado["ultimo_clique"] = agora
+            self.falar(
+                "Clique duas vezes (ou botão direito) para abrir o menu.",
+                "pensativo")
 
     def registrar(self, interface):
         """Registra os callbacks no canvas já criado."""

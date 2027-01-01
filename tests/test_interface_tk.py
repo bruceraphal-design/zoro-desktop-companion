@@ -152,11 +152,11 @@ class TestInterfaceTk(unittest.TestCase):
 
         self.assertEqual(
             [evento for evento, _callback in canvas.bindings],
-            ["<Button-1>", "<B1-Motion>", "<ButtonRelease-1>", "<Button-3>"],
+            ["<Button-1>", "<B1-Motion>", "<ButtonRelease-1>", "<Button-3>", "<Button-2>"],
         )
         self.assertEqual(
             [callback for _evento, callback in canvas.bindings],
-            list(callbacks),
+            list(callbacks) + [callbacks[3]],
         )
 
     def test_registra_callback_de_fechamento_na_janela(self):

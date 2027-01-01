@@ -68,7 +68,7 @@ class TestControladorAtalhosTk(unittest.TestCase):
 
         self.assertEqual(
             set(janela.bindings),
-            {"<Control-Shift-q>", "<Control-Shift-p>"},
+            {"<Control-Shift-q>", "<Control-Shift-Q>", "<Control-Shift-p>", "<Control-Shift-P>"},
         )
         self.assertEqual(janela.agendamentos[0][0], 300)
         janela.bindings["<Control-Shift-q>"](None)
@@ -95,7 +95,7 @@ class TestControladorAtalhosTk(unittest.TestCase):
 
         self.assertTrue(controlador.registrado)
         self.assertEqual(janela.agendamentos[1][0], 80)
-        self.assertEqual(falas, [("Aulas: Ctrl + Alt + Z", "feliz", 5)])
+        self.assertEqual(falas, [("Mostrar/ocultar: Ctrl + Alt + Z", "feliz", 5)])
         self.assertIn("Ctrl + Alt + Z", logs[-1][0])
 
     def test_combinacao_global_dispara_apenas_na_transicao_de_pressionamento(self):

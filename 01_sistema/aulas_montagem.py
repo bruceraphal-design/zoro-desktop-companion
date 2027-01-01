@@ -37,11 +37,11 @@ class MontagemMixin:
                                font=FONTE_TITULO)
         self.titulo.pack(anchor="w", pady=(4, 2))
         self.objetivo = tk.Label(topo, text="", bg=FUNDO, fg=SUAVE,
-                                 font=FONTE, wraplength=1000, justify="left")
+                                 font=FONTE, wraplength=920, justify="left")
         self.objetivo.pack(anchor="w")
         self.recomendacao_label = tk.Label(
             topo, text="", bg=FUNDO, fg=AMARELO, font=("Segoe UI", 9),
-            wraplength=1000, justify="left"
+            wraplength=920, justify="left"
         )
         self.recomendacao_label.pack(anchor="w", pady=(4, 0))
         self.progresso_label = tk.Label(topo, text="", bg=FUNDO, fg=SUAVE,
@@ -65,7 +65,14 @@ class MontagemMixin:
         )
         self.conteudo.bind("<Configure>", self._atualizar_rolagem)
         self.canvas.bind("<Configure>", self._redimensionar_conteudo)
-        self.canvas.bind_all("<MouseWheel>", self._rolar)
+        self.janela.bind("<MouseWheel>", self._rolar)
+        self.janela.bind("<Button-4>", self._rolar)
+        self.janela.bind("<Button-5>", self._rolar)
+        self.janela.bind("<Escape>", lambda _e: self.fechar())
+        self.janela.bind("<Control-f>", lambda _e: self.mostrar_busca_local())
+        self.janela.bind("<Control-F>", lambda _e: self.mostrar_busca_local())
+        self.janela.bind("<Alt-Left>", lambda _e: self.anterior())
+        self.janela.bind("<Alt-Right>", lambda _e: self.proxima())
 
         lateral = tk.Frame(corpo, bg=PAINEL, width=150, padx=10, pady=12)
         lateral.grid(row=0, column=2, sticky="ns", padx=(12, 0))
@@ -80,22 +87,32 @@ class MontagemMixin:
         self.estado_zoro.pack(fill="x", pady=8)
         tk.Button(lateral, text="Treino misto", command=self.mostrar_sessao_mista,
                   bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
-                  relief="flat", padx=8, pady=7).pack(fill="x", pady=(10, 4))
+                  relief="flat", padx=8, pady=7, wraplength=125,
+                  justify="center").pack(fill="x", pady=(10, 4))
         tk.Button(lateral, text="Oficina de consertos", command=self.mostrar_oficina,
                   bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
-                  relief="flat", padx=8, pady=7).pack(fill="x", pady=(4, 4))
+                  relief="flat", padx=8, pady=7, wraplength=125,
+                  justify="center").pack(fill="x", pady=(4, 4))
         tk.Button(lateral, text="Meu progresso", command=self.mostrar_progresso,
                   bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
-                  relief="flat", padx=8, pady=7).pack(fill="x", pady=(16, 4))
+                  relief="flat", padx=8, pady=7, wraplength=125,
+                  justify="center").pack(fill="x", pady=(16, 4))
         tk.Button(lateral, text="Mapa da trilha", command=self.mostrar_mapa_trilha,
                   bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
-                  relief="flat", padx=8, pady=7).pack(fill="x", pady=(4, 4))
+                  relief="flat", padx=8, pady=7, wraplength=125,
+                  justify="center").pack(fill="x", pady=(4, 4))
         tk.Button(lateral, text="Buscar assunto", command=self.mostrar_busca_local,
                   bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
-                  relief="flat", padx=8, pady=7).pack(fill="x", pady=(4, 4))
+                  relief="flat", padx=8, pady=7, wraplength=125,
+                  justify="center").pack(fill="x", pady=(4, 4))
         tk.Button(lateral, text="Referência rápida", command=self.mostrar_referencia_rapida,
                   bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
-                  relief="flat", padx=8, pady=7).pack(fill="x", pady=(4, 4))
+                  relief="flat", padx=8, pady=7, wraplength=125,
+                  justify="center").pack(fill="x", pady=(4, 4))
+
+        tk.Label(lateral, text="Ctrl+F buscar\nAlt+←/→ trocar de aula\nEsc fechar",
+                 bg=PAINEL, fg=SUAVE, font=("Segoe UI", 8),
+                 wraplength=125, justify="center").pack(pady=(14, 4))
 
         rodape = tk.Frame(self.janela, bg=PAINEL, padx=18, pady=12)
         rodape.grid(row=2, column=0, sticky="ew")

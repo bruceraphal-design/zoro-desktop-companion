@@ -27,6 +27,7 @@ class ControladorAtalhosTk:
         self.registrar_log = registrar_log
         self.registrado = False
         self.tecla_estava_pressionada = False
+        self.ativo = False
 
     def _registrar_log(self, *mensagem):
         try:
@@ -46,21 +47,29 @@ class ControladorAtalhosTk:
             return False
 
     def registrar(self):
-        self.janela.bind_all(
-            "<Control-Shift-q>",
-            lambda _evento: self._executar_se_ativo(self.fechar_programa),
-        )
-        self.janela.bind_all(
-            "<Control-Shift-p>",
-            lambda _evento: self._executar_se_ativo(self.alternar_pausa),
-        )
+        if self.ativo:
+            return
+        self.ativo = True
+        # Com Shift o keysym chega maiúsculo: registrar as duas formas,
+        # senão Ctrl+Shift+Q/P nunca disparam no Windows.
+        for sequencia in ("<Control-Shift-q>", "<Control-Shift-Q>"):
+            self.janela.bind_all(
+                sequencia,
+                lambda _evento: self._executar_se_ativo(self.fechar_programa),
+            )
+        for sequencia in ("<Control-Shift-p>", "<Control-Shift-P>"):
+            self.janela.bind_all(
+                sequencia,
+                lambda _evento: self._executar_se_ativo(self.alternar_pausa),
+            )
         self._agendar(300, self._registrar_atalho_global)
 
     def _executar_se_ativo(self, callback):
-        if not self.encerrar.is_set():
+        if self.ativo and not self.encerrar.is_set():
             callback()
 
     def desativar(self):
+        self.ativo = False
         self.registrado = False
         self.tecla_estava_pressionada = False
 
@@ -97,8 +106,8 @@ class ControladorAtalhosTk:
             self.registrado = True
             if not self._agendar(80, self._verificar_atalho_global):
                 return
-            self.falar("Aulas: Ctrl + Alt + Z", "feliz", 5)
-            self._registrar_log("Atalho global de aulas ativo: Ctrl + Alt + Z")
+            self.falar("Mostrar/ocultar: Ctrl + Alt + Z", "feliz", 5)
+            self._registrar_log("Atalho global mostrar/ocultar ativo: Ctrl + Alt + Z")
         except (AttributeError, OSError) as erro:
-            self.falar("Nao consegui ativar atalho global.", "bravo", 7)
+            self.falar("Não consegui ativar o atalho global.", "bravo", 7)
             self._registrar_log("Nao foi possivel ativar atalho global:", erro)

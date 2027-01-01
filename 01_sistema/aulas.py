@@ -22,6 +22,7 @@ from .aulas_base import (
     simular_saida,
     texto_jornada,
     titulo_topico,
+    unidades_rolagem,
 )
 from .aulas_exercicio import ExercicioMixin
 from .aulas_montagem import MontagemMixin
@@ -47,6 +48,8 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         self.catalogo = self.servico.catalogo
         self.aulas = []
         self.indice = 0
+        self._janelas_filhas = {}
+        self._fechada = False
         self._atualizar_lista_aulas(topico)
         self._montar()
 
@@ -59,6 +62,40 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
             "tentativas": len(progresso.evidencias),
             "acertos": sum(item.correta for item in progresso.evidencias),
         }
+
+    def _janela_filha_existente(self, chave):
+        """Levanta a janela filha já aberta (sem duplicar) ou devolve None."""
+        janela = self._janelas_filhas.get(chave)
+        if janela is None:
+            return None
+        try:
+            if janela.winfo_exists():
+                janela.deiconify()
+                janela.lift()
+                janela.focus_force()
+                return janela
+        except tk.TclError:
+            pass
+        self._janelas_filhas.pop(chave, None)
+        return None
+
+    def _registrar_janela_filha(self, chave, janela):
+        self._janelas_filhas[chave] = janela
+        def _limpar(evento=None, chave=chave, janela=janela):
+            if evento is not None and getattr(evento, "widget", janela) is not janela:
+                return
+            if self._janelas_filhas.get(chave) is janela:
+                self._janelas_filhas.pop(chave, None)
+        janela.bind("<Destroy>", _limpar, add="+")
+        return janela
+
+    def _fechar_janela_filha(self, chave):
+        janela = self._janelas_filhas.pop(chave, None)
+        if janela is not None:
+            try:
+                janela.destroy()
+            except tk.TclError:
+                pass
 
     def _atualizar_lista_aulas(self, topico_atual=None):
         recomendacao = self.servico.recomendacao()
@@ -126,8 +163,14 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         self.canvas.itemconfigure(self.janela_conteudo, width=evento.width)
 
     def _rolar(self, evento):
-        if self.janela.winfo_exists():
-            self.canvas.yview_scroll(int(-evento.delta / 120), "units")
+        unidades = unidades_rolagem(evento)
+        if not unidades:
+            return
+        try:
+            if self.janela.winfo_exists():
+                self.canvas.yview_scroll(unidades, "units")
+        except tk.TclError:
+            pass
 
     def _secao(self, titulo):
         tk.Label(self.conteudo, text=titulo, bg=FUNDO, fg=VERDE,
@@ -164,17 +207,20 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         barra_y = ttk.Scrollbar(quadro, orient="vertical", command=editor.yview)
         barra_x = ttk.Scrollbar(quadro, orient="horizontal", command=editor.xview)
         editor.configure(yscrollcommand=barra_y.set, xscrollcommand=barra_x.set)
-        editor.pack(fill="x", pady=(8, 0))
+        barra_x.pack(side="bottom", fill="x")
         if len(codigo.splitlines()) > 14:
-            barra_y.pack(side="right", fill="y")
-        barra_x.pack(fill="x")
+            barra_y.pack(side="right", fill="y", pady=(8, 0))
+        editor.pack(fill="both", expand=True, pady=(8, 0))
         editor.insert("1.0", codigo)
         self._colorir(editor, codigo)
         editor.configure(state="disabled")
 
     def _mostrar_explicacao_linhas(self, codigo, parent=None):
         """Mostra a explicação de cada linha somente quando solicitada."""
+        chave = f"explicacao:{id(parent or self.janela)}"
+        self._fechar_janela_filha(chave)  # substitui, nunca empilha
         janela = tk.Toplevel(parent or self.janela)
+        self._registrar_janela_filha(chave, janela)
         janela.title("Zoro | Explicação linha por linha")
         janela.geometry("680x560")
         janela.minsize(480, 360)
@@ -216,9 +262,13 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
                 editor.tag_add(nome, inicio, fim)
 
     def _copiar(self, codigo):
-        self.janela.clipboard_clear()
-        self.janela.clipboard_append(codigo)
-        self.estado_zoro.configure(text="COPIADO", fg=VERDE)
+        try:
+            self.janela.clipboard_clear()
+            self.janela.clipboard_append(codigo)
+        except tk.TclError:
+            self.estado_zoro.configure(text="NÃO CONSEGUI COPIAR", fg=AMARELO)
+            return
+        self.estado_zoro.configure(text="CÓDIGO COPIADO", fg=VERDE)
 
     def _desenho(self, chave):
         """Mapa visual derivado do exemplo deste topico; sem mapa generico."""
@@ -247,15 +297,26 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
             rodape = "Leia de cima para baixo, na ordem em que executa."
         for linha in linhas:
             tk.Label(quadro, text=linha, bg=PAINEL_CLARO, fg=TEXTO,
-                     font=FONTE_CODIGO, anchor="w", padx=12, pady=6).pack(
-                         fill="x", pady=2)
+                     font=FONTE_CODIGO, anchor="w", justify="left",
+                     wraplength=max(320, self._largura_texto() - 40),
+                     padx=12, pady=6).pack(fill="x", pady=2)
         tk.Label(quadro, text=rodape, bg=PAINEL, fg=SUAVE,
                  font=("Segoe UI", 10)).pack(anchor="w", pady=(6, 0))
 
     def exibir_aula(self):
         if not self.aulas:
-            self.titulo.configure(text="Manual sem aulas disponíveis")
-            self.objetivo.configure(text="Confira o arquivo comandos.json.")
+            for filho in self.conteudo.winfo_children():
+                filho.destroy()
+            self.titulo.configure(text="Nenhuma aula liberada agora")
+            self.objetivo.configure(
+                text="Confira o mapa da trilha ou volte depois: a próxima "
+                     "aula aparece aqui quando for liberada.")
+            self._texto("Enquanto isso, você pode revisar pelo botão "
+                        "“Treino misto” ou consultar o “Mapa da trilha”.")
+            for botao in (self.botao_anterior, self.botao_concluir,
+                          self.botao_proxima):
+                botao.configure(state="disabled")
+            self.estado_zoro.configure(text="AGUARDANDO", fg=SUAVE)
             return
         for filho in self.conteudo.winfo_children():
             filho.destroy()
@@ -266,7 +327,7 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         codigo = str(comando.get("exemplo_comentado") or comando.get("exemplo", ""))
         codigo = codigo.replace("\\n", "\n")
         titulo = str(comando.get("titulo") or nome.replace("_", " ").title())
-        self.titulo.configure(text=f"Aula {self.indice + 1} — {titulo}")
+        self.titulo.configure(text=titulo)
         self.objetivo.configure(
             text=f"Objetivo: {comando.get('objetivo') or comando.get('serve', '')}"
         )
@@ -314,12 +375,15 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
         self.exibir_aula()
 
     def concluir(self):
+        if not self.aulas:
+            return
         nome = self.aulas[self.indice][0]
         self.servico.concluir_leitura(nome)
-        self.estado_zoro.configure(text="LEITURA REGISTRADA", fg=VERDE)
-        self.on_state("happy")
         self._atualizar_lista_aulas(nome)
         self.exibir_aula()
+        # Depois de exibir (que volta p/ PENSANDO): confirmação visível.
+        self.estado_zoro.configure(text="LEITURA REGISTRADA", fg=VERDE)
+        self.on_state("happy")
 
     def selecionar(self, topico):
         for indice, (nome, _) in enumerate(self.aulas):
@@ -327,6 +391,15 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
                 self.indice = indice
                 self.exibir_aula()
                 return True
+        if topico in self.catalogo:
+            # Aula pedida (busca/mapa/progresso) fora da lista atual:
+            # entra na lista e abre, em vez de falhar em silêncio.
+            self._atualizar_lista_aulas(topico)
+            for indice, (nome, _) in enumerate(self.aulas):
+                if nome == topico:
+                    self.indice = indice
+                    self.exibir_aula()
+                    return True
         return False
 
     def anterior(self):
@@ -340,8 +413,12 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
             self.exibir_aula()
 
     def fechar(self):
+        if self._fechada:
+            return
+        self._fechada = True
+        for chave in list(self._janelas_filhas):
+            self._fechar_janela_filha(chave)
         try:
-            self.canvas.unbind_all("<MouseWheel>")
             self.janela.destroy()
         except tk.TclError:
             pass

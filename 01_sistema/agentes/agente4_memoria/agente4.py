@@ -28,7 +28,8 @@ def consultar_aprendizado(assunto):
 def responder():
     contexto = contexto_aprendizado()
     resposta = (
-        f"Agente 4 Memoria: seu nivel demonstrado e {nivel_atual()}, "
-        f"manual tem {len(carregar_comandos())} topicos."
+        f"Seu nível demonstrado é {nivel_atual()} e o manual tem "
+        f"{len(carregar_comandos())} tópicos. Na sala de estudos, o botão "
+        f"“Meu progresso” mostra os detalhes."
     )
     return resposta + (f" {contexto}" if contexto else "")

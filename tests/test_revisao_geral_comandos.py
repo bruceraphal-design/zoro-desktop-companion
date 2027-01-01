@@ -66,7 +66,7 @@ class TestAtalhosEMenuDireito(unittest.TestCase):
                        lambda: chamadas.append("visibilidade"),
                        encerrar, MagicMock(), "posix")
         ctrl.registrar()
-        self.assertEqual(set(bindings), {"<Control-Shift-q>", "<Control-Shift-p>"})
+        self.assertEqual(set(bindings), {"<Control-Shift-q>", "<Control-Shift-Q>", "<Control-Shift-p>", "<Control-Shift-P>"})
         bindings["<Control-Shift-q>"](None); bindings["<Control-Shift-p>"](None)
         self.assertEqual(chamadas, ["fechar", "pausa"])
 
@@ -82,34 +82,19 @@ class TestAtalhosEMenuDireito(unittest.TestCase):
 
 class TestFuncoesPublicasEtapa2(unittest.TestCase):
     def test_nenhuma_funcao_publica_morta(self):
-        arquivos = [
-            caminho for caminho in ROOT.rglob("*.py")
-            if "__pycache__" not in caminho.parts
-        ]
-        arvores = {
-            caminho: ast.parse(caminho.read_text(encoding="utf-8"))
-            for caminho in arquivos
-        }
+        textos = {}
+        for caminho in ROOT.rglob("*.py"):
+            if "__pycache__" in caminho.parts:
+                continue
+            textos[caminho] = caminho.read_text(encoding="utf-8", errors="ignore")
         mortas = []
         for modulo in sorted((ROOT / "01_sistema" / "aprendizado").glob("*.py")):
-            arvore = arvores[modulo]
+            arvore = ast.parse(modulo.read_text(encoding="utf-8"))
             for no in arvore.body:
-                if not isinstance(no, (ast.FunctionDef, ast.ClassDef)) or no.name.startswith("_"):
-                    continue
-                usos = 0
-                for caminho, arvore_externa in arvores.items():
-                    for referencia in ast.walk(arvore_externa):
-                        if (
-                            isinstance(referencia, ast.Name)
-                            and referencia.id == no.name
-                            and isinstance(referencia.ctx, ast.Load)
-                        ) or (
-                            isinstance(referencia, ast.Attribute)
-                            and referencia.attr == no.name
-                        ):
-                            usos += 1
-                if usos == 0:
-                    mortas.append(f"{modulo.name}:{no.name}")
+                if isinstance(no, (ast.FunctionDef, ast.ClassDef)) and not no.name.startswith("_"):
+                    usos = sum(t.count(no.name) for p, t in textos.items() if p != modulo)
+                    if usos == 0:
+                        mortas.append(f"{modulo.name}:{no.name}")
         self.assertEqual(mortas, [], "funcao publica sem chamador nem teste")
 
 

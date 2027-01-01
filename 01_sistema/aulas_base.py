@@ -360,9 +360,11 @@ def mensagem_feedback(status, tipo, explicacao=""):
             base += (" Confira maiúsculas e minúsculas: escreva exatamente como "
                      "aparece na tela, sem aspas. Exemplo de forma: Oi Zoro.")
     elif status == "assistida":
-        base = "Tentativa assistida registrada; não conta para domínio."
+        base = ("Tentativa com ajuda registrada. Ela ainda não conta como "
+                "domínio: tente outra parecida sem ajuda depois.")
     elif status == "guiada":
-        base = "Autoavaliação registrada; pergunta guiada não conta como evidência."
+        base = ("Reflexão registrada. Pergunta guiada não conta como "
+                "domínio: o próximo exercício confirma o que você entendeu.")
     else:
         base = "🔴 Ainda não."
         if tipo == "saida":
@@ -373,3 +375,52 @@ def mensagem_feedback(status, tipo, explicacao=""):
         elif tipo == "numero":
             base += " Confira a conta passo a passo."
     return (base + " " + explicacao).strip()
+
+
+ROTULOS_CATEGORIA = {
+    "conceito": "Conceito",
+    "pratica": "Prática",
+    "revisao": "Revisão",
+    "transferencia": "Aplicação em situação nova",
+    "diagnostico": "Diagnóstico",
+}
+
+ROTULOS_TIPO_RECURSO = {
+    "topico": "Aula",
+    "exercicio": "Exercício",
+    "erro": "Erro",
+    "oficina": "Oficina de consertos",
+}
+
+
+def rotulo_categoria(valor):
+    """Nome claro da categoria, nunca o id interno cru."""
+    chave = str(valor or "conceito").strip().lower()
+    return ROTULOS_CATEGORIA.get(chave, chave.replace("_", " ").capitalize())
+
+
+def rotulo_tipo_recurso(valor):
+    chave = str(valor or "").strip().lower()
+    return ROTULOS_TIPO_RECURSO.get(chave, chave.replace("_", " ").capitalize())
+
+
+def rotulo_item_salvo(catalogo, tipo, recurso_id):
+    """Rótulo legível de favorito/recente: título da aula, sem 'tipo:id'."""
+    if tipo == "topico" and recurso_id in (catalogo or {}):
+        return f"Aula: {titulo_topico(catalogo, recurso_id)}"
+    nome = str(recurso_id or "").replace("_", " ").strip()
+    return f"{rotulo_tipo_recurso(tipo)}: {nome}"
+
+
+def unidades_rolagem(evento):
+    """Unidades de rolagem p/ roda do mouse (Windows, trackpad e Linux)."""
+    delta = getattr(evento, "delta", 0) or 0
+    if delta:
+        passos = max(1, abs(int(delta)) // 120)
+        return -passos if delta > 0 else passos
+    numero = getattr(evento, "num", None)
+    if numero == 4:
+        return -1
+    if numero == 5:
+        return 1
+    return 0

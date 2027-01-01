@@ -42,6 +42,16 @@ class TestOficinaNoServico(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def referencia(self, topico_id, desafio_id):
+        # A listagem publica nao expoe mais o gabarito (auditoria logica);
+        # o teste busca a referencia na construcao interna dos desafios.
+        oficina = importlib.import_module("01_sistema.aprendizado.oficina")
+        return next(
+            item["codigo_referencia"]
+            for item in oficina.construir_desafios(self.catalogo, topico_id)
+            if item["id"] == desafio_id
+        )
+
     def test_lista_dois_desafios_canonicos_por_topico(self):
         desafios = self.servico.listar_desafios_conserto("loja")
         self.assertEqual(len(desafios), 2)
@@ -50,7 +60,7 @@ class TestOficinaNoServico(unittest.TestCase):
     def test_correcao_registra_evidencia_independente(self):
         desafio = self.servico.listar_desafios_conserto("loja")[0]
         resultado = self.servico.avaliar_conserto(
-            "loja", desafio["id"], desafio["codigo_referencia"]
+            "loja", desafio["id"], self.referencia("loja", desafio["id"])
         )
         self.assertTrue(resultado["correto"])
         self.assertFalse(resultado["assistida"])
@@ -70,13 +80,13 @@ class TestOficinaNoServico(unittest.TestCase):
         dica = self.servico.dica_conserto("loja", desafio["id"], 1)
         self.assertTrue(dica)
         resultado = self.servico.avaliar_conserto(
-            "loja", desafio["id"], desafio["codigo_referencia"]
+            "loja", desafio["id"], self.referencia("loja", desafio["id"])
         )
         self.assertTrue(resultado["correto"])
         self.assertTrue(resultado["assistida"])
         self.assertFalse(resultado["progresso"].evidencias[-1].independente)
         outra_tentativa = self.servico.avaliar_conserto(
-            "loja", desafio["id"], desafio["codigo_referencia"]
+            "loja", desafio["id"], self.referencia("loja", desafio["id"])
         )
         self.assertTrue(outra_tentativa["assistida"])
         self.assertFalse(outra_tentativa["progresso"].evidencias[-1].independente)
@@ -85,7 +95,7 @@ class TestOficinaNoServico(unittest.TestCase):
         desafio = self.servico.listar_desafios_conserto("agenda")[0]
         with self.assertRaises(PermissionError):
             self.servico.avaliar_conserto(
-                "agenda", desafio["id"], desafio["codigo_referencia"]
+                "agenda", desafio["id"], self.referencia("agenda", desafio["id"])
             )
 
     def test_desafio_alterado_e_rejeitado(self):

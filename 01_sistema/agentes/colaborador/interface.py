@@ -18,6 +18,8 @@ class JanelaColaborador:
         self.parent = parent
         self.fila = queue.Queue()
         self.itens = []
+        self.ocupado = False
+        self.fechada = False
         self.janela = tk.Toplevel(parent)
         self.janela.title("Zoro | Agente Colaborador")
         self.janela.geometry("790x720")
@@ -25,11 +27,16 @@ class JanelaColaborador:
         self.janela.configure(bg="#101a14")
         self.janela.attributes("-topmost", True)
         self.janela.protocol("WM_DELETE_WINDOW", self.fechar)
+        self.janela.bind("<Escape>", lambda _evento: self.fechar())
         self._montar()
         self.janela.after(120, self._verificar_fila)
         self.janela.after(250, self.atualizar_lista)
 
     def fechar(self):
+        if self.fechada:
+            return
+        self.fechada = True
+        self.ocupado = False
         try:
             self.janela.destroy()
         except tk.TclError:
@@ -55,7 +62,7 @@ class JanelaColaborador:
 
         tk.Label(
             corpo,
-            text="As tarefas e comentarios seguem a visibilidade do repositorio. Nao inclua segredos.",
+            text="As tarefas e comentários seguem a visibilidade do repositório. Não inclua segredos.",
             bg="#101a14", fg="#d9b978", font=("Segoe UI", 8),
             wraplength=730, justify="left"
         ).pack(anchor="w", pady=(0, 6))
@@ -69,11 +76,13 @@ class JanelaColaborador:
             insertbackground="white", relief="flat", padx=9, pady=8
         )
         self.tarefa.pack(fill="x", pady=(5, 8))
-        self.tarefa.insert(
-            "1.0",
-            "Analise a tarefa, consulte os arquivos indicados e apresente "
-            "uma proposta tecnica com riscos e testes necessarios."
-        )
+        tk.Label(
+            corpo,
+            text="Descreva o que você quer: objetivo, arquivos envolvidos "
+                 "e como saber se ficou pronto.",
+            bg="#101a14", fg="#9eb4a5", font=("Segoe UI", 8),
+            wraplength=730, justify="left"
+        ).pack(anchor="w", pady=(0, 8))
 
         tk.Label(
             corpo,
@@ -87,7 +96,7 @@ class JanelaColaborador:
         self.arquivos.pack(fill="x", pady=(5, 8))
         tk.Label(
             corpo,
-            text="Os caminhos sao publicados na Issue. O conteudo dos arquivos nao e enviado pelo Zoro.",
+            text="Os caminhos são publicados na Issue. O conteúdo dos arquivos não é enviado pelo Zoro.",
             bg="#101a14", fg="#9eb4a5", font=("Segoe UI", 8),
             wraplength=730, justify="left"
         ).pack(anchor="w")
@@ -106,6 +115,11 @@ class JanelaColaborador:
             relief="flat", padx=13, pady=8, font=("Segoe UI", 9, "bold")
         )
         self.atualizar.pack(side="left", padx=7)
+        tk.Button(
+            linha, text="Fechar (Esc)", command=self.fechar,
+            bg="#1a2a20", fg="#f1f7f2", activebackground="#294334",
+            relief="flat", padx=13, pady=8, font=("Segoe UI", 9, "bold")
+        ).pack(side="right")
         self.estado = tk.Label(
             linha, text="Aguardando", bg="#101a14",
             fg="#9eb4a5", font=("Segoe UI", 9)
@@ -138,7 +152,7 @@ class JanelaColaborador:
         self.abrir.pack(anchor="w", pady=(0, 8))
 
         tk.Label(
-            corpo, text="Relatorio e respostas", bg="#101a14", fg="#dce9df",
+            corpo, text="Relatório e respostas", bg="#101a14", fg="#dce9df",
             font=("Segoe UI", 10, "bold")
         ).pack(anchor="w")
         area = tk.Frame(corpo, bg="#101a14")
@@ -166,6 +180,9 @@ class JanelaColaborador:
         self.saida.configure(state="disabled")
 
     def _executar_em_segundo_plano(self, funcao, sucesso):
+        if self.ocupado or self.fechada:
+            return False
+        self.ocupado = True
         for botao in (self.criar, self.atualizar, self.abrir):
             botao.configure(state="disabled")
         self.estado.configure(text="Acessando GitHub...")
@@ -183,6 +200,7 @@ class JanelaColaborador:
                 ))
 
         threading.Thread(target=trabalho, daemon=True).start()
+        return True
 
     def iniciar_criacao(self):
         tarefa = self.tarefa.get("1.0", "end").strip()
@@ -192,7 +210,12 @@ class JanelaColaborador:
             if linha.strip()
         ]
         if not tarefa:
-            messagebox.showwarning("Agente Colaborador", "Escreva uma tarefa.")
+            messagebox.showwarning(
+                "Agente Colaborador",
+                "Escreva a tarefa antes de criar: objetivo, arquivos "
+                "envolvidos e como saber se ficou pronto.",
+                parent=self.janela)
+            self.tarefa.focus_set()
             return
         self._executar_em_segundo_plano(
             lambda: criar_tarefa(tarefa, arquivos),
@@ -203,9 +226,14 @@ class JanelaColaborador:
         self._executar_em_segundo_plano(listar_tarefas, "listar")
 
     def abrir_selecionada(self):
+        if self.ocupado:
+            return
         selecao = self.lista.curselection()
-        if not selecao:
-            messagebox.showinfo("Agente Colaborador", "Selecione uma tarefa.")
+        if not selecao or selecao[0] >= len(self.itens):
+            messagebox.showinfo(
+                "Agente Colaborador",
+                "Selecione uma tarefa da lista para ler as respostas.",
+                parent=self.janela)
             return
         numero = self.itens[selecao[0]]["number"]
         self._executar_em_segundo_plano(
@@ -214,11 +242,14 @@ class JanelaColaborador:
         )
 
     def _verificar_fila(self):
+        if self.fechada:
+            return
         try:
             tipo, acao, resultado = self.fila.get_nowait()
         except queue.Empty:
             tipo = None
         if tipo:
+            self.ocupado = False
             for botao in (self.criar, self.atualizar, self.abrir):
                 botao.configure(state="normal")
             if tipo == "erro":
@@ -230,8 +261,8 @@ class JanelaColaborador:
                     f"Tarefa criada no GitHub: #{resultado['number']}\n"
                     f"{resultado['url']}\n\n"
                     "Agora acione ChatGPT e Claude separadamente. "
-                    "Cada um deve responder como comentario na mesma Issue, "
-                    "usando os marcadores descritos em colaboracao/PROTOCOLO.md."
+                    "Cada um deve responder como comentário na mesma Issue, "
+                    "usando os marcadores descritos em colaboração/PROTOCOLO.md."
                 )
                 self._carregar_lista(
                     [{"number": resultado["number"], "title": resultado["title"],
@@ -255,8 +286,9 @@ class JanelaColaborador:
         self.lista.delete(0, "end")
         for item in self.itens:
             numero = item.get("number")
-            titulo = item.get("title", "Sem titulo")
-            estado = item.get("state", "")
+            titulo = item.get("title", "Sem título")
+            estado = {"open": "aberta", "closed": "fechada"}.get(
+                item.get("state", ""), item.get("state", ""))
             self.lista.insert("end", f"#{numero} [{estado}] — {titulo}")
             if selecionar_numero is not None and numero == selecionar_numero:
                 indice = self.lista.size() - 1
@@ -265,5 +297,20 @@ class JanelaColaborador:
 
 
 def abrir(parent):
-    """Abre a janela sem iniciar chamadas a modelos."""
-    return JanelaColaborador(parent)
+    """Abre (ou levanta) a janela, sem duplicar nem chamar modelos."""
+    existente = getattr(parent, "_zoro_janela_colaborador", None)
+    if existente is not None and not existente.fechada:
+        try:
+            if existente.janela.winfo_exists():
+                existente.janela.deiconify()
+                existente.janela.lift()
+                existente.janela.focus_force()
+                return existente
+        except tk.TclError:
+            pass
+    janela = JanelaColaborador(parent)
+    try:
+        parent._zoro_janela_colaborador = janela
+    except (AttributeError, TypeError):
+        pass
+    return janela

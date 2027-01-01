@@ -47,7 +47,7 @@ class ServicoAprendizado:
             raise ValueError("session_factory deve retornar um identificador nao vazio.")
 
         try:
-            self.catalogo = json.loads(self.catalogo_path.read_text(encoding="utf-8"))
+            self.catalogo = json.loads(self.catalogo_path.read_text(encoding="utf-8-sig"))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as erro:
             raise ValueError("nao foi possivel carregar o catalogo de aprendizagem.") from erro
         validar_catalogo(self.catalogo)
@@ -107,14 +107,16 @@ class ServicoAprendizado:
     def abrir(self, topico_id):
         if not self.topico_liberado(topico_id):
             raise PermissionError(f"topico bloqueado pelos pre-requisitos: {topico_id}")
-        progresso = abrir_topico(self.carregar_progresso(topico_id))
-        return self.repositorio.salvar_progresso(progresso)
+        with self.repositorio.travado():
+            progresso = abrir_topico(self.carregar_progresso(topico_id))
+            return self.repositorio.salvar_progresso(progresso)
 
     def concluir_leitura(self, topico_id):
         if not self.topico_liberado(topico_id):
             raise PermissionError(f"topico bloqueado pelos pre-requisitos: {topico_id}")
-        progresso = marcar_estudado(self.carregar_progresso(topico_id))
-        return self.repositorio.salvar_progresso(progresso)
+        with self.repositorio.travado():
+            progresso = marcar_estudado(self.carregar_progresso(topico_id))
+            return self.repositorio.salvar_progresso(progresso)
 
     def avaliar(
         self,
@@ -136,6 +138,11 @@ class ServicoAprendizado:
         questoes = self.catalogo[topico_id].get("exercicios", [])
         if not isinstance(questoes, list) or questao not in questoes:
             raise ValueError("a questao nao corresponde ao catalogo canonico do topico.")
+        if diagnostico and questao.get("id") not in {
+            item.get("id") for item in diagnostico_topico(self.catalogo, topico_id)
+        }:
+            # Diagnostico libera so o conjunto de test-out, nao o topico inteiro.
+            raise ValueError("a questao nao faz parte do diagnostico do topico.")
 
         progresso = self.carregar_progresso(topico_id)
         return avaliar_tentativa(
@@ -147,10 +154,18 @@ class ServicoAprendizado:
             self.hoje(),
             dica_forte=dica_forte,
             resposta_revelada=resposta_revelada,
-            revisao=(progresso.estado == EstadoTopico.DOMINADO and not transferencia),
+            revisao=self._revisao_devida(progresso) and not transferencia,
             tipo_resposta=questao.get("tipo_resposta"),
             autoavaliacao=autoavaliacao,
             transferencia=transferencia,
+        )
+
+    def _revisao_devida(self, progresso):
+        """Revisao e a vencida (ou dominado sem agenda); pratica antecipada em
+        topico dominado nao avanca a agenda nem derruba o dominio por um deslize."""
+        return progresso.estado == EstadoTopico.DOMINADO and (
+            progresso.proxima_revisao is None
+            or self.hoje() >= progresso.proxima_revisao
         )
 
     def fila_estudo_mista(self, revisoes_diarias=5, limite_total=12):
@@ -170,11 +185,15 @@ class ServicoAprendizado:
         """Registra uma tentativa assistida antes de exibir a dica solicitada."""
         if type(nivel) is not int or nivel not in (1, 2, 3):
             raise ValueError("nivel da dica deve ser 1, 2 ou 3.")
+        if not isinstance(questao, dict) or questao not in \
+                self.catalogo.get(topico_id, {}).get("exercicios", []):
+            raise ValueError("a questao nao corresponde ao catalogo canonico do topico.")
         progresso = self.carregar_progresso(topico_id)
+        # Quase tambem e tentativa de verdade: quem quase acertou pode pedir dica.
         tentativa_previa = any(
             item.questao_id == questao.get("id")
-            and item.sessao_id == self.sessao_id
-            and item.independente
+            and (item.sessao_id == self.sessao_id or item.data == self.hoje())
+            and (item.independente or item.quase)
             for item in progresso.evidencias
         )
         if not tentativa_previa:
@@ -196,8 +215,7 @@ class ServicoAprendizado:
             "constancia": progresso_de_constancia(progressos),
         }
 
-    def listar_desafios_conserto(self, topico_id):
-        """Entrega dois desafios reproduziveis do topico, sem expor testes ocultos."""
+    def _desafios_completos(self, topico_id):
         if topico_id not in self.catalogo:
             raise KeyError(f"topico desconhecido: {topico_id}")
         desafios = list(construir_desafios(self.catalogo, topico_id))
@@ -205,6 +223,20 @@ class ServicoAprendizado:
         for desafio in desafios:
             validar_desafio(desafio)
         return tuple(desafios)
+
+    def listar_desafios_conserto(self, topico_id):
+        """Desafios do topico sem gabarito: nada de codigo de referencia,
+        testes ocultos, dicas ou explicacao na visao entregue a interface."""
+        publicos = []
+        for desafio in self._desafios_completos(topico_id):
+            publico = {
+                chave: valor for chave, valor in desafio.items()
+                if chave not in {
+                    "codigo_referencia", "testes_ocultos", "dicas", "explicacao",
+                }
+            }
+            publicos.append(publico)
+        return tuple(publicos)
 
     def explicar_erro_python(self, nome):
         """Consulta a taxonomia local de erros, sem IA ou rede."""
@@ -235,7 +267,7 @@ class ServicoAprendizado:
         """Libera dica em camadas somente depois de uma tentativa independente."""
         if type(nivel) is not int or nivel not in (1, 2, 3):
             raise ValueError("nivel da dica deve ser 1, 2 ou 3.")
-        desafios = self.listar_desafios_conserto(topico_id)
+        desafios = self._desafios_completos(topico_id)
         desafio = next((item for item in desafios if item["id"] == desafio_id), None)
         if desafio is None:
             raise ValueError("desafio nao pertence ao topico.")
@@ -249,6 +281,26 @@ class ServicoAprendizado:
         if not tentativa:
             raise PermissionError("faça uma tentativa independente antes de pedir uma dica.")
         self._consertos_assistidos.add(desafio_id)
+        # Marcador persistido: fechar/reabrir no mesmo dia nao apaga a dica.
+        ja_marcado = any(
+            item.questao_id == desafio_id and item.dica_forte
+            and (item.sessao_id == self.sessao_id or item.data == self.hoje())
+            for item in progresso.evidencias
+        )
+        if not ja_marcado:
+            marcador = EvidenciaAprendizado(
+                topico_id=topico_id,
+                questao_id=desafio_id,
+                habilidade_id=desafio["habilidade"],
+                correta=False,
+                data=self.hoje(),
+                sessao_id=self.sessao_id,
+                dica_forte=True,
+                revisao=self._revisao_devida(progresso),
+            )
+            self.repositorio.salvar_progresso(
+                registrar_evidencia(progresso, marcador)
+            )
         return desafio["dicas"][nivel - 1]
 
     def avaliar_conserto(self, topico_id, desafio_id, codigo_aluno):
@@ -257,13 +309,22 @@ class ServicoAprendizado:
             raise KeyError(f"topico desconhecido: {topico_id}")
         if not self.topico_liberado(topico_id):
             raise PermissionError(f"topico bloqueado pelos pre-requisitos: {topico_id}")
-        desafios = self.listar_desafios_conserto(topico_id)
+        desafios = self._desafios_completos(topico_id)
         desafio = next((item for item in desafios if item["id"] == desafio_id), None)
         if desafio is None:
             raise ValueError("desafio nao pertence ao topico.")
         resultado = testar_conserto(desafio, codigo_aluno)
+        with self.repositorio.travado():
+            return self._registrar_conserto(
+                topico_id, desafio, desafio_id, resultado)
+
+    def _registrar_conserto(self, topico_id, desafio, desafio_id, resultado):
         progresso = self.carregar_progresso(topico_id)
-        assistida = desafio_id in self._consertos_assistidos
+        assistida = desafio_id in self._consertos_assistidos or any(
+            item.questao_id == desafio_id and item.dica_forte
+            and (item.sessao_id == self.sessao_id or item.data == self.hoje())
+            for item in progresso.evidencias
+        )
         evidencia = EvidenciaAprendizado(
             topico_id=topico_id,
             questao_id=desafio_id,
@@ -272,7 +333,7 @@ class ServicoAprendizado:
             data=self.hoje(),
             sessao_id=self.sessao_id,
             dica_forte=assistida,
-            revisao=(progresso.estado == EstadoTopico.DOMINADO),
+            revisao=self._revisao_devida(progresso),
         )
         novo_progresso = registrar_evidencia(progresso, evidencia)
         self.repositorio.salvar_progresso(novo_progresso)

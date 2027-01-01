@@ -7,6 +7,7 @@ import ast
 from difflib import SequenceMatcher
 import re
 import unicodedata
+from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -40,6 +41,10 @@ def _normalizar_texto(valor):
 
 def _numero(valor):
     texto = str(valor).strip().replace("R$", "").strip()
+    # Formato pt-BR com milhar e decimal: 1.234,56 vale 1234.56.
+    if re.fullmatch(r"[+-]?\d{1,3}(?:\.\d{3})+,\d+", texto):
+        texto = texto.replace(".", "").replace(",", ".")
+        return Decimal(texto)
     if not re.fullmatch(r"[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)", texto):
         raise InvalidOperation
     return Decimal(texto.replace(",", "."))
@@ -92,15 +97,29 @@ def _resposta_quase_correta(tipo, resposta, questao, tolerancia):
         except (InvalidOperation, TypeError, ValueError):
             return False
     if tipo == "saida":
-        aluno = [linha.casefold() for linha in _linhas_saida(resposta)]
-        gabarito = [linha.casefold() for linha in _linhas_saida(esperada)]
+        # Diferenca so de caixa/acento e quase; a forma exata continua exigida.
+        aluno = [_normalizar_texto(linha) for linha in _linhas_saida(resposta)]
+        gabarito = [_normalizar_texto(linha) for linha in _linhas_saida(esperada)]
         return bool(aluno) and aluno == gabarito
     if tipo == "texto":
         aluno = _normalizar_texto(resposta)
-        alvo = _normalizar_texto(esperada)
-        if not aluno or not alvo or len(aluno) > len(alvo) + 2:
+        if not aluno:
             return False
-        return SequenceMatcher(None, aluno, alvo).ratio() >= 0.90
+        alvos = (esperada,) + tuple(questao.get("respostas_aceitas") or ())
+        for item in alvos:
+            alvo = _normalizar_texto(item)
+            if alvo and len(aluno) <= len(alvo) + 2 and \
+                    SequenceMatcher(None, aluno, alvo).ratio() >= 0.90:
+                return True
+        return False
+    if tipo == "codigo":
+        try:
+            aluno = ast.dump(ast.parse(str(resposta)))
+            gabarito = ast.dump(ast.parse(str(esperada)))
+        except (SyntaxError, ValueError, TypeError):
+            return False
+        return aluno != gabarito and \
+            SequenceMatcher(None, aluno, gabarito).ratio() >= 0.90
     return False
 
 
@@ -131,8 +150,11 @@ def avaliar_tentativa(
         for campo in campos
     ):
         raise ValueError("questao deve conter id, habilidade, resposta_esperada e explicacao.")
+    if not isinstance(resposta, str):
+        raise TypeError("resposta deve ser texto.")
     if not isinstance(topico_id, str) or not topico_id.strip():
         raise ValueError("topico_id deve ser texto nao vazio.")
+    topico_id = topico_id.strip()
     if not isinstance(sessao_id, str) or not sessao_id.strip():
         raise ValueError("sessao_id deve ser texto nao vazio.")
     if not isinstance(data_tentativa, date) or hasattr(data_tentativa, "hour"):
@@ -150,7 +172,12 @@ def avaliar_tentativa(
     if not tolerancia.is_finite() or tolerancia < 0:
         raise ValueError("tolerancia_numerica deve ser decimal nao negativo.")
 
-    tipo = tipo_resposta or questao.get("tipo_resposta", "texto")
+    tipo_declarado = questao.get("tipo_resposta")
+    if tipo_resposta is not None and tipo_declarado is not None \
+            and tipo_resposta != tipo_declarado:
+        # Nao rebaixar questao guiada a evidencia independente por parametro.
+        raise ValueError("tipo_resposta diverge do tipo declarado na questao.")
+    tipo = tipo_resposta or tipo_declarado or "texto"
     if tipo not in {"texto", "numero", "codigo", "saida", "guiada"}:
         raise ValueError("tipo_resposta deve ser texto, numero, codigo, saida ou guiada.")
     respostas_aceitas = questao.get("respostas_aceitas", [])
@@ -161,53 +188,56 @@ def avaliar_tentativa(
     ):
         raise ValueError("respostas_aceitas deve ser uma lista de textos nao vazios apenas em questoes texto.")
 
-    progresso = repositorio.carregar_progresso(topico_id)
-    ja_revelada_na_sessao = any(
-        item.questao_id == questao["id"]
-        and item.sessao_id == sessao_id
-        and item.resposta_revelada
-        for item in progresso.evidencias
-    )
-    ja_dica_na_sessao = any(
-        item.questao_id == questao["id"]
-        and item.sessao_id == sessao_id
-        and item.dica_forte
-        for item in progresso.evidencias
-    )
-    ja_assistida_na_sessao = any(
-        item.questao_id == questao["id"]
-        and item.sessao_id == sessao_id
-        and (item.resposta_revelada or item.dica_forte or item.avaliacao_guiada)
-        for item in progresso.evidencias
-    )
-    guiada = tipo == "guiada"
-    assistida = bool(dica_forte or resposta_revelada or ja_assistida_na_sessao or guiada)
+    trava = getattr(repositorio, "travado", None)
+    with trava() if callable(trava) else nullcontext():
+        progresso = repositorio.carregar_progresso(topico_id)
+        questao_id = questao["id"].strip()
 
-    if guiada:
-        correta = bool(autoavaliacao) if autoavaliacao is not None else False
-    else:
-        correta = _resposta_correta(
-            tipo, resposta, questao["resposta_esperada"], tolerancia,
-            respostas_aceitas=respostas_aceitas,
+        def _contaminada(atributo):
+            # Revelar/dica contamina a questao na sessao e no mesmo dia: fechar e
+            # reabrir o aplicativo nao transforma memoria do gabarito em evidencia
+            # independente. Em outro dia, lembrar passa a ser retencao de verdade.
+            return any(
+                item.questao_id == questao_id
+                and (item.sessao_id == sessao_id.strip() or item.data == data_tentativa)
+                and getattr(item, atributo)
+                for item in progresso.evidencias
+            )
+
+        ja_revelada_na_sessao = _contaminada("resposta_revelada")
+        ja_dica_na_sessao = _contaminada("dica_forte")
+        ja_assistida_na_sessao = any(
+            _contaminada(atributo)
+            for atributo in ("resposta_revelada", "dica_forte", "avaliacao_guiada")
         )
+        guiada = tipo == "guiada"
+        assistida = bool(dica_forte or resposta_revelada or ja_assistida_na_sessao or guiada)
 
-    quase = bool(not correta and not assistida and _resposta_quase_correta(tipo, resposta, questao, tolerancia))
-    evidencia = EvidenciaAprendizado(
-        topico_id=topico_id,
-        questao_id=questao["id"],
-        habilidade_id=questao["habilidade"],
-        correta=correta,
-        data=data_tentativa,
-        sessao_id=sessao_id,
-        resposta_revelada=resposta_revelada or ja_revelada_na_sessao,
-        dica_forte=dica_forte or ja_dica_na_sessao,
-        revisao=revisao,
-        avaliacao_guiada=guiada,
-        transferencia=transferencia,
-        quase=quase,
-    )
-    novo_progresso = registrar_evidencia(progresso, evidencia)
-    repositorio.salvar_progresso(novo_progresso)
+        if guiada:
+            correta = bool(autoavaliacao) if autoavaliacao is not None else False
+        else:
+            correta = _resposta_correta(
+                tipo, resposta, questao["resposta_esperada"], tolerancia,
+                respostas_aceitas=respostas_aceitas,
+            )
+
+        quase = bool(not correta and not assistida and _resposta_quase_correta(tipo, resposta, questao, tolerancia))
+        evidencia = EvidenciaAprendizado(
+            topico_id=topico_id,
+            questao_id=questao["id"],
+            habilidade_id=questao["habilidade"],
+            correta=correta,
+            data=data_tentativa,
+            sessao_id=sessao_id,
+            resposta_revelada=resposta_revelada or ja_revelada_na_sessao,
+            dica_forte=dica_forte or ja_dica_na_sessao,
+            revisao=revisao,
+            avaliacao_guiada=guiada,
+            transferencia=transferencia,
+            quase=quase,
+        )
+        novo_progresso = registrar_evidencia(progresso, evidencia)
+        repositorio.salvar_progresso(novo_progresso)
 
     if guiada:
         status = "guiada"

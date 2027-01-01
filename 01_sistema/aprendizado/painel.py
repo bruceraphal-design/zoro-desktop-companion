@@ -28,8 +28,14 @@ def montar_dados_painel(servico):
             "nome": str(comando.get("assunto") or topico_id.replace("_", " ").title()),
             "nivel": comando.get("nivel", 1),
             "estado": estado,
-            "tentativas": len(progresso.evidencias),
-            "acertos": sum(evidencia.correta for evidencia in progresso.evidencias),
+            # So tentativas independentes: assistida/guiada nao infla acertos.
+            "tentativas": sum(
+                evidencia.independente for evidencia in progresso.evidencias
+            ),
+            "acertos": sum(
+                evidencia.correta and evidencia.independente
+                for evidencia in progresso.evidencias
+            ),
         }
         topicos[topico_id] = item
         por_estado[estado].append(item)
@@ -78,9 +84,17 @@ def montar_dados_painel(servico):
         servico.fila_estudo_mista()
         if hasattr(servico, "fila_estudo_mista") else ()
     )
+    dominio_habilidades = {}
+    for chave, probabilidade in indicadores["dominio_habilidades"].items():
+        if isinstance(chave, tuple) and len(chave) == 2:
+            topico_id, habilidade = chave
+            nome = topicos.get(topico_id, {}).get("nome", topico_id)
+            dominio_habilidades[f"{nome} · {habilidade}"] = probabilidade
+        else:
+            dominio_habilidades[str(chave)] = probabilidade
     return {
         "nivel": recomendacao.nivel_atual,
-        "dominio_habilidades": indicadores["dominio_habilidades"],
+        "dominio_habilidades": dominio_habilidades,
         "questoes_problematicas": indicadores["questoes_problematicas"],
         "constancia": indicadores["constancia"],
         "fila_mista": fila_mista,

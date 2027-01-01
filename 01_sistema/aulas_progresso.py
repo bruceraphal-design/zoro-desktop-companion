@@ -7,14 +7,17 @@ from pathlib import Path
 from tkinter import ttk, simpledialog
 
 from .aulas_base import *  # noqa: F401,F403 - constantes e ajudantes da sala
-from .aulas_base import exercicio_para, explicar_linha, avaliar_expressao, simular_saida
+from .aulas_base import exercicio_para, explicar_linha, avaliar_expressao, simular_saida, unidades_rolagem
 
 
 class ProgressoMixin:
     def mostrar_progresso(self):
         from .aprendizado.painel import montar_dados_painel
 
+        if self._janela_filha_existente("progresso") is not None:
+            return
         janela = tk.Toplevel(self.janela)
+        self._registrar_janela_filha("progresso", janela)
         janela.title("Zoro | Meu progresso")
         janela.geometry("720x700")
         janela.minsize(560, 480)
@@ -23,6 +26,7 @@ class ProgressoMixin:
         janela.protocol("WM_DELETE_WINDOW", janela.destroy)
         janela.bind("<Escape>", lambda _evento: janela.destroy())
         janela.bind("<Control-r>", lambda _evento: atualizar())
+        janela.bind("<Control-R>", lambda _evento: atualizar())
         janela.columnconfigure(0, weight=1)
         janela.rowconfigure(1, weight=1)
 
@@ -61,7 +65,7 @@ class ProgressoMixin:
         rodape = tk.Frame(janela, bg=PAINEL, padx=18, pady=10)
         rodape.grid(row=2, column=0, sticky="ew")
         botao_atualizar = tk.Button(
-            rodape, text="Atualizar", command=lambda: atualizar(),
+            rodape, text="Atualizar (Ctrl+R)", command=lambda: atualizar(),
             bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
             relief="flat", padx=14, pady=7
         )
@@ -144,7 +148,7 @@ class ProgressoMixin:
             else:
                 for habilidade, probabilidade in sorted(dados["dominio_habilidades"].items()):
                     tk.Label(
-                        lista, text=f"{habilidade}: {probabilidade:.0%} (estimativa, não é domínio oficial)",
+                        lista, text=f"{str(habilidade).replace('_', ' ')}: {probabilidade:.0%} (estimativa, não é domínio oficial)",
                         bg=PAINEL, fg=TEXTO, font=FONTE, padx=12, pady=5
                     ).pack(fill="x")
 
@@ -185,7 +189,7 @@ class ProgressoMixin:
                     tk.Label(
                         lista,
                         text=f"{dificuldade['nome']}: "
-                             f"{', '.join(dificuldade['habilidades'])}",
+                             f"{', '.join(str(h).replace('_', ' ') for h in dificuldade['habilidades'])}",
                         bg=PAINEL, fg=AMARELO, font=FONTE,
                         padx=12, pady=8, anchor="w", wraplength=620,
                         justify="left"
@@ -220,7 +224,7 @@ class ProgressoMixin:
                         padx=9, pady=5
                     )
                     botao.pack(side="right", padx=(8, 0))
-                    if topico["estado"] != "dominado":
+                    if topico["estado"] != "dominado" and liberado:
                         diagnostico = tk.Button(
                             linha, text="Diagnóstico",
                             command=lambda nome=topico["id"]: self.abrir_diagnostico(nome),
@@ -244,6 +248,12 @@ class ProgressoMixin:
             if self.selecionar(topico_id):
                 janela.destroy()
 
+        janela.bind("<MouseWheel>",
+                    lambda e: canvas.yview_scroll(unidades_rolagem(e), "units"))
+        janela.bind("<Button-4>",
+                    lambda e: canvas.yview_scroll(unidades_rolagem(e), "units"))
+        janela.bind("<Button-5>",
+                    lambda e: canvas.yview_scroll(unidades_rolagem(e), "units"))
         atualizar()
         botao_atualizar.focus_set()
 

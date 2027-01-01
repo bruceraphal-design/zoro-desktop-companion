@@ -7,15 +7,19 @@ from pathlib import Path
 from tkinter import ttk, simpledialog
 
 from .aulas_base import *
-from .aulas_base import titulo_topico  # noqa: F401,F403 - constantes e ajudantes da sala
+from .aulas_base import rotulo_categoria, titulo_topico  # noqa: F401,F403
 
 
 class SessoesMixin:
     def abrir_diagnostico(self, topico_id):
+        if self._janela_filha_existente("diagnostico") is not None:
+            return
         questoes = list(self.servico.diagnosticar(topico_id))
         if not questoes:
+            self.estado_zoro.configure(text="SEM DIAGNÓSTICO AQUI", fg=AMARELO)
             return
         janela = tk.Toplevel(self.janela)
+        self._registrar_janela_filha("diagnostico", janela)
         janela.title(f"Zoro | Diagnóstico: {titulo_topico(self.catalogo, topico_id)}")
         janela.geometry("580x390")
         janela.minsize(460, 320)
@@ -64,7 +68,7 @@ class SessoesMixin:
                     text=f"Diagnóstico concluído: {estado['acertos']} de {len(questoes)} respostas corretas."
                 )
                 entrada.pack_forget()
-                botao.configure(state="disabled")
+                botao.configure(text="Fechar", state="normal", command=janela.destroy)
                 feedback.configure(
                     text="Seu resultado foi salvo como evidência. A confirmação de domínio continua exigindo dias distintos.",
                     fg=AZUL,
@@ -78,7 +82,7 @@ class SessoesMixin:
             entrada.delete(0, "end")
             feedback.configure(text="")
             estado["respondida"] = False
-            botao.configure(text="Registrar resposta", state="normal")
+            botao.configure(text="Registrar resposta", state="normal", command=responder)
 
         def responder():
             if estado["indice"] >= len(questoes):
@@ -107,8 +111,11 @@ class SessoesMixin:
         entrada.focus_set()
 
     def mostrar_sessao_mista(self):
+        if self._janela_filha_existente("sessao_mista") is not None:
+            return
         fila = list(self.servico.fila_estudo_mista())
         janela = tk.Toplevel(self.janela)
+        self._registrar_janela_filha("sessao_mista", janela)
         janela.title("Zoro | Sessão mista")
         janela.geometry("600x430")
         janela.minsize(480, 360)
@@ -158,24 +165,25 @@ class SessoesMixin:
                 progresso_label.configure(text=f"Sessão concluída: {len(fila)} itens.")
                 enunciado.configure(text="Você terminou a sessão. A pausa não reduz seu progresso.")
                 entrada.grid_remove()
-                botao.configure(state="disabled")
+                botao.configure(text="Fechar", state="normal", command=janela.destroy)
                 feedback.configure(text="As respostas foram registradas no histórico.")
                 return
             item = fila[indice["valor"]]
-            categoria = item.get("tipo_exercicio", "conceito").title()
+            categoria = rotulo_categoria(item.get("tipo_exercicio", "conceito"))
             progresso_label.configure(
-                text=f"Item {indice['valor'] + 1} de {len(fila)}  |  "
-                     f"{item['tipo'].title()} · {categoria}  |  {item['topico_id']}"
+                text=f"Item {indice['valor'] + 1} de {len(fila)} · "
+                     f"{categoria} · "
+                     f"{titulo_topico(self.catalogo, item['topico_id'])}"
             )
             texto_item = f"{categoria} · {item['questao']['enunciado']}"
             enunciado.configure(text=texto_item)
             entrada.delete("1.0", "end")
             if item["questao"].get("tipo_resposta") == "codigo":
-                entrada.insert("1.0", item["questao"].get("stub", "# Complete o trecho solicitado.\\n"))
+                entrada.insert("1.0", item["questao"].get("stub", "# Complete o trecho solicitado.\n"))
             entrada.grid()
             feedback.configure(text="")
             indice["respondida"] = False
-            botao.configure(text="Conferir resposta", state="normal")
+            botao.configure(text="Conferir resposta (Ctrl+Enter)", state="normal", command=responder)
 
         def responder():
             if indice["valor"] >= len(fila):
@@ -205,10 +213,10 @@ class SessoesMixin:
                     except SyntaxError:
                         sugestoes = ()
                     if sugestoes:
-                        mensagem += "\\nSugestões opcionais: " + " ".join(
+                        mensagem += "\nSugestões opcionais: " + " ".join(
                             sugestao["sugestao"] for sugestao in sugestoes[:2]
                         )
-                    mensagem += "\\nSe quiser, refatore e tente outra versão."
+                    mensagem += "\nSe quiser, refatore e tente outra versão."
                 feedback.configure(text=mensagem, fg=VERDE if resultado.correta else AMARELO)
                 botao.configure(text="Próximo item")
                 return
@@ -219,16 +227,24 @@ class SessoesMixin:
         if fila:
             mostrar_item()
         else:
-            enunciado.configure(text="Não há itens recomendados agora. Continue no seu ritmo.")
-            progresso_label.configure(text="Fila vazia")
+            enunciado.configure(
+                text="Não há itens recomendados agora. Continue na aula "
+                     "atual, no seu ritmo.")
+            progresso_label.configure(text="Nada para revisar agora")
             entrada.grid_remove()
-            botao.configure(state="disabled")
+            botao.configure(text="Fechar", state="normal", command=janela.destroy)
         janela.bind("<Control-Return>", lambda _evento: botao.invoke())
-        botao.focus_set()
+        if fila:
+            entrada.focus_set()
+        else:
+            botao.focus_set()
 
     def mostrar_oficina(self, desafio_id=None):
         """Abre a oficina guiada do tópico atual ou do desafio selecionado na busca."""
+        if self._janela_filha_existente("oficina") is not None:
+            return
         if not self.aulas:
+            self.estado_zoro.configure(text="SEM AULA ABERTA", fg=AMARELO)
             return
         from tkinter import messagebox
         topico_id, comando = self.aulas[self.indice]
@@ -237,20 +253,32 @@ class SessoesMixin:
         except (KeyError, ValueError, OSError) as erro:
             messagebox.showerror("Oficina", str(erro), parent=self.janela)
             return
+        if not desafios:
+            messagebox.showinfo(
+                "Oficina de consertos",
+                "Ainda não há desafio de conserto para esta aula. "
+                "Continue na aula e volte depois.",
+                parent=self.janela)
+            return
         janela = tk.Toplevel(self.janela)
+        self._registrar_janela_filha("oficina", janela)
         janela.title("Zoro | Oficina de consertos")
         janela.geometry("860x700")
         janela.minsize(680, 560)
         janela.configure(bg=FUNDO)
         janela.transient(self.janela)
         janela.protocol("WM_DELETE_WINDOW", janela.destroy)
+        janela.bind("<Escape>", lambda _evento: janela.destroy())
         janela.columnconfigure(0, weight=1)
         janela.rowconfigure(5, weight=1)
-        tk.Label(janela, text=f"OFICINA — {comando.get('assunto', topico_id)}",
+        tk.Label(janela, text=f"OFICINA — {titulo_topico(self.catalogo, topico_id)}",
                  bg=FUNDO, fg=VERDE, font=FONTE_TITULO).grid(row=0, column=0, sticky="w", padx=16, pady=12)
-        tk.Label(janela, text="Preveja → execute → leia o erro → indique a linha → formule uma hipótese → corrija uma coisa → teste.",
+        tk.Label(janela, text="Preveja → execute → leia o erro → indique a linha → formule uma hipótese → corrija uma coisa → teste (Ctrl+Enter).",
                  bg=FUNDO, fg=SUAVE, wraplength=820, justify="left").grid(row=1, column=0, sticky="w", padx=16)
-        seletor = ttk.Combobox(janela, state="readonly", values=[item['id'] + ' — ' + item['classe_defeito'] for item in desafios])
+        seletor = ttk.Combobox(
+            janela, state="readonly",
+            values=[f"Desafio {n} — {str(item['classe_defeito']).replace('_', ' ')}"
+                    for n, item in enumerate(desafios, 1)])
         indice_inicial = next(
             (indice for indice, item in enumerate(desafios) if item["id"] == desafio_id),
             0,
@@ -281,7 +309,11 @@ class SessoesMixin:
         def carregar(_evento=None):
             item = desafios[max(0, seletor.current())]
             atual["desafio"] = item
-            objetivo.configure(text=item["objetivo"] + "\nClasse: " + item["classe_defeito"] + " | Formato: " + item["formato"])
+            objetivo.configure(
+                text=item["objetivo"]
+                + "\nTipo de defeito: "
+                + str(item["classe_defeito"]).replace("_", " ")
+                + " · Formato: " + str(item["formato"]).replace("_", " "))
             codigo_ruim.configure(state="normal")
             codigo_ruim.delete("1.0", "end")
             codigo_ruim.insert("1.0", item["codigo_defeituoso"])
@@ -294,10 +326,24 @@ class SessoesMixin:
             previsao.delete(0, "end")
             linha.delete(0, "end")
             hipotese.delete(0, "end")
-            feedback.configure(text="Teste visível: entrada " + repr(item['testes_visiveis'][0].get('entradas', [])) + " → saída esperada " + repr(item['testes_visiveis'][0]['saida_esperada']) + "\nOs testes ocultos não revelam seus resultados.")
+            visiveis = item.get("testes_visiveis") or []
+            if visiveis:
+                feedback.configure(
+                    text="Teste visível: entrada "
+                    + repr(visiveis[0].get("entradas", []))
+                    + " → saída esperada "
+                    + repr(visiveis[0].get("saida_esperada", ""))
+                    + "\nOs testes ocultos não revelam seus resultados.")
+            else:
+                feedback.configure(
+                    text="Sem teste visível neste desafio: use sua previsão "
+                         "e hipótese para testar.", fg=SUAVE)
         def testar():
             if not all(campo.get().strip() for campo in (previsao, linha, hipotese)):
-                messagebox.showinfo("Método de depuração", "Preencha previsão, linha suspeita e hipótese antes de testar.", parent=janela)
+                feedback.configure(
+                    text="Antes de testar, preencha previsão, linha suspeita "
+                         "e hipótese: é assim que você aprende a depurar.",
+                    fg=AMARELO)
                 return
             item = atual["desafio"]
             try:
@@ -328,12 +374,21 @@ class SessoesMixin:
             except (ValueError, PermissionError) as erro:
                 feedback.configure(text=str(erro), fg=AMARELO)
                 return
-            messagebox.showinfo("Dica " + str(nivel), texto, parent=janela)
+            feedback.configure(text=f"Dica {nivel}/3: {texto}", fg=AZUL)
         def catalogo_erros():
+            if self._janela_filha_existente("catalogo_erros") is not None:
+                return
             from .aprendizado.oficina import TAXONOMIA_ERROS
             tela = tk.Toplevel(janela)
+            self._registrar_janela_filha("catalogo_erros", tela)
             tela.title("Catálogo de erros Python")
             tela.geometry("700x580")
+            tela.configure(bg=FUNDO)
+            tela.transient(janela)
+            tela.bind("<Escape>", lambda _evento: tela.destroy())
+            tk.Button(tela, text="Fechar", command=tela.destroy,
+                      bg=PAINEL_CLARO, fg=TEXTO, relief="flat",
+                      padx=12, pady=7).pack(side="bottom", pady=10)
             texto = tk.Text(tela, wrap="word", bg=PAINEL, fg=TEXTO, font=FONTE)
             texto.pack(fill="both", expand=True, padx=12, pady=12)
             for nome, item in TAXONOMIA_ERROS.items():

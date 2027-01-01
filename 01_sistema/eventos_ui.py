@@ -34,6 +34,7 @@ class ControladorEventosUI:
         registrar_log=print,
         intervalo_ms=80,
         solicitar_encerramento=None,
+        abrir_painel=None,
     ):
         self.fila = fila
         self.estado_ui = estado_ui
@@ -43,6 +44,7 @@ class ControladorEventosUI:
         self.relogio = relogio
         self.abrir_aulas = abrir_aulas
         self.mostrar_codigo = mostrar_codigo
+        self.abrir_painel = abrir_painel
         self.protegidos = protegidos
         self.registrar_log = registrar_log
         self.intervalo_ms = intervalo_ms
@@ -81,6 +83,7 @@ class ControladorEventosUI:
         acao = mensagem.pop("acao", None)
         codigo = mensagem.pop("codigo", None)
         aula = mensagem.pop("aulas", None)
+        painel = mensagem.pop("painel", None)
         segundos = mensagem.pop("proteger_segundos", None)
         self.estado_ui.update(mensagem)
 
@@ -92,7 +95,10 @@ class ControladorEventosUI:
         self.personagem.ultima_interacao = agora
 
         if aula:
-            self.abrir_aulas(aula)
+            # True = só abrir a sala; texto = abrir naquela aula.
+            self.abrir_aulas(aula if isinstance(aula, str) else None)
+        if painel and self.abrir_painel is not None:
+            self.abrir_painel()
         if codigo:
             try:
                 self.mostrar_codigo(codigo)

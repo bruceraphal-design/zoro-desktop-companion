@@ -67,6 +67,7 @@ class InterfaceTk:
         self.canvas.bind("<B1-Motion>", mover)
         self.canvas.bind("<ButtonRelease-1>", soltar)
         self.canvas.bind("<Button-3>", menu)
+        self.canvas.bind("<Button-2>", menu)
 
     def registrar_fechamento(self, callback):
         if self.janela is None:

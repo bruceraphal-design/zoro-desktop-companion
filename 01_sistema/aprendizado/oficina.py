@@ -153,7 +153,13 @@ def executar_codigo_isolado(codigo, entradas=(), timeout=1.0):
     _validar_codigo_restrito(codigo)
     if not isinstance(entradas, (list, tuple)) or len(entradas) > 50:
         raise ValueError("Entradas de teste inválidas.")
-    limite = max(0.1, min(float(timeout), 2.0))
+    try:
+        limite = float(timeout)
+    except (TypeError, ValueError) as erro:
+        raise ValueError("timeout deve ser um numero.") from erro
+    if limite != limite or limite in (float("inf"), float("-inf")):
+        raise ValueError("timeout deve ser um numero finito.")
+    limite = max(0.1, min(limite, 2.0))
     with tempfile.TemporaryDirectory(prefix="zoro-oficina-") as pasta:
         ambiente = {"PYTHONIOENCODING": "utf-8", "PYTHONNOUSERSITE": "1"}
         try:
@@ -280,7 +286,9 @@ def validar_desafio(desafio):
                   "codigo_defeituoso", "codigo_referencia", "explicacao"):
         if not isinstance(desafio[campo], str) or not desafio[campo].strip():
             raise ValueError(f"Campo textual inválido: {campo}.")
-    if not isinstance(desafio["dicas"], list) or len(desafio["dicas"]) != 3:
+    if not isinstance(desafio["dicas"], list) or len(desafio["dicas"]) != 3 or any(
+        not isinstance(dica, str) or not dica.strip() for dica in desafio["dicas"]
+    ):
         raise ValueError("Cada desafio precisa de exatamente três dicas.")
     visiveis = desafio["testes_visiveis"]
     ocultos = desafio["testes_ocultos"]
@@ -321,30 +329,47 @@ def validar_desafio(desafio):
     return True
 
 
+def _saida_equivalente(obtida, esperada):
+    """Compara saidas ignorando espacos extras, como no avaliador de saida."""
+    def linhas(valor):
+        return [
+            " ".join(linha.split())
+            for linha in str(valor).strip().splitlines()
+            if linha.strip()
+        ]
+    return linhas(obtida) == linhas(esperada)
+
+
 def _executar_caso(codigo, caso):
     try:
         resultado = executar_codigo_isolado(codigo, caso.get("entradas", ()))
     except (CodigoDesafioInvalido, SyntaxError, ValueError):
         return False
-    return resultado.ok and resultado.saida.strip() == str(caso["saida_esperada"]).strip()
+    return resultado.ok and _saida_equivalente(resultado.saida, caso["saida_esperada"])
 
 
 def testar_conserto(desafio, codigo_aluno):
     """Executa todos os testes sem revelar as saídas esperadas dos testes ocultos."""
-    casos = desafio["testes_visiveis"] + desafio["testes_ocultos"]
+    if not isinstance(desafio, dict):
+        raise ValueError("Desafio invalido.")
+    casos = list(desafio.get("testes_visiveis") or []) + \
+        list(desafio.get("testes_ocultos") or [])
+    if not casos:
+        # Sem casos, all([]) aprovaria qualquer codigo: nunca e conserto provado.
+        raise ValueError("Desafio sem casos de teste nao pode ser avaliado.")
     try:
         _validar_codigo_restrito(codigo_aluno)
     except SyntaxError as erro:
         return {
             "correto": False, "testes_passaram": 0, "total_testes": len(casos),
-            "testes_visiveis": len(desafio["testes_visiveis"]),
+            "testes_visiveis": len(desafio.get("testes_visiveis") or []),
             "erro": traduzir_erro(f"SyntaxError: {erro.msg}"),
             "rastreio": (),
         }
     except CodigoDesafioInvalido as erro:
         return {
             "correto": False, "testes_passaram": 0, "total_testes": len(casos),
-            "testes_visiveis": len(desafio["testes_visiveis"]),
+            "testes_visiveis": len(desafio.get("testes_visiveis") or []),
             "erro": {
                 "nome": "Código fora do limite seguro",
                 "significado": str(erro),
@@ -357,7 +382,7 @@ def testar_conserto(desafio, codigo_aluno):
     for caso in casos:
         try:
             execucao = executar_codigo_isolado(codigo_aluno, caso.get("entradas", ()))
-            passou = execucao.ok and execucao.saida.strip() == str(caso["saida_esperada"]).strip()
+            passou = execucao.ok and _saida_equivalente(execucao.saida, caso["saida_esperada"])
         except (CodigoDesafioInvalido, SyntaxError, ValueError) as erro:
             execucao = _ResultadoExecucao(False, "", f"{type(erro).__name__}: {erro}", "", ())
             passou = False
@@ -367,7 +392,7 @@ def testar_conserto(desafio, codigo_aluno):
         "correto": all(passou for passou, _ in resultados),
         "testes_passaram": sum(passou for passou, _ in resultados),
         "total_testes": len(resultados),
-        "testes_visiveis": len(desafio["testes_visiveis"]),
+        "testes_visiveis": len(desafio.get("testes_visiveis") or []),
         "erro": traduzir_erro(primeiro_erro) if primeiro_erro else "",
         "rastreio": next((item.rastreio for passou, item in resultados if not passou and item.rastreio), ()),
     }

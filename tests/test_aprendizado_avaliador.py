@@ -143,11 +143,21 @@ class TestAvaliadorAprendizado(unittest.TestCase):
         self.assertTrue(segunda.progresso.evidencias[-1].resposta_revelada)
         self.assertEqual(len(segunda.progresso.evidencias), 2)
 
-    def test_revelacao_em_outra_sessao_nao_bloqueia_nova_evidencia(self):
+    def test_revelacao_em_outro_dia_nao_bloqueia_nova_evidencia(self):
+        # Auditoria logica: outra sessao no MESMO dia continua assistida
+        # (fechar/reabrir nao apaga o gabarito visto); em outro dia, lembrar
+        # e retencao e volta a contar como evidencia independente.
+        from datetime import timedelta
+
         self.avaliar("10", resposta_revelada=True)
-        resultado = AV.avaliar_tentativa(
+        mesmo_dia = AV.avaliar_tentativa(
             self.repositorio, "variaveis", self.questao, "10",
             "execucao_teste_02", self.data
+        )
+        self.assertEqual(mesmo_dia.status, "assistida")
+        resultado = AV.avaliar_tentativa(
+            self.repositorio, "variaveis", self.questao, "10",
+            "execucao_teste_03", self.data + timedelta(days=1)
         )
         self.assertEqual(resultado.status, "correta")
 

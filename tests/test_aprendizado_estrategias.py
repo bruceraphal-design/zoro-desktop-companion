@@ -23,8 +23,9 @@ class TestEstrategiasAdaptativas(unittest.TestCase):
             evidencia("b", f"q{i}", "while", False, i + 1) for i in range(5)
         ))
         resultado = E.estimar_dominio_habilidades({"a": acertos, "b": erros})
-        self.assertGreater(resultado["if"], E.BKT_INICIAL)
-        self.assertLess(resultado["while"], E.BKT_INICIAL)
+        # Chave (topico, habilidade): rotulos repetidos entre topicos nao se misturam.
+        self.assertGreater(resultado[("a", "if")], E.BKT_INICIAL)
+        self.assertLess(resultado[("b", "while")], E.BKT_INICIAL)
 
     def test_bkt_ignora_tentativas_assistidas_e_quase(self):
         progresso = M.ProgressoTopico("a", evidencias=(
@@ -168,19 +169,24 @@ class TestEstrategiasAdaptativas(unittest.TestCase):
         self.assertNotIn("novo", [item["topico_id"] for item in fila])
 
     def test_teto_diario_reduz_revisoes_ja_feitas_no_dia(self):
-        historico = tuple(
-            evidencia("a", f"q{i}", "if", True, 1, revisao=True)
-            for i in range(2)
-        )
-        progresso = M.ProgressoTopico(
-            "a", estado=M.EstadoTopico.DOMINADO,
-            evidencias=historico, proxima_revisao=date(2027, 1, 1)
-        )
-        catalogo = {"a": {"pre_requisitos": [], "exercicios": [
-            {"id": "q3", "habilidade": "if", "tipo_resposta": "texto"}
-        ]}}
+        # Teto conta topicos distintos revisados hoje (auditoria logica):
+        # duas revisoes em topicos diferentes consomem o teto de 2.
+        progressos = {}
+        catalogo = {}
+        for nome in ("a", "b", "c"):
+            historico = (
+                (evidencia(nome, "q0", "if", True, 1, revisao=True),)
+                if nome != "c" else ()
+            )
+            progressos[nome] = M.ProgressoTopico(
+                nome, estado=M.EstadoTopico.DOMINADO,
+                evidencias=historico, proxima_revisao=date(2027, 1, 1)
+            )
+            catalogo[nome] = {"pre_requisitos": [], "exercicios": [
+                {"id": "q3", "habilidade": "if", "tipo_resposta": "texto"}
+            ]}
         fila = E.montar_fila_mista(
-            catalogo, {"a": progresso}, date(2027, 1, 1),
+            catalogo, progressos, date(2027, 1, 1),
             revisoes_diarias=2
         )
         self.assertFalse(any(item["tipo"] == "revisao" for item in fila))

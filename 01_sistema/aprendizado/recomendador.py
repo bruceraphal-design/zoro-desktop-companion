@@ -80,26 +80,55 @@ def validar_catalogo(catalogo):
                 raise CatalogoAprendizadoInvalido(
                     f"pre-requisito {requisito} esta em nivel superior a {topico_id}."
                 )
+        exercicios = topico.get("exercicios", [])
+        if not isinstance(exercicios, list) or any(
+            not isinstance(item, Mapping) for item in exercicios
+        ):
+            raise CatalogoAprendizadoInvalido(
+                f"exercicios de {topico_id} deve ser uma lista de objetos."
+            )
+        ids_exercicios = [item.get("id") for item in exercicios]
+        if any(not isinstance(item, str) or not item.strip()
+               for item in ids_exercicios):
+            raise CatalogoAprendizadoInvalido(
+                f"exercicio sem id valido em {topico_id}."
+            )
+        if len(ids_exercicios) != len(set(ids_exercicios)):
+            raise CatalogoAprendizadoInvalido(
+                f"id de exercicio duplicado em {topico_id}."
+            )
+        for item in exercicios:
+            tipo = item.get("tipo_resposta", "texto")
+            if tipo not in {"texto", "numero", "codigo", "saida", "guiada"}:
+                raise CatalogoAprendizadoInvalido(
+                    f"tipo_resposta invalido em {topico_id}: {tipo!r}."
+                )
         grafo[topico_id] = tuple(requisitos)
 
+    # DFS iterativo: catalogo longo nao pode estourar a pilha de recursao.
     visitados = set()
-    pilha = set()
-
-    def visitar(topico_id):
-        if topico_id in pilha:
-            raise CatalogoAprendizadoInvalido(
-                f"ciclo de pre-requisitos detectado em {topico_id}."
-            )
-        if topico_id in visitados:
-            return
-        pilha.add(topico_id)
-        for requisito in grafo[topico_id]:
-            visitar(requisito)
-        pilha.remove(topico_id)
-        visitados.add(topico_id)
-
-    for topico_id in grafo:
-        visitar(topico_id)
+    for raiz in grafo:
+        if raiz in visitados:
+            continue
+        pilha = [(raiz, iter(grafo[raiz]))]
+        no_caminho = {raiz}
+        while pilha:
+            atual, requisitos_iter = pilha[-1]
+            avancou = False
+            for requisito in requisitos_iter:
+                if requisito in no_caminho:
+                    raise CatalogoAprendizadoInvalido(
+                        f"ciclo de pre-requisitos detectado em {requisito}."
+                    )
+                if requisito not in visitados:
+                    pilha.append((requisito, iter(grafo[requisito])))
+                    no_caminho.add(requisito)
+                    avancou = True
+                    break
+            if not avancou:
+                pilha.pop()
+                no_caminho.discard(atual)
+                visitados.add(atual)
     return grafo
 
 

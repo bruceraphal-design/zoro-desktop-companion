@@ -43,26 +43,66 @@ class PainelTarefas:
         except self.tk.TclError:
             pass
 
+    def _mostrar_erro(self, titulo, mensagem):
+        messagebox = self.messagebox_module
+        if messagebox is None:
+            from tkinter import messagebox
+        try:
+            messagebox.showerror(titulo, mensagem, parent=self.parent)
+        except TypeError:
+            messagebox.showerror(titulo, mensagem)
+
     def _executar(self, nome):
         acao = self.acoes.get(nome)
+        if nome != "colaborador" and not acao:
+            self._mostrar_erro(
+                "Central de tarefas",
+                "Essa opção não está disponível agora. Escolha outra.")
+            return
+        if nome == "sair":
+            messagebox = self.messagebox_module
+            if messagebox is None:
+                from tkinter import messagebox
+            confirmar = getattr(messagebox, "askyesno", None)
+            if confirmar is not None:
+                try:
+                    confirmado = confirmar(
+                        "Sair do Zoro", "Quer mesmo fechar o Zoro?",
+                        parent=self.janela)
+                except TypeError:
+                    confirmado = confirmar(
+                        "Sair do Zoro", "Quer mesmo fechar o Zoro?")
+                if not confirmado:
+                    return
         self.fechar()
         if nome == "colaborador":
+            def abrir_colaborador():
+                try:
+                    abrir = self.abrir_colaborador
+                    if abrir is None:
+                        from .agentes.colaborador.interface import abrir
+                    abrir(self.parent)
+                except Exception as erro:
+                    self._mostrar_erro(
+                        "Agente Colaborador",
+                        f"Não consegui abrir o colaborador: {erro}")
             try:
-                abrir = self.abrir_colaborador
-                if abrir is None:
-                    from .agentes.colaborador.interface import abrir
-                self.parent.after(100, lambda: abrir(self.parent))
-            except (ImportError, self.tk.TclError) as erro:
-                messagebox = self.messagebox_module
-                if messagebox is None:
-                    from tkinter import messagebox
-                messagebox.showerror("Agente Colaborador", str(erro))
-            return
-        if acao:
-            try:
-                self.parent.after(100, acao)
+                self.parent.after(100, abrir_colaborador)
             except self.tk.TclError:
                 pass
+            return
+
+        def executar_acao():
+            try:
+                acao()
+            except Exception as erro:
+                self._mostrar_erro(
+                    "Central de tarefas",
+                    f"Não consegui concluir essa ação: {erro}")
+        try:
+            self.parent.after(100, executar_acao)
+        except self.tk.TclError:
+            pass
 
     def _ajustar_rolagem(self):
         try:
@@ -171,6 +211,9 @@ class PainelTarefas:
         self.area.bind("<MouseWheel>", self._rolar_mouse)
         self.area.bind("<Button-4>", self._rolar_mouse)
         self.area.bind("<Button-5>", self._rolar_mouse)
+        self.janela.bind("<MouseWheel>", self._rolar_mouse)
+        self.janela.bind("<Button-4>", self._rolar_mouse)
+        self.janela.bind("<Button-5>", self._rolar_mouse)
 
         self._secao(conteudo, "Jornada de aprendizagem", "Um passo de cada vez, com acompanhamento.")
         self._botao(conteudo, "Começar jornada de aprendizagem", "aulas", True,
@@ -179,9 +222,9 @@ class PainelTarefas:
         self._botao(conteudo, "Conversar com o Zoro", "conversar",
                     icone="💬", subtitulo="Pergunte qualquer coisa ao professor")
         self._botao(conteudo, "Consultar minhas notas", "notas",
-                    icone="📝", subtitulo="Suas anotacoes guardadas")
+                    icone="📝", subtitulo="Suas anotações guardadas")
         self._botao(conteudo, "Revisar flashcards", "flashcards",
-                    icone="🃏", subtitulo="Revisao rapida do que ja estudou")
+                    icone="🃏", subtitulo="Revisão rápida do que já estudou")
 
         self._botao(conteudo, "Abrir Agente Colaborador", "colaborador", icone="🤝", subtitulo="Trabalho em equipe pelo GitHub")
 
@@ -202,7 +245,7 @@ class PainelTarefas:
         rodape = self.tk.Frame(self.janela, bg=CORES["painel"], padx=12, pady=8)
         rodape.pack(fill="x")
         self.tk.Label(
-            rodape, text="Botão direito ou clique duplo no Zoro abre este painel.",
+            rodape, text="Botão direito ou clique duplo abre este painel · Ctrl+Alt+Z mostra/oculta o Zoro.",
             bg=CORES["painel"], fg=CORES["secundario"],
             font=("Segoe UI", 8)
         ).pack(anchor="center")

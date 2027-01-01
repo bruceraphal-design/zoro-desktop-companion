@@ -7,7 +7,7 @@ from pathlib import Path
 from tkinter import ttk, simpledialog
 
 from .aulas_base import *  # noqa: F401,F403 - constantes e ajudantes da sala
-from .aulas_base import mensagem_feedback
+from .aulas_base import mensagem_feedback, rotulo_categoria
 
 
 class ExercicioMixin:
@@ -15,17 +15,20 @@ class ExercicioMixin:
         tipo = exercicio.get("tipo_resposta", "texto")
         quadro = tk.Frame(self.conteudo, bg=PAINEL, padx=14, pady=12)
         quadro.pack(fill="x", pady=4)
-        categoria = exercicio.get("tipo_exercicio", "conceito")
+        categoria = rotulo_categoria(exercicio.get("tipo_exercicio", "conceito"))
         tk.Label(
-            quadro, text=f"{categoria.upper()} · {exercicio.get('enunciado', '')}",
+            quadro, text=categoria.upper(), bg=PAINEL, fg=VERDE,
+            font=("Segoe UI Semibold", 9),
+        ).pack(anchor="w")
+        tk.Label(
+            quadro, text=str(exercicio.get("enunciado", "")),
             bg=PAINEL, fg=TEXTO, font=("Segoe UI Semibold", 11),
             wraplength=780, justify="left"
-        ).pack(anchor="w")
+        ).pack(anchor="w", pady=(2, 0))
         feedback = tk.Label(
             quadro, text="", bg=PAINEL, fg=SUAVE, font=FONTE,
             justify="left", wraplength=780
-        )
-        feedback.pack(anchor="w", pady=(6, 0))
+        )  # empacotado depois dos botões: resposta junto da ação
 
         if tipo == "guiada":
             tk.Label(
@@ -34,16 +37,19 @@ class ExercicioMixin:
                 bg=PAINEL, fg=SUAVE, font=("Segoe UI", 9),
                 wraplength=780, justify="left"
             ).pack(anchor="w", pady=(5, 0))
+            linha = tk.Frame(quadro, bg=PAINEL)
+            linha.pack(anchor="w", pady=(10, 0))
             tk.Button(
-                quadro, text="Entendi", command=lambda: self._corrigir_exercicio(
+                linha, text="Entendi", command=lambda: self._corrigir_exercicio(
                     chave, exercicio, None, feedback, autoavaliacao=True
                 ), bg="#245d49", fg="white", relief="flat", padx=12, pady=6
-            ).pack(anchor="w", pady=(8, 0))
+            ).pack(side="left")
             tk.Button(
-                quadro, text="Preciso rever", command=lambda: self._corrigir_exercicio(
+                linha, text="Preciso rever", command=lambda: self._corrigir_exercicio(
                     chave, exercicio, None, feedback, autoavaliacao=False
                 ), bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=12, pady=6
-            ).pack(anchor="w", pady=(6, 0))
+            ).pack(side="left", padx=(8, 0))
+            feedback.pack(anchor="w", pady=(8, 0))
             return
 
         if tipo == "codigo":
@@ -52,7 +58,7 @@ class ExercicioMixin:
                 insertbackground=TEXTO, relief="flat", wrap="word"
             )
             entrada.pack(fill="x", pady=(10, 0))
-            entrada.insert("1.0", exercicio.get("stub", "# Complete o trecho solicitado.\\n"))
+            entrada.insert("1.0", exercicio.get("stub", "# Complete o trecho solicitado.\n"))
         else:
             entrada = tk.Entry(
                 quadro, font=FONTE, bg="#0c121b", fg=TEXTO,
@@ -71,33 +77,50 @@ class ExercicioMixin:
             ]
         estado_dica = {"nivel": 0}
         controle_dica = {"tentou": False}
-        tk.Button(
-            quadro, text="Conferir resposta",
-            command=lambda: self._corrigir_exercicio(
+        revelacao = {"feita": False}
+
+        def conferir(_evento=None):
+            self._corrigir_exercicio(
                 chave, exercicio, entrada, feedback, controle_dica=controle_dica
-            ),
-            bg="#245d49", fg="white", relief="flat", padx=12, pady=6
-        ).pack(anchor="w", pady=(8, 0))
+            )
+
+        if tipo == "codigo":
+            entrada.bind("<Control-Return>", conferir)
+            atalho = "Ctrl+Enter confere a resposta."
+        else:
+            entrada.bind("<Return>", conferir)
+            entrada.bind("<KP_Enter>", conferir)
+            atalho = "Enter confere a resposta."
+        tk.Label(
+            quadro, text=atalho + " Tente antes de pedir dica.",
+            bg=PAINEL, fg=SUAVE, font=("Segoe UI", 9),
+        ).pack(anchor="w", pady=(6, 0))
+        linha = tk.Frame(quadro, bg=PAINEL)
+        linha.pack(anchor="w", pady=(8, 0))
         tk.Button(
-            quadro, text="Pedir próxima dica",
+            linha, text="Conferir resposta", command=conferir,
+            bg="#245d49", fg="white", relief="flat", padx=12, pady=6
+        ).pack(side="left")
+        tk.Button(
+            linha, text="Pedir próxima dica",
             command=lambda: self._mostrar_dica(
                 chave, exercicio, dicas, estado_dica, feedback, controle_dica
             ),
             bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=12, pady=6
-        ).pack(anchor="w", pady=(6, 0))
+        ).pack(side="left", padx=(8, 0))
         tk.Button(
-            quadro, text="Contestar questão",
-            command=lambda: self._contestar_questao(chave, exercicio, feedback),
-            bg=PAINEL_CLARO, fg=SUAVE, relief="flat", padx=12, pady=6
-        ).pack(anchor="w", pady=(6, 0))
-        revelacao = {"feita": False}
-        tk.Button(
-            quadro, text="Ver resposta",
+            linha, text="Ver resposta",
             command=lambda: self._mostrar_resposta(
                 chave, exercicio, quadro, feedback, revelacao
             ),
             bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=12, pady=6
-        ).pack(anchor="w", pady=(6, 0))
+        ).pack(side="left", padx=(8, 0))
+        tk.Button(
+            linha, text="Contestar questão",
+            command=lambda: self._contestar_questao(chave, exercicio, feedback),
+            bg=PAINEL_CLARO, fg=SUAVE, relief="flat", padx=12, pady=6
+        ).pack(side="left", padx=(8, 0))
+        feedback.pack(anchor="w", pady=(8, 0))
 
     def _mostrar_dica(self, chave, exercicio, dicas, estado, feedback, controle_dica):
         if not controle_dica["tentou"]:
@@ -106,14 +129,23 @@ class ExercicioMixin:
                 fg=SUAVE,
             )
             return
-        if estado["nivel"] >= 3:
-            feedback.configure(text="Você já recebeu as três pistas. Tente responder sem pressa.", fg=SUAVE)
+        total = min(3, len(dicas))
+        if estado["nivel"] >= total:
+            feedback.configure(
+                text="Você já recebeu todas as pistas desta questão. "
+                     "Tente responder sem pressa, ou veja a resposta.",
+                fg=SUAVE)
             return
         nivel = estado["nivel"] + 1
-        self.servico.usar_dica(chave, exercicio, nivel)
+        try:
+            self.servico.usar_dica(chave, exercicio, nivel)
+        except (PermissionError, ValueError) as erro:
+            feedback.configure(text=str(erro), fg=AMARELO)
+            return
         estado["nivel"] = nivel
         feedback.configure(
-            text=f"Dica {nivel}/3: {dicas[nivel - 1]}  (esta tentativa foi registrada como assistida)",
+            text=f"Dica {nivel}/{total}: {dicas[nivel - 1]}  "
+                 "(tentativa registrada como assistida)",
             fg=AZUL,
         )
         self._atualizar_lista_aulas(chave)
@@ -130,17 +162,28 @@ class ExercicioMixin:
                 text="Contestação registrada localmente para revisão. O gabarito não foi alterado.",
                 fg=AZUL,
             )
+        else:
+            feedback.configure(
+                text="Contestação cancelada: nada foi registrado.", fg=SUAVE)
 
     def _mostrar_resposta(self, chave, exercicio, quadro, feedback, revelacao):
         if revelacao["feita"]:
+            feedback.configure(
+                text="A resposta já está logo acima. Tente outro exercício "
+                     "desta aula para praticar sem ajuda.", fg=SUAVE)
+            return
+        try:
+            resultado = self.servico.avaliar(
+                chave, exercicio, resposta="", resposta_revelada=True
+            )
+        except (ValueError, PermissionError) as erro:
+            feedback.configure(text=str(erro), fg=AMARELO)
             return
         revelacao["feita"] = True
-        resultado = self.servico.avaliar(
-            chave, exercicio, resposta="", resposta_revelada=True
-        )
+        resposta = exercicio.get("resposta_esperada") or resultado.explicacao
         tk.Label(
             quadro,
-            text=f"Resposta: {exercicio['resposta_esperada']}\n{resultado.explicacao}\nTentativa registrada como assistida.",
+            text=f"Resposta: {resposta}\n{resultado.explicacao}\nTentativa registrada como assistida.",
             bg=PAINEL_CLARO, fg=VERDE, font=FONTE,
             wraplength=780, justify="left", padx=10, pady=10
         ).pack(anchor="w", fill="x", pady=(8, 0))
@@ -157,9 +200,13 @@ class ExercicioMixin:
             resposta = entrada.get("1.0", "end-1c")
         else:
             resposta = entrada.get()
-        resultado = self.servico.avaliar(
-            chave, exercicio, resposta=resposta, autoavaliacao=autoavaliacao
-        )
+        try:
+            resultado = self.servico.avaliar(
+                chave, exercicio, resposta=resposta, autoavaliacao=autoavaliacao
+            )
+        except (ValueError, PermissionError) as erro:
+            feedback.configure(text=str(erro), fg=AMARELO)
+            return
         if controle_dica is not None:
             controle_dica["tentou"] = True
         if resultado.status == "guiada":
@@ -179,12 +226,12 @@ class ExercicioMixin:
                 except SyntaxError:
                     sugestoes = ()
                 if sugestoes:
-                    mensagem += "\\nSugestões opcionais de refatoração:"
-                    mensagem += "\\n" + "\\n".join(
+                    mensagem += "\nSugestões opcionais de refatoração:"
+                    mensagem += "\n" + "\n".join(
                         f"Linha {item['linha']}: {item['sugestao']}"
                         for item in sugestoes[:2]
                     )
-                mensagem += "\\nSe quiser, faça uma segunda versão mais legível e compare as escolhas."
+                mensagem += "\nSe quiser, faça uma segunda versão mais legível e compare as escolhas."
             feedback.configure(text=mensagem, fg=VERDE)
             self.estado_zoro.configure(text="ACERTOU", fg=VERDE)
             self.on_state("happy")

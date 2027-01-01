@@ -82,7 +82,7 @@ class TestAgentes(unittest.TestCase):
 
     def test_corretor_nao_confunde_sintaxe_com_logica(self):
         resposta = CORRETOR.analisar_codigo("total = 10")
-        self.assertIn("nao garante que a logica", resposta)
+        self.assertIn("não garante que a lógica", resposta)
 
     def test_supervisor_nao_libera_conteudo_acima_do_nivel(self):
         self.assertIn("Nivel atual: 1", SUPERVISOR.responder("if_elif_else"))

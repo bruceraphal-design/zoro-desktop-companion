@@ -30,6 +30,10 @@ class CriterioDominio:
     aproveitamento_minimo_percentual: int = 80
     minimo_questoes_distintas: int = 3
     minimo_dias_distintos: int = 2
+    # Aproveitamento e medido nas evidencias independentes recentes: erros
+    # do comeco do aprendizado nao podem exigir dezenas de acertos depois
+    # que o aluno ja domina o assunto.
+    janela_evidencias: int = 10
 
     def __post_init__(self):
         limites = (
@@ -37,12 +41,15 @@ class CriterioDominio:
             ("aproveitamento_minimo_percentual", self.aproveitamento_minimo_percentual, 1, 100),
             ("minimo_questoes_distintas", self.minimo_questoes_distintas, 1, None),
             ("minimo_dias_distintos", self.minimo_dias_distintos, 1, None),
+            ("janela_evidencias", self.janela_evidencias, 1, None),
         )
         for nome, valor, minimo, maximo in limites:
             if isinstance(valor, bool) or not isinstance(valor, int):
                 raise ValueError(f"{nome} deve ser inteiro.")
             if valor < minimo or (maximo is not None and valor > maximo):
                 raise ValueError(f"{nome} fora do limite permitido.")
+        if self.janela_evidencias < self.minimo_evidencias:
+            raise ValueError("janela_evidencias nao pode ser menor que minimo_evidencias.")
 
 
 @dataclass(frozen=True)
@@ -85,6 +92,8 @@ class EvidenciaAprendizado:
             valor = getattr(self, campo)
             if not isinstance(valor, str) or not valor.strip():
                 raise ValueError(f"{campo} deve ser um texto nao vazio.")
+            # " q1 " e "q1" sao a mesma questao; espacos nao criam identidade nova.
+            object.__setattr__(self, campo, valor.strip())
         if not isinstance(self.correta, bool):
             raise TypeError("correta deve ser bool.")
         if not isinstance(self.data, date) or isinstance(self.data, datetime):
@@ -92,6 +101,8 @@ class EvidenciaAprendizado:
         for campo in ("resposta_revelada", "dica_forte", "revisao", "avaliacao_guiada", "transferencia", "quase"):
             if not isinstance(getattr(self, campo), bool):
                 raise TypeError(f"{campo} deve ser bool.")
+        if self.quase and self.correta:
+            raise ValueError("evidencia quase nao pode ser correta.")
 
     @property
     def independente(self):
@@ -115,6 +126,7 @@ class ProgressoTopico:
     def __post_init__(self):
         if not isinstance(self.topico_id, str) or not self.topico_id.strip():
             raise ValueError("topico_id deve ser um texto nao vazio.")
+        object.__setattr__(self, "topico_id", self.topico_id.strip())
         if not isinstance(self.estado, EstadoTopico):
             raise TypeError("estado deve ser EstadoTopico.")
         if not isinstance(self.evidencias, tuple):
@@ -155,7 +167,7 @@ def evidencias_independentes(evidencias):
 
 def criterio_dominio_atingido(evidencias, criterio=CRITERIO_DOMINIO_PADRAO):
     """Avalia dominio sem usar tentativas assistidas ou repeticoes de uma so questao."""
-    validas = evidencias_independentes(evidencias)
+    validas = evidencias_independentes(evidencias)[-criterio.janela_evidencias:]
     total = len(validas)
     if total < criterio.minimo_evidencias:
         return False
@@ -251,8 +263,14 @@ def registrar_evidencia(progresso, evidencia, criterio=CRITERIO_DOMINIO_PADRAO):
         )
 
     # Revisao adaptativa leve: atraso e estabilidade influenciam o proximo intervalo.
+    # Acerto antecipado (antes de vencer) fica no historico, mas nao avanca a
+    # agenda: repetir no mesmo dia nao pode empurrar a revisao para longe.
     if progresso.estado == EstadoTopico.DOMINADO:
-        if evidencia.revisao and evidencia.independente and evidencia.correta:
+        vencida = (
+            progresso.proxima_revisao is None
+            or evidencia.data >= progresso.proxima_revisao
+        )
+        if evidencia.revisao and evidencia.independente and evidencia.correta and vencida:
             atraso = max(0, (evidencia.data - (progresso.proxima_revisao or evidencia.data)).days)
             intervalo_base = INTERVALOS_REVISAO_DIAS[min(progresso.indice_intervalo_revisao + 1, 3)]
             fator_dificuldade = 1.15 - (progresso.dificuldade_revisao * 0.5)
