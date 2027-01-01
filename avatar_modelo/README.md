@@ -56,8 +56,8 @@ No terminal do VS Code, na pasta do projeto:
 python organizador.py avatar
 ```
 
-Ele diagnostica (modelo? SDK? palco?) e, estando tudo presente, abre a
-janela do avatar. Sem modelo/SDK, ele só mostra o que falta e onde colocar
+Ele diagnostica (modelo? SDK? palco? casca?) e, estando tudo presente,
+abre a janela do avatar na melhor casca disponível. Sem modelo/SDK, ele só mostra o que falta e onde colocar
 — o programa segue normal, sem personagem quebrado.
 Só diagnóstico, sem abrir janela: `python organizador.py avatar --so-diagnostico`
 
@@ -91,3 +91,34 @@ motions/expressions nomeados como os estados do programa
 (`neutro, feliz, pensando, ensinando, erro, surpreso, dormindo, falando`)
 e colocar em `avatar_modelo/modelo/`. O palco e a ponte não mudam; aí o
 aviso de copyright passa a ser o do nosso próprio modelo.
+
+## Casca transparente leve
+
+A janela do avatar usa a melhor casca disponível, nesta ordem:
+
+1. **Casca Tauri compilada** (`casca/`, opcional): janela transparente de
+   verdade, sem borda, sempre no topo, clique atravessando os pixels vazios
+   e arrastar pelo personagem. Usa o WebView2 do Windows, leve pro notebook.
+   Compilar exige Rust+Node instalados por você — passo a passo em
+   `casca/README.md`. Nada é baixado sem você mandar.
+2. **pywebview** (se instalado): transparente, sem borda, sempre no topo.
+3. **Navegador em modo aplicativo** no canto da tela: funciona sem instalar
+   nada, mas **sem transparência real** — o fundo do palco fica visível.
+   É o limite honesto do navegador, não defeito do palco.
+
+Ao falar com texto (`PonteAvatar.falar(texto="...")`), a boca faz lip-sync
+por vogal: cada vogal (a/e/i/o/u) tem forma própria de boca, na ordem do
+texto. Sem texto, vale a abertura irregular de sílabas.
+
+
+## Instalacao automatica pelo organizador
+
+Baixe os ZIPs oficiais e deixe na pasta Downloads. Depois:
+
+```powershell
+python organizador.py avatar instalar
+```
+
+O organizador descompacta com seguranca, guarda o SDK em `sdk/` e o
+modelo em `modelo/`, faz backup com data se ja houver modelo, nao apaga
+os ZIPs originais, diagnostica e abre o avatar quando estiver pronto.

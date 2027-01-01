@@ -432,6 +432,7 @@ def executar_comando_organizacao():
     sub.add_parser("abrir", help="Faz tudo sozinho: diagnostica, encerra Zoro antigo, atualiza se limpo e abre o Zoro.")
     sub.add_parser("acompanhar", help="Abre o Zoro e reinicia sozinho a cada mudanca (salvar ou git pull). Ctrl+C para.")
     avatar = sub.add_parser("avatar", help="Diagnostica o palco Live2D (modelo/SDK) e abre quando pronto.")
+    avatar.add_argument("acao", nargs="?", choices=["instalar"], help="instalar: descompacta os ZIPs baixados e guarda nas pastas certas.")
     avatar.add_argument("--so-diagnostico", action="store_true", help="So mostra o diagnostico, sem abrir janela.")
     restaurar = sub.add_parser("restaurar-pastas", help="Restaura uma organizacao anterior.")
     restaurar.add_argument("--manifesto", required=True)
@@ -446,9 +447,12 @@ def executar_comando_organizacao():
             parser.error("Argumentos adicionais invalidos.")
         from importlib import import_module
         live2d = import_module("01_sistema.avatar_live2d")
+        if getattr(args, "acao", None) == "instalar":
+            return live2d.instalar_avatar()
         if args.so_diagnostico:
             diag = live2d.detectar()
             print(live2d.formatar_diagnostico(diag))
+            print(live2d.formatar_casca(live2d.detectar_casca()))
             return 0 if diag.pronto else 1
         return live2d.abrir_palco()
     if args.comando == "abrir":

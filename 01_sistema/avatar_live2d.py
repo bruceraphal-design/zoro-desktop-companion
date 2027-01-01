@@ -16,8 +16,14 @@ palco le ``/estado.json`` do servidor local e tambem aceita ``postMessage``
 (``{tipo: "estado"|"falar"|"mostrar"|"ocultar", ...}``). A fachada e a mesma
 do avatar procedural: ``definir_estado``, ``falar``, ``mostrar``, ``ocultar``.
 """
+import importlib.util
 import json
+import shutil
+import subprocess
 import threading
+import unicodedata
+import zipfile
+from datetime import datetime
 import webbrowser
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -28,6 +34,67 @@ RAIZ_PADRAO = Path(__file__).resolve().parent.parent
 PASTA_AVATAR = "avatar_modelo"
 SDK_ESPERADO = "sdk/live2dcubismcore.min.js"
 PALCO = "palco/index.html"
+PORTA_CASCA = 8765  # fixa: a casca Tauri sabe onde conectar
+CASCA_TAURI = "casca/src-tauri/target/release/zoro-avatar-casca.exe"
+CASCA_TAURI_SEM_EXT = "casca/src-tauri/target/release/zoro-avatar-casca"
+
+# Lip-sync por vogal (metodo inspirado no echan, MIT): cada vogal tem uma
+# forma de boca propria (abertura, forma); consoante fecha um pouco.
+FORMAS_VOGAL = {
+    "a": (1.0, 0.6), "e": (0.55, 1.0), "i": (0.35, 1.0),
+    "o": (0.8, -0.6), "u": (0.45, -1.0),
+}
+
+
+def sequencia_vogais(texto):
+    """Texto falado -> [(vogal, abertura, forma)] so com as vogais, em ordem.
+
+    Acentos sao ignorados (a com acento conta como a). Sem vogal, lista
+    vazia: o palco cai na abertura irregular de silabas.
+    """
+    sequencia = []
+    for letra in unicodedata.normalize("NFKD", str(texto or "").lower()):
+        if letra in FORMAS_VOGAL:
+            abertura, forma = FORMAS_VOGAL[letra]
+            sequencia.append((letra, abertura, forma))
+    return sequencia
+
+
+def detectar_casca(raiz=None, tem_pywebview=None, navegador=None):
+    """Melhor casca disponivel, sem baixar nem instalar nada.
+
+    Ordem: casca Tauri compilada (transparente de verdade) > pywebview
+    transparente/sem borda > navegador em modo aplicativo (sem
+    transparencia real). Retorna dict com tipo e detalhe em pt-BR.
+    """
+    raiz = Path(raiz) if raiz else RAIZ_PADRAO
+    base = raiz / PASTA_AVATAR
+    for relativo in (CASCA_TAURI, CASCA_TAURI_SEM_EXT):
+        exe = base / relativo
+        if exe.is_file():
+            return {"tipo": "tauri", "executavel": exe,
+                    "detalhe": "casca Tauri compilada (transparente, click-through)"}
+    if tem_pywebview is None:
+        tem_pywebview = importlib.util.find_spec("webview") is not None
+    if tem_pywebview:
+        return {"tipo": "pywebview", "executavel": None,
+                "detalhe": "pywebview transparente, sem borda, sempre no topo"}
+    if navegador is None:
+        navegador = next((n for n in ("msedge", "chrome", "chromium")
+                          if shutil.which(n)), None)
+    return {"tipo": "navegador", "executavel": navegador,
+            "detalhe": "navegador em modo aplicativo no canto da tela "
+                       "(sem transparencia real: o fundo do palco aparece)"}
+
+
+def formatar_casca(casca):
+    linhas = ["Casca: " + casca["detalhe"]]
+    if casca["tipo"] != "tauri":
+        linhas.append(
+            "  Para a janela transparente de verdade, compile a casca "
+            "opcional em avatar_modelo/casca/ (passo a passo no README "
+            "dela; exige Rust+Node instalados por voce).")
+    return "\n".join(linhas)
 
 INSTRUCOES = """\
 Para o avatar Live2D de verdade faltam arquivos que so voce pode baixar
@@ -45,7 +112,7 @@ Para o avatar Live2D de verdade faltam arquivos que so voce pode baixar
    pasta inteira do modelo para dentro de avatar_modelo/modelo/
    (precisa ter um arquivo *.model3.json com moc3 e texturas).
 
-Depois rode de novo: python organizador.py avatar
+Ou deixe os ZIPs em Downloads e rode: python organizador.py avatar instalar
 Passo a passo completo: avatar_modelo/README.md"""
 
 
@@ -112,6 +179,105 @@ def formatar_diagnostico(diag):
     return "\n".join(linhas)
 
 
+LINKS_OFICIAIS = """Baixe os ZIPs oficiais (gratuitos, aceitando os termos da Live2D):
+1. Cubism SDK for Web: https://www.live2d.com/download/cubism-sdk/download-web/
+2. Modelo de exemplo: https://www.live2d.com/en/learn/sample/momose-hiyori/
+Deixe os ZIPs na pasta Downloads e rode: python organizador.py avatar instalar"""
+
+
+def _membro_seguro(nome):
+    partes = Path(nome.replace("\\", "/")).parts
+    return not Path(nome).is_absolute() and ".." not in partes
+
+
+def _extrair_seguro(zf, destino):
+    destino = Path(destino).resolve()
+    destino.mkdir(parents=True, exist_ok=True)
+    for info in zf.infolist():
+        if not _membro_seguro(info.filename):
+            raise ValueError("ZIP recusado: caminho fora do destino: " + info.filename)
+        alvo = (destino / info.filename).resolve()
+        if destino not in alvo.parents and alvo != destino:
+            raise ValueError("ZIP recusado: caminho fora do destino: " + info.filename)
+    zf.extractall(destino)
+
+
+def _backup(pasta, rotulo):
+    if not pasta.exists() or not any(pasta.iterdir()):
+        return None
+    carimbo = datetime.now().strftime("%Y%m%d-%H%M%S")
+    destino = pasta.with_name(pasta.name + "-backup-" + carimbo)
+    shutil.move(str(pasta), str(destino))
+    print(f"Backup do {rotulo} anterior em: {destino}")
+    return destino
+
+
+def instalar_avatar(raiz=None, pastas_busca=None, confirmar=None, abrir=True):
+    """Instala SDK/modelo a partir de ZIPs ja baixados; nao baixa nada."""
+    raiz = Path(raiz) if raiz else RAIZ_PADRAO
+    base = raiz / PASTA_AVATAR
+    if pastas_busca is None:
+        pastas_busca = [Path.home() / "Downloads", raiz]
+    zips = []
+    for pasta in pastas_busca:
+        pasta = Path(pasta)
+        if pasta.is_dir():
+            zips.extend(sorted(pasta.glob("*.zip")))
+    if not zips:
+        print("Nenhum ZIP encontrado em Downloads nem na raiz do projeto.")
+        print(LINKS_OFICIAIS)
+        return 1
+    instalou = False
+    for zip_path in zips:
+        try:
+            with zipfile.ZipFile(zip_path) as zf:
+                nomes = zf.namelist()
+                core = [n for n in nomes if n.replace("\\", "/").endswith("live2dcubismcore.min.js")]
+                modelos = [n for n in nomes if n.endswith(".model3.json")]
+                if not core and not modelos:
+                    continue
+                print(f"ZIP reconhecido: {zip_path.name}")
+                if core:
+                    destino_sdk = base / "sdk"
+                    if (destino_sdk / "live2dcubismcore.min.js").exists():
+                        _backup(destino_sdk, "SDK")
+                    destino_sdk.mkdir(parents=True, exist_ok=True)
+                    dados = zf.read(core[0])
+                    (destino_sdk / "live2dcubismcore.min.js").write_bytes(dados)
+                    print("SDK Core guardado em avatar_modelo/sdk/live2dcubismcore.min.js")
+                    instalou = True
+                if modelos:
+                    destino_modelo = base / "modelo"
+                    if destino_modelo.exists() and any(destino_modelo.rglob("*.model3.json")):
+                        _backup(destino_modelo, "modelo")
+                    temporario = base / ".instalando-modelo"
+                    if temporario.exists():
+                        shutil.rmtree(temporario)
+                    _extrair_seguro(zf, temporario)
+                    origem = next(temporario.rglob("*.model3.json")).parent
+                    destino_modelo.mkdir(parents=True, exist_ok=True)
+                    for item in origem.iterdir():
+                        alvo = destino_modelo / item.name
+                        if item.is_dir():
+                            shutil.copytree(item, alvo, dirs_exist_ok=True)
+                        else:
+                            shutil.copy2(item, alvo)
+                    shutil.rmtree(temporario)
+                    print("Modelo guardado em avatar_modelo/modelo/")
+                    instalou = True
+        except (zipfile.BadZipFile, ValueError) as erro:
+            print(f"ZIP ignorado ({zip_path.name}): {erro}")
+    if not instalou:
+        print("Nenhum ZIP de SDK/modelo Live2D reconhecido.")
+        print(LINKS_OFICIAIS)
+        return 1
+    diag = detectar(raiz)
+    print(formatar_diagnostico(diag))
+    if diag.pronto and abrir:
+        return abrir_palco(raiz)
+    return 0 if diag.pronto else 1
+
+
 class PonteAvatar:
     """Estado compartilhado programa -> palco (thread-safe, sem tela)."""
 
@@ -119,6 +285,7 @@ class PonteAvatar:
         self._trava = threading.Lock()
         self._estado = "IDLE"
         self._falar = 0.0
+        self._texto = ""
         self._visivel = True
         self._versao = 0
 
@@ -127,8 +294,12 @@ class PonteAvatar:
             self._estado = str(estado).upper()
             self._versao += 1
 
-    def falar(self, duracao=1.6):
+    def falar(self, duracao=None, texto=""):
         with self._trava:
+            self._texto = str(texto or "")
+            if not duracao and self._texto:
+                # ~12 vogais por segundo de fala confortavel.
+                duracao = max(0.6, len(sequencia_vogais(self._texto)) / 12.0)
             self._falar = float(duracao) if duracao else 1.6
             self._versao += 1
 
@@ -149,9 +320,11 @@ class PonteAvatar:
                 "versao": self._versao,
                 "estado": self._estado,
                 "falar": self._falar,
+                "texto": self._texto,
                 "visivel": self._visivel,
             }
             self._falar = 0.0
+            self._texto = ""
             return dados
 
 
@@ -209,7 +382,7 @@ def _criar_handler(raiz, ponte, diag):
             if tipo == "estado":
                 ponte.definir_estado(cmd.get("estado", "IDLE"))
             elif tipo == "falar":
-                ponte.falar(cmd.get("duracao", 1.6))
+                ponte.falar(cmd.get("duracao"), cmd.get("texto", ""))
             elif tipo == "mostrar":
                 ponte.mostrar()
             elif tipo == "ocultar":
@@ -231,42 +404,52 @@ def criar_servidor(raiz=None, ponte=None, diag=None, porta=0):
     return servidor, ponte
 
 
-def _abrir_janela(url, titulo="Avatar Live2D do Zoro"):
-    """pywebview se disponivel; senao navegador (modo app quando possivel)."""
-    try:
+def _abrir_janela(url, titulo="Avatar Live2D do Zoro", casca=None, raiz=None):
+    """Abre a melhor casca disponivel; devolve janela/processo ou None.
+
+    Tauri compilada: processo proprio, transparente com click-through.
+    pywebview: transparente, sem borda, sempre no topo (bloqueia ate fechar).
+    Navegador: modo aplicativo posicionado no canto; sem transparencia real.
+    """
+    casca = casca or detectar_casca(raiz)
+    if casca["tipo"] == "tauri":
+        return subprocess.Popen([str(casca["executavel"])])
+    if casca["tipo"] == "pywebview":
         import webview  # opcional; nao e dependencia do projeto
-    except ImportError:
-        webview = None
-    if webview is not None:
         janela = webview.create_window(
-            titulo, url, width=420, height=560, frameless=False,
-            on_top=True, transparent=True, background_color="#00000000")
+            titulo, url, width=420, height=560, frameless=True,
+            on_top=True, transparent=True, background_color="#00000000",
+            easy_drag=True)
         webview.start()
         return janela
-    for navegador in ("msedge", "chrome", "chromium"):
-        try:
-            controlador = webbrowser.get(navegador)
-        except webbrowser.Error:
-            continue
-        controlador.open(url)
-        return None
+    exe = shutil.which(casca["executavel"]) if casca["executavel"] else None
+    if exe:
+        return subprocess.Popen([
+            exe, "--app=" + url, "--window-size=420,560",
+            "--window-position=1200,200"])
     webbrowser.open(url)
     return None
 
 
 def abrir_palco(raiz=None, ponte=None, abrir_janela=None, aguardar=True):
-    """Diagnostica e, se pronto, abre o palco. Retorna 0 ok, 1 se falta algo.
+    """Diagnostica e, se pronto, abre o palco na melhor casca disponivel.
 
     Sem modelo/SDK: imprime o que baixar e onde colocar, sem quebrar nada.
-    ``abrir_janela`` injetavel para teste sem tela.
+    ``abrir_janela`` injetavel para teste sem tela. Retorna 0 ok, 1 se falta.
     """
     raiz = Path(raiz) if raiz else RAIZ_PADRAO
     diag = detectar(raiz)
+    casca = detectar_casca(raiz)
     print(formatar_diagnostico(diag))
+    print(formatar_casca(casca))
     if not diag.pronto:
         return 1
 
-    servidor, ponte = criar_servidor(raiz, ponte, diag)
+    # Porta fixa para a casca Tauri saber onde conectar; se ocupada, livre.
+    try:
+        servidor, ponte = criar_servidor(raiz, ponte, diag, porta=PORTA_CASCA)
+    except OSError:
+        servidor, ponte = criar_servidor(raiz, ponte, diag)
     porta = servidor.server_address[1]
     url = "http://127.0.0.1:%d/palco/index.html" % porta
     fio = threading.Thread(target=servidor.serve_forever, daemon=True)
@@ -274,11 +457,16 @@ def abrir_palco(raiz=None, ponte=None, abrir_janela=None, aguardar=True):
     print("Palco Live2D aberto em " + url)
     print("Feche a janela do avatar (ou Ctrl+C aqui) para encerrar.")
     try:
-        janela = (abrir_janela or _abrir_janela)(url)
-        # pywebview bloqueia ate fechar e devolve a janela; navegador devolve
-        # None e o servidor fica de pe ate Ctrl+C.
-        if aguardar and janela is None:
-            fio.join()
+        if abrir_janela is not None:
+            janela = abrir_janela(url)
+        else:
+            janela = _abrir_janela(url, casca=casca, raiz=raiz)
+        if aguardar:
+            espera = getattr(janela, "wait", None)
+            if callable(espera):
+                espera()  # casca/navegador: espera o processo terminar
+            elif janela is None:
+                fio.join()
     except KeyboardInterrupt:
         print("\nPalco encerrado.")
     finally:

@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 import urllib.request
+import zipfile
 from pathlib import Path
 
 live2d = importlib.import_module("01_sistema.avatar_live2d")
@@ -109,6 +110,102 @@ class TestServidorEPalco(unittest.TestCase):
             finally:
                 servidor.shutdown()
                 servidor.server_close()
+
+
+class TestCascaELipSync(unittest.TestCase):
+    def test_vogais_em_ordem_com_forma_propria_e_acento(self):
+        seq = live2d.sequencia_vogais("Olá, Zoro! Eu vi vou")
+        self.assertEqual([v for v, _, _ in seq],
+                         ["o", "a", "o", "o", "e", "u", "i", "o", "u"])
+        formas = dict((v, (a, f)) for v, a, f in seq)
+        self.assertGreater(formas["a"][0], formas["i"][0])   # a abre mais
+        self.assertLess(formas["u"][1], 0)                    # u: boca redonda
+        self.assertEqual(live2d.sequencia_vogais("xyz"), [])
+
+    def test_falar_com_texto_calcula_duracao_e_entrega_texto(self):
+        ponte = live2d.PonteAvatar()
+        ponte.falar(texto="a" * 24)
+        foto = ponte.foto()
+        self.assertEqual(foto["texto"], "a" * 24)
+        self.assertAlmostEqual(foto["falar"], 2.0)
+        self.assertEqual(ponte.foto()["texto"], "")
+
+    def test_escolha_de_casca_por_disponibilidade(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
+            # Sem nada: navegador, com limite honesto no diagnostico.
+            casca = live2d.detectar_casca(raiz, tem_pywebview=False,
+                                          navegador="msedge")
+            self.assertEqual(casca["tipo"], "navegador")
+            self.assertIn("sem transparencia real",
+                          live2d.formatar_casca(casca))
+            self.assertIn("avatar_modelo/casca/", live2d.formatar_casca(casca))
+            # pywebview ganha do navegador.
+            casca = live2d.detectar_casca(raiz, tem_pywebview=True)
+            self.assertEqual(casca["tipo"], "pywebview")
+            # Casca Tauri compilada ganha de tudo.
+            exe = raiz / "avatar_modelo" / live2d.CASCA_TAURI
+            exe.parent.mkdir(parents=True)
+            exe.write_bytes(b"MZ")
+            casca = live2d.detectar_casca(raiz, tem_pywebview=True)
+            self.assertEqual(casca["tipo"], "tauri")
+            self.assertEqual(casca["executavel"], exe)
+
+    def test_casca_tauri_configurada_transparente(self):
+        raiz = Path(live2d.__file__).resolve().parent.parent
+        conf = json.loads((raiz / "avatar_modelo/casca/src-tauri"
+                           / "tauri.conf.json").read_text(encoding="utf-8"))
+        janela = conf["app"]["windows"][0]
+        self.assertTrue(janela["transparent"])
+        self.assertFalse(janela["decorations"])
+        self.assertTrue(janela["alwaysOnTop"])
+        self.assertIn("127.0.0.1:8765", janela["url"])
+        palco = (raiz / "avatar_modelo/palco/palco.js").read_text(
+            encoding="utf-8")
+        self.assertIn("definir_click_through", palco)
+        self.assertIn("sequenciaVogais", palco)
+
+
+class TestInstalarAvatar(unittest.TestCase):
+    def _zip(self, caminho, arquivos):
+        with zipfile.ZipFile(caminho, "w") as zf:
+            for nome, conteudo in arquivos.items():
+                zf.writestr(nome, conteudo)
+
+    def test_instala_sdk_e_modelo_dos_zips(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp) / "projeto"; downloads = Path(tmp) / "Downloads"
+            (raiz / "avatar_modelo/palco").mkdir(parents=True)
+            (raiz / "avatar_modelo/palco/index.html").write_text("x")
+            downloads.mkdir()
+            self._zip(downloads / "CubismSdkForWeb.zip",
+                      {"CubismSdkForWeb/Core/live2dcubismcore.min.js": "core"})
+            self._zip(downloads / "hiyori.zip",
+                      {"hiyori/hiyori.model3.json": "{}",
+                       "hiyori/hiyori.moc3": "moc",
+                       "hiyori/texturas/00.png": "png"})
+            codigo = live2d.instalar_avatar(raiz, [downloads], abrir=False)
+            self.assertEqual(codigo, 0)
+            self.assertTrue((raiz / "avatar_modelo/sdk/live2dcubismcore.min.js").is_file())
+            self.assertTrue((raiz / "avatar_modelo/modelo/hiyori.model3.json").is_file())
+            self.assertTrue((downloads / "hiyori.zip").exists())
+
+    def test_zip_slip_recusado_e_backup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp) / "projeto"; downloads = Path(tmp) / "Downloads"
+            modelo = raiz / "avatar_modelo/modelo"; modelo.mkdir(parents=True)
+            (modelo / "antigo.model3.json").write_text("{}")
+            downloads.mkdir()
+            self._zip(downloads / "mau.zip", {"../fora.model3.json": "{}"})
+            self._zip(downloads / "novo.zip", {"novo/novo.model3.json": "{}"})
+            live2d.instalar_avatar(raiz, [downloads], abrir=False)
+            self.assertFalse((Path(tmp) / "fora.model3.json").exists())
+            backups = list((raiz / "avatar_modelo").glob("modelo-backup-*"))
+            self.assertEqual(len(backups), 1)
+
+    def test_sem_zip_retorna_1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(live2d.instalar_avatar(Path(tmp), [Path(tmp)], abrir=False), 1)
 
 
 if __name__ == "__main__":
