@@ -43,6 +43,25 @@ def explicar_linha(linha):
         return "Linha em branco: separa partes do código e melhora a leitura."
     if texto.startswith("#"):
         return "Comentário: serve para explicar o código; não é executado."
+    if "re.fullmatch(" in texto:
+        return "fullmatch compara o padrão com o texto inteiro; só aceita quando todo o campo corresponde."
+    if "re.search(" in texto:
+        return "search procura uma correspondência em qualquer trecho do texto."
+    if ("r'" in texto or 'r"' in texto) and "\\\\" in texto:
+        tokens = []
+        if r"\\d" in texto:
+            tokens.append(r"\\d representa um dígito")
+        if r"\\w" in texto:
+            tokens.append(r"\\w representa letra, dígito ou sublinhado")
+        if "[" in texto and "]" in texto:
+            tokens.append("colchetes definem um conjunto de caracteres aceitos")
+        if "{11}" in texto:
+            tokens.append("{11} exige exatamente onze ocorrências")
+        if "{2,}" in texto:
+            tokens.append("{2,} exige pelo menos duas ocorrências")
+        if r"\\." in texto:
+            tokens.append(r"\\. representa um ponto literal")
+        return "String raw com padrão regex: " + "; ".join(tokens or ["preserva barras invertidas do padrão"])
     if texto.startswith("if "):
         return "Verifica uma condição. O bloco indentado roda se ela for verdadeira."
     if texto.startswith("elif "):
