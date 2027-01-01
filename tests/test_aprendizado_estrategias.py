@@ -102,6 +102,27 @@ class TestEstrategiasAdaptativas(unittest.TestCase):
         self.assertIn("novo", tipos)
         self.assertEqual(tipos[:3], ["revisao", "reforco", "novo"])
 
+    def test_fila_com_backlog_nao_adiciona_topico_novo(self):
+        catalogo = {
+            "rev1": {"pre_requisitos": [], "exercicios": [{"id": "r1", "habilidade": "x"}]},
+            "rev2": {"pre_requisitos": [], "exercicios": [{"id": "r2", "habilidade": "x"}]},
+            "novo": {"pre_requisitos": [], "exercicios": [{"id": "n1", "habilidade": "x"}]},
+        }
+        progressos = {
+            nome: M.ProgressoTopico(
+                nome, estado=M.EstadoTopico.DOMINADO,
+                proxima_revisao=date(2027, 1, 1)
+            )
+            for nome in ("rev1", "rev2")
+        }
+        fila = E.montar_fila_mista(
+            catalogo, progressos, date(2027, 1, 1),
+            revisoes_diarias=1
+        )
+        self.assertEqual(len(fila), 1)
+        self.assertEqual(fila[0]["tipo"], "revisao")
+        self.assertNotIn("novo", [item["topico_id"] for item in fila])
+
     def test_teto_diario_reduz_revisoes_ja_feitas_no_dia(self):
         historico = tuple(
             evidencia("a", f"q{i}", "if", True, 1, revisao=True)
