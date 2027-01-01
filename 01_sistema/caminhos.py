@@ -58,6 +58,11 @@ class CaminhosProjeto:
         return self.manual_padrao / "progresso_aulas.json"
 
     @property
+    def arquivo_progresso_aprendizado(self):
+        """Arquivo canonico do progresso de aprendizagem, separado dos legados."""
+        return self.raiz / "progresso_aprendizado.json"
+
+    @property
     def pastas_manual(self):
         return (
             self.manual_padrao,
