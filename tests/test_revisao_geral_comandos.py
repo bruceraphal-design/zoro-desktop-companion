@@ -9,7 +9,7 @@ from unittest.mock import MagicMock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "01_sistema"))
-COMANDOS = importlib.import_module("comandos_locais").ComandosLocais
+COMANDOS = importlib.import_module("01_sistema.comandos_locais").ComandosLocais
 ATALHOS = importlib.import_module("01_sistema.atalhos_tk").ControladorAtalhosTk
 GESTOS = importlib.import_module("01_sistema.interacoes_tk").ControladorGestos
 
