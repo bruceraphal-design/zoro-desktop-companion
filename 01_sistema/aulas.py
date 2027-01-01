@@ -1338,7 +1338,10 @@ class JanelaAulas:
                 status.configure(text="Digite um termo; a busca funciona sem internet.", fg=SUAVE)
                 return
             try:
-                resultados = buscar_recursos(\n                    self.catalogo, termo, escopo.get(),\n                    topico_id=mapa_assuntos.get(assunto.get())\n                )
+                resultados = buscar_recursos(
+                    self.catalogo, termo, escopo.get(),
+                    topico_id=mapa_assuntos.get(assunto.get())
+                )
             except ValueError as erro:
                 status.configure(text=str(erro), fg=AMARELO)
                 return
