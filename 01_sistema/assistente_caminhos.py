@@ -231,7 +231,11 @@ def menu_interativo(diagnostico_base):
         print("3. Analisar um ModuleNotFoundError")
         print("4. Ver caminhos e ambiente Python")
         print("0. Sair")
-        escolha = input("Escolha: ").strip()
+        try:
+            escolha = input("Escolha: ").strip()
+        except EOFError:
+            print("Entrada encerrada. Saindo do assistente.")
+            return 0
         if escolha == "0":
             return 0
         if escolha == "1":
