@@ -5,7 +5,45 @@
     "serve": "Mostrar algo na tela",
     "como": "sep muda separador, end muda final",
     "exemplo": "print('Oi','Ana')",
-    "erro_comum": "Esquecer aspas ou parenteses"
+    "erro_comum": "Esquecer aspas ou parenteses",
+    "pre_requisitos": [],
+    "objetivo": "Exibir informações para a pessoa que usa o programa.",
+    "explicacao": "`print()` envia valores para a saída. Separe vários valores por vírgula; `sep` troca o separador e `end` troca o final. Use para mostrar resultados e mensagens, não para guardar dados nem para devolver valores de uma função.",
+    "exemplo_comentado": "# Mostra nome e total de uma compra.\nnome = 'Ana'\ntotal = 42.5\nprint('Cliente:', nome)\nprint('Total: R$', total)\nprint('A', 'B', sep=' - ', end='!\\n')",
+    "erros_comuns": [
+      {
+        "equivoco": "Confundir mostrar com armazenar",
+        "causa": "A saída do print não vira automaticamente uma variável. Atribua o valor antes se precisar reutilizá-lo."
+      },
+      {
+        "equivoco": "Esquecer as aspas em texto",
+        "causa": "Sem aspas, Python procura uma variável com aquele nome."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "print_01",
+        "habilidade": "saida",
+        "enunciado": "O que print('Oi', 'Zoro') exibe?",
+        "resposta_esperada": "Oi Zoro",
+        "explicacao": "A vírgula separa argumentos e o separador padrão é um espaço."
+      },
+      {
+        "id": "print_02",
+        "habilidade": "sep",
+        "enunciado": "O que muda em print('A', 'B', sep='-')?",
+        "resposta_esperada": "A-B",
+        "explicacao": "sep define o texto entre os valores."
+      },
+      {
+        "id": "print_03",
+        "habilidade": "uso",
+        "enunciado": "Em um caixa de loja, qual comando mostra o total calculado?",
+        "resposta_esperada": "print(total)",
+        "explicacao": "print apresenta o valor que já está guardado em total."
+      }
+    ],
+    "mini_projeto": "Criar um comprovante simples mostrando cliente, itens e total."
   },
   "input": {
     "assunto": "Basico",
@@ -13,7 +51,47 @@
     "serve": "Perguntar ao usuario",
     "como": "Sempre devolve texto, converta com int/float",
     "exemplo": "nome=input('Seu nome: ')",
-    "erro_comum": "Fazer conta sem converter"
+    "erro_comum": "Fazer conta sem converter",
+    "pre_requisitos": [
+      "print"
+    ],
+    "objetivo": "Receber texto digitado pelo usuário.",
+    "explicacao": "`input(pergunta)` mostra uma pergunta e espera a digitação. O retorno é sempre `str`, mesmo quando a pessoa digita números. Use quando o programa precisa receber dados; não espere que input valide ou converta sozinho.",
+    "exemplo_comentado": "# Recebe o nome para um agendamento.\nnome = input('Nome do cliente: ').strip()\nprint('Agendamento para:', nome)",
+    "erros_comuns": [
+      {
+        "equivoco": "Tratar o retorno como número",
+        "causa": "input devolve texto. Converta com int ou float antes de fazer contas."
+      },
+      {
+        "equivoco": "Esquecer que pode vir vazio",
+        "causa": "Verifique se o texto tem conteúdo quando o campo for obrigatório."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "input_01",
+        "habilidade": "retorno",
+        "enunciado": "Qual é o tipo do valor devolvido por input()?",
+        "resposta_esperada": "str",
+        "explicacao": "A digitação chega como texto; a conversão é uma etapa separada."
+      },
+      {
+        "id": "input_02",
+        "habilidade": "entrada",
+        "enunciado": "Como remover espaços do começo e do fim do nome digitado?",
+        "resposta_esperada": "input(...).strip()",
+        "explicacao": "strip limpa espaços externos, sem remover espaços internos."
+      },
+      {
+        "id": "input_03",
+        "habilidade": "aplicacao",
+        "enunciado": "Qual função recebe o nome de quem agenda um serviço?",
+        "resposta_esperada": "input()",
+        "explicacao": "input espera a digitação e devolve o texto informado."
+      }
+    ],
+    "mini_projeto": "Montar uma ficha de agendamento que peça nome e serviço."
   },
   "variaveis": {
     "assunto": "Basico",
@@ -21,7 +99,47 @@
     "serve": "Guardar valor com nome",
     "como": "Direita calcula primeiro, guarda na esquerda",
     "exemplo": "preco=10; preco=preco+5",
-    "erro_comum": "Usar antes de criar = NameError"
+    "erro_comum": "Usar antes de criar = NameError",
+    "pre_requisitos": [
+      "print"
+    ],
+    "objetivo": "Guardar um valor com um nome para reutilizá-lo.",
+    "explicacao": "A atribuição usa `=`: Python calcula o lado direito e guarda o resultado no nome à esquerda. Uma variável pode receber outro valor depois. Escolha nomes que indiquem o significado, como `preco` ou `quantidade`.",
+    "exemplo_comentado": "# O preço é atualizado com uma taxa.\npreco = 10\npreco = preco + 5\nprint(preco)  # 15",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar variável antes de atribuir",
+        "causa": "O nome ainda não existe naquele ponto do programa; atribua antes de ler."
+      },
+      {
+        "equivoco": "Confundir = com comparação",
+        "causa": "Um sinal atribui. Para comparar igualdade, use ==."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "variaveis_01",
+        "habilidade": "atribuicao",
+        "enunciado": "Depois de valor = 8 e valor = valor + 2, quanto vale valor?",
+        "resposta_esperada": "10",
+        "explicacao": "A expressão da direita usa o valor antigo e o resultado é guardado novamente."
+      },
+      {
+        "id": "variaveis_02",
+        "habilidade": "nome",
+        "enunciado": "Qual nome descreve melhor o preço de um banho?",
+        "resposta_esperada": "preco_banho",
+        "explicacao": "Nomes claros ajudam a entender o propósito do dado."
+      },
+      {
+        "id": "variaveis_03",
+        "habilidade": "ordem",
+        "enunciado": "O Python calcula primeiro qual lado em uma atribuição?",
+        "resposta_esperada": "lado direito",
+        "explicacao": "O resultado da expressão à direita é atribuído ao nome à esquerda."
+      }
+    ],
+    "mini_projeto": "Guardar nome do cliente, preço e quantidade de serviços em variáveis."
   },
   "tipos": {
     "assunto": "Basico",
@@ -29,7 +147,47 @@
     "serve": "Saber tipo do dado",
     "como": "int inteiro, float decimal, str texto, bool True/False, None vazio",
     "exemplo": "print(type(3),type('oi'))",
-    "erro_comum": "Confundir '5' texto com 5 numero"
+    "erro_comum": "Confundir '5' texto com 5 numero",
+    "pre_requisitos": [
+      "variaveis"
+    ],
+    "objetivo": "Reconhecer a categoria de um dado e evitar operações incompatíveis.",
+    "explicacao": "Os tipos básicos mais usados são `int` (inteiro), `float` (decimal), `str` (texto) e `bool` (True/False). `type(valor)` ajuda a inspecionar um dado. O tipo influencia quais operações fazem sentido.",
+    "exemplo_comentado": "# Compare texto e número.\nidade_texto = '18'\nidade_numero = 18\nprint(type(idade_texto))  # str\nprint(type(idade_numero))  # int",
+    "erros_comuns": [
+      {
+        "equivoco": "Achar que '18' e 18 são iguais",
+        "causa": "Um é texto e o outro é número; converta antes de comparar ou calcular."
+      },
+      {
+        "equivoco": "Usar bool como texto",
+        "causa": "True e False são valores lógicos, não as palavras entre aspas."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "tipos_01",
+        "habilidade": "identificar",
+        "enunciado": "Qual é o tipo de '25'?",
+        "resposta_esperada": "str",
+        "explicacao": "Aspas indicam texto, mesmo que o conteúdo pareça número."
+      },
+      {
+        "id": "tipos_02",
+        "habilidade": "identificar_numero",
+        "enunciado": "Qual é o tipo de 25.0?",
+        "resposta_esperada": "float",
+        "explicacao": "O ponto decimal indica um número de ponto flutuante."
+      },
+      {
+        "id": "tipos_03",
+        "habilidade": "booleano",
+        "enunciado": "Qual tipo representa True ou False?",
+        "resposta_esperada": "bool",
+        "explicacao": "bool representa um valor lógico verdadeiro ou falso."
+      }
+    ],
+    "mini_projeto": "Criar uma ficha que guarde nome (str), idade (int) e ativo (bool)."
   },
   "conversao": {
     "assunto": "Basico",
@@ -37,7 +195,48 @@
     "serve": "Trocar tipo",
     "como": "int corta casas, float aceita ponto nao virgula",
     "exemplo": "float(input().replace(',','.'))",
-    "erro_comum": "Virgula sem replace = ValueError"
+    "erro_comum": "Virgula sem replace = ValueError",
+    "pre_requisitos": [
+      "input",
+      "tipos"
+    ],
+    "objetivo": "Transformar um valor em outro tipo quando a operação exige.",
+    "explicacao": "Use `int(texto)` para inteiro e `float(texto)` para decimal. Conversões podem falhar com `ValueError` quando o conteúdo não representa o tipo pedido. Para aceitar vírgula decimal digitada, normalize com `replace(',', '.')` antes de converter.",
+    "exemplo_comentado": "# Converte o preço digitado para número decimal.\ntexto = '19,90'\npreco = float(texto.replace(',', '.'))\nprint(preco)",
+    "erros_comuns": [
+      {
+        "equivoco": "Fazer conta com texto",
+        "causa": "Converta o retorno de input antes da operação matemática."
+      },
+      {
+        "equivoco": "Supor que qualquer texto converte",
+        "causa": "Texto como 'dezenove' não vira float; valide e trate ValueError."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "conversao_01",
+        "habilidade": "int",
+        "enunciado": "Qual resultado de int('12')?",
+        "resposta_esperada": "12",
+        "explicacao": "A conversão produz o inteiro 12."
+      },
+      {
+        "id": "conversao_02",
+        "habilidade": "float",
+        "enunciado": "Como converter '8,50' em decimal usando ponto?",
+        "resposta_esperada": "float('8,50'.replace(',', '.'))",
+        "explicacao": "replace normaliza a vírgula antes da conversão."
+      },
+      {
+        "id": "conversao_03",
+        "habilidade": "erro",
+        "enunciado": "Qual exceção pode ocorrer ao converter 'abc' com int?",
+        "resposta_esperada": "ValueError",
+        "explicacao": "O texto não representa um inteiro válido."
+      }
+    ],
+    "mini_projeto": "Receber preço digitado com vírgula ou ponto e converter para cálculo."
   },
   "comentarios": {
     "assunto": "Basico",
@@ -45,7 +244,44 @@
     "serve": "Explicar codigo",
     "como": "# ignora o resto da linha",
     "exemplo": "# isso e comentario",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [],
+    "objetivo": "Registrar a intenção de um trecho sem alterar o que o programa executa.",
+    "explicacao": "O caractere `#` inicia um comentário até o fim da linha. Comentários explicam decisões ou intenções que não ficam óbvias no código. Não use comentários para repetir literalmente cada instrução.",
+    "exemplo_comentado": "# Calcula o valor restante após o pagamento.\nsaldo = 100\npagamento = 35\nsaldo -= pagamento  # Atualiza o saldo disponível.\nprint(saldo)",
+    "erros_comuns": [
+      {
+        "equivoco": "Escrever comentário sem #",
+        "causa": "Sem o caractere, o texto pode ser interpretado como código e causar SyntaxError."
+      },
+      {
+        "equivoco": "Comentar cada linha sem necessidade",
+        "causa": "Prefira explicar o motivo de uma decisão, não traduzir código óbvio."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "comentarios_01",
+        "habilidade": "sintaxe",
+        "enunciado": "Qual caractere inicia um comentário de linha em Python?",
+        "resposta_esperada": "#",
+        "explicacao": "Tudo depois de # na mesma linha é ignorado pelo interpretador."
+      },
+      {
+        "id": "comentarios_02",
+        "habilidade": "execucao",
+        "enunciado": "Um comentário altera o valor de uma variável?",
+        "resposta_esperada": "Não",
+        "explicacao": "Comentários não são executados como instruções."
+      },
+      {
+        "id": "comentarios_03",
+        "habilidade": "qualidade",
+        "enunciado": "O que um bom comentário deve explicar?",
+        "resposta_esperada": "O motivo ou contexto de uma decisão",
+        "explicacao": "O código já mostra a instrução; o comentário acrescenta contexto."
+      }
+    ]
   },
   "indentacao": {
     "assunto": "Basico",
@@ -53,7 +289,46 @@
     "serve": "Dizer o que esta dentro de if/for/while/def",
     "como": "4 espacos",
     "exemplo": "if True:\n    print('oi')",
-    "erro_comum": "Misturar tab e espaco"
+    "erro_comum": "Misturar tab e espaco",
+    "pre_requisitos": [
+      "if_elif_else"
+    ],
+    "objetivo": "Definir quais instruções pertencem a um bloco.",
+    "explicacao": "Python usa a indentação para delimitar blocos de `if`, `for`, `while`, funções e outras estruturas. Use quatro espaços por nível e mantenha o padrão. Uma linha recuada pertence ao bloco da estrutura anterior.",
+    "exemplo_comentado": "# A mensagem só aparece quando o total atinge o limite.\ntotal = 120\nif total >= 100:\n    print('Compra com desconto')\nprint('Fim da verificacao')",
+    "erros_comuns": [
+      {
+        "equivoco": "Não recuar o bloco",
+        "causa": "A instrução precisa ficar indentada depois de uma linha terminada em dois-pontos."
+      },
+      {
+        "equivoco": "Misturar tab e espaços",
+        "causa": "Misture não; mantenha quatro espaços para evitar inconsistências."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "indentacao_01",
+        "habilidade": "bloco",
+        "enunciado": "Quantos espaços são recomendados por nível?",
+        "resposta_esperada": "4",
+        "explicacao": "Quatro espaços é a convenção mais comum em Python."
+      },
+      {
+        "id": "indentacao_02",
+        "habilidade": "dois_pontos",
+        "enunciado": "O que normalmente vem depois de if condição?",
+        "resposta_esperada": "dois-pontos e um bloco indentado",
+        "explicacao": "Os dois-pontos abrem o bloco que será identificado pela indentação."
+      },
+      {
+        "id": "indentacao_03",
+        "habilidade": "escopo",
+        "enunciado": "Uma linha sem recuo depois do bloco if pertence ao if?",
+        "resposta_esperada": "Não",
+        "explicacao": "A indentação indica que o bloco terminou."
+      }
+    ]
   },
   "contas": {
     "assunto": "Operadores",
@@ -61,7 +336,48 @@
     "serve": "Fazer contas",
     "como": "+ - * / // % **",
     "exemplo": "print(7//2,7%2,2**3)",
-    "erro_comum": "Dividir por zero"
+    "erro_comum": "Dividir por zero",
+    "pre_requisitos": [
+      "tipos",
+      "variaveis"
+    ],
+    "objetivo": "Calcular valores numéricos usados em regras e resultados.",
+    "explicacao": "Operadores básicos: `+`, `-`, `*`, `/`, `//`, `%` e `**`. `/` produz divisão real; `//` descarta a parte fracionária; `%` devolve o resto; `**` eleva à potência. Respeite a precedência ou use parênteses para deixar a intenção clara.",
+    "exemplo_comentado": "# Calcula quantidade de pacotes e o resto de unidades.\npecas = 17\npor_pacote = 5\npacotes_completos = pecas // por_pacote\nsobras = pecas % por_pacote\nprint(pacotes_completos, sobras)",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar / quando precisa de pacotes inteiros",
+        "causa": "/ devolve divisão real; use // para quantidade inteira."
+      },
+      {
+        "equivoco": "Esquecer divisão por zero",
+        "causa": "O divisor não pode ser zero; valide antes de dividir."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "contas_01",
+        "habilidade": "resto",
+        "enunciado": "Quanto é 17 % 5?",
+        "resposta_esperada": "2",
+        "explicacao": "Cinco cabe três vezes em 17 e sobram duas unidades."
+      },
+      {
+        "id": "contas_02",
+        "habilidade": "divisao",
+        "enunciado": "Quanto é 17 // 5?",
+        "resposta_esperada": "3",
+        "explicacao": "A divisão inteira descarta a parte fracionária."
+      },
+      {
+        "id": "contas_03",
+        "habilidade": "potencia",
+        "enunciado": "Quanto é 2 ** 3?",
+        "resposta_esperada": "8",
+        "explicacao": "O operador ** representa potência: 2 vezes 2 vezes 2."
+      }
+    ],
+    "mini_projeto": "Calcular preço total, desconto e troco de uma compra."
   },
   "acumular": {
     "assunto": "Operadores",
@@ -69,7 +385,49 @@
     "serve": "Atualizar variavel com ela mesma",
     "como": "+= -= *= /=",
     "exemplo": "total+=preco",
-    "erro_comum": "Esquecer de comecar total=0"
+    "erro_comum": "Esquecer de comecar total=0",
+    "pre_requisitos": [
+      "variaveis",
+      "contas",
+      "for"
+    ],
+    "objetivo": "Somar ou atualizar valores ao longo de várias operações.",
+    "explicacao": "Um acumulador guarda um total parcial. Inicialize antes do laço, geralmente com `0`, e atualize dentro do laço com `+=`. Se inicializar dentro do laço, o valor será zerado a cada repetição.",
+    "exemplo_comentado": "# Soma o faturamento de três vendas.\ntotal = 0\nfor venda in (20, 35, 15):\n    total += venda\nprint(total)  # 70",
+    "erros_comuns": [
+      {
+        "equivoco": "Inicializar dentro do laço",
+        "causa": "O acumulador perde o histórico a cada volta; inicialize antes."
+      },
+      {
+        "equivoco": "Somar o valor errado",
+        "causa": "Atualize com o valor da venda atual, não com um total que já inclui a venda."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "acumular_01",
+        "habilidade": "inicio",
+        "enunciado": "Com qual valor um acumulador de soma costuma começar?",
+        "resposta_esperada": "0",
+        "explicacao": "Zero é o elemento neutro da adição."
+      },
+      {
+        "id": "acumular_02",
+        "habilidade": "posicao",
+        "enunciado": "Onde inicializar total para somar todas as vendas de um for?",
+        "resposta_esperada": "Antes do for",
+        "explicacao": "Assim o total não é reiniciado em cada repetição."
+      },
+      {
+        "id": "acumular_03",
+        "habilidade": "operador",
+        "enunciado": "O que total += preco faz?",
+        "resposta_esperada": "Soma preco a total e guarda o resultado em total",
+        "explicacao": "É uma forma curta de escrever total = total + preco."
+      }
+    ],
+    "mini_projeto": "Somar o faturamento de cinco atendimentos."
   },
   "comparacoes": {
     "assunto": "Operadores",
@@ -77,7 +435,48 @@
     "serve": "Comparar valores",
     "como": "== compara, = guarda, resultado True/False",
     "exemplo": "print(x==5,x!=3)",
-    "erro_comum": "Usar = dentro do if"
+    "erro_comum": "Usar = dentro do if",
+    "pre_requisitos": [
+      "tipos",
+      "variaveis"
+    ],
+    "objetivo": "Comparar valores e produzir uma condição verdadeira ou falsa.",
+    "explicacao": "`==`, `!=`, `>`, `<`, `>=` e `<=` comparam valores e produzem `bool`. O sinal `=` atribui; `==` pergunta se dois valores são iguais. Use comparações em condições e validações.",
+    "exemplo_comentado": "# Verifica se a compra atingiu o valor mínimo.\ntotal = 85\natingiu_minimo = total >= 80\nprint(atingiu_minimo)  # True",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar = dentro de uma condição",
+        "causa": "Atribuição e comparação são operações diferentes; use == para igualdade."
+      },
+      {
+        "equivoco": "Comparar texto e número sem conversão",
+        "causa": "Tipos diferentes podem não ser comparáveis como esperado; normalize os dados."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "comparacoes_01",
+        "habilidade": "igualdade",
+        "enunciado": "Qual operador verifica igualdade?",
+        "resposta_esperada": "==",
+        "explicacao": "Dois sinais de igual fazem uma comparação."
+      },
+      {
+        "id": "comparacoes_02",
+        "habilidade": "resultado",
+        "enunciado": "O que uma comparação retorna?",
+        "resposta_esperada": "bool",
+        "explicacao": "O resultado é True ou False."
+      },
+      {
+        "id": "comparacoes_03",
+        "habilidade": "limite",
+        "enunciado": "Se total vale 80, total >= 80 é verdadeiro?",
+        "resposta_esperada": "True",
+        "explicacao": "O operador >= inclui o próprio limite."
+      }
+    ],
+    "mini_projeto": "Validar se uma compra atingiu o mínimo para receber desconto."
   },
   "and_or_not": {
     "assunto": "Operadores",
@@ -85,7 +484,48 @@
     "serve": "Juntar condicoes",
     "como": "and os dois, or um, not inverte",
     "exemplo": "idade>=18 and tem_ingresso",
-    "erro_comum": "op=='1' or '2' sempre verdadeiro"
+    "erro_comum": "op=='1' or '2' sempre verdadeiro",
+    "pre_requisitos": [
+      "comparacoes",
+      "if_elif_else"
+    ],
+    "objetivo": "Combinar ou inverter condições para validar regras completas.",
+    "explicacao": "`and` exige que todas as condições sejam verdadeiras; `or` exige pelo menos uma; `not` inverte o resultado lógico. Use parênteses quando a combinação ficar difícil de ler. Não escreva `opcao == '1' or '2'`: compare cada alternativa.",
+    "exemplo_comentado": "# O serviço exige idade mínima e cadastro ativo.\nidade = 22\ncadastro_ativo = True\npode_agendar = idade >= 18 and cadastro_ativo\nprint(pode_agendar)",
+    "erros_comuns": [
+      {
+        "equivoco": "Escrever or com um texto solto",
+        "causa": "Use opcao == '1' or opcao == '2', ou uma expressão de pertencimento."
+      },
+      {
+        "equivoco": "Usar and quando basta uma condição",
+        "causa": "Escolha o operador conforme a regra: todas (and) ou pelo menos uma (or)."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "and_or_not_01",
+        "habilidade": "and",
+        "enunciado": "Em idade >= 18 and cadastro_ativo, quantas condições precisam ser verdadeiras?",
+        "resposta_esperada": "As duas",
+        "explicacao": "and só resulta verdadeiro quando ambos os lados são verdadeiros."
+      },
+      {
+        "id": "and_or_not_02",
+        "habilidade": "or",
+        "enunciado": "Quando usar or em uma regra?",
+        "resposta_esperada": "Quando pelo menos uma condição deve ser verdadeira",
+        "explicacao": "or aceita qualquer lado verdadeiro."
+      },
+      {
+        "id": "and_or_not_03",
+        "habilidade": "not",
+        "enunciado": "O que not True produz?",
+        "resposta_esperada": "False",
+        "explicacao": "not inverte o valor lógico."
+      }
+    ],
+    "mini_projeto": "Validar idade mínima e cadastro antes de permitir um agendamento."
   },
   "in_is": {
     "assunto": "Operadores",
@@ -93,7 +533,47 @@
     "serve": "in procura dentro, is mesmo objeto",
     "como": "is so pra None",
     "exemplo": "print('a' in 'casa', x is None)",
-    "erro_comum": "Usar is pra comparar texto"
+    "erro_comum": "Usar is pra comparar texto",
+    "pre_requisitos": [
+      "tipos",
+      "comparacoes"
+    ],
+    "objetivo": "Verificar pertencimento a uma coleção ou identidade com None.",
+    "explicacao": "`in` verifica se um item está dentro de uma sequência ou conjunto. `is` verifica identidade do objeto e é usado principalmente para testar `None` (`valor is None`). Para comparar números e textos por conteúdo, use `==`, não `is`.",
+    "exemplo_comentado": "# Confere se o serviço escolhido é aceito.\nservico = 'banho'\nservicos_aceitos = ('banho', 'tosa', 'consulta')\nif servico in servicos_aceitos:\n    print('Servico disponivel')\n\nobservacao = None\nprint(observacao is None)",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar is para comparar textos",
+        "causa": "is testa identidade, não igualdade de conteúdo; use ==."
+      },
+      {
+        "equivoco": "Confundir in com igualdade",
+        "causa": "in pergunta se um elemento pertence a uma sequência; == compara valores inteiros."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "in_is_01",
+        "habilidade": "pertencimento",
+        "enunciado": "O que 'a' in 'casa' retorna?",
+        "resposta_esperada": "True",
+        "explicacao": "A letra a aparece no texto casa."
+      },
+      {
+        "id": "in_is_02",
+        "habilidade": "none",
+        "enunciado": "Qual é a forma recomendada de testar ausência de valor?",
+        "resposta_esperada": "valor is None",
+        "explicacao": "None é um objeto único; is expressa a verificação de identidade."
+      },
+      {
+        "id": "in_is_03",
+        "habilidade": "identidade",
+        "enunciado": "Para comparar se dois textos têm o mesmo conteúdo, qual operador usar?",
+        "resposta_esperada": "==",
+        "explicacao": "== compara valor; is não deve ser usado para igualdade de textos."
+      }
+    ]
   },
   "ternario": {
     "assunto": "Operadores",
@@ -117,7 +597,48 @@
     "serve": "Escolher caminho",
     "como": "Para no primeiro verdadeiro, else pega resto",
     "exemplo": "total = 75\n\nif total >= 100:\n    print('10% de desconto')\nelif total >= 60:\n    print('5% de desconto')\nelse:\n    print('sem desconto')",
-    "erro_comum": "Testar menor antes do maior, if no lugar de elif"
+    "erro_comum": "Testar menor antes do maior, if no lugar de elif",
+    "pre_requisitos": [
+      "comparacoes",
+      "indentacao"
+    ],
+    "objetivo": "Escolher um único caminho entre cenários mutuamente exclusivos.",
+    "explicacao": "`if` testa a primeira condição; `elif` testa alternativas somente se as anteriores falharam; `else` cobre o restante. A execução entra em apenas um ramo. Ordene limites do maior para o menor quando as faixas se sobrepõem.",
+    "exemplo_comentado": "# Aplica uma faixa de desconto à compra.\ntotal = 75\nif total >= 100:\n    print('10% de desconto')\nelif total >= 60:\n    print('5% de desconto')\nelse:\n    print('Sem desconto')",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar vários if para uma escolha única",
+        "causa": "Vários if podem executar mais de um bloco; use elif para alternativas exclusivas."
+      },
+      {
+        "equivoco": "Testar a faixa menor primeiro",
+        "causa": "Uma condição ampla pode capturar valores que deveriam cair numa faixa superior."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "if_elif_else_01",
+        "habilidade": "fluxo",
+        "enunciado": "Em uma cadeia if/elif/else, quantos ramos no máximo são executados?",
+        "resposta_esperada": "Um",
+        "explicacao": "A cadeia para no primeiro ramo cuja condição é verdadeira."
+      },
+      {
+        "id": "if_elif_else_02",
+        "habilidade": "alternativa",
+        "enunciado": "Quando o else é executado?",
+        "resposta_esperada": "Quando nenhuma condição anterior foi verdadeira",
+        "explicacao": "else representa o caso restante, sem condição própria."
+      },
+      {
+        "id": "if_elif_else_03",
+        "habilidade": "ordem",
+        "enunciado": "Por que testar a faixa maior antes da menor?",
+        "resposta_esperada": "Para não capturar antes um valor que pertence à faixa maior",
+        "explicacao": "A primeira condição verdadeira encerra a cadeia."
+      }
+    ],
+    "mini_projeto": "Criar faixas de desconto para compras de uma pequena loja."
   },
   "varios_if": {
     "assunto": "Condicoes",
@@ -125,7 +646,48 @@
     "serve": "Perguntas independentes",
     "como": "Cada if e testado sempre",
     "exemplo": "total = 120\nitens = 3\n\nif total >= 100:\n    print('desconto')\nif itens >= 3:\n    print('brinde')",
-    "erro_comum": "Usar if solto em menu de escolha unica"
+    "erro_comum": "Usar if solto em menu de escolha unica",
+    "pre_requisitos": [
+      "comparacoes",
+      "indentacao"
+    ],
+    "objetivo": "Verificar regras independentes que podem acontecer ao mesmo tempo.",
+    "explicacao": "Cada `if` independente é avaliado, mesmo que o anterior tenha sido verdadeiro. Use vários `if` quando mais de uma ação pode ocorrer; não substitua por `elif` se as regras não forem exclusivas.",
+    "exemplo_comentado": "# Uma compra pode receber desconto e brinde.\ntotal = 120\nitens = 3\nif total >= 100:\n    print('Desconto aplicado')\nif itens >= 3:\n    print('Brinde incluido')",
+    "erros_comuns": [
+      {
+        "equivoco": "Trocar o segundo if por elif",
+        "causa": "elif só é testado se o if anterior falhar; regras independentes precisam de if separado."
+      },
+      {
+        "equivoco": "Achar que o segundo if depende do primeiro",
+        "causa": "Cada if independente avalia sua própria condição."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "varios_if_01",
+        "habilidade": "execucao",
+        "enunciado": "Se os dois ifs forem verdadeiros, quantos blocos executam?",
+        "resposta_esperada": "Dois",
+        "explicacao": "Cada if independente pode executar seu bloco."
+      },
+      {
+        "id": "varios_if_02",
+        "habilidade": "escolha",
+        "enunciado": "Para regras que podem ocorrer juntas, use if ou elif?",
+        "resposta_esperada": "if",
+        "explicacao": "if independente permite que as duas regras sejam atendidas."
+      },
+      {
+        "id": "varios_if_03",
+        "habilidade": "cenario",
+        "enunciado": "Desconto e brinde podem ocorrer juntos. Como verificar?",
+        "resposta_esperada": "Com dois if independentes",
+        "explicacao": "As condições não são alternativas exclusivas."
+      }
+    ],
+    "mini_projeto": "Implementar regras independentes de desconto, brinde e frete grátis."
   },
   "match_case": {
     "assunto": "Condicoes",
@@ -141,7 +703,48 @@
     "serve": "Repetir pra cada item",
     "como": "Variavel recebe um item por volta",
     "exemplo": "for letra in 'oi': print(letra)",
-    "erro_comum": "Media dentro do for"
+    "erro_comum": "Media dentro do for",
+    "pre_requisitos": [
+      "indentacao",
+      "range"
+    ],
+    "objetivo": "Percorrer os elementos de uma sequência, um por vez.",
+    "explicacao": "`for` percorre cada item de um iterável, como texto, lista ou range. A variável do laço recebe o item atual em cada volta. Use quando a quantidade ou coleção a percorrer já está definida.",
+    "exemplo_comentado": "# Mostra cada serviço cadastrado.\nservicos = ('banho', 'tosa', 'consulta')\nfor servico in servicos:\n    print(servico)",
+    "erros_comuns": [
+      {
+        "equivoco": "Alterar o nome do item no meio sem motivo",
+        "causa": "A variável do laço representa o item atual; mantenha o papel dela claro."
+      },
+      {
+        "equivoco": "Colocar cálculo final dentro do laço",
+        "causa": "Médias e relatórios finais normalmente são calculados depois que o laço termina."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "for_01",
+        "habilidade": "iteracao",
+        "enunciado": "O que a variável servico recebe em cada volta?",
+        "resposta_esperada": "Um item da sequência",
+        "explicacao": "for entrega os elementos um por vez."
+      },
+      {
+        "id": "for_02",
+        "habilidade": "colecao",
+        "enunciado": "for pode percorrer os caracteres de um texto?",
+        "resposta_esperada": "Sim",
+        "explicacao": "Uma string é iterável e fornece um caractere por vez."
+      },
+      {
+        "id": "for_03",
+        "habilidade": "uso",
+        "enunciado": "Quando for é uma boa escolha?",
+        "resposta_esperada": "Quando já existe uma sequência ou conjunto de itens para percorrer",
+        "explicacao": "O laço visita cada elemento do iterável."
+      }
+    ],
+    "mini_projeto": "Percorrer uma lista de serviços e exibir cada opção."
   },
   "range": {
     "assunto": "Repeticoes",
@@ -149,7 +752,47 @@
     "serve": "Gerar numeros pro for",
     "como": "range(fim), range(inicio,fim,passo), fim nao entra",
     "exemplo": "list(range(2,5)) # 2,3,4",
-    "erro_comum": "Achar que final aparece, esquecer +1"
+    "erro_comum": "Achar que final aparece, esquecer +1",
+    "pre_requisitos": [
+      "for",
+      "contas"
+    ],
+    "objetivo": "Gerar uma sequência de números para controlar repetições.",
+    "explicacao": "`range(fim)` começa em zero e para antes do fim. `range(inicio, fim)` define os limites; com três argumentos, o terceiro é o passo. O limite final não entra. Use para repetir um número conhecido de vezes ou gerar índices.",
+    "exemplo_comentado": "# Numera três atendimentos começando em 1.\nfor numero in range(1, 4):\n    print('Atendimento', numero)",
+    "erros_comuns": [
+      {
+        "equivoco": "Esperar que o fim entre",
+        "causa": "O limite final é exclusivo; para incluir 3, use range(1, 4)."
+      },
+      {
+        "equivoco": "Esquecer o início padrão",
+        "causa": "range(4) gera 0, 1, 2 e 3, não 1 a 4."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "range_01",
+        "habilidade": "fim",
+        "enunciado": "Quais números list(range(2, 5)) produz?",
+        "resposta_esperada": "2, 3, 4",
+        "explicacao": "O início entra e o limite final não entra."
+      },
+      {
+        "id": "range_02",
+        "habilidade": "inicio",
+        "enunciado": "O que range(3) produz?",
+        "resposta_esperada": "0, 1, 2",
+        "explicacao": "Quando o início é omitido, ele vale zero."
+      },
+      {
+        "id": "range_03",
+        "habilidade": "passo",
+        "enunciado": "O que faz o terceiro argumento de range(1, 8, 2)?",
+        "resposta_esperada": "Define o passo de 2 em 2",
+        "explicacao": "O passo controla quanto o valor avança a cada volta."
+      }
+    ]
   },
   "while": {
     "assunto": "Repeticoes",
@@ -157,7 +800,48 @@
     "serve": "Repetir enquanto verdadeiro",
     "como": "Algo precisa mudar a condicao",
     "exemplo": "while n>0: print(n); n-=1",
-    "erro_comum": "Loop infinito"
+    "erro_comum": "Loop infinito",
+    "pre_requisitos": [
+      "comparacoes",
+      "indentacao"
+    ],
+    "objetivo": "Repetir um bloco enquanto uma condição continuar verdadeira.",
+    "explicacao": "`while` verifica a condição antes de cada volta. Algo dentro do laço precisa alterar a condição para que ele termine. Use quando a quantidade de repetições depende de uma condição, entrada ou validação.",
+    "exemplo_comentado": "# Conta regressivamente até chegar a zero.\ncontador = 3\nwhile contador > 0:\n    print(contador)\n    contador -= 1\nprint('Fim')",
+    "erros_comuns": [
+      {
+        "equivoco": "Não atualizar a condição",
+        "causa": "Se nada muda o que é testado, o laço pode nunca terminar."
+      },
+      {
+        "equivoco": "Atualizar antes de usar sem perceber",
+        "causa": "Defina a ordem: teste, ação e atualização, conforme o resultado esperado."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "while_01",
+        "habilidade": "teste",
+        "enunciado": "Quando a condição do while é verificada?",
+        "resposta_esperada": "Antes de cada repetição",
+        "explicacao": "Se começar falsa, o bloco não executa nenhuma vez."
+      },
+      {
+        "id": "while_02",
+        "habilidade": "termino",
+        "enunciado": "O que evita um loop infinito em contador > 0?",
+        "resposta_esperada": "Atualizar o contador dentro do laço",
+        "explicacao": "A condição precisa se tornar falsa em algum momento."
+      },
+      {
+        "id": "while_03",
+        "habilidade": "escolha",
+        "enunciado": "Quando while é mais adequado que for?",
+        "resposta_esperada": "Quando a repetição depende de uma condição",
+        "explicacao": "while continua até a condição deixar de ser verdadeira."
+      }
+    ],
+    "mini_projeto": "Criar uma validação que repita a pergunta até receber uma opção válida."
   },
   "while_true_break": {
     "assunto": "Repeticoes",
@@ -165,7 +849,48 @@
     "serve": "Repetir ate mandar parar",
     "como": "break sai do laco",
     "exemplo": "while True:\n    nome = input('Nome: ').strip()\n    if nome:\n        break\nprint(nome)",
-    "erro_comum": "Break fora do if certo"
+    "erro_comum": "Break fora do if certo",
+    "pre_requisitos": [
+      "while",
+      "if_elif_else"
+    ],
+    "objetivo": "Manter uma repetição aberta até uma condição interna mandar sair.",
+    "explicacao": "`while True` cria um laço cuja condição sempre é verdadeira. `break` encerra o laço quando o programa chega a uma situação de saída. É útil em menus e validações, mas precisa ter uma saída alcançável.",
+    "exemplo_comentado": "# Continua pedindo um nome até receber texto.\nwhile True:\n    nome = input('Nome: ').strip()\n    if nome:\n        break\nprint('Cliente:', nome)",
+    "erros_comuns": [
+      {
+        "equivoco": "Esquecer o break",
+        "causa": "Sem uma saída, o laço continua indefinidamente."
+      },
+      {
+        "equivoco": "Colocar break fora da condição correta",
+        "causa": "A saída deve acontecer somente quando a regra de encerramento for atendida."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "while_true_break_01",
+        "habilidade": "break",
+        "enunciado": "O que break faz dentro do laço?",
+        "resposta_esperada": "Encerra o laço imediatamente",
+        "explicacao": "A execução continua depois do bloco do laço."
+      },
+      {
+        "id": "while_true_break_02",
+        "habilidade": "validacao",
+        "enunciado": "Por que usar strip antes de testar o nome?",
+        "resposta_esperada": "Para remover espaços externos e detectar entrada vazia",
+        "explicacao": "Uma entrada contendo só espaços vira texto vazio."
+      },
+      {
+        "id": "while_true_break_03",
+        "habilidade": "saida",
+        "enunciado": "O que acontece se a condição do break nunca for verdadeira?",
+        "resposta_esperada": "O laço continua repetindo",
+        "explicacao": "while True não termina sozinho."
+      }
+    ],
+    "mini_projeto": "Criar um menu que só encerra quando a pessoa escolhe Sair."
   },
   "continue": {
     "assunto": "Repeticoes",
@@ -173,7 +898,47 @@
     "serve": "Pular pra proxima volta",
     "como": "Resto do bloco nao roda",
     "exemplo": "for i in range(5):\n    if i == 2:\n        continue\n    print(i)",
-    "erro_comum": "Confundir com break"
+    "erro_comum": "Confundir com break",
+    "pre_requisitos": [
+      "for",
+      "if_elif_else"
+    ],
+    "objetivo": "Pular o restante da repetição atual e seguir para a próxima.",
+    "explicacao": "`continue` interrompe apenas a volta atual do laço. O programa retorna ao teste do laço ou ao próximo item. Use para ignorar itens que não atendem a um critério, sem encerrar toda a repetição.",
+    "exemplo_comentado": "# Ignora o serviço marcado como indisponível.\nservicos = ('banho', 'indisponivel', 'tosa')\nfor servico in servicos:\n    if servico == 'indisponivel':\n        continue\n    print(servico)",
+    "erros_comuns": [
+      {
+        "equivoco": "Confundir continue com break",
+        "causa": "continue pula uma volta; break encerra o laço inteiro."
+      },
+      {
+        "equivoco": "Colocar continue fora de um laço",
+        "causa": "continue só pode ser usado dentro de for ou while."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "continue_01",
+        "habilidade": "efeito",
+        "enunciado": "continue encerra o laço inteiro?",
+        "resposta_esperada": "Não",
+        "explicacao": "Ele pula o restante da volta atual e segue para a próxima."
+      },
+      {
+        "id": "continue_02",
+        "habilidade": "diferenca",
+        "enunciado": "Qual comando encerra o laço inteiro?",
+        "resposta_esperada": "break",
+        "explicacao": "break sai do laço; continue apenas pula uma iteração."
+      },
+      {
+        "id": "continue_03",
+        "habilidade": "uso",
+        "enunciado": "Quando continue é útil?",
+        "resposta_esperada": "Quando um item deve ser ignorado sem parar o laço",
+        "explicacao": "Ele permite seguir processando os próximos itens."
+      }
+    ]
   },
   "else_no_laco": {
     "assunto": "Repeticoes",
@@ -189,7 +954,47 @@
     "serve": "Bloco vazio sem erro",
     "como": "Nao faz nada",
     "exemplo": "if True: pass",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "indentacao",
+      "if_elif_else"
+    ],
+    "objetivo": "Manter um bloco sintaticamente válido enquanto sua implementação ainda não foi escrita.",
+    "explicacao": "`pass` não executa nenhuma ação. Serve como espaço reservado em um bloco que precisa existir sintaticamente, por exemplo durante a construção de uma função ou condição. Depois, substitua por código real.",
+    "exemplo_comentado": "# Estrutura provisória enquanto a regra será implementada.\nservico = 'banho'\nif servico == 'banho':\n    pass  # Regra ainda será construída.\nelse:\n    print('Outro serviço')",
+    "erros_comuns": [
+      {
+        "equivoco": "Achar que pass pula uma repetição",
+        "causa": "pass não altera o fluxo; para pular use continue."
+      },
+      {
+        "equivoco": "Deixar pass como solução final",
+        "causa": "Ele só mantém o bloco válido; não implementa a regra desejada."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "pass_01",
+        "habilidade": "efeito",
+        "enunciado": "O que pass faz?",
+        "resposta_esperada": "Não faz nada",
+        "explicacao": "É uma instrução vazia usada como marcador."
+      },
+      {
+        "id": "pass_02",
+        "habilidade": "sintaxe",
+        "enunciado": "Por que usar pass em um if vazio?",
+        "resposta_esperada": "Para manter o bloco sintaticamente válido",
+        "explicacao": "Python exige uma instrução dentro do bloco."
+      },
+      {
+        "id": "pass_03",
+        "habilidade": "comparacao",
+        "enunciado": "Qual comando pula para a próxima volta do laço?",
+        "resposta_esperada": "continue",
+        "explicacao": "pass não altera o fluxo de execução."
+      }
+    ]
   },
   "fstring": {
     "assunto": "Textos",
@@ -197,7 +1002,48 @@
     "serve": "Colocar valor dentro do texto",
     "como": "f antes das aspas, :.2f duas casas",
     "exemplo": "print(f'{nome}: R$ {preco:.2f}')",
-    "erro_comum": "Esquecer f ou :.2f"
+    "erro_comum": "Esquecer f ou :.2f",
+    "pre_requisitos": [
+      "variaveis",
+      "tipos"
+    ],
+    "objetivo": "Montar textos que incluem valores de variáveis de forma legível.",
+    "explicacao": "Uma f-string começa com `f` antes das aspas. Coloque expressões entre `{}`. Para formatar decimais, use `:.2f`; para moeda, acrescente o texto desejado. O valor original da variável não é alterado pela formatação.",
+    "exemplo_comentado": "# Monta uma linha de comprovante.\ncliente = 'Rafa'\npreco = 18.5\nprint(f'{cliente}: R$ {preco:.2f}')",
+    "erros_comuns": [
+      {
+        "equivoco": "Esquecer o f antes das aspas",
+        "causa": "Sem f, as chaves aparecem como texto literal."
+      },
+      {
+        "equivoco": "Colocar variável fora das chaves",
+        "causa": "A expressão que será substituída precisa ficar entre chaves."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "fstring_01",
+        "habilidade": "sintaxe",
+        "enunciado": "Qual prefixo transforma uma string em f-string?",
+        "resposta_esperada": "f",
+        "explicacao": "O f antes das aspas ativa a interpolação de expressões."
+      },
+      {
+        "id": "fstring_02",
+        "habilidade": "formatacao",
+        "enunciado": "O que :.2f faz em um valor decimal?",
+        "resposta_esperada": "Mostra duas casas decimais",
+        "explicacao": "A especificação .2f formata um número com duas casas."
+      },
+      {
+        "id": "fstring_03",
+        "habilidade": "expressao",
+        "enunciado": "Como inserir a variável nome em uma f-string?",
+        "resposta_esperada": "{nome}",
+        "explicacao": "As chaves indicam o local da expressão a ser substituída."
+      }
+    ],
+    "mini_projeto": "Gerar comprovante de compra com cliente, itens e preço formatado."
   },
   "indice_fatia": {
     "assunto": "Textos",
@@ -301,7 +1147,49 @@
     "serve": "Tratar erro sem quebrar",
     "como": "else sem erro, finally sempre",
     "exemplo": "try:\n    numero = float(input('Digite um numero: '))\nexcept ValueError:\n    print('Digite apenas numeros')",
-    "erro_comum": "Except vazio esconde erro"
+    "erro_comum": "Except vazio esconde erro",
+    "pre_requisitos": [
+      "input",
+      "conversao",
+      "if_elif_else"
+    ],
+    "objetivo": "Tratar uma falha esperada e permitir que o programa continue de forma controlada.",
+    "explicacao": "O código que pode falhar fica dentro de `try`; o `except` trata um tipo específico de exceção. Use para entradas que podem não ser convertidas, arquivos que podem faltar ou operações com falhas esperadas. Não esconda qualquer erro com um except genérico.",
+    "exemplo_comentado": "# Trata uma entrada que não representa um número.\ntexto = 'abc'\ntry:\n    idade = int(texto)\nexcept ValueError:\n    print('Digite uma idade numerica')",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar except vazio ou genérico para tudo",
+        "causa": "Isso esconde defeitos inesperados; capture a exceção que você sabe tratar."
+      },
+      {
+        "equivoco": "Colocar todo o programa dentro do try",
+        "causa": "Mantenha o bloco pequeno e limitado à operação que pode falhar."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "try_except_01",
+        "habilidade": "bloco",
+        "enunciado": "Onde fica a operação que pode gerar a exceção?",
+        "resposta_esperada": "try",
+        "explicacao": "O bloco try contém a operação que será monitorada."
+      },
+      {
+        "id": "try_except_02",
+        "habilidade": "tipo",
+        "enunciado": "Qual exceção costuma ocorrer em int('abc')?",
+        "resposta_esperada": "ValueError",
+        "explicacao": "O texto existe, mas seu valor não pode ser convertido para inteiro."
+      },
+      {
+        "id": "try_except_03",
+        "habilidade": "boa_pratica",
+        "enunciado": "Por que evitar except genérico?",
+        "resposta_esperada": "Porque pode esconder erros que não sabemos tratar",
+        "explicacao": "Trate falhas previstas e deixe defeitos inesperados visíveis."
+      }
+    ],
+    "mini_projeto": "Validar idade e preço digitados sem encerrar o programa em entradas inválidas."
   },
   "raise_assert": {
     "assunto": "Erros",
@@ -373,7 +1261,50 @@
     "serve": "Syntax, Indentation, Name, Type, Value, ZeroDivision, Index, Key, Attribute, ModuleNotFound",
     "como": "Confira linha indicada e anterior, 4 espacos, converta tipo, try/except",
     "exemplo": "try:\n    numero = float('abc')\nexcept ValueError:\n    print('valor invalido')",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "variaveis",
+      "tipos",
+      "indentacao",
+      "conversao"
+    ],
+    "objetivo": "Ler mensagens de erro e localizar a causa provável antes de alterar o código.",
+    "explicacao": "A mensagem de erro (traceback) mostra o tipo da exceção e a linha em que ela apareceu. Leia de baixo para cima: a última linha costuma indicar o tipo e a mensagem. Depois examine a linha indicada e também os valores e instruções anteriores. Corrija a causa, não apenas esconda o erro.",
+    "exemplo_comentado": "# ValueError: o texto não pode ser convertido em inteiro.\ntexto = 'vinte'\ntry:\n    idade = int(texto)\nexcept ValueError as erro:\n    print('Entrada invalida:', erro)",
+    "erros_comuns": [
+      {
+        "equivoco": "Alterar várias linhas sem entender a mensagem",
+        "causa": "Isole a linha e reproduza o problema para saber qual mudança resolveu."
+      },
+      {
+        "equivoco": "Achar que a linha indicada sempre contém a causa original",
+        "causa": "O erro pode ter sido preparado por um valor incorreto em uma linha anterior."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "erros_comuns_01",
+        "habilidade": "traceback",
+        "enunciado": "Qual informação a última linha do traceback costuma mostrar?",
+        "resposta_esperada": "Tipo e mensagem da exceção",
+        "explicacao": "Ela identifica a falha, por exemplo ValueError ou NameError."
+      },
+      {
+        "id": "erros_comuns_02",
+        "habilidade": "nameerror",
+        "enunciado": "O que NameError normalmente indica?",
+        "resposta_esperada": "Uso de um nome que não foi definido",
+        "explicacao": "Confira grafia e se a variável foi criada antes do uso."
+      },
+      {
+        "id": "erros_comuns_03",
+        "habilidade": "debug",
+        "enunciado": "Qual é uma primeira ação útil ao investigar um erro?",
+        "resposta_esperada": "Ler a mensagem e conferir a linha indicada e os valores usados",
+        "explicacao": "A mensagem orienta a investigação em vez de adivinhar mudanças."
+      }
+    ],
+    "mini_projeto": "Investigar e corrigir três erros simples de um programa de cadastro."
   },
   "metodos_str": {
     "assunto": "Metodos",
@@ -420,7 +1351,48 @@
     "nivel": 2,
     "serve": "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield",
     "como": "Nao usar como nome de variavel",
-    "exemplo": "if, for, while",
-    "erro_comum": "Criar variavel chamada print/if"
+    "exemplo": "palavras = ('if', 'for', 'while')\nprint(palavras)",
+    "erro_comum": "Criar variavel chamada print/if",
+    "pre_requisitos": [
+      "variaveis",
+      "if_elif_else",
+      "for"
+    ],
+    "objetivo": "Reconhecer palavras que fazem parte da linguagem e não podem ser usadas como nomes comuns.",
+    "explicacao": "Palavras como `if`, `else`, `for`, `while`, `class`, `return` e `True` têm significado definido na linguagem. Não use essas palavras como nomes de variáveis ou funções. A lista completa pode ser consultada com `keyword.kwlist`.",
+    "exemplo_comentado": "# Exibe algumas palavras da linguagem sem usá-las como nomes.\npalavras = ('if', 'for', 'while', 'return')\nfor palavra in palavras:\n    print(palavra)",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar if ou for como variável",
+        "causa": "Palavras reservadas têm função própria na sintaxe e não podem nomear variáveis."
+      },
+      {
+        "equivoco": "Confundir palavra reservada com função nativa",
+        "causa": "print é uma função embutida, não uma palavra reservada; evite sobrescrever nomes nativos também."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "palavras_reservadas_01",
+        "habilidade": "identificar",
+        "enunciado": "if é uma palavra reservada?",
+        "resposta_esperada": "Sim",
+        "explicacao": "if inicia uma estrutura condicional da linguagem."
+      },
+      {
+        "id": "palavras_reservadas_02",
+        "habilidade": "nome",
+        "enunciado": "Pode criar uma variável chamada for?",
+        "resposta_esperada": "Não",
+        "explicacao": "for é palavra reservada e tem função sintática."
+      },
+      {
+        "id": "palavras_reservadas_03",
+        "habilidade": "consulta",
+        "enunciado": "Qual módulo permite consultar a lista de palavras reservadas?",
+        "resposta_esperada": "keyword",
+        "explicacao": "O módulo keyword disponibiliza kwlist e funções relacionadas."
+      }
+    ]
   }
 }
