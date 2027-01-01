@@ -156,6 +156,12 @@ def avaliar_tentativa(
         and item.resposta_revelada
         for item in progresso.evidencias
     )
+    ja_dica_na_sessao = any(
+        item.questao_id == questao["id"]
+        and item.sessao_id == sessao_id
+        and item.dica_forte
+        for item in progresso.evidencias
+    )
     ja_assistida_na_sessao = any(
         item.questao_id == questao["id"]
         and item.sessao_id == sessao_id
@@ -182,7 +188,7 @@ def avaliar_tentativa(
         data=data_tentativa,
         sessao_id=sessao_id,
         resposta_revelada=resposta_revelada or ja_revelada_na_sessao,
-        dica_forte=dica_forte,
+        dica_forte=dica_forte or ja_dica_na_sessao,
         revisao=revisao,
         avaliacao_guiada=guiada,
         transferencia=transferencia,
