@@ -84,7 +84,7 @@ class TestCacheProgresso(unittest.TestCase):
         self.assertNotIn("print", self.repo.carregar_progressos())
 
     def test_erro_de_permissao_nao_e_tratado_como_arquivo_ausente(self):
-        with patch.object(self.caminho, "stat", side_effect=PermissionError("sem acesso")):
+        with patch.object(type(self.caminho), "stat", side_effect=PermissionError("sem acesso")):
             with self.assertRaises(PermissionError):
                 self.repo.carregar_documento()
 
