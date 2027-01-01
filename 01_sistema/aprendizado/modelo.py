@@ -33,13 +33,13 @@ class CriterioDominio:
     minimo_dias_distintos: int = 2
 
     def __post_init__(self):
-        if not isinstance(self.minimo_evidencias, int) or self.minimo_evidencias < 1:
+        if isinstance(self.minimo_evidencias, bool) or not isinstance(self.minimo_evidencias, int) or self.minimo_evidencias < 1:
             raise ValueError("minimo_evidencias deve ser inteiro maior que zero.")
-        if not isinstance(self.aproveitamento_minimo_percentual, int) or not 1 <= self.aproveitamento_minimo_percentual <= 100:
+        if isinstance(self.aproveitamento_minimo_percentual, bool) or not isinstance(self.aproveitamento_minimo_percentual, int) or not 1 <= self.aproveitamento_minimo_percentual <= 100:
             raise ValueError("aproveitamento_minimo_percentual deve ser inteiro entre 1 e 100.")
-        if not isinstance(self.minimo_questoes_distintas, int) or self.minimo_questoes_distintas < 1:
+        if isinstance(self.minimo_questoes_distintas, bool) or not isinstance(self.minimo_questoes_distintas, int) or self.minimo_questoes_distintas < 1:
             raise ValueError("minimo_questoes_distintas deve ser inteiro maior que zero.")
-        if not isinstance(self.minimo_dias_distintos, int) or self.minimo_dias_distintos < 1:
+        if isinstance(self.minimo_dias_distintos, bool) or not isinstance(self.minimo_dias_distintos, int) or self.minimo_dias_distintos < 1:
             raise ValueError("minimo_dias_distintos deve ser inteiro maior que zero.")
 
 
@@ -99,7 +99,7 @@ class ProgressoTopico:
             raise TypeError("todas as evidencias devem ser EvidenciaAprendizado.")
         if any(item.topico_id != self.topico_id for item in self.evidencias):
             raise ValueError("a evidencia pertence a outro topico.")
-        if not isinstance(self.inicio_ciclo_dominio, int):
+        if isinstance(self.inicio_ciclo_dominio, bool) or not isinstance(self.inicio_ciclo_dominio, int):
             raise TypeError("inicio_ciclo_dominio deve ser inteiro.")
         if not 0 <= self.inicio_ciclo_dominio <= len(self.evidencias):
             raise ValueError("inicio_ciclo_dominio fora do historico de evidencias.")
@@ -124,11 +124,12 @@ def criterio_dominio_atingido(evidencias, criterio=CRITERIO_DOMINIO_PADRAO):
     if corretas * 100 < total * criterio.aproveitamento_minimo_percentual:
         return False
 
-    questoes = {item.questao_id for item in validas}
+    evidencias_corretas = tuple(item for item in validas if item.correta)
+    questoes = {item.questao_id for item in evidencias_corretas}
     if len(questoes) < criterio.minimo_questoes_distintas:
         return False
 
-    dias = {item.data for item in validas}
+    dias = {item.data for item in evidencias_corretas}
     return len(dias) >= criterio.minimo_dias_distintos
 
 
@@ -175,6 +176,7 @@ def registrar_evidencia(
     if (
         progresso.estado == EstadoTopico.DOMINADO
         and evidencia.revisao
+        and evidencia.independente
         and not evidencia.correta
     ):
         return replace(
