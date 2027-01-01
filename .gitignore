@@ -5,6 +5,7 @@ config.json
 **/observador.json
 **/memoria.json
 **/progresso_aulas.json
+**/progresso_aprendizado.json
 backup/
 backups/
 logs/
