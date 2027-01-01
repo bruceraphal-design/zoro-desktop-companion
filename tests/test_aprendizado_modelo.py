@@ -186,5 +186,46 @@ class TestModeloAprendizado(unittest.TestCase):
             )
 
 
+    def test_questoes_e_dias_distintos_contam_apenas_acertos_independentes(self):
+        evidencias = (
+            self.evidencia(1, False, 1, questao="erro_a"),
+            self.evidencia(2, False, 1, questao="erro_b"),
+        ) + tuple(
+            self.evidencia(i, True, 2, questao="mesma_questao")
+            for i in range(3, 11)
+        )
+        self.assertFalse(criterio_dominio_atingido(evidencias))
+
+    def test_revisao_errada_assistida_nao_retira_dominio(self):
+        progresso = ProgressoTopico(
+            topico_id="if_elif_else",
+            estado=EstadoTopico.DOMINADO,
+            evidencias=self.cinco_evidencias_validas(),
+        )
+        assistida = self.evidencia(
+            6, False, 3, revisao=True, resposta_revelada=True
+        )
+        resultado = registrar_evidencia(progresso, assistida)
+        self.assertEqual(resultado.estado, EstadoTopico.DOMINADO)
+        self.assertEqual(len(resultado.evidencias), 6)
+        self.assertEqual(resultado.inicio_ciclo_dominio, 0)
+
+    def test_criterio_rejeita_bool_em_todos_os_limites_inteiros(self):
+        campos = (
+            "minimo_evidencias",
+            "aproveitamento_minimo_percentual",
+            "minimo_questoes_distintas",
+            "minimo_dias_distintos",
+        )
+        for campo in campos:
+            with self.subTest(campo=campo):
+                with self.assertRaises(ValueError):
+                    CriterioDominio(**{campo: True})
+
+    def test_inicio_ciclo_rejeita_bool(self):
+        with self.assertRaises(TypeError):
+            ProgressoTopico("if_elif_else", inicio_ciclo_dominio=True)
+
+
 if __name__ == "__main__":
     unittest.main()
