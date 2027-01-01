@@ -29,7 +29,7 @@ def _executar(ciclo, encerrar):
     from animation_timing import calcular_agendamento_frame, intervalo_frame, limitar_delta_tempo
     from canvas_cache import estado_mudou, coordenadas_mudaram
     from physics_math import integrar_gravidade, integrar_velocidade_alvo
-    from aplicacao_constantes import (
+    from .aplicacao_constantes import (
         ALTURA_JANELA, ALTURA_PERSONAGEM, ANIMACOES, ANIMATION_REGISTRY,
         CANVAS_SPRITE, CONFIG_PADRAO, ESTADOS_SPRITE, FPS_MAXIMO,
         FUNDO_TRANSPARENTE, LARGURA_JANELA, LARGURA_PERSONAGEM, PROTEGIDOS,
