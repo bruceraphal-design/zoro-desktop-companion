@@ -37,6 +37,30 @@ class TestAgentes(unittest.TestCase):
         for modulo, funcao in self.nivel_original.items():
             modulo.nivel_atual = funcao
 
+    def test_servico_central_bloqueia_topico_nao_liberado(self):
+        servico_original = BASE._SERVICO_APRENDIZADO
+        carregar_original = BASE.carregar_comandos
+
+        class ServicoFalso:
+            def topico_liberado(self, topico_id):
+                return False
+
+            def resumo(self):
+                return {
+                    "nivel": 1, "dominados": 0, "total_topicos": 58,
+                    "revisoes": (), "proximos": ("print",),
+                    "dificuldades": (),
+                }
+
+        try:
+            BASE.carregar_comandos = lambda: {"if_elif_else": self.comando}
+            BASE.configurar_servico_aprendizado(ServicoFalso())
+            self.assertFalse(BASE.pode_mostrar(self.comando))
+            self.assertIn("Proximos topicos liberados: print.", BASE.contexto_aprendizado())
+        finally:
+            BASE.configurar_servico_aprendizado(servico_original)
+            BASE.carregar_comandos = carregar_original
+
     def test_corretor_retorna_erro_documentado(self):
         self.assertIn("indentacao", CORRETOR.responder("if_elif_else"))
 

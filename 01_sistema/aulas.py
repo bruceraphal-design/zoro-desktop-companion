@@ -298,6 +298,33 @@ class JanelaAulas:
         elif self.aulas:
             self.indice = min(self.indice, len(self.aulas) - 1)
         self._atualizar_recomendacao(recomendacao)
+        self._atualizar_progresso_ui(topico_atual)
+        if hasattr(self, "botao_proxima"):
+            self.botao_proxima.configure(
+                state="normal" if self.indice < len(self.aulas) - 1 else "disabled"
+            )
+
+    def _atualizar_progresso_ui(self, topico_atual=None):
+        if not hasattr(self, "progresso_label"):
+            return
+        progressos = self.servico.carregar_progressos()
+        concluidas = sum(
+            progresso.estado.value in ("estudado", "praticando", "dominado")
+            for progresso in progressos.values()
+        )
+        total_topicos = len(self.catalogo)
+        self.barra["value"] = 100 * concluidas / max(1, total_topicos)
+        if topico_atual is None and self.aulas:
+            topico_atual = self.aulas[self.indice][0]
+        registro = self._registro(topico_atual) if topico_atual else {
+            "estado": "nao_iniciado", "tentativas": 0, "acertos": 0
+        }
+        self.progresso_label.configure(
+            text=f"Progresso: {concluidas} de {total_topicos} tópicos com leitura/prática registrada"
+                 f"  |  Estado: {registro['estado'].replace('_', ' ')}"
+                 f"  |  Tentativas: {registro['tentativas']}"
+                 f"  |  Acertos: {registro['acertos']}"
+        )
 
     def _atualizar_recomendacao(self, recomendacao=None):
         if not hasattr(self, "recomendacao_label"):
@@ -669,20 +696,7 @@ class JanelaAulas:
             text=f"Objetivo: {comando.get('serve', 'Entender este recurso.')} | "
                  f"Assunto: {assunto} | Nível: {nivel}"
         )
-        concluidas = sum(1 for item in self.progresso.get("aulas", {}).values()
-                         if isinstance(item, dict) and item.get("concluida"))
-        status_aula = (
-            "concluída" if registro.get("concluida")
-            else "em andamento" if registro.get("aberta")
-            else "ainda não estudada"
-        )
-        self.progresso_label.configure(
-            text=f"Progresso: {concluidas} de {len(self.aulas)} concluídas"
-                 f"  |  Esta aula: {status_aula}"
-                 f"  |  Tentativas: {registro.get('tentativas', 0)}"
-                 f"  |  Acertos: {registro.get('acertos', 0)}"
-        )
-        self.barra["value"] = 100 * concluidas / max(1, len(self.aulas))
+        self._atualizar_progresso_ui(nome)
         self._secao("1. Entenda o conceito")
         self._texto(str(comando.get("serve", "")) + ". " + str(comando.get("como", "")))
         self._secao("2. Exemplo de código")

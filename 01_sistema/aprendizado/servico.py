@@ -88,8 +88,8 @@ class ServicoAprendizado:
     def topicos_disponiveis(self):
         """Retorna topicos liberados na ordem pedagogica do catalogo."""
         resultado = self.recomendacao()
-        liberados = set(resultado.proximos_topicos) | set(resultado.topicos_revisao)
-        return tuple(topico_id for topico_id in self.catalogo if topico_id in liberados)
+        liberados = list(resultado.topicos_revisao) + list(resultado.proximos_topicos)
+        return tuple(dict.fromkeys(liberados))
 
     def topico_liberado(self, topico_id):
         if topico_id not in self.catalogo:

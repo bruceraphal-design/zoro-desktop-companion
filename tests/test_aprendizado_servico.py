@@ -43,6 +43,7 @@ class TestServicoAprendizado(unittest.TestCase):
             json.dumps({"aulas": {"base": {"aberta": True, "concluida": False}}}),
             encoding="utf-8",
         )
+        self.legado_original = self.legado_path.read_bytes()
         self.servico = self.criar_servico()
 
     def tearDown(self):
@@ -65,6 +66,7 @@ class TestServicoAprendizado(unittest.TestCase):
         self.assertEqual(progresso.evidencias, ())
         self.assertTrue(self.progresso_path.exists())
         self.assertTrue(self.legado_path.exists())
+        self.assertEqual(self.legado_path.read_bytes(), self.legado_original)
 
     def test_sessao_unica_e_data_injetada_sao_usadas_em_todas_as_tentativas(self):
         questao = self.catalogo["base"]["exercicios"][0]
@@ -114,6 +116,23 @@ class TestServicoAprendizado(unittest.TestCase):
         questao = self.catalogo["base"]["exercicios"][0]
         with self.assertRaises(ValueError):
             self.servico.avaliar("seguinte", questao, "a")
+
+    def test_nova_execucao_recebe_novo_identificador_de_sessao(self):
+        outra_execucao = S(
+            self.catalogo_path,
+            self.progresso_path,
+            legado_aulas_path=self.legado_path,
+            data_provider=lambda: self.data[0],
+        )
+        self.assertNotEqual(self.servico.sessao_id, outra_execucao.sessao_id)
+
+    def test_data_provider_invalido_e_rejeitado(self):
+        with self.assertRaises(TypeError):
+            S(
+                self.catalogo_path,
+                self.raiz / "outro_progresso.json",
+                data_provider=lambda: "2027-01-01",
+            )
 
     def test_catalogo_invalido_impede_inicializacao(self):
         self.catalogo["seguinte"]["pre_requisitos"] = ["inexistente"]
