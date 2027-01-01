@@ -1217,7 +1217,7 @@ class JanelaAulas:
         consulta.pack(side="left", fill="x", expand=True, ipady=7)
         escopo = ttk.Combobox(
             controles, state="readonly",
-            values=("todos", "topicos", "erros", "exercicios"), width=12
+            values=("todos", "topicos", "erros", "exercicios", "oficina"), width=12
         )
         escopo.set("todos")
         escopo.pack(side="left", padx=6)
@@ -1260,9 +1260,12 @@ class JanelaAulas:
             self._atualizar_lista_aulas(topico_id)
             if self.selecionar(topico_id):
                 janela.destroy()
+                if item["tipo"] == "oficina":
+                    self.mostrar_oficina()
 
         def abrir_salvo(tipo, recurso_id):
-            escopos = {"topico": "topicos", "exercicio": "exercicios", "erro": "erros"}
+            escopos = {"topico": "topicos", "exercicio": "exercicios",
+                       "erro": "erros", "oficina": "oficina"}
             resultados = buscar_recursos(self.catalogo, recurso_id, escopos.get(tipo, "todos"))
             item = next((resultado for resultado in resultados
                          if resultado["id"] == recurso_id and resultado["tipo"] == tipo), None)
@@ -1273,6 +1276,9 @@ class JanelaAulas:
             for filho in lista.winfo_children():
                 filho.destroy()
             termo = consulta.get().strip()
+            if not termo:
+                status.configure(text="Digite um termo; a busca funciona sem internet.", fg=SUAVE)
+                return
             try:
                 resultados = buscar_recursos(self.catalogo, termo, escopo.get())
             except ValueError as erro:
@@ -1329,6 +1335,8 @@ class JanelaAulas:
         tk.Button(controles, text="Buscar", command=executar_busca,
                   bg="#245d49", fg="white", relief="flat", padx=12, pady=7).pack(side="right")
         consulta.bind("<Return>", executar_busca)
+        consulta.bind("<KeyRelease>", executar_busca)
+        janela.bind("<Control-f>", lambda _evento: consulta.focus_set())
         janela.bind("<Escape>", lambda _evento: janela.destroy())
         consulta.focus_set()
 
