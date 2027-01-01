@@ -78,6 +78,7 @@ class EvidenciaAprendizado:
     revisao: bool = False
     avaliacao_guiada: bool = False
     transferencia: bool = False
+    quase: bool = False
 
     def __post_init__(self):
         for campo in ("topico_id", "questao_id", "habilidade_id", "sessao_id"):
@@ -88,14 +89,14 @@ class EvidenciaAprendizado:
             raise TypeError("correta deve ser bool.")
         if not isinstance(self.data, date) or isinstance(self.data, datetime):
             raise TypeError("data deve ser datetime.date, sem horario.")
-        for campo in ("resposta_revelada", "dica_forte", "revisao", "avaliacao_guiada", "transferencia"):
+        for campo in ("resposta_revelada", "dica_forte", "revisao", "avaliacao_guiada", "transferencia", "quase"):
             if not isinstance(getattr(self, campo), bool):
                 raise TypeError(f"{campo} deve ser bool.")
 
     @property
     def independente(self):
         """Tentativas assistidas ficam no historico, mas nao contam para dominio."""
-        return not self.resposta_revelada and not self.dica_forte and not self.avaliacao_guiada
+        return not self.resposta_revelada and not self.dica_forte and not self.avaliacao_guiada and not self.quase
 
 
 @dataclass(frozen=True)
