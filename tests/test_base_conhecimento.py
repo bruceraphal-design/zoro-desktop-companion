@@ -17,8 +17,8 @@ class TestBaseConhecimentoInicial(unittest.TestCase):
             if topico.get("nivel") in (1, 2, 3, 4, 5)
         }
 
-    def test_base_contem_os_58_topicos_python(self):
-        self.assertEqual(len(self.iniciais), 58)
+    def test_base_contem_os_59_topicos_python(self):
+        self.assertEqual(len(self.iniciais), 59)
 
     def test_campos_didaticos_obrigatorios_e_campos_legados(self):
         obrigatorios = {
@@ -86,7 +86,7 @@ class TestBaseConhecimentoInicial(unittest.TestCase):
                     exercicio["tipo_resposta"],
                     {"texto", "numero", "codigo", "saida", "guiada"},
                 )
-        self.assertGreaterEqual(len(ids), 240)
+        self.assertGreaterEqual(len(ids), 245)
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_todo_topico_tem_tres_questoes_independentes_para_dominio(self):
