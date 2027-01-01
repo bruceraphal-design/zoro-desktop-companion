@@ -4,10 +4,10 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 from ..persistencia import ler_json, salvar_json_atomico
-from .oficina import TAXONOMIA_ERROS
+from .oficina import TAXONOMIA_ERROS, construir_desafios
 
 
-SCOPOS = {"todos", "topicos", "erros", "exercicios"}
+SCOPOS = {"todos", "topicos", "erros", "exercicios", "oficina"}
 PREFERENCIAS_PADRAO = {"schema_version": 1, "favoritos": [], "historico": [], "buscas": []}
 
 
@@ -81,6 +81,24 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30):
                         "topico_id": topico_id,
                         "titulo": str(exercicio.get("enunciado") or exercicio.get("id")),
                         "resumo": f"{topico.get('assunto', topico_id)} · {exercicio.get('tipo_exercicio', 'conceito')}",
+                        "pontuacao": pontuacao,
+                    })
+
+    if escopo in {"todos", "oficina"}:
+        for topico_id, topico in catalogo.items():
+            for desafio in construir_desafios(catalogo, topico_id):
+                texto = " ".join(str(desafio.get(campo, "")) for campo in (
+                    "id", "objetivo", "classe_defeito", "formato",
+                    "codigo_defeituoso", "explicacao",
+                ))
+                pontuacao = _pontuar(consulta, texto)
+                if pontuacao >= 0.34:
+                    resultados.append({
+                        "tipo": "oficina", "id": desafio["id"],
+                        "topico_id": topico_id,
+                        "titulo": str(desafio.get("objetivo") or desafio["id"]),
+                        "resumo": f"{topico.get('assunto', topico_id)} · "
+                                  f"{desafio.get('classe_defeito')} · {desafio.get('formato')}",
                         "pontuacao": pontuacao,
                     })
 
