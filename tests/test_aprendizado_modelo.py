@@ -17,14 +17,14 @@ registrar_evidencia = MODELO.registrar_evidencia
 
 
 class TestModeloAprendizado(unittest.TestCase):
-    def evidencia(self, numero, correta=True, dia=1, questao=None, **opcoes):
+    def evidencia(self, numero, correta=True, dia=1, questao=None, sessao_id=None, **opcoes):
         return EvidenciaAprendizado(
             topico_id="if_elif_else",
             questao_id=questao or f"questao_{numero % 3 + 1}",
             habilidade_id=f"habilidade_{numero % 3 + 1}",
             correta=correta,
             data=date(2027, 1, dia),
-            sessao_id=f"sessao_{dia}",
+            sessao_id=sessao_id or f"sessao_{dia}",
             **opcoes,
         )
 
@@ -73,6 +73,13 @@ class TestModeloAprendizado(unittest.TestCase):
 
     def test_dominio_exige_dois_dias_distintos(self):
         evidencias = tuple(self.evidencia(i, True, 1) for i in range(5))
+        self.assertFalse(criterio_dominio_atingido(evidencias))
+
+    def test_sessoes_diferentes_no_mesmo_dia_nao_substituem_dois_dias(self):
+        evidencias = tuple(
+            self.evidencia(i, True, 1, sessao_id=f"execucao_{i}")
+            for i in range(5)
+        )
         self.assertFalse(criterio_dominio_atingido(evidencias))
 
     def test_dominio_aceita_limite_exato_de_80_por_cento(self):
