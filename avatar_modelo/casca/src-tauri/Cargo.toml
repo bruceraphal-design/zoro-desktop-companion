@@ -1,0 +1,15 @@
+[package]
+name = "zoro-avatar-casca"
+version = "0.1.0"
+edition = "2021"
+description = "Casca transparente leve do avatar Live2D do Zoro (Tauri/WebView2)"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+opt-level = "s"
+lto = true

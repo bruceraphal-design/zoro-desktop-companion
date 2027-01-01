@@ -1,0 +1,1 @@
+{"description":"Casca transparente leve (Tauri/WebView2) para o palco Live2D do Zoro. Opcional: ver README.md.","devDependencies":{"@tauri-apps/cli":"^2"},"name":"zoro-avatar-casca","private":true,"scripts":{"tauri":"tauri"},"version":"0.1.0"}
