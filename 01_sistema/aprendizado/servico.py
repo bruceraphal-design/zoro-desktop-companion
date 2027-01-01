@@ -125,12 +125,11 @@ class ServicoAprendizado:
             raise KeyError(f"topico desconhecido: {topico_id}")
         if not self.topico_liberado(topico_id):
             raise PermissionError(f"topico bloqueado pelos pre-requisitos: {topico_id}")
+        if not isinstance(questao, dict):
+            raise TypeError("questao deve ser um objeto do catalogo.")
         questoes = self.catalogo[topico_id].get("exercicios", [])
-        if not isinstance(questoes, list) or not any(
-            isinstance(item, dict) and item.get("id") == questao.get("id")
-            for item in questoes
-        ):
-            raise ValueError("a questao nao pertence ao topico informado.")
+        if not isinstance(questoes, list) or questao not in questoes:
+            raise ValueError("a questao nao corresponde ao catalogo canonico do topico.")
 
         progresso = self.carregar_progresso(topico_id)
         return avaliar_tentativa(

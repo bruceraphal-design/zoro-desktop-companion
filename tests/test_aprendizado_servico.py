@@ -129,6 +129,12 @@ class TestServicoAprendizado(unittest.TestCase):
         self.assertEqual(resultado.status, "assistida")
         self.assertFalse(resultado.progresso.evidencias[-1].independente)
 
+    def test_questao_com_gabarito_alterado_e_rejeitada(self):
+        questao = dict(self.catalogo["base"]["exercicios"][0])
+        questao["resposta_esperada"] = "resposta_injetada"
+        with self.assertRaises(ValueError):
+            self.servico.avaliar("base", questao, "resposta_injetada")
+
     def test_questao_de_outro_topico_e_rejeitada(self):
         questao = self.catalogo["base"]["exercicios"][0]
         with self.assertRaises(ValueError):
