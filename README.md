@@ -82,6 +82,22 @@ O GitHub Actions executa essas verificações em Python 3.10, 3.11 e 3.12.
 Arquivos de memória, configuração, observação e dados pessoais são locais e ignorados pelo Git. O observador atual registra assuntos consultados e contagem de repetição; ele não captura a tela nem envia imagens.
 
 
+### Assistente de caminhos (somente leitura)
+
+Para localizar arquivos, conferir o Python usado ou diagnosticar imports sem digitar varios comandos no PowerShell, execute `Assistente_Caminhos.bat` na pasta do projeto. O atalho usa primeiro o Python do ambiente `.venv`; se ele nao existir, tenta Python 3.12 e depois o comando `python`.
+
+Tambem e possivel chamar pelo terminal:
+
+```powershell
+python organizador.py diagnosticar-caminhos
+python organizador.py diagnosticar-caminhos --arquivo aplicacao_constantes.py
+python organizador.py diagnosticar-caminhos --modulo aplicacao_constantes --origem 01_sistema/aplicacao.py
+```
+
+O diagnostico identifica a raiz do projeto subindo a partir da pasta atual, mostra o executavel e a versao do Python, localiza arquivos ignorando ambientes virtuais e caches e aponta quando um modulo existe dentro de outro pacote. Para erros de importacao, pode receber o texto com `--erro`.
+
+O assistente e somente leitura: nao cria, move, renomeia, modifica ou apaga arquivos; nao instala dependencias, nao altera politicas do PowerShell e nao executa comandos sugeridos. A busca fica limitada a pasta do projeto e nao percorre o disco inteiro.
+
 ### Agente Limpador (com aprovacao obrigatoria)
 
 O arquivo `limpador.py` audita arquivos e aponta candidatos a revisao, como imagens sem referencia textual, duplicatas exatas, caches e codigos sem referencia aparente. A analise estatica nao prova que um arquivo esta sem uso: carregamentos dinamicos e caminhos montados em tempo de execucao podem nao aparecer no codigo.
