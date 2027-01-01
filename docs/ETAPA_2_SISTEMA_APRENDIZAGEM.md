@@ -1,92 +1,105 @@
-# Etapa 2 — Sistema central de aprendizagem (rascunho preparatório)
+# Etapa 2 — Sistema central de aprendizagem
 
-**Estado:** rascunho preparatório; não é o fechamento da Etapa 2. A sequência autorizada por Ludo foi redefinida: 2.10 reciclagem de referências (roadmap.sh, DevDocs, regex101 e Exercism); 2.11 organização da esteira; 2.12 fechamento final. Atualizar este documento na 2.11.  
-**PR:** #15 (Draft, sem merge)  
+**Estado:** fechamento técnico/documental da 2.12 em preparação; validação visual/de desempenho por Raphael pendente.  
+**PR:** #15 (Draft, aberta, sem merge)  
 **Branch:** `stage2/sistema-aprendizagem`  
-**Checkpoint da Etapa 1:** `5de96d2c9bac0a62cb95a000d82bbddacefd4170`  
-**Head de implementação 2.9 revisado:** `f9db02fca137db0a53c631c6adad1e5a9b118121`
+**Base congelada da Etapa 1:** `5de96d2c9bac0a62cb95a000d82bbddacefd4170`  
+**Commit da organização 2.11 por Ludo:** `5399ca39edd1c98905dc263bc48188cb1c5af783` (ancestral do head documental 2.10/2.11).
 
 ## 1. Objetivo
 
 Manter um único registro local e verificável da evolução do aluno: assuntos estudados e dominados, revisões, tentativas, acertos, erros recorrentes, dificuldades, níveis e pré-requisitos. Abrir ou ler uma aula não pode ser confundido com aprender ou dominar o assunto.
 
-A Etapa 2 constrói o núcleo pedagógico e integra esse núcleo à sala de estudos e aos agentes locais. Ela não inclui uma base web, sincronização em nuvem ou execução livre de código.
+A Etapa 2 constrói o núcleo pedagógico e integra esse núcleo à sala de estudos e aos agentes locais. Não inclui sincronização em nuvem, base web ou execução livre de código.
 
 ## 2. Auditoria dos critérios do plano mestre
 
-| Critério | Evidência no código/testes | Resultado |
+| Critério | Evidência | Resultado |
 |---|---|---|
-| Modelo central de progresso | `aprendizado/modelo.py`, `test_aprendizado_modelo.py` | Implementado |
-| Estados de assunto estudado/praticando/dominado | `EstadoTopico`, transições e testes do modelo | Implementado |
-| Revisões e revisões vencidas | `aprendizado/modelo.py`, `estrategias.py`, `test_aprendizado_revisao_dificuldade.py` | Implementado |
-| Erros recorrentes e dificuldades por habilidade | `modelo.py`, `estrategias.py`, serviço e testes de recursos adaptativos | Implementado |
-| Registro de tentativas e acertos | `avaliador.py`, `servico.py`, testes do avaliador/serviço | Implementado |
-| Níveis e pré-requisitos | `recomendador.py`, `test_aprendizado_recomendador.py` | Implementado |
-| Critério objetivo para avançar | `CriterioDominio` e testes do modelo | Implementado |
-| Leitura/abertura não concede domínio | transições do serviço e testes de integração | Implementado |
-| Persistência central e migração sem sobrescrever legados | `repositorio.py`, `persistencia.py`, testes do repositório/serviço | Implementado |
-| Integração com aulas e agentes | `aulas.py`, agentes Professor/Memória, testes de serviço/agentes | Implementado |
-| Painel de progresso | `painel.py`, `test_aprendizado_painel.py` | Implementado |
-| Aprendizagem adaptativa e sessão mista | `estrategias.py`, testes de estratégias/recursos 2.8 | Implementado |
-| Prática de depuração integrada | `oficina.py`, `test_oficina_consertos.py`, `test_aprendizado_oficina_servico.py` | Implementado |
+| Modelo central de progresso e estados | `aprendizado/modelo.py` e testes do modelo | Implementado |
+| Domínio objetivo | Cinco evidências independentes, 80%, três questões distintas e dois dias distintos | Implementado |
+| Revisões e revisões vencidas | `modelo.py`, `estrategias.py` | Implementado |
+| Dificuldades e erros recorrentes por habilidade | modelo, estratégias e serviço | Implementado |
+| Tentativas e acertos | `avaliador.py`, `servico.py` | Implementado |
+| Níveis e pré-requisitos | `recomendador.py` | Implementado |
+| Leitura não concede domínio | transições do serviço e testes | Implementado |
+| Persistência central e migração | `repositorio.py`, `persistencia.py` | Implementado |
+| Integração com aulas e agentes | `aulas*.py`, `agentes/base.py`, `aplicacao.py` | Implementado |
+| Painel e mapa de aprendizagem | `painel.py`, `mapa.py`, `aulas_recursos.py` | Implementado |
+| Sessão mista e adaptação | `estrategias.py`, `aulas_sessoes.py` | Implementado |
+| Depuração guiada | `oficina.py`, `oficina_modelos.py` | Implementado |
+| Contratos entre interface, serviço, agentes e catálogo | `tests/test_aprendizado_contratos.py` | Implementado na 2.12 |
 
 ### Regra objetiva de domínio
 
-O padrão do modelo exige cinco evidências independentes, aproveitamento mínimo de 80%, pelo menos três IDs de questões distintas e atividade em dois dias distintos. Respostas reveladas, dicas fortes e atividades assistidas não contam como evidência independente. O domínio binário oficial permanece separado da estimativa gradual por habilidade inspirada em BKT.
+O padrão do modelo exige cinco evidências independentes, aproveitamento mínimo de 80%, pelo menos três IDs de questões distintas e atividade em dois dias distintos. Respostas reveladas, dicas fortes e atividades assistidas não contam como evidência independente. O domínio oficial permanece separado da estimativa gradual por habilidade inspirada em BKT.
 
 Abrir uma aula registra estudo; concluir a leitura registra o estado estudado. Nenhuma dessas ações, isoladamente, concede domínio. Um erro em revisão pode reabrir a prática e inicia novo ciclo de comprovação, preservando o histórico.
 
-## 3. Auditoria de suficiência do conteúdo e das ferramentas
+## 3. Suficiência do catálogo após a subetapa 2.10
 
-### Catálogo e exercícios
+- **59 tópicos** Python.
+- **245 exercícios:** 189 independentes e 56 guiados.
+- Todos os 59 tópicos têm pelo menos três exercícios avaliáveis independentemente.
+- **213 exercícios de conceito** e **32 de prática**; a sessão mista usa essa classificação.
+- **118 desafios-base** da Oficina: dois por tópico.
+- Novo tópico `expressoes_regulares` (nível 4): cinco exercícios independentes, exemplos, erros comuns e dois desafios de conserto.
+- A validação de e-mail é didática: verifica formato aproximado, não existência de domínio, caixa postal ou entrega.
 
-- Snapshot antes da reciclagem: 58 tópicos e 240 exercícios (184 independentes, 56 guiados).
-- Após a subetapa 2.10: **59 tópicos e 245 exercícios** (189 independentes, 56 guiados); cada tópico mantém pelo menos três exercícios independentes.
-- Todos os 58 tópicos possuem pelo menos três exercícios que podem ser avaliados independentemente; questões conceituais abertas permanecem guiadas em vez de receber uma correção textual artificial.
-- O avaliador é determinístico e não executa código do aluno. Tipos avaliados incluem texto, número, código e saída; respostas textuais alternativas usam igualdade normalizada, não busca por substring.
+## 4. Subetapa 2.10 — reciclagem de referências
 
-### Oficina de Consertos
+Auditoria item a item em `docs/RECICLAGEM_REFERENCIAS_2_10.md`.
 
-- Snapshot antes da 2.10: 58/58 tópicos e 116 desafios-base.
-- Após a inclusão do tópico de regex na 2.10: **59/59 tópicos e 118 desafios-base** (dois por tópico).
-- **15 padrões** de defeito cobrem sintaxe, execução e lógica silenciosa.
-- O teste de esquema exige que o exemplo defeituoso falhe em pelo menos um caso e que a referência corrigida passe em todos; casos ocultos complementam os visíveis.
-- Variantes por mutação só são aceitas quando reproduzíveis e detectadas por casos de teste.
-- A execução usa subprocesso temporário, timeout e AST restrita. **Não é uma sandbox de sistema operacional genérica** e não deve ser usada para código arbitrário, projetos externos ou arquivos do aluno.
+- **roadmap.sh:** mapa local de tópicos com estados, pré-requisitos, motivos de bloqueio, próximo passo e nós futuros HTML/CSS/JavaScript sem conteúdo antecipado.
+- **DevDocs:** busca offline fuzzy sobre tópicos, erros, exercícios e Oficina; filtro por assunto; Ctrl+F; favoritos e histórico em arquivo local ignorado pelo Git.
+- **regex101:** explicação linha a linha sob demanda em exemplos/desafios, referência contextual e tópico de regex.
+- **Exercism:** tipos conceito/prática, stubs de código, analisador AST leve e sugestões opcionais de refatoração após resposta correta.
 
-### Persistência e privacidade
+Não foram copiadas documentações ou implementações de terceiros. Não há requisições de rede nem execução de código arbitrário.
 
-- `progresso_aprendizado.json` é o destino canônico das novas evidências.
-- Migração lê os legados antes de qualquer gravação central e preserva os arquivos originais.
-- Dados locais reais de Raphael não foram lidos, migrados, copiados ou publicados nesta entrega.
-- Questões contestadas e progresso permanecem locais; não há sincronização em nuvem.
+## 5. Subetapa 2.11 — organização da esteira
 
-## 4. Testes e revisão independente
+Ludo publicou o commit `5399ca39edd1c98905dc263bc48188cb1c5af783`, ancestral do head atual da PR, preservando o trabalho da 2.10.
 
-No head `f9db02fca137db0a53c631c6adad1e5a9b118121`:
+- `aulas.py`: fachada de 358 linhas, preservando `JanelaAulas` e helpers públicos.
+- Mixins separados: `aulas_base.py`, `aulas_exercicio.py`, `aulas_montagem.py`, `aulas_progresso.py`, `aulas_recursos.py`, `aulas_sessoes.py`.
+- `aplicacao.py`: 597 linhas; constantes em `aplicacao_constantes.py`; ciclo de vida em `ciclo_vida.py`.
+- `oficina.py`: 452 linhas; modelos didáticos em `oficina_modelos.py`.
+- `tests/test_organizacao_tamanhos.py`: trava para módulos até 600 linhas e classes até 400, sem exceções.
+- `colaboracao/ESTEIRA_ETAPA2.md` e `docs/INVENTARIO_FUNCOES_ETAPA_2.md`: responsabilidades, chamadores, testes, funções sem chamador e dívidas residuais.
+- A interface e os agentes usam o serviço central para catálogo, nível, bloqueios e erros. Sem serviço configurado, agentes não carregam catálogo nem liberam conteúdo.
+- Dívida residual documentada: callbacks do runtime permanecem locais em `_executar` por dependência de closure; extração adicional exigiria explicitar o contexto do runtime.
 
-- CI #53087843089: sucesso.
-- Python 3.10: **422 testes, 2 skips esperados**.
-- Python 3.11: **422 testes, 2 skips esperados**.
-- Python 3.12: **422 testes, 2 skips esperados**.
-- Windows: job de compatibilidade aprovado; os três conjuntos de testes da Oficina também passaram (12 + 7 + 2 testes).
-- Ludo reproduziu a suíte completa no mesmo head: **422 testes, 2 skips, OK**; não encontrou bloqueadores nem achados altos ou médios.
+## 6. Subetapa 2.12 — fechamento técnico/documental
 
-Esses resultados são da CI e da reprodução independente registrada por Ludo. Não são testes locais executados por ChatGPT e não substituem a inspeção visual no notebook.
+- Auditoria consolidada dos critérios do plano mestre e da suficiência.
+- Inventário função a função em `docs/INVENTARIO_FUNCOES_ETAPA_2.md`.
+- Testes de contrato interface↔serviço, serviço↔agentes, catálogo↔esquema e compatibilidade da fachada.
+- Remoção de `JanelaAulas._linha_a_linha`, função privada sem chamadores; explicação atual ocorre sob demanda.
+- Agentes não leem mais catálogo/nível legado diretamente; usam o serviço central.
+- Roteiro visual conjunto em `validacao_visual/etapas_1_2/ROTEIRO.md`.
 
-## 5. Dívidas e limites conhecidos
+## 7. Testes, limites e validação pendente
 
-1. **Validação visual e de desempenho real:** pendente no notebook Windows 10 de Raphael (4 GB de RAM e HD). É condição antes de qualquer merge da pilha.
-2. **Medições:** CPU, RAM, disco, estabilidade, responsividade e FPS precisam ser observados no equipamento; não há medição real nesta entrega.
-3. **Interface:** testes automatizados usam modelos/widgets falsos quando aplicável. Não comprovam contraste, escala, legibilidade ou comportamento visual em resolução real.
-4. **Executor da Oficina:** proteção restrita ao subconjunto didático validado; não equivale a isolamento completo de sistema operacional.
-5. **Algoritmos adaptativos:** BKT é uma estimativa gradual com parâmetros fixos, não diagnóstico científico nem substituto do critério oficial de domínio. O agendador é leve, não FSRS completo.
-6. **Cobertura da Oficina:** os 15 padrões e 116 desafios-base são uma base inicial; mutação não cobre exemplos sem entrada/saída observável ou fora do subconjunto permitido.
-7. **Conteúdo futuro:** bases de HTML, CSS e JavaScript, sincronização web, IRT/ML, FSRS completo e depurador gráfico ficam fora desta etapa.
-8. **Composição do runtime:** dívidas de arquitetura já registradas na documentação da Etapa 1 não são declaradas resolvidas por esta etapa.
+CI #53090506308 no head 88bc, após o commit 2.11:
+- Python 3.10: **443 testes, 2 skips esperados**.
+- Python 3.11: **443 testes, 2 skips esperados**.
+- Python 3.12: **443 testes, 2 skips esperados**.
+- Windows: job de compatibilidade aprovado.
 
-## 6. Rascunho da decisão — fechamento ainda não realizado
+A CI precisa ser repetida no head final da 2.12, após os novos testes de contrato e ajustes da fronteira agente↔serviço. Nenhum teste local foi alegado.
 
-Este arquivo é apenas um rascunho preparatório criado antes da autorização posterior da subetapa 2.10. A reciclagem das quatro referências está documentada em `docs/RECICLAGEM_REFERENCIAS_2_10.md`. O fechamento real será a subetapa 2.12, após a revisão da 2.10 e a organização aprovada na 2.11.
+### Limites conhecidos
 
-A PR #15 permanece Draft, aberta e sem merge. O roteiro visual continua pendente. A base congelada da Etapa 1, a `main`, a PR #3, o stash protegido e os dados locais permanecem fora do escopo.
+1. **Validação visual e de desempenho real:** pendente no notebook Windows 10 de Raphael (4 GB RAM e HD). O roteiro não é um relatório de teste executado.
+2. CPU, RAM, disco, responsividade e FPS precisam ser observados no equipamento; não há medição real nesta entrega.
+3. A interface ainda precisa de inspeção em resolução real, inclusive busca, mapa, editor multilinha e janelas auxiliares.
+4. O executor da Oficina é restrito ao subconjunto didático validado; não é sandbox genérica.
+5. BKT é estimativa gradual com parâmetros fixos, não diagnóstico científico nem substituto do critério oficial de domínio. O agendador é leve, não FSRS completo.
+6. A extração de callbacks de `aplicacao.py` permanece dívida documentada; o módulo está abaixo do limite de tamanho da CI.
+
+## 8. Decisão de integração
+
+O fechamento técnico/documental da Etapa 2 está preparado, sujeito à revisão independente final de Ludo e à validação visual/de desempenho de Raphael.
+
+A PR #15 permanece Draft, aberta e sem merge. A base congelada da Etapa 1, `main`, PR #3, stash protegido, organizador/limpador e dados locais permanecem fora do escopo. A Etapa 3 não deve começar antes da aprovação final e da validação visual de Raphael.
