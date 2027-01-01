@@ -992,11 +992,11 @@ class JanelaAulas:
             font=("Segoe UI Semibold", 11), wraplength=520, justify="left"
         )
         enunciado.grid(row=0, column=0, sticky="w")
-        entrada = tk.Entry(
-            conteudo, font=FONTE, bg="#0c121b", fg=TEXTO,
-            insertbackground=TEXTO, relief="flat"
+        entrada = tk.Text(
+            conteudo, height=3, font=FONTE_CODIGO, bg="#0c121b", fg=TEXTO,
+            insertbackground=TEXTO, relief="flat", wrap="word"
         )
-        entrada.grid(row=1, column=0, sticky="ew", pady=(14, 8), ipady=7)
+        entrada.grid(row=1, column=0, sticky="ew", pady=(14, 8))
         feedback = tk.Label(
             conteudo, text="", bg=PAINEL, fg=SUAVE,
             font=FONTE, wraplength=520, justify="left"
@@ -1023,8 +1023,12 @@ class JanelaAulas:
                 text=f"Item {indice['valor'] + 1} de {len(fila)}  |  "
                      f"{item['tipo'].title()} · {categoria}  |  {item['topico_id']}"
             )
-            enunciado.configure(text=item["questao"]["enunciado"])
-            entrada.delete(0, "end")
+            categoria = item.get("tipo_exercicio", "conceito").title()
+            texto_item = f"{categoria} · {item['questao']['enunciado']}"
+            enunciado.configure(text=texto_item)
+            entrada.delete("1.0", "end")
+            if item["questao"].get("tipo_resposta") == "codigo":
+                entrada.insert("1.0", item["questao"].get("stub", "# Complete o trecho solicitado.\\n"))
             entrada.grid()
             feedback.configure(text="")
             indice["respondida"] = False
@@ -1036,7 +1040,7 @@ class JanelaAulas:
             if not indice["respondida"]:
                 item = fila[indice["valor"]]
                 resultado = self.servico.avaliar(
-                    item["topico_id"], item["questao"], entrada.get(),
+                    item["topico_id"], item["questao"], entrada.get("1.0", "end-1c"),
                     transferencia=item.get("transferencia", False),
                 )
                 indice["respondida"] = True
