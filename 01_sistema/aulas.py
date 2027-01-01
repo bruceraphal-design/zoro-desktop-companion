@@ -1058,7 +1058,10 @@ class JanelaAulas:
             codigo_ruim.insert("1.0", item["codigo_defeituoso"])
             codigo_ruim.configure(state="disabled")
             editor.delete("1.0", "end")
-            editor.insert("1.0", item["codigo_defeituoso"])
+            editor.insert(
+                "1.0",
+                "\n".join(item.get("pecas_parsons") or item["codigo_defeituoso"].splitlines())
+            )
             previsao.delete(0, "end")
             linha.delete(0, "end")
             hipotese.delete(0, "end")
