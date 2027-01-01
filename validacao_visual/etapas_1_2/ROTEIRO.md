@@ -1,10 +1,8 @@
-> **Rascunho preparatório:** este roteiro foi criado antes da autorização posterior da subetapa 2.10. Será revisado na 2.12, após aprovação da reciclagem e da organização da esteira. Ainda não representa validação executada.
-
 # Roteiro de validação visual — Etapas 1 + 2
 
 **Responsável pela execução:** Raphael  
 **Ambiente-alvo conhecido:** Windows 10, 4 GB de RAM, HD  
-**Versão a validar:** pilha da PR #15 sobre o checkpoint da Etapa 1 `5de96d2c9bac0a62cb95a000d82bbddacefd4170`  
+**Versão a validar:** head final da PR #15 sobre o checkpoint da Etapa 1 `5de96d2c9bac0a62cb95a000d82bbddacefd4170`; registrar o SHA exato no resultado  
 **Estado:** pendente; este documento é um roteiro, não um relatório de teste executado.
 
 ## 1. Proteção antes de começar
@@ -36,11 +34,22 @@ Se a cópia não puder ser preparada sem tocar na pasta original ou no stash pro
 ## 3. Sala de estudos e exercícios — Etapa 2
 
 - [ ] Abrir a sala de estudos a partir do fluxo normal do Professor.
+- [ ] Abrir o Mapa da Trilha e conferir níveis, estados, pré-requisitos e motivos de bloqueio.
+- [ ] Conferir que HTML, CSS e JavaScript aparecem somente como nós futuros, sem conteúdo ou botão de abertura.
+- [ ] Em um tópico liberado no mapa, abrir tanto o recurso quanto a Referência contextual.
+- [ ] Abrir a Busca local; testar uma palavra correta, uma palavra com erro de digitação e acentos.
+- [ ] Filtrar por tipo de conteúdo e por assunto; confirmar que resultados de Oficina abrem o desafio selecionado.
+- [ ] Testar Enter e Ctrl+F; verificar que a busca atualiza durante a digitação.
+- [ ] Favoritar um tópico e abrir um item do histórico; fechar/reabrir a busca e conferir a persistência local.
 - [ ] Selecionar um tópico liberado e confirmar que o conteúdo, exemplo e exercício correspondem ao tópico.
 - [ ] Abrir um tópico bloqueado e confirmar que a interface não permite avançar ignorando pré-requisitos.
 - [ ] Abrir uma aula e sair sem responder: o painel não deve mostrar o tópico como dominado.
 - [ ] Concluir apenas a leitura: o estado deve ser estudado, não dominado.
 - [ ] Responder uma questão independente corretamente e conferir o registro da tentativa.
+- [ ] Conferir o rótulo Conceito/Prática e verificar se a sessão mista seleciona o tipo esperado.
+- [ ] Abrir um exercício de código e conferir que o stub aparece no editor multilinha.
+- [ ] Após acertar um exercício de código, conferir que sugestões do analisador são opcionais e não alteram o resultado correto.
+- [ ] Abrir o tópico de expressões regulares; testar exemplos de telefone/e-mail e conferir que o material não afirma validar existência/entrega do endereço.
 - [ ] Responder uma questão incorretamente e conferir feedback sem perda do histórico.
 - [ ] Abrir um exercício guiado ou revelar a resposta: confirmar que a atividade é marcada como assistida e não concede domínio.
 - [ ] Fechar e reabrir a sala de estudos para conferir se o estado persistiu.
@@ -65,6 +74,7 @@ Se a cópia não puder ser preparada sem tocar na pasta original ou no stash pro
 - [ ] Se houver revisão vencida em dados de teste, abrir a sessão mista e conferir que revisões aparecem antes de conteúdo novo.
 - [ ] Conferir se o limite diário de revisões é respeitado.
 - [ ] Abrir a Oficina de Consertos em um tópico estudado.
+- [ ] Usar Explicar linhas em um exemplo e em um desafio, sob demanda; conferir explicações para `re.fullmatch`, `re.search`, `\\d` e `\\w`.
 - [ ] Fazer a previsão antes de executar o desafio.
 - [ ] Apontar linha suspeita e registrar uma hipótese.
 - [ ] Alterar uma coisa por vez e executar os testes.
@@ -80,6 +90,7 @@ Se a cópia não puder ser preparada sem tocar na pasta original ou no stash pro
 - [ ] Registrar um progresso de teste e encerrar o aplicativo normalmente.
 - [ ] Iniciar novamente e conferir se o progresso de teste continua presente.
 - [ ] Confirmar que não foram criados ou sobrescritos arquivos pessoais inesperados.
+- [ ] Conferir que agentes não mostram tópicos bloqueados e usam o serviço central; não editar diretamente `comandos.json` ou progresso.
 - [ ] Com o aplicativo fechado, iniciar uma segunda instância e conferir a proteção contra instância duplicada.
 - [ ] Fechar a segunda tentativa e confirmar que a instância original (se ainda aberta) não foi encerrada indevidamente.
 - [ ] Repetir abertura/fechamento de janelas auxiliares algumas vezes e observar travamentos, callbacks atrasados ou janelas órfãs.
@@ -104,6 +115,7 @@ Use o Gerenciador de Tarefas do Windows. Registre valores observados, sem estima
 - [ ] Observar se o HD fica em uso contínuo ou se a interface deixa de responder.
 - [ ] Se houver contador de FPS disponível, registrar o valor; não afirmar 30 FPS sem medição.
 - [ ] Repetir os pontos mais pesados e comparar.
+- [ ] Observar o custo da Busca local ao digitar e abrir o Mapa com todos os tópicos.
 - [ ] Registrar temperatura apenas se já houver ferramenta confiável disponível; não instalar utilitário desconhecido para este teste.
 
 ## 8. Critérios de parada imediata
