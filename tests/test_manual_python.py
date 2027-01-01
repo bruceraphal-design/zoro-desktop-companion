@@ -1,5 +1,6 @@
 """Testes estruturais do manual de Python do Zoro."""
 import json
+import re
 import sys
 import unittest
 import importlib
@@ -48,6 +49,14 @@ class TestManualPython(unittest.TestCase):
         ), 3)
         compile(topico["exemplo"], "<regex:exemplo>", "exec")
         compile(topico["exemplo_comentado"], "<regex:comentado>", "exec")
+
+    def test_regex_basica_valida_formato_sem_prometer_existencia(self):
+        telefone = r"\\d{11}"
+        email = r"[\\w.+-]+@[\\w-]+\\.[A-Za-z]{2,}"
+        self.assertIsNotNone(re.fullmatch(telefone, "81987654321"))
+        self.assertIsNone(re.fullmatch(telefone, "81 98765-4321"))
+        self.assertIsNotNone(re.fullmatch(email, "cliente@example.com"))
+        self.assertIsNone(re.fullmatch(email, "cliente@"))
 
     def test_busca_aceita_pergunta_em_linguagem_natural(self):
         nome, comando = SERVICOS.buscar_comando("me explica if elif else")
