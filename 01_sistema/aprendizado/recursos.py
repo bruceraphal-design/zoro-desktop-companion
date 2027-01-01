@@ -39,8 +39,51 @@ def _pontuar(consulta, conteudo):
     return max(cobertura * 0.78, similaridade * 0.72)
 
 
+def _topicos_liberados(catalogo, progressos):
+    """Topicos que a busca pode expor, sem antecipar aula futura.
+
+    Liberado e o topico ja dominado, o ja iniciado pelo aluno (so foi
+    aberto quando estava liberado) e a proxima aula da trilha: a
+    primeira, na ordem nivel/catalogo, cujos pre-requisitos estao
+    todos dominados. Sem progresso, so a primeira aula aparece; todo
+    o resto fica oculto ate ser liberado pelo progresso real.
+    """
+    dominados = set()
+    iniciados = set()
+    if isinstance(progressos, (set, frozenset, list, tuple)):
+        dominados = {item for item in progressos if isinstance(item, str)}
+    elif isinstance(progressos, dict):
+        for topico_id, progresso in progressos.items():
+            estado = progresso.get("estado") if isinstance(progresso, dict) \
+                else getattr(progresso, "estado", None)
+            valor = getattr(estado, "value", estado)
+            if valor == "dominado":
+                dominados.add(topico_id)
+            elif isinstance(valor, str) and valor != "nao_iniciado":
+                iniciados.add(topico_id)
+    elif progressos is not None:
+        raise TypeError("progressos deve ser mapeamento de progresso por topico.")
+    liberados = (dominados | iniciados) & set(catalogo)
+    elegiveis = [
+        topico_id for topico_id, topico in catalogo.items()
+        if topico_id not in dominados
+        and all(requisito in dominados
+                for requisito in topico.get("pre_requisitos", []))
+    ]
+    # sorted e estavel: dentro do nivel vale a ordem pedagogica.
+    elegiveis.sort(key=lambda item: catalogo[item].get("nivel", 1)
+                   if isinstance(catalogo[item].get("nivel", 1), int) else 1)
+    if elegiveis:
+        liberados.add(elegiveis[0])
+    return liberados
+
+
 def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None, progressos=None):
-    """Busca offline em tópicos, erros, exercícios e oficina; não executa código."""
+    """Busca offline em tópicos, erros, exercícios e oficina; não executa código.
+
+    Só expõe conteúdo de tópicos liberados pelo progresso real
+    (``progressos``): enunciado de aula futura não aparece na busca.
+    """
     consulta = _normalizar_busca(termo)
     if not consulta:
         return ()
@@ -51,27 +94,13 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None, 
     if topico_id is not None and topico_id not in catalogo:
         raise ValueError("topico_id não existe no catálogo.")
 
-    # So expoe conteudo de topico liberado (pre-requisitos dominados ou o
-    # proprio topico dominado). Sem progresso real, nada e presumido:
-    # buscar "classe" nao revela classes_objetos bloqueado.
-    if isinstance(progressos, dict):
-        dominados = {tid for tid, prog in progressos.items()
-                     if getattr(getattr(prog, "estado", None), "value", None) == "dominado"}
-    elif progressos:
-        dominados = set(progressos)
-    else:
-        dominados = set()
-    def _liberado(chave):
-        if chave in dominados:
-            return True
-        return all(pre in dominados
-                   for pre in catalogo[chave].get("pre_requisitos", []))
+    liberados = _topicos_liberados(catalogo, progressos)
     resultados = []
     if escopo in {"todos", "topicos"}:
         for chave_topico, topico in catalogo.items():
             if topico_id is not None and chave_topico != topico_id:
                 continue
-            if not _liberado(chave_topico):
+            if chave_topico not in liberados:
                 continue
             texto = " ".join(str(topico.get(campo, "")) for campo in (
                 "assunto", "serve", "como", "objetivo", "explicacao",
@@ -93,7 +122,7 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None, 
         for chave_topico, topico in catalogo.items():
             if topico_id is not None and chave_topico != topico_id:
                 continue
-            if not _liberado(chave_topico):
+            if chave_topico not in liberados:
                 continue
             for exercicio in topico.get("exercicios", []):
                 texto = " ".join(str(exercicio.get(campo, "")) for campo in (
@@ -113,7 +142,7 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None, 
         for chave_topico, topico in catalogo.items():
             if topico_id is not None and chave_topico != topico_id:
                 continue
-            if not _liberado(chave_topico):
+            if chave_topico not in liberados:
                 continue
             for desafio in construir_desafios(catalogo, chave_topico, progressos=progressos):
                 texto = " ".join(str(desafio.get(campo, "")) for campo in (

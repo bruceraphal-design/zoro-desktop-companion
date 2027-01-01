@@ -12,12 +12,16 @@ CATALOGO = json.loads((ROOT / "02_estudo" / "manual_python" / "comandos.json").r
 
 class TestBuscaLocal(unittest.TestCase):
     def test_busca_por_topico_aceita_acentos_e_erro_de_digitacao(self):
-        resultados = R.buscar_recursos(CATALOGO, "expressoes regulare", escopo="topicos", progressos=set(CATALOGO))
+        resultados = R.buscar_recursos(
+            CATALOGO, "expressoes regulare", escopo="topicos",
+            progressos=set(CATALOGO))
         self.assertTrue(resultados)
         self.assertEqual(resultados[0]["id"], "expressoes_regulares")
 
     def test_busca_encontra_exercicios_e_erros(self):
-        exercicios = R.buscar_recursos(CATALOGO, "telefone", escopo="exercicios", progressos=set(CATALOGO))
+        exercicios = R.buscar_recursos(
+            CATALOGO, "telefone", escopo="exercicios",
+            progressos=set(CATALOGO))
         erros = R.buscar_recursos(CATALOGO, "NameEror", escopo="erros")
         self.assertTrue(any(item["topico_id"] == "expressoes_regulares" for item in exercicios))
         self.assertTrue(any(item["id"] == "NameError" for item in erros))
@@ -33,20 +37,31 @@ class TestBuscaLocal(unittest.TestCase):
         self.assertTrue(all(item["topico_id"] in CATALOGO for item in resultados))
 
     def test_busca_pode_ser_limitada_a_um_assunto(self):
-        resultados = R.buscar_recursos(CATALOGO, "while", topico_id="while", progressos=set(CATALOGO))
+        resultados = R.buscar_recursos(
+            CATALOGO, "while", topico_id="while", progressos=set(CATALOGO))
         self.assertTrue(resultados)
         self.assertTrue(all(item["topico_id"] == "while" for item in resultados))
         with self.assertRaises(ValueError):
             R.buscar_recursos(CATALOGO, "while", topico_id="topico_inexistente")
 
     def test_busca_nao_expoe_topico_bloqueado(self):
-        # Sem progresso, classes_objetos esta bloqueado: nem enunciado vaza.
-        self.assertEqual(R.buscar_recursos(CATALOGO, "classe"), ())
-        self.assertEqual(
-            R.buscar_recursos(CATALOGO, "classe", escopo="exercicios"), ())
-        liberado = R.buscar_recursos(
-            CATALOGO, "classe", escopo="exercicios", progressos=set(CATALOGO))
-        self.assertTrue(any(i["topico_id"] == "classes_objetos" for i in liberado))
+        # Sem progresso, so a primeira aula esta liberada: enunciado de
+        # aula futura (classes) nao aparece em nenhum escopo.
+        for escopo in ("todos", "topicos", "exercicios", "oficina"):
+            resultados = R.buscar_recursos(CATALOGO, "classe", escopo=escopo)
+            self.assertNotIn(
+                "classes_objetos",
+                {item["topico_id"] for item in resultados}, escopo)
+        # Com print dominado, so a proxima aula (comentarios) libera;
+        # variaveis continua oculta ate comentarios ser dominada.
+        resultados = R.buscar_recursos(
+            CATALOGO, "variaveis", escopo="topicos", progressos={"print"})
+        self.assertNotIn(
+            "variaveis", {item["topico_id"] for item in resultados})
+        resultados = R.buscar_recursos(
+            CATALOGO, "comentarios", escopo="topicos", progressos={"print"})
+        self.assertIn(
+            "comentarios", {item["topico_id"] for item in resultados})
 
     def test_busca_vazia_e_escopo_invalido(self):
         self.assertEqual(R.buscar_recursos(CATALOGO, "   "), ())
