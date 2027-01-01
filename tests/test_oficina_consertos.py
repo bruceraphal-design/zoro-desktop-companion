@@ -82,7 +82,7 @@ class TestBaseDesafios(unittest.TestCase):
 
 
     def test_mutacao_e_gerada_a_partir_de_exemplo_comentado(self):
-        codigo = "valor = 1\\nif valor >= 1:\\n    print('sim')\\nelse:\\n    print('nao')"
+        codigo = "valor = 1\nif valor >= 1:\n    print('sim')\nelse:\n    print('nao')"
         variantes = O.gerar_variantes_do_catalogo({"condicoes": {"exemplo_comentado": codigo}}, "condicoes")
         self.assertTrue(variantes)
         self.assertTrue(all(O.validar_desafio(item) for item in variantes))
