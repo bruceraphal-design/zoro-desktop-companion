@@ -18,7 +18,8 @@ class TestMapaTrilha(unittest.TestCase):
         nos = MAPA.montar_mapa_trilha(catalogo, {}, recomendacao, date(2027, 1, 1))
         self.assertEqual(nos[0]["estado"], "proximo")
         self.assertEqual(nos[1]["estado"], "bloqueado")
-        self.assertIn("base", nos[1]["motivo"])
+        self.assertIn("Base", nos[1]["motivo"])
+        self.assertNotIn("base", nos[1]["motivo"])
 
     def test_exibe_no_futuro_sem_antecipar_conteudo(self):
         nos = MAPA.montar_mapa_trilha(
