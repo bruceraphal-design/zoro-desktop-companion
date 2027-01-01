@@ -16,6 +16,7 @@ from .modelo import (
     marcar_estudado,
 )
 from .recomendador import recomendar_topicos, validar_catalogo
+from .estrategias import (diagnostico_topico, estimar_dominio_habilidades, montar_fila_mista, progresso_de_constancia, questoes_problematicas)
 from .repositorio import (
     RepositorioAprendizado,
     migrar_dados_legados,
@@ -120,10 +121,12 @@ class ServicoAprendizado:
         dica_forte=False,
         resposta_revelada=False,
         autoavaliacao=None,
+        transferencia=False,
+        diagnostico=False,
     ):
         if topico_id not in self.catalogo:
             raise KeyError(f"topico desconhecido: {topico_id}")
-        if not self.topico_liberado(topico_id):
+        if not diagnostico and not self.topico_liberado(topico_id):
             raise PermissionError(f"topico bloqueado pelos pre-requisitos: {topico_id}")
         if not isinstance(questao, dict):
             raise TypeError("questao deve ser um objeto do catalogo.")
@@ -144,7 +147,36 @@ class ServicoAprendizado:
             revisao=(progresso.estado == EstadoTopico.DOMINADO),
             tipo_resposta=questao.get("tipo_resposta"),
             autoavaliacao=autoavaliacao,
+            transferencia=transferencia,
         )
+
+    def fila_estudo_mista(self, revisoes_diarias=5, limite_total=12):
+        progressos = self.carregar_progressos()
+        return montar_fila_mista(
+            self.catalogo, progressos, self.hoje(),
+            revisoes_diarias=revisoes_diarias,
+            limite_total=limite_total,
+            recomendacao=self.recomendacao(),
+        )
+
+    def diagnosticar(self, topico_id):
+        """Retorna questoes independentes mesmo se o topico ainda estiver bloqueado."""
+        return diagnostico_topico(self.catalogo, topico_id)
+
+    def registrar_contestacao(self, topico_id, questao, motivo):
+        if topico_id not in self.catalogo or questao not in self.catalogo[topico_id].get("exercicios", []):
+            raise ValueError("a questao contestada nao pertence ao catalogo canonico.")
+        return self.repositorio.registrar_contestacao(
+            topico_id, questao["id"], motivo, self.hoje()
+        )
+
+    def indicadores_adaptativos(self):
+        progressos = self.carregar_progressos()
+        return {
+            "dominio_habilidades": estimar_dominio_habilidades(progressos),
+            "questoes_problematicas": questoes_problematicas(progressos),
+            "constancia": progresso_de_constancia(progressos),
+        }
 
     def resumo(self):
         recomendacao = self.recomendacao()
