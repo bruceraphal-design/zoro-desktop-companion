@@ -334,10 +334,27 @@ def validar_desafio(desafio):
         "completar_conserto",
     }:
         raise ValueError("Formato de desafio inválido.")
+    for campo in ("id", "topico_id", "habilidade", "objetivo",
+                  "codigo_defeituoso", "codigo_referencia", "explicacao"):
+        if not isinstance(desafio[campo], str) or not desafio[campo].strip():
+            raise ValueError(f"Campo textual inválido: {campo}.")
+    if not isinstance(desafio["dicas"], list) or len(desafio["dicas"]) != 3:
+        raise ValueError("Cada desafio precisa de exatamente três dicas.")
     visiveis = desafio["testes_visiveis"]
     ocultos = desafio["testes_ocultos"]
     if not isinstance(visiveis, list) or not visiveis or not isinstance(ocultos, list) or not ocultos:
         raise ValueError("Cada desafio precisa de testes visíveis e ocultos.")
+    for caso in visiveis + ocultos:
+        if (
+            not isinstance(caso, dict)
+            or not isinstance(caso.get("entradas", []), (list, tuple))
+            or not isinstance(caso.get("saida_esperada"), str)
+        ):
+            raise ValueError("Caso de teste precisa de entradas e saída esperada textual.")
+    if any(caso in visiveis for caso in ocultos):
+        raise ValueError("Os testes ocultos precisam acrescentar casos distintos.")
+    if desafio["formato"] == "parsons" and not desafio.get("pecas_parsons"):
+        raise ValueError("Desafio Parsons precisa de linhas para reordenar.")
     chave_cache = (
         desafio["codigo_defeituoso"],
         desafio["codigo_referencia"],
