@@ -1,0 +1,167 @@
+"""Busca local tolerante a erros e preferências privadas de estudo."""
+import unicodedata
+from difflib import SequenceMatcher
+from pathlib import Path
+
+from ..persistencia import ler_json, salvar_json_atomico
+from .oficina import TAXONOMIA_ERROS
+
+
+SCOPOS = {"todos", "topicos", "erros", "exercicios"}
+PREFERENCIAS_PADRAO = {"schema_version": 1, "favoritos": [], "historico": [], "buscas": []}
+
+
+def normalizar_busca(valor):
+    texto = "".join(
+        caractere for caractere in unicodedata.normalize("NFKD", str(valor).casefold())
+        if not unicodedata.combining(caractere)
+    )
+    return " ".join("".join(c if c.isalnum() else " " for c in texto).split())
+
+
+def _pontuar(consulta, conteudo):
+    alvo = normalizar_busca(conteudo)
+    if not alvo:
+        return 0.0
+    if consulta == alvo:
+        return 1.0
+    if consulta in alvo:
+        return 0.92
+    palavras = consulta.split()
+    alvo_palavras = alvo.split()
+    correspondencias = sum(
+        any(palavra == item or SequenceMatcher(None, palavra, item).ratio() >= 0.82
+            for item in alvo_palavras)
+        for palavra in palavras
+    )
+    cobertura = correspondencias / max(1, len(palavras))
+    similaridade = SequenceMatcher(None, consulta, alvo[:max(len(consulta) * 3, 80)]).ratio()
+    return max(cobertura * 0.78, similaridade * 0.72)
+
+
+def buscar_recursos(catalogo, termo, escopo="todos", limite=30):
+    """Busca offline em tópicos, erros, exercícios e oficina; não executa código."""
+    consulta = normalizar_busca(termo)
+    if not consulta:
+        return ()
+    if escopo not in SCOPOS:
+        raise ValueError("escopo deve ser todos, topicos, erros ou exercicios.")
+    if type(limite) is not int or not 1 <= limite <= 100:
+        raise ValueError("limite deve ser inteiro entre 1 e 100.")
+
+    resultados = []
+    if escopo in {"todos", "topicos"}:
+        for topico_id, topico in catalogo.items():
+            texto = " ".join(str(topico.get(campo, "")) for campo in (
+                "assunto", "serve", "como", "objetivo", "explicacao",
+                "exemplo_comentado", "erro_comum",
+            ))
+            texto += " " + topico_id.replace("_", " ")
+            for erro in topico.get("erros_comuns", []):
+                texto += " " + str(erro.get("equivoco", "")) + " " + str(erro.get("causa", ""))
+            pontuacao = _pontuar(consulta, texto)
+            if pontuacao >= 0.34:
+                resultados.append({
+                    "tipo": "topico", "id": topico_id, "topico_id": topico_id,
+                    "titulo": str(topico.get("assunto") or topico_id),
+                    "resumo": str(topico.get("objetivo") or topico.get("serve") or ""),
+                    "pontuacao": pontuacao,
+                })
+
+    if escopo in {"todos", "exercicios"}:
+        for topico_id, topico in catalogo.items():
+            for exercicio in topico.get("exercicios", []):
+                texto = " ".join(str(exercicio.get(campo, "")) for campo in (
+                    "id", "habilidade", "enunciado", "explicacao", "tipo_exercicio",
+                ))
+                pontuacao = _pontuar(consulta, texto)
+                if pontuacao >= 0.34:
+                    resultados.append({
+                        "tipo": "exercicio", "id": exercicio.get("id", ""),
+                        "topico_id": topico_id,
+                        "titulo": str(exercicio.get("enunciado") or exercicio.get("id")),
+                        "resumo": f"{topico.get('assunto', topico_id)} · {exercicio.get('tipo_exercicio', 'conceito')}",
+                        "pontuacao": pontuacao,
+                    })
+
+    if escopo in {"todos", "erros"}:
+        for nome, erro in TAXONOMIA_ERROS.items():
+            texto = " ".join([
+                nome, str(erro.get("nome", "")), str(erro.get("significado", "")),
+                " ".join(erro.get("causas", [])), str(erro.get("primeiro_passo", "")),
+            ])
+            pontuacao = _pontuar(consulta, texto)
+            if pontuacao >= 0.34:
+                resultados.append({
+                    "tipo": "erro", "id": nome, "topico_id": None,
+                    "titulo": str(erro.get("nome") or nome),
+                    "resumo": str(erro.get("significado") or ""),
+                    "pontuacao": pontuacao,
+                })
+
+    resultados.sort(key=lambda item: (-item["pontuacao"], item["tipo"], item["id"]))
+    return tuple(resultados[:limite])
+
+
+def carregar_preferencias(caminho):
+    padrao = {
+        "schema_version": 1, "favoritos": [], "historico": [], "buscas": []
+    }
+    try:
+        dados = ler_json(caminho)
+    except (OSError, UnicodeDecodeError, ValueError):
+        return padrao
+    if not isinstance(dados, dict) or dados.get("schema_version") != 1:
+        return padrao
+    return {
+        "schema_version": 1,
+        "favoritos": list(dict.fromkeys(
+            item for item in dados.get("favoritos", [])
+            if isinstance(item, str) and item
+        ))[:100],
+        "historico": [
+            item for item in dados.get("historico", [])
+            if isinstance(item, dict) and isinstance(item.get("id"), str)
+        ][-20:],
+        "buscas": [
+            item for item in dados.get("buscas", [])
+            if isinstance(item, str) and item
+        ][-10:],
+    }
+
+
+def alternar_favorito(caminho, recurso_id):
+    if not isinstance(recurso_id, str) or not recurso_id.strip():
+        raise ValueError("recurso_id não pode ficar vazio.")
+    dados = carregar_preferencias(caminho)
+    favoritos = dados["favoritos"]
+    if recurso_id in favoritos:
+        favoritos.remove(recurso_id)
+        ativo = False
+    else:
+        favoritos.append(recurso_id)
+        ativo = True
+    salvar_json_atomico(caminho, dados)
+    return ativo
+
+
+def registrar_acesso(caminho, recurso, consulta=None):
+    if not isinstance(recurso, dict) or not isinstance(recurso.get("id"), str):
+        raise ValueError("recurso precisa ter um id textual.")
+    dados = carregar_preferencias(caminho)
+    registro = {
+        "id": recurso["id"],
+        "tipo": str(recurso.get("tipo", "topico")),
+        "topico_id": recurso.get("topico_id"),
+    }
+    dados["historico"] = [
+        item for item in dados["historico"] if item["id"] != registro["id"]
+    ] + [registro]
+    dados["historico"] = dados["historico"][-20:]
+    if isinstance(consulta, str) and consulta.strip():
+        dados["buscas"] = [
+            item for item in dados["buscas"] if item != consulta.strip()
+        ] + [consulta.strip()]
+        dados["buscas"] = dados["buscas"][-10:]
+    salvar_json_atomico(caminho, dados)
+    return dados
