@@ -48,3 +48,48 @@ class TestAssistenteCaminhos(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAbrirZoro(unittest.TestCase):
+    def test_analisar_processos_e_decidir_so_robo(self):
+        processos = ASSISTENTE.analisar_processos([
+            "100|python robo.py",
+            "101|python outro_script.py",
+            "102|pythonw.exe C:\\\\meu robo\\\\robo.py",
+            "linha invalida",
+            "103|notepad robo.py",
+        ])
+        antigas = ASSISTENTE.instancias_antigas(processos, pid_proprio=100)
+        self.assertEqual([p["pid"] for p in antigas], [102])
+
+    def test_plano_abertura_respeita_arvore_suja(self):
+        diagnostico = {"raiz_projeto": Path("/projeto")}
+        plano = ASSISTENTE.plano_abertura(diagnostico, [], arvore_limpa=False)
+        self.assertFalse(plano["atualizar"])
+        self.assertTrue(plano["aviso_sem_atualizar"])
+        self.assertTrue(plano["abrir"])
+        sem_raiz = ASSISTENTE.plano_abertura({"raiz_projeto": None}, [], arvore_limpa=True)
+        self.assertFalse(sem_raiz["abrir"])
+
+    def test_abrir_com_mocks_nao_mata_processo_real(self):
+        import subprocess as sp
+        encerrados, lancados, mensagens = [], [], []
+
+        def executar_falso(comando, capture_output=True, text=True):
+            if comando[0] in ("powershell", "ps"):
+                return sp.CompletedProcess(comando, 0, stdout="200|python robo.py\n201|python estudo.py\n")
+            if comando[1:3] == ["-C", "/projeto"] and "status" in comando:
+                return sp.CompletedProcess(comando, 0, stdout="")
+            return sp.CompletedProcess(comando, 0, stdout="Already up to date.")
+
+        codigo = ASSISTENTE.abrir_zoro(
+            diagnostico={"raiz_projeto": Path("/projeto")},
+            executar=executar_falso,
+            encerrar=encerrados.append,
+            lancar=lancados.append,
+            imprimir=mensagens.append,
+        )
+        self.assertEqual(codigo, 0)
+        self.assertEqual(encerrados, [200])
+        self.assertEqual(lancados, [Path("/projeto")])
+        self.assertTrue(any("Pronto" in m for m in mensagens))
