@@ -80,6 +80,7 @@ def progresso_para_registro(progresso):
                 "resposta_revelada": item.resposta_revelada,
                 "dica_forte": item.dica_forte,
                 "revisao": item.revisao,
+                "avaliacao_guiada": item.avaliacao_guiada,
             }
             for item in progresso.evidencias
         ],
@@ -102,6 +103,7 @@ def registro_para_progresso(topico_id, registro):
                 resposta_revelada=item.get("resposta_revelada", False),
                 dica_forte=item.get("dica_forte", False),
                 revisao=item.get("revisao", False),
+                avaliacao_guiada=item.get("avaliacao_guiada", False),
             )
             for item in registro.get("evidencias", [])
         )
