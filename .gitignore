@@ -24,3 +24,8 @@ avatar_modelo/*
 !avatar_modelo/README.md
 !avatar_modelo/palco/
 !avatar_modelo/palco/**
+!avatar_modelo/casca/
+!avatar_modelo/casca/**
+avatar_modelo/casca/node_modules/
+avatar_modelo/casca/src-tauri/target/
+avatar_modelo/casca/src-tauri/gen/

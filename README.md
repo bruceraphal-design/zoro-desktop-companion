@@ -86,6 +86,20 @@ por estado, sem imagens nem sprites. A pasta `avatar_modelo/` e o encaixe
 preparado para um modelo Live2D proprio no futuro (modelo/SDK do usuario,
 nunca versionados); veja `docs/AVATAR_REALISTA.md`.
 
+## Documentos
+
+- `docs/ETAPA_0_FUNDACAO_E_SEGURANCA.md`, `docs/ETAPA_1_ARQUITETURA_E_ORGANIZACAO.md`,
+  `docs/ETAPA_2_SISTEMA_APRENDIZAGEM.md`: registro de cada etapa.
+- `docs/AUDITORIA_ETAPA2.md`: auditoria profunda da Etapa 2, item a item.
+- `docs/REVISAO_GERAL_ETAPA2.md` e `docs/INVENTARIO_FUNCOES_ETAPA_2.md`:
+  revisão de comandos/funções e inventário.
+- `docs/RECICLAGEM_REFERENCIAS_2_10.md`: referências recicladas na 2.10.
+- `docs/AVATAR_REALISTA.md`: estudo e caminho do avatar.
+- `docs/ORGANIZACAO_GERAL.md`: relatório da geral de organização.
+- `colaboracao/PROTOCOLO.md` e `colaboracao/ESTEIRA_ETAPA2.md`: como a
+  equipe trabalha e a esteira da Etapa 2.
+- `validacao_visual/etapas_1_2/ROTEIRO.md`: roteiro de validação visual.
+
 ## Testes
 
 Execute na raiz do projeto:

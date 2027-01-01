@@ -54,9 +54,25 @@
     falando:   { boca: 0.4,  sobrancelha: 0.1,  olhos: 1.0 }
   };
 
+  // Lip-sync por vogal (metodo inspirado no echan, MIT): forma de boca
+  // propria por vogal, igual a FORMAS_VOGAL do lancador Python.
+  var FORMAS_VOGAL = {
+    a: [1.0, 0.6], e: [0.55, 1.0], i: [0.35, 1.0],
+    o: [0.8, -0.6], u: [0.45, -1.0]
+  };
+  function sequenciaVogais(texto) {
+    var limpo = String(texto || "").toLowerCase()
+      .normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+    var seq = [];
+    for (var i = 0; i < limpo.length; i++) {
+      if (FORMAS_VOGAL[limpo[i]]) seq.push(FORMAS_VOGAL[limpo[i]]);
+    }
+    return seq;
+  }
+
   var estado = {
     expressao: "neutro",
-    falandoAte: 0,
+    falandoAte: 0, falaInicio: 0, vogais: [],
     visivel: true,
     mouseX: 0, mouseY: 0, mouseDentro: false,
     versao: -1
@@ -73,8 +89,11 @@
     } else if (cmd.tipo === "expressao" && EXPRESSOES[cmd.expressao]) {
       estado.expressao = cmd.expressao;
     } else if (cmd.tipo === "falar") {
-      var dur = Number(cmd.duracao) > 0 ? Number(cmd.duracao) : 1.6;
-      estado.falandoAte = performance.now() + dur * 1000;
+      estado.vogais = sequenciaVogais(cmd.texto);
+      var dur = Number(cmd.duracao) > 0 ? Number(cmd.duracao)
+        : Math.max(0.6, estado.vogais.length / 12) || 1.6;
+      estado.falaInicio = performance.now();
+      estado.falandoAte = estado.falaInicio + dur * 1000;
       if (estado.expressao === "neutro") estado.expressao = "falando";
     } else if (cmd.tipo === "mostrar") {
       estado.visivel = true;
@@ -92,7 +111,7 @@
         if (dados && dados.versao !== estado.versao) {
           estado.versao = dados.versao;
           aplicarComando({ tipo: "estado", estado: dados.estado });
-          if (dados.falar) aplicarComando({ tipo: "falar", duracao: dados.falar });
+          if (dados.falar) aplicarComando({ tipo: "falar", duracao: dados.falar, texto: dados.texto });
           estado.visivel = dados.visivel !== false;
         }
       })
@@ -189,14 +208,58 @@
         parametro("ParamEyeROpen", 0);
       }
 
-      // Boca ao falar: abertura irregular de silabas, como no procedural.
-      if (agora < estado.falandoAte) {
+      // Boca ao falar: lip-sync por vogal do texto; sem texto, abertura
+      // irregular de silabas como reserva.
+      if (agora < estado.falandoAte && estado.vogais.length) {
+        var progresso = (agora - estado.falaInicio) /
+          Math.max(1, estado.falandoAte - estado.falaInicio);
+        var indice = Math.min(estado.vogais.length - 1,
+          Math.floor(progresso * estado.vogais.length));
+        var vogal = estado.vogais[indice];
+        var pulso = 0.75 + 0.25 * Math.sin(t * 23.7);
+        parametro("ParamMouthOpenY", Math.min(1, vogal[0] * pulso));
+        parametro("ParamMouthForm", vogal[1]);
+      } else if (agora < estado.falandoAte) {
         var silaba = Math.abs(Math.sin(t * 11) * 0.7 + Math.sin(t * 23.7) * 0.3);
         parametro("ParamMouthOpenY", Math.min(1, silaba));
       } else {
         parametro("ParamMouthOpenY", 0);
       }
     });
+
+    // Casca Tauri: clique atravessa pixel vazio, vale sobre o personagem
+    // (e arrasta a janela). Fora da casca, nada disso roda.
+    var tauri = window.__TAURI__;
+    if (tauri && tauri.core && tauri.core.invoke) {
+      var atravessando = null;
+      var ultimoTeste = 0;
+      window.addEventListener("pointermove", function (ev) {
+        var agoraMs = performance.now();
+        if (agoraMs - ultimoTeste < 80) return;
+        ultimoTeste = agoraMs;
+        try {
+          var gl = app.renderer.gl;
+          var pixel = new Uint8Array(4);
+          var escala = app.renderer.resolution || 1;
+          gl.readPixels(ev.clientX * escala,
+            gl.drawingBufferHeight - ev.clientY * escala,
+            1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+          var vazio = pixel[3] < 16;
+          if (vazio !== atravessando) {
+            atravessando = vazio;
+            tauri.core.invoke("definir_click_through",
+              { atravessar: vazio });
+          }
+        } catch (e) { /* sem leitura de pixel: clique normal */ }
+      });
+      window.addEventListener("pointerdown", function () {
+        if (atravessando === false && tauri.window) {
+          try {
+            tauri.window.getCurrentWindow().startDragging();
+          } catch (e) { /* arrastar e opcional */ }
+        }
+      });
+    }
 
     // Motion idle do modelo, se ele tiver grupo "Idle".
     try { modelo.motion("Idle"); } catch (e) { /* sem motion idle */ }
