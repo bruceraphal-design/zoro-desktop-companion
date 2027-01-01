@@ -16,6 +16,7 @@ palco le ``/estado.json`` do servidor local e tambem aceita ``postMessage``
 (``{tipo: "estado"|"falar"|"mostrar"|"ocultar", ...}``). A fachada e a mesma
 do avatar procedural: ``definir_estado``, ``falar``, ``mostrar``, ``ocultar``.
 """
+import ctypes
 import importlib.util
 import json
 import shutil
@@ -37,6 +38,10 @@ PALCO = "palco/index.html"
 PORTA_CASCA = 8765  # fixa: a casca Tauri sabe onde conectar
 CASCA_TAURI = "casca/src-tauri/target/release/zoro-avatar-casca.exe"
 CASCA_TAURI_SEM_EXT = "casca/src-tauri/target/release/zoro-avatar-casca"
+LARGURA_JANELA = 420
+ALTURA_JANELA = 560
+MARGEM_JANELA = 16
+TITULO_JANELA = "Avatar Live2D do Zoro"
 
 # Lip-sync por vogal (metodo inspirado no echan, MIT): cada vogal tem uma
 # forma de boca propria (abertura, forma); consoante fecha um pouco.
@@ -58,6 +63,87 @@ def sequencia_vogais(texto):
             abertura, forma = FORMAS_VOGAL[letra]
             sequencia.append((letra, abertura, forma))
     return sequencia
+
+
+def posicao_janela(area=None, largura=LARGURA_JANELA, altura=ALTURA_JANELA,
+                   margem=MARGEM_JANELA):
+    """Canto inferior direito da area de trabalho (acima da barra de tarefas).
+
+    ``area`` e (esquerda, topo, direita, baixo); sem area, assume uma tela
+    comum de notebook. Puro e testavel sem tela.
+    """
+    esquerda, topo, direita, baixo = area or (0, 0, 1366, 768)
+    x = max(esquerda, direita - largura - margem)
+    y = max(topo, baixo - altura - margem)
+    return x, y
+
+
+def _area_trabalho_windows(user32=None):
+    """Area util da tela no Windows (sem barra de tarefas) ou None."""
+    try:
+        user32 = user32 or ctypes.windll.user32
+
+        class Retangulo(ctypes.Structure):
+            _fields_ = [("esquerda", ctypes.c_long), ("topo", ctypes.c_long),
+                        ("direita", ctypes.c_long), ("baixo", ctypes.c_long)]
+
+        retangulo = Retangulo()
+        SPI_GETWORKAREA = 0x0030
+        if user32.SystemParametersInfoW(
+                SPI_GETWORKAREA, 0, ctypes.byref(retangulo), 0):
+            return (retangulo.esquerda, retangulo.topo,
+                    retangulo.direita, retangulo.baixo)
+        largura = user32.GetSystemMetrics(0)
+        altura = user32.GetSystemMetrics(1)
+        if largura > 0 and altura > 0:
+            return (0, 0, largura, altura)
+    except Exception:
+        pass
+    return None
+
+
+def argumentos_navegador(exe, url, posicao):
+    """Argumentos do navegador em modo aplicativo, ja no lugar certo."""
+    x, y = posicao
+    return [exe, "--app=" + url,
+            "--window-size=%d,%d" % (LARGURA_JANELA, ALTURA_JANELA),
+            "--window-position=%d,%d" % (x, y)]
+
+
+def trazer_para_frente(titulo=TITULO_JANELA, posicao=None, user32=None):
+    """Windows: poe a janela do avatar no canto, sempre no topo e na frente.
+
+    Opcional e seguro: fora do Windows ou sem achar a janela, devolve False
+    e o programa segue sem cair. Sem dependencia nova (ctypes/Win32).
+    """
+    try:
+        user32 = user32 or ctypes.windll.user32
+        hwnd = user32.FindWindowW(None, titulo)
+        if not hwnd:
+            return False
+        x, y = posicao or posicao_janela(_area_trabalho_windows(user32))
+        HWND_TOPMOST = -1
+        SW_RESTORE = 9
+        SWP_SHOWWINDOW = 0x0040
+        user32.ShowWindow(hwnd, SW_RESTORE)
+        user32.SetWindowPos(hwnd, HWND_TOPMOST, x, y,
+                            LARGURA_JANELA, ALTURA_JANELA, SWP_SHOWWINDOW)
+        user32.SetForegroundWindow(hwnd)
+        user32.BringWindowToTop(hwnd)
+        return True
+    except Exception:
+        return False
+
+
+def _agendar_trazer_para_frente(titulo=TITULO_JANELA, posicao=None):
+    """A janela do navegador demora um pouco: tenta por alguns segundos."""
+    def tentar():
+        for _ in range(20):
+            if trazer_para_frente(titulo, posicao):
+                return
+            threading.Event().wait(0.5)
+
+    threading.Thread(target=tentar, daemon=True).start()
 
 
 def detectar_casca(raiz=None, tem_pywebview=None, navegador=None):
@@ -416,17 +502,20 @@ def _abrir_janela(url, titulo="Avatar Live2D do Zoro", casca=None, raiz=None):
         return subprocess.Popen([str(casca["executavel"])])
     if casca["tipo"] == "pywebview":
         import webview  # opcional; nao e dependencia do projeto
+        x, y = posicao_janela(_area_trabalho_windows())
         janela = webview.create_window(
-            titulo, url, width=420, height=560, frameless=True,
+            titulo, url, width=LARGURA_JANELA, height=ALTURA_JANELA,
+            x=x, y=y, frameless=True,
             on_top=True, transparent=True, background_color="#00000000",
             easy_drag=True)
         webview.start()
         return janela
     exe = shutil.which(casca["executavel"]) if casca["executavel"] else None
     if exe:
-        return subprocess.Popen([
-            exe, "--app=" + url, "--window-size=420,560",
-            "--window-position=1200,200"])
+        posicao = posicao_janela(_area_trabalho_windows())
+        processo = subprocess.Popen(argumentos_navegador(exe, url, posicao))
+        _agendar_trazer_para_frente(titulo, posicao)
+        return processo
     webbrowser.open(url)
     return None
 

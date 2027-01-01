@@ -13,13 +13,13 @@ from pathlib import Path
 
 try:
     from .avatar_live2d import (
-        PORTA_CASCA, PonteAvatar, _abrir_janela, _palco_ja_aberto,
-        criar_servidor, detectar, detectar_casca,
+        PORTA_CASCA, PonteAvatar, _abrir_janela, _agendar_trazer_para_frente,
+        _palco_ja_aberto, criar_servidor, detectar, detectar_casca,
     )
 except ImportError:  # execucao direta, sem pacote
     from avatar_live2d import (
-        PORTA_CASCA, PonteAvatar, _abrir_janela, _palco_ja_aberto,
-        criar_servidor, detectar, detectar_casca,
+        PORTA_CASCA, PonteAvatar, _abrir_janela, _agendar_trazer_para_frente,
+        _palco_ja_aberto, criar_servidor, detectar, detectar_casca,
     )
 
 RAIZ_PADRAO = Path(__file__).resolve().parent.parent
@@ -52,7 +52,7 @@ class AvatarIntegrado:
 
     def __init__(self, raiz=None, config=None, abrir_janela=None,
                  registrar_log=print, detectar_fn=None, casca_fn=None,
-                 palco_aberto_fn=None, enviar_comando=None):
+                 palco_aberto_fn=None, enviar_comando=None, trazer_frente_fn=None):
         self.raiz = Path(raiz) if raiz else RAIZ_PADRAO
         self.config = config if config is not None else {}
         self._abrir_janela = abrir_janela
@@ -61,6 +61,7 @@ class AvatarIntegrado:
         self._casca_fn = casca_fn or detectar_casca
         self._palco_aberto = palco_aberto_fn or _palco_ja_aberto
         self._enviar_comando = enviar_comando
+        self._trazer_frente = trazer_frente_fn or _agendar_trazer_para_frente
         self.ponte = PonteAvatar()
         self.ativo = False
         self.remoto = False
@@ -91,6 +92,7 @@ class AvatarIntegrado:
                 # Ja existe palco (aberto pelo organizador): reaproveita.
                 self.remoto = True
                 self.ativo = True
+                self._trazer_frente()  # reaproveitado tambem vem pra frente
                 self._log("Avatar Live2D: palco ja aberto reaproveitado, "
                           "sem duplicar.")
                 return True

@@ -135,3 +135,12 @@ python organizador.py avatar instalar
 O organizador descompacta com seguranca, guarda o SDK em `sdk/` e o
 modelo em `modelo/`, faz backup com data se ja houver modelo, nao apaga
 os ZIPs originais, diagnostica e abre o avatar quando estiver pronto.
+
+
+## Posicao da janela
+
+A janela do avatar abre no canto inferior direito da tela, acima da barra
+de tarefas, trazida para a frente e sempre no topo no Windows (Win32 via
+ctypes, sem dependencia nova). Palco ja aberto e reaproveitado tambem e
+trazido para a frente quando o Zoro abre. Se o Windows nao deixar, o
+programa segue sem cair.

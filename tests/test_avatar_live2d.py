@@ -167,6 +167,55 @@ class TestCascaELipSync(unittest.TestCase):
         self.assertIn("sequenciaVogais", palco)
 
 
+class TestPosicaoJanela(unittest.TestCase):
+    def test_canto_inferior_direito_acima_da_barra(self):
+        # Area util 1920x1040 (barra de tarefas fora): canto com margem.
+        x, y = live2d.posicao_janela((0, 0, 1920, 1040))
+        self.assertEqual((x, y), (1920 - 420 - 16, 1040 - 560 - 16))
+        # Tela pequena: nunca sai da area.
+        x, y = live2d.posicao_janela((0, 0, 800, 600))
+        self.assertGreaterEqual(x, 0)
+        self.assertGreaterEqual(y, 0)
+
+    def test_argumentos_navegador_com_posicao_e_tamanho(self):
+        args = live2d.argumentos_navegador(
+            "chrome.exe", "http://127.0.0.1:8765/palco/index.html", (1484, 464))
+        self.assertIn("--window-size=420,560", args)
+        self.assertIn("--window-position=1484,464", args)
+        self.assertIn("--app=http://127.0.0.1:8765/palco/index.html", args)
+
+    def test_trazer_para_frente_windows_topmost(self):
+        chamadas = []
+
+        class User32Falso:
+            def FindWindowW(self, classe, titulo):
+                chamadas.append(("find", titulo)); return 123
+
+            def ShowWindow(self, hwnd, comando):
+                chamadas.append(("show", hwnd, comando))
+
+            def SetWindowPos(self, hwnd, depois, x, y, larg, alt, flags):
+                chamadas.append(("pos", hwnd, depois, x, y, larg, alt))
+
+            def SetForegroundWindow(self, hwnd):
+                chamadas.append(("fg", hwnd))
+
+            def BringWindowToTop(self, hwnd):
+                chamadas.append(("top", hwnd))
+
+        self.assertTrue(live2d.trazer_para_frente(
+            posicao=(1484, 464), user32=User32Falso()))
+        self.assertIn(("pos", 123, -1, 1484, 464, 420, 560), chamadas)
+        self.assertIn(("fg", 123), chamadas)
+
+    def test_trazer_para_frente_sem_janela_nao_quebra(self):
+        class User32Vazio:
+            def FindWindowW(self, classe, titulo):
+                return 0
+
+        self.assertFalse(live2d.trazer_para_frente(user32=User32Vazio()))
+
+
 class TestInstalarAvatar(unittest.TestCase):
     def _zip(self, caminho, arquivos):
         with zipfile.ZipFile(caminho, "w") as zf:
@@ -293,10 +342,13 @@ class TestAvatarIntegrado(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = montar_raiz(tmp, com_modelo=True, com_sdk=True)
             comandos = []
+            frente = []
             integrado = self._integrado(raiz, palco_aberto=True,
                                         comandos=comandos)
+            integrado._trazer_frente = lambda: frente.append(True)
             self.assertTrue(integrado.iniciar())
             self.assertTrue(integrado.remoto)
+            self.assertEqual(frente, [True])  # reaproveitado vem pra frente
             integrado.sincronizar("SLEEP")
             integrado.ocultar()
             self.assertEqual(comandos[0], {"tipo": "estado",
