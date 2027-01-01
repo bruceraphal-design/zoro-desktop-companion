@@ -4,16 +4,7 @@ Interface leve, rolavel e independente da caixa de conversa.
 """
 
 
-CORES = {
-    "fundo": "#0d1511",
-    "painel": "#14221a",
-    "cartao": "#1a2b21",
-    "cartao_hover": "#243b2d",
-    "destaque": "#3a9b68",
-    "texto": "#f1f7f2",
-    "secundario": "#9eb4a5",
-    "borda": "#294334",
-}
+from .tema_tk import CORES, ESPACOS, FONTES, limitar_posicao
 
 
 class PainelTarefas:
@@ -29,7 +20,14 @@ class PainelTarefas:
         self.acoes = acoes
         self.janela = self.tk.Toplevel(parent)
         self.janela.title("Zoro | Central de tarefas")
-        self.janela.geometry("430x640")
+        largura, altura = 440, 660
+        try:
+            tela_l = parent.winfo_screenwidth()
+            tela_a = parent.winfo_screenheight()
+            x, y = limitar_posicao(tela_l - largura - 24, 24, largura, altura, tela_l, tela_a)
+            self.janela.geometry(f"{largura}x{altura}+{x}+{y}")
+        except Exception:
+            self.janela.geometry(f"{largura}x{altura}")
         self.janela.minsize(360, 440)
         self.janela.configure(bg=CORES["fundo"])
         self.janela.attributes("-topmost", True)
@@ -85,7 +83,7 @@ class PainelTarefas:
         bloco.pack(fill="x", pady=(15, 5))
         self.tk.Label(
             bloco, text=titulo.upper(), bg=CORES["fundo"],
-            fg="#83d6a3", font=("Segoe UI", 9, "bold"), anchor="w"
+            fg=CORES["verde"], font=("Segoe UI", 9, "bold"), anchor="w"
         ).pack(fill="x")
         if descricao:
             self.tk.Label(
@@ -93,14 +91,17 @@ class PainelTarefas:
                 fg=CORES["secundario"], font=("Segoe UI", 8), anchor="w"
             ).pack(fill="x", pady=(2, 0))
 
-    def _botao(self, pai, texto, nome, destaque=False, largura=None):
-        fundo = "#245b40" if destaque else CORES["cartao"]
-        ativo = "#347b58" if destaque else CORES["cartao_hover"]
+    def _botao(self, pai, texto, nome, destaque=False, largura=None, icone="", subtitulo=""):
+        fundo = CORES["destaque"] if destaque else CORES["cartao"]
+        ativo = CORES["destaque_hover"] if destaque else CORES["cartao_hover"]
+        rotulo = f"{icone}  {texto}" if icone else texto
+        if subtitulo:
+            rotulo = f"{rotulo}\n{subtitulo}"
         botao = self.tk.Button(
-            pai, text=texto, command=lambda: self._executar(nome),
+            pai, text=rotulo, command=lambda: self._executar(nome), justify="left",
             bg=fundo, fg=CORES["texto"], activebackground=ativo,
             activeforeground="#ffffff", relief="flat", bd=0,
-            font=("Segoe UI", 10, "bold"), padx=13, pady=10,
+            font=FONTES["botao"], padx=14, pady=12,
             anchor="w", cursor="hand2", width=largura
         )
         botao.pack(fill="x", pady=3)
@@ -131,7 +132,7 @@ class PainelTarefas:
         ).pack(anchor="w")
         self.tk.Label(
             topo, text="Central de tarefas", bg=CORES["painel"],
-            fg="#83d6a3", font=("Segoe UI", 10, "bold")
+            fg=CORES["verde"], font=("Segoe UI", 10, "bold")
         ).pack(anchor="w", pady=(1, 2))
         self.tk.Label(
             topo, text="Escolha uma atividade. Conversar é apenas uma das opções.",
@@ -171,14 +172,19 @@ class PainelTarefas:
         self.area.bind("<Button-4>", self._rolar_mouse)
         self.area.bind("<Button-5>", self._rolar_mouse)
 
+        self._secao(conteudo, "Proxima acao", "Um passo de cada vez, sem pressa e sem punicao.")
+        self._botao(conteudo, "Continuar estudando", "aulas", True,
+                    icone="▶", subtitulo="Sala de estudos: licao, exercicios e revisoes")
         self._secao(conteudo, "Conversa e aprendizado", "Estude, revise ou fale com o Zoro.")
-        self._botao(conteudo, "Abrir sala de aulas", "aulas", True)
-        self._botao(conteudo, "Conversar com o Zoro", "conversar")
-        self._botao(conteudo, "Consultar minhas notas", "notas")
-        self._botao(conteudo, "Revisar flashcards", "flashcards")
+        self._botao(conteudo, "Conversar com o Zoro", "conversar",
+                    icone="💬", subtitulo="Pergunte qualquer coisa ao professor")
+        self._botao(conteudo, "Consultar minhas notas", "notas",
+                    icone="📝", subtitulo="Suas anotacoes guardadas")
+        self._botao(conteudo, "Revisar flashcards", "flashcards",
+                    icone="🃏", subtitulo="Revisao rapida do que ja estudou")
 
         self._secao(conteudo, "Colaboracao com IA", "Tarefas compartilhadas pelo GitHub e revisao cruzada.")
-        self._botao(conteudo, "Abrir Agente Colaborador", "colaborador", True)
+        self._botao(conteudo, "Abrir Agente Colaborador", "colaborador", True, icone="🤝", subtitulo="Trabalho em equipe pelo GitHub")
 
         self._secao(conteudo, "Movimentos", "Comandos rápidos para o personagem.")
         self._linha_botoes(
