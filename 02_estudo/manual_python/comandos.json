@@ -3982,7 +3982,7 @@
         "explicacao": "fullmatch exige que os onze dígitos ocupem todo o texto; is not None transforma o resultado em booleano.",
         "tipo_resposta": "codigo",
         "tipo_exercicio": "pratica",
-        "stub": "import re\ntelefone = '81987654321'\n# Complete a expressão que valida exatamente onze dígitos.\n"
+        "stub": "# Complete somente a expressão solicitada.\\n"
       },
       {
         "id": "expressoes_regulares_02",
@@ -3992,7 +3992,7 @@
         "explicacao": "O padrão aceita caracteres comuns antes do @, um domínio simples e uma extensão com pelo menos duas letras. É uma validação didática, não uma implementação completa do padrão de e-mail.",
         "tipo_resposta": "codigo",
         "tipo_exercicio": "pratica",
-        "stub": "import re\nemail = 'cliente@example.com'\n# Complete a expressão de validação básica do formato.\n"
+        "stub": "# Complete somente a expressão solicitada.\\n"
       },
       {
         "id": "expressoes_regulares_03",
