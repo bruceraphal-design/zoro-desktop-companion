@@ -87,7 +87,7 @@ CI #53090506308 no head 88bc, após o commit 2.11:
 - Python 3.12: **443 testes, 2 skips esperados**.
 - Windows: job de compatibilidade aprovado.
 
-A CI precisa ser repetida no head final da 2.12, após os novos testes de contrato e ajustes da fronteira agente↔serviço. Nenhum teste local foi alegado.
+A execução #53091015236 no head adc1 falhou por uma expressão regular inválida no novo teste de contrato. O arquivo foi reconstruído no commit 740f; Ludo corrigiu a expectativa do nome localizado do erro no commit 8bc3a00. Ludo reportou **452 testes, 2 skips, OK** no head 8bc3a00. O head final `f6ae948` é descendente de 8bc3a00 e difere depois dele apenas por esclarecimento de docstring. Não há execução GitHub Actions registrada no head final; o resultado 452/2 é evidência de execução local reportada por Ludo, não deve ser descrito como CI. Nenhum teste local foi alegado por ChatGPT.
 
 ### Limites conhecidos
 
