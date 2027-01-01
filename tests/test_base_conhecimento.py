@@ -86,8 +86,21 @@ class TestBaseConhecimentoInicial(unittest.TestCase):
                     exercicio["tipo_resposta"],
                     {"texto", "numero", "codigo", "saida", "guiada"},
                 )
-        self.assertEqual(len(ids), 174)
+        self.assertGreaterEqual(len(ids), 240)
         self.assertEqual(len(ids), len(set(ids)))
+
+    def test_todo_topico_tem_tres_questoes_independentes_para_dominio(self):
+        tipos_independentes = {"texto", "numero", "codigo", "saida"}
+        for topico_id, topico in self.iniciais.items():
+            with self.subTest(topico=topico_id):
+                independentes = [
+                    exercicio for exercicio in topico["exercicios"]
+                    if exercicio["tipo_resposta"] in tipos_independentes
+                ]
+                self.assertGreaterEqual(
+                    len(independentes), 3,
+                    f"{topico_id} precisa de pelo menos 3 questoes independentes",
+                )
 
     def test_catalogo_identifica_tipos_de_resposta_que_nao_sao_texto_simples(self):
         tipos = {
