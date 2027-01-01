@@ -47,7 +47,7 @@ class TestAgentes(unittest.TestCase):
 
             def resumo(self):
                 return {
-                    "nivel": 1, "dominados": 0, "total_topicos": 58,
+                    "nivel": 1, "dominados": 0, "total_topicos": 59,
                     "revisoes": (), "proximos": ("print",),
                     "dificuldades": (),
                 }
