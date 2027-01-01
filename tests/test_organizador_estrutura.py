@@ -1,4 +1,7 @@
 import json
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -72,6 +75,30 @@ class TestOrganizacaoPastas(unittest.TestCase):
             self.assertEqual((raiz / "agente1" / "medico.py").read_text(encoding="utf-8"), "conteudo original")
             self.assertEqual((raiz / "exercicios" / "mundo1" / "README.txt").read_text(encoding="utf-8"), "exercicios")
 
+
+    def test_execucao_sem_comando_mostra_ajuda_sem_alterar_projeto(self):
+        origem = Path(__file__).resolve().parents[1] / "organizador.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            script = raiz / "organizador.py"
+            shutil.copy2(origem, script)
+            robo = raiz / "robo.py"
+            robo.write_text("conteudo original\\n", encoding="utf-8")
+            gitignore = raiz / ".gitignore"
+            gitignore.write_text("regra original\\n", encoding="utf-8")
+
+            resultado = subprocess.run(
+                [sys.executable, str(script)],
+                cwd=raiz, capture_output=True, text=True, timeout=10,
+            )
+
+            self.assertEqual(resultado.returncode, 0, resultado.stderr)
+            self.assertIn("Uso: python organizador.py", resultado.stdout)
+            self.assertIn("Nenhuma alteracao foi feita.", resultado.stdout)
+            self.assertEqual(robo.read_text(encoding="utf-8"), "conteudo original\\n")
+            self.assertEqual(gitignore.read_text(encoding="utf-8"), "regra original\\n")
+            self.assertFalse((raiz / "backup").exists())
+            self.assertFalse((raiz / "chaves_locais.json").exists())
 
     def test_pacote_revisao_inclui_arquivos_e_exclui_segredos_e_cache(self):
         import zipfile
