@@ -269,3 +269,60 @@ def exercicio_para(chave, comando):
          f"Dica do manual: {comando.get('erro_comum') or comando.get('como', '')}")
     )
 
+
+
+def mapa_visual(comando):
+    """Mapa derivado do exemplo do proprio topico; nunca de outro assunto.
+
+    Retorna dict com 'tipo' e 'linhas' tiradas do exemplo_comentado (ou do
+    exemplo), ou None quando nao ha exemplo aproveitavel -- nesse caso a
+    tela simplesmente nao mostra mapa, em vez de mostrar um generico errado.
+    """
+    codigo = str(comando.get("exemplo_comentado") or comando.get("exemplo") or "")
+    codigo = codigo.replace("\\n", "\n")
+    linhas_codigo = [linha.rstrip() for linha in codigo.splitlines()
+                     if linha.strip() and not linha.strip().startswith("#")]
+    if not linhas_codigo:
+        return None
+    try:
+        arvore = ast.parse(codigo)
+    except SyntaxError:
+        return {"tipo": "fluxo", "linhas": linhas_codigo[:3]}
+
+    def trecho(no):
+        return ast.get_source_segment(codigo, no) or ""
+
+    # Decisao e repeticao mandam no mapa, mesmo com atribuicao antes delas.
+    ordenados = sorted(arvore.body, key=lambda no: 0 if isinstance(
+        no, (ast.If, ast.While, ast.For)) else 1)
+    for no in ordenados:
+        if isinstance(no, ast.If):
+            ramos = []
+            atual = no
+            while isinstance(atual, ast.If):
+                ramos.append(("Se " + trecho(atual.test),
+                              trecho(atual.body[0]) if atual.body else ""))
+                atual = atual.orelse[0] if len(atual.orelse) == 1 and isinstance(atual.orelse[0], ast.If) else None
+                if atual is None and no.orelse and not (len(no.orelse) == 1 and isinstance(no.orelse[0], ast.If)):
+                    pass
+            # else final da cadeia
+            ultimo = no
+            while len(ultimo.orelse) == 1 and isinstance(ultimo.orelse[0], ast.If):
+                ultimo = ultimo.orelse[0]
+            if ultimo.orelse:
+                ramos.append(("Senão", trecho(ultimo.orelse[0])))
+            return {"tipo": "decisao", "ramos": ramos}
+        if isinstance(no, (ast.While, ast.For)):
+            cabecalho = linhas_codigo[[i for i, l in enumerate(linhas_codigo)
+                                       if l.strip().endswith(":")][0]] if any(
+                l.strip().endswith(":") for l in linhas_codigo) else linhas_codigo[0]
+            corpo = [trecho(item) for item in no.body][:2]
+            return {"tipo": "repeticao", "cabecalho": cabecalho.strip(), "corpo": corpo}
+        if isinstance(no, ast.Assign) and isinstance(no.value, (ast.List, ast.Tuple)):
+            itens = [trecho(item) for item in no.value.elts][:4]
+            nome = trecho(no.targets[0])
+            return {"tipo": "colecao", "nome": nome, "itens": itens}
+        if isinstance(no, ast.Assign):
+            return {"tipo": "variavel", "nome": trecho(no.targets[0]),
+                    "valor": trecho(no.value)}
+    return {"tipo": "fluxo", "linhas": linhas_codigo[:3]}
