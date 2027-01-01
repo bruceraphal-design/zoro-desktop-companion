@@ -837,14 +837,14 @@ class JanelaAulas:
         self._texto(str(comando.get("serve", "")) + ". " + str(comando.get("como", "")))
         self._secao("2. Exemplo de código")
         self._codigo(codigo)
-        self._secao("4. Saída do exemplo")
+        self._secao("3. Saída do exemplo")
         self._texto(simular_saida(codigo), cor=VERDE)
-        self._secao("5. Desenho do conceito")
+        self._secao("4. Desenho do conceito")
         self._desenho(nome)
         if comando.get("erro_comum"):
             self._secao("Atenção: erro comum")
             self._texto(str(comando["erro_comum"]), cor=AMARELO)
-        self._secao("6. Exercícios para você")
+        self._secao("5. Exercícios para você")
         exercicios = comando.get("exercicios", [])
         for exercicio in exercicios:
             self._exercicio(nome, exercicio)
