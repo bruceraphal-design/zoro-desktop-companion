@@ -112,7 +112,7 @@ class TestContratosEtapa2(unittest.TestCase):
                 Path(pasta) / "progresso.json",
             )
             erro = servico.buscar_erro_python("NameError")
-            self.assertEqual(erro["nome"], "NameError")
+            self.assertEqual(erro["nome"], "Nome não definido")
 
     def test_catalogo_e_esquema_tem_ids_pre_requisitos_e_tipos_coerentes(self):
         caminho = ROOT / "02_estudo" / "manual_python" / "comandos.json"
