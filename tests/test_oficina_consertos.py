@@ -73,8 +73,11 @@ class TestBaseDesafios(unittest.TestCase):
         self.assertNotIn("codigo_referencia", publico)
 
     def test_gerador_descarta_mutacao_equivalente_ou_nao_reproduzida(self):
-        referencia = "valor = 1\nif valor >= 1:\n    print('sim')\nelse:\n    print('nao')"
-        testes = [{"entradas": [], "saida_esperada": "sim"}]
+        referencia = "valor = int(input())\nif valor >= 1:\n    print('sim')\nelse:\n    print('nao')"
+        testes = [
+            {"entradas": ["1"], "saida_esperada": "sim"},
+            {"entradas": ["0"], "saida_esperada": "nao"},
+        ]
         variantes = O.gerar_variantes(referencia, "teste", "depuracao", testes)
         self.assertTrue(variantes)
         for variante in variantes:
@@ -82,7 +85,7 @@ class TestBaseDesafios(unittest.TestCase):
 
 
     def test_mutacao_e_gerada_a_partir_de_exemplo_comentado(self):
-        codigo = "valor = 1\nif valor >= 1:\n    print('sim')\nelse:\n    print('nao')"
+        codigo = "valor = int(input())\nif valor >= 1:\n    print('sim')\nelse:\n    print('nao')"
         variantes = O.gerar_variantes_do_catalogo({"condicoes": {"exemplo_comentado": codigo}}, "condicoes")
         self.assertTrue(variantes)
         self.assertTrue(all(O.validar_desafio(item) for item in variantes))
