@@ -35,6 +35,16 @@ _NOS_PERMITIDOS = (
 
 _RUNNER = r"""
 import json, sys, traceback
+if sys.platform != "win32":
+    try:
+        import resource
+        resource.setrlimit(resource.RLIMIT_CPU, (1, 1))
+        memoria = 160 * 1024 * 1024
+        resource.setrlimit(resource.RLIMIT_AS, (memoria, memoria))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (1024 * 1024, 1024 * 1024))
+        resource.setrlimit(resource.RLIMIT_NOFILE, (16, 16))
+    except (ImportError, OSError, ValueError):
+        pass
 payload = json.loads(sys.stdin.read())
 entrada = iter(payload.get("entradas", []))
 saida = []
@@ -139,18 +149,6 @@ def validar_codigo_restrito(codigo):
     return arvore
 
 
-def _limites_posix():
-    try:
-        import resource
-        resource.setrlimit(resource.RLIMIT_CPU, (1, 1))
-        memoria = 160 * 1024 * 1024
-        resource.setrlimit(resource.RLIMIT_AS, (memoria, memoria))
-        resource.setrlimit(resource.RLIMIT_FSIZE, (1024 * 1024, 1024 * 1024))
-        resource.setrlimit(resource.RLIMIT_NOFILE, (16, 16))
-    except (ImportError, OSError, ValueError):
-        pass
-
-
 def executar_codigo_isolado(codigo, entradas=(), timeout=1.0):
     """Executa apenas o subconjunto validado em processo temporario e limitado."""
     validar_codigo_restrito(codigo)
@@ -165,7 +163,6 @@ def executar_codigo_isolado(codigo, entradas=(), timeout=1.0):
                 input=json.dumps({"codigo": codigo, "entradas": list(entradas)}, ensure_ascii=False),
                 text=True, encoding="utf-8", errors="replace",
                 capture_output=True, timeout=limite, cwd=pasta, env=ambiente,
-                preexec_fn=_limites_posix if os.name == "posix" else None,
                 check=False,
             )
         except subprocess.TimeoutExpired:
