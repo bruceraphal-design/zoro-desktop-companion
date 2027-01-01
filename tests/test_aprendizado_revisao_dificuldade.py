@@ -19,6 +19,7 @@ class TestRevisaoEDificuldade(unittest.TestCase):
             data=date(2027, 1, dia),
             sessao_id=f"s{dia}",
             revisao=revisao,
+            codigo_executado=flags.pop('codigo_executado', True),
             **flags,
         )
 

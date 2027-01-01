@@ -354,6 +354,9 @@ class ServicoAprendizado:
             # Analise de simulacao (git/venv/tkinter) nao e pratica do
             # recurso: fica no historico como guiada, fora do dominio.
             avaliacao_guiada=not desafio.get("avaliacao_pratica", True),
+            # Conserto da Oficina: codigo escrito pelo aluno e executado
+            # nos testes (simulacao marcada nao conta).
+            codigo_executado=bool(desafio.get("avaliacao_pratica", True)),
         )
         novo_progresso = registrar_evidencia(progresso, evidencia)
         self.repositorio.salvar_progresso(novo_progresso)

@@ -51,10 +51,27 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None, 
     if topico_id is not None and topico_id not in catalogo:
         raise ValueError("topico_id não existe no catálogo.")
 
+    # So expoe conteudo de topico liberado (pre-requisitos dominados ou o
+    # proprio topico dominado). Sem progresso real, nada e presumido:
+    # buscar "classe" nao revela classes_objetos bloqueado.
+    if isinstance(progressos, dict):
+        dominados = {tid for tid, prog in progressos.items()
+                     if getattr(getattr(prog, "estado", None), "value", None) == "dominado"}
+    elif progressos:
+        dominados = set(progressos)
+    else:
+        dominados = set()
+    def _liberado(chave):
+        if chave in dominados:
+            return True
+        return all(pre in dominados
+                   for pre in catalogo[chave].get("pre_requisitos", []))
     resultados = []
     if escopo in {"todos", "topicos"}:
         for chave_topico, topico in catalogo.items():
             if topico_id is not None and chave_topico != topico_id:
+                continue
+            if not _liberado(chave_topico):
                 continue
             texto = " ".join(str(topico.get(campo, "")) for campo in (
                 "assunto", "serve", "como", "objetivo", "explicacao",
@@ -76,6 +93,8 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None, 
         for chave_topico, topico in catalogo.items():
             if topico_id is not None and chave_topico != topico_id:
                 continue
+            if not _liberado(chave_topico):
+                continue
             for exercicio in topico.get("exercicios", []):
                 texto = " ".join(str(exercicio.get(campo, "")) for campo in (
                     "id", "habilidade", "enunciado", "explicacao", "tipo_exercicio",
@@ -93,6 +112,8 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None, 
     if escopo in {"todos", "oficina"}:
         for chave_topico, topico in catalogo.items():
             if topico_id is not None and chave_topico != topico_id:
+                continue
+            if not _liberado(chave_topico):
                 continue
             for desafio in construir_desafios(catalogo, chave_topico, progressos=progressos):
                 texto = " ".join(str(desafio.get(campo, "")) for campo in (

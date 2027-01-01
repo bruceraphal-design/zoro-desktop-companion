@@ -235,6 +235,7 @@ def avaliar_tentativa(
             avaliacao_guiada=guiada,
             transferencia=transferencia,
             quase=quase,
+            codigo_executado=(tipo == "codigo"),
         )
         novo_progresso = registrar_evidencia(progresso, evidencia)
         repositorio.salvar_progresso(novo_progresso)

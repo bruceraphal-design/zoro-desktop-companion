@@ -34,6 +34,10 @@ class CriterioDominio:
     # do comeco do aprendizado nao podem exigir dezenas de acertos depois
     # que o aluno ja domina o assunto.
     janela_evidencias: int = 10
+    # Dominio exige programar: pelo menos 2 questoes distintas de codigo
+    # escrito e executado (Oficina pratica ou exercicio codigo), corretas e
+    # independentes. Resposta curta repetida nao basta.
+    minimo_evidencias_codigo: int = 2
 
     def __post_init__(self):
         limites = (
@@ -42,6 +46,7 @@ class CriterioDominio:
             ("minimo_questoes_distintas", self.minimo_questoes_distintas, 1, None),
             ("minimo_dias_distintos", self.minimo_dias_distintos, 1, None),
             ("janela_evidencias", self.janela_evidencias, 1, None),
+            ("minimo_evidencias_codigo", self.minimo_evidencias_codigo, 0, None),
         )
         for nome, valor, minimo, maximo in limites:
             if isinstance(valor, bool) or not isinstance(valor, int):
@@ -86,6 +91,7 @@ class EvidenciaAprendizado:
     avaliacao_guiada: bool = False
     transferencia: bool = False
     quase: bool = False
+    codigo_executado: bool = False
 
     def __post_init__(self):
         for campo in ("topico_id", "questao_id", "habilidade_id", "sessao_id"):
@@ -98,7 +104,7 @@ class EvidenciaAprendizado:
             raise TypeError("correta deve ser bool.")
         if not isinstance(self.data, date) or isinstance(self.data, datetime):
             raise TypeError("data deve ser datetime.date, sem horario.")
-        for campo in ("resposta_revelada", "dica_forte", "revisao", "avaliacao_guiada", "transferencia", "quase"):
+        for campo in ("resposta_revelada", "dica_forte", "revisao", "avaliacao_guiada", "transferencia", "quase", "codigo_executado"):
             if not isinstance(getattr(self, campo), bool):
                 raise TypeError(f"{campo} deve ser bool.")
         if self.quase and self.correta:
@@ -156,6 +162,9 @@ class ProgressoTopico:
 
 
 CRITERIO_DOMINIO_PADRAO = CriterioDominio()
+# Topicos sem pratica executavel segura (analise de simulacao na Oficina):
+# criterio a parte, sem exigencia de codigo executado.
+TOPICOS_SEM_CODIGO_EXECUTAVEL = frozenset({"git_github", "venv_pip", "tkinter"})
 CRITERIO_DIFICULDADE_PADRAO = CriterioDificuldade()
 INTERVALOS_REVISAO_DIAS = (1, 3, 7, 14)
 
@@ -179,7 +188,19 @@ def criterio_dominio_atingido(evidencias, criterio=CRITERIO_DOMINIO_PADRAO):
     if len(questoes) < criterio.minimo_questoes_distintas:
         return False
     dias = {item.data for item in evidencias_corretas}
-    return len(dias) >= criterio.minimo_dias_distintos
+    if len(dias) < criterio.minimo_dias_distintos:
+        return False
+    topico_id = evidencias_corretas[0].topico_id if evidencias_corretas else None
+    if topico_id in TOPICOS_SEM_CODIGO_EXECUTAVEL:
+        return True
+    # Codigo conta no ciclo inteiro (nao so na janela): programar certo uma
+    # vez nao some porque depois vieram respostas curtas.
+    questoes_codigo = {
+        item.questao_id
+        for item in evidencias_independentes(evidencias)
+        if item.correta and item.codigo_executado
+    }
+    return len(questoes_codigo) >= criterio.minimo_evidencias_codigo
 
 
 def revisao_vencida(progresso, hoje):

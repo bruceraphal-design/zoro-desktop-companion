@@ -5,6 +5,7 @@ ou remove. O novo documento e gravado por substituicao atomica.
 """
 import copy
 import json
+import os
 import threading
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
@@ -20,11 +21,31 @@ from .modelo import (
 
 VERSAO_SCHEMA_APRENDIZADO = 1
 
-# Trava por caminho dentro do processo: carregar-alterar-salvar de topicos
-# diferentes nao pode apagar a escrita um do outro. Entre processos
-# diferentes continua valendo a substituicao atomica (sem trava de arquivo).
+# Trava por caminho dentro do processo + trava de arquivo entre processos:
+# programa principal e ponte do VS Code gravam o mesmo progresso; sem a
+# trava de arquivo, ler-alterar-gravar de um apaga a escrita do outro.
 _TRAVAS = {}
 _TRAVAS_GUARDA = threading.Lock()
+
+
+def _travar_arquivo(arquivo):
+    if os.name == "nt":
+        import msvcrt
+        arquivo.seek(0)
+        msvcrt.locking(arquivo.fileno(), msvcrt.LK_LOCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(arquivo.fileno(), fcntl.LOCK_EX)
+
+
+def _destravar_arquivo(arquivo):
+    if os.name == "nt":
+        import msvcrt
+        arquivo.seek(0)
+        msvcrt.locking(arquivo.fileno(), msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(arquivo.fileno(), fcntl.LOCK_UN)
 
 
 def _trava_para(caminho):
@@ -110,6 +131,7 @@ def progresso_para_registro(progresso):
                 "avaliacao_guiada": item.avaliacao_guiada,
                 "transferencia": item.transferencia,
                 "quase": item.quase,
+                "codigo_executado": item.codigo_executado,
             }
             for item in progresso.evidencias
         ],
@@ -139,6 +161,7 @@ def registro_para_progresso(topico_id, registro):
                 avaliacao_guiada=item.get("avaliacao_guiada", False),
                 transferencia=item.get("transferencia", False),
                 quase=item.get("quase", False),
+                codigo_executado=item.get("codigo_executado", False),
             )
             for item in registro.get("evidencias", [])
         )
@@ -176,6 +199,7 @@ class RepositorioAprendizado:
     def __init__(self, caminho):
         self.caminho = Path(caminho)
         self._trava = _trava_para(self.caminho)
+        self._trava_arquivo_local = threading.local()
         # Cache do documento validado: reler+revalidar o arquivo inteiro a
         # cada tela/acao custa dezenas de ms quando o historico cresce
         # (notebook modesto, HD). A chave (mtime, tamanho) detecta escrita
@@ -186,9 +210,30 @@ class RepositorioAprendizado:
 
     @contextmanager
     def travado(self):
-        """Serializa carregar-alterar-salvar dentro do processo."""
+        """Serializa carregar-alterar-salvar dentro e entre processos.
+
+        Reentrante na mesma thread: salvar dentro de travado() nao trava
+        de novo no arquivo (flock/msvcrt nao sao reentrantes).
+        """
         with self._trava:
-            yield
+            profundidade = getattr(self._trava_arquivo_local, "profundidade", 0)
+            if profundidade:
+                self._trava_arquivo_local.profundidade = profundidade + 1
+                try:
+                    yield
+                finally:
+                    self._trava_arquivo_local.profundidade = profundidade
+                return
+            self.caminho.parent.mkdir(parents=True, exist_ok=True)
+            caminho_trava = self.caminho.with_name(self.caminho.name + ".lock")
+            with open(caminho_trava, "a+b") as arquivo_trava:
+                _travar_arquivo(arquivo_trava)
+                self._trava_arquivo_local.profundidade = 1
+                try:
+                    yield
+                finally:
+                    self._trava_arquivo_local.profundidade = 0
+                    _destravar_arquivo(arquivo_trava)
 
     def _chave_arquivo(self):
         try:
@@ -247,7 +292,7 @@ class RepositorioAprendizado:
         return copy.deepcopy(self._documento_cacheado())
 
     def salvar_documento(self, documento):
-        with self._trava:
+        with self.travado():
             validar_documento(documento)
             salvar_json_atomico(self.caminho, documento)
             self._guardar_cache(copy.deepcopy(documento))
@@ -281,7 +326,7 @@ class RepositorioAprendizado:
             "data": data_registro.isoformat(),
             "estado": "pendente",
         }
-        with self._trava:
+        with self.travado():
             atual = self._documento_cacheado()
             contestacoes = list(atual.get("contestacoes", []))
             # Repetir a mesma contestacao pendente nao duplica o registro.
@@ -295,7 +340,7 @@ class RepositorioAprendizado:
     def salvar_progresso(self, progresso):
         if not isinstance(progresso, ProgressoTopico):
             raise TypeError("progresso deve ser ProgressoTopico.")
-        with self._trava:
+        with self.travado():
             atual = self._documento_cacheado()
             documento = {
                 **atual,

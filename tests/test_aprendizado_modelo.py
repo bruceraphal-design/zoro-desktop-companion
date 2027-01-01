@@ -25,6 +25,7 @@ class TestModeloAprendizado(unittest.TestCase):
             correta=correta,
             data=date(2027, 1, dia),
             sessao_id=sessao_id or f"sessao_{dia}",
+            codigo_executado=opcoes.pop('codigo_executado', True),
             **opcoes,
         )
 

@@ -24,7 +24,7 @@ Servico = import_module("01_sistema.aprendizado.servico").ServicoAprendizado
 def ev(topico, questao, habilidade, correta, dia, sessao=None, **flags):
     return M.EvidenciaAprendizado(
         topico, questao, habilidade, correta, date(2027, 1, dia),
-        sessao or f"s{dia}", **flags,
+        sessao or f"s{dia}", codigo_executado=flags.pop("codigo_executado", True), **flags,
     )
 
 

@@ -24,9 +24,9 @@ class TestServicoAprendizado(unittest.TestCase):
                 "nivel": 1, "pre_requisitos": [],
                 "exercicios": [
                     {"id": "base_01", "habilidade": "condicao", "enunciado": "Q1",
-                     "resposta_esperada": "a", "explicacao": "E1", "tipo_resposta": "texto"},
+                     "resposta_esperada": "a", "explicacao": "E1", "tipo_resposta": "codigo"},
                     {"id": "base_02", "habilidade": "condicao", "enunciado": "Q2",
-                     "resposta_esperada": "b", "explicacao": "E2", "tipo_resposta": "texto"},
+                     "resposta_esperada": "b", "explicacao": "E2", "tipo_resposta": "codigo"},
                     {"id": "base_03", "habilidade": "laco", "enunciado": "Q3",
                      "resposta_esperada": "c", "explicacao": "E3", "tipo_resposta": "texto"},
                 ],
@@ -89,7 +89,7 @@ class TestServicoAprendizado(unittest.TestCase):
             (questoes[1], "b", date(2027, 1, 1)),
             (questoes[2], "c", date(2027, 1, 2)),
             (questoes[0], "a", date(2027, 1, 2)),
-            (questoes[1], "errado", date(2027, 1, 2)),
+            (questoes[1], "z = 9", date(2027, 1, 2)),
         )
         for questao, resposta, data in tentativas:
             self.data[0] = data

@@ -334,16 +334,6 @@ def _executar(ciclo, encerrar):
     def abrir_caixa(evento=None):
         caixa_entrada.abrir()
 
-    def iniciar_windows():
-        try:
-            startup = Path(os.getenv("APPDATA", str(Path.home()))) / "Microsoft/Windows/Start Menu/Programs/Startup"
-            startup.mkdir(parents=True, exist_ok=True)
-            executavel = Path(sys.executable); pythonw = executavel.with_name("pythonw.exe")
-            interpretador = pythonw if pythonw.exists() else executavel
-            (startup / "Zoro.bat").write_text(f'@echo off\ncd /d "{PASTA}"\nstart "" "{interpretador}" "{ARQUIVO_ENTRADA}" --background\n', encoding="utf-8")
-            falar("Vou iniciar com o Windows.", "feliz", 10)
-        except OSError as e:
-            print("Falha ao configurar inicializacao:", e); falar("Nao consegui configurar.", "bravo", 10)
     def alternar_pausa(): config["pausado"] = not config["pausado"]; salvar_config()
     
     
@@ -384,7 +374,7 @@ def _executar(ciclo, encerrar):
         prioridade=110,
     )
     # A inicialização automática do Windows deve depender de uma ação explícita
-    # do usuário. Não agendar iniciar_windows() durante a inicialização do programa.
+    # do usuário; nada é agendado na inicialização do programa.
     if "--background" in sys.argv:
         pass  # segundo plano: central fechada ate Ctrl+Alt+Z
     

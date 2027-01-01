@@ -462,3 +462,47 @@ Correção aplicada sobre o head `fd1bf4f` (Issue #13), Etapa 2 apenas:
 ### Contagens atuais
 
 59 tópicos; **247 exercícios**; **118 modelos** da Oficina. Suíte completa: **548 testes, 1 skip, OK** (`python3 -m unittest discover -s tests`).
+
+## 17. Relatório Claude (head 4076b33) + P2 Codex — correções
+
+Reproduzidos antes de corrigir: `while` DOMINADO só com respostas curtas;
+2 processos gravando progresso perdiam evidências (43/60).
+
+- **Domínio exige programar:** critério novo `minimo_evidencias_codigo=2` —
+  pelo menos 2 questões distintas de código escrito e executado, corretas e
+  independentes (conserto prático da Oficina ou exercício `codigo`), contadas
+  no ciclo inteiro. Repetir a mesma questão ou só resposta curta não domina.
+  Evidência ganhou `codigo_executado` persistido. Critério à parte para
+  git_github/venv_pip/tkinter (análise de simulação, sem prática executável).
+  Teste de suficiência: seguindo a trilha, toda aula tem ≥2 fontes de código
+  alcançáveis (modelos da Oficina + variantes + exercícios codigo).
+- **Trava entre processos:** `travado()` agora também trava arquivo
+  `.lock` (fcntl/msvcrt), reentrante na mesma thread; salvar progresso/
+  documento/contestação passa pela mesma trava. Teste com 2 processos reais
+  (40+40 gravações, nada perdido). Programa principal e ponte VS Code
+  compartilham o arquivo sem apagar a escrita um do outro.
+- **Busca não expõe tópico bloqueado (P2 Codex):** `buscar_recursos` filtra
+  por tópicos liberados (pré-requisitos dominados) antes de expor enunciado
+  de exercício/oficina/tópico; sem progresso, falha fechada.
+- **Detalhes:** `iniciar_windows()` morta removida; `LICENSE` MIT adicionada.
+
+### Itens avaliados, sem expandir escopo (decisão/registro)
+
+3. Oficina na thread da interface: medir no Windows do Raphael; se passar de
+   0,5 s, tirar da thread principal. Pendente de medição real.
+4. Exercício `codigo` por AST idêntica recusa equivalente: trocar para
+   execução+saída é mudança de avaliador; propor como rodada própria.
+5. CI: resultado por job publicado no relatório da Issue a cada head.
+6. Plano de merge (só proposta, sem executar): após revisão do Raphael no
+   PC, merge da pilha na ordem #1,#2,#4,#5,#6,#7,#8,#9,#11,#15 com README de
+   portfólio, aprovação separada dele; PR #3 fechar como superada.
+7. Escopo a decidir pelo Raphael: painel VS Code, acompanhar ao vivo,
+   organizador, limpador, comandos que não ensinam.
+8. Texto em frase longa por igualdade: variantes aceitas já cobrem parte;
+   ampliar só com casos reais de falso negativo.
+
+### Contagem atual (única)
+
+59 tópicos; 247 exercícios; 118 modelos da Oficina. Suíte completa:
+**555 testes, 1 skip, OK** (`python3 -m unittest discover -s tests`).
+Contagens anteriores neste documento são históricas, por seção.
