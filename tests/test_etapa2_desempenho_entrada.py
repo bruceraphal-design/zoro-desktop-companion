@@ -125,23 +125,39 @@ class TestDicasSemVazamento(unittest.TestCase):
         for topico_id, topico in catalogo.items():
             for exercicio in topico.get("exercicios", []):
                 total += 1
-                resposta = tokens(exercicio.get("resposta_esperada") or "")
-                if len("".join(resposta)) < 2:
-                    continue
+                respostas = [exercicio.get("resposta_esperada") or ""]
+                respostas.extend(exercicio.get("respostas_aceitas") or [])
                 for dica in BASE.gerar_dicas(topico, exercicio):
                     self.assertNotIn("_", dica.split("parte de ")[-1]
                                      if "parte de " in dica else "")
                     dt = tokens(dica)
-                    vazou = any(
-                        dt[i:i + len(resposta)] == resposta
-                        for i in range(len(dt) - len(resposta) + 1)
-                    )
-                    self.assertFalse(
-                        vazou,
-                        f"{topico_id}/{exercicio['id']}: dica entrega "
-                        f"{exercicio.get('resposta_esperada')!r}: {dica}",
-                    )
+                    for variante in respostas:
+                        esperado = tokens(variante)
+                        # Respostas de um único caractere alfabético podem ser
+                        # artigos/preposições comuns em português; são cobertas
+                        # por testes direcionados para não exigir dicas ilegíveis.
+                        if len(esperado) == 1 and len(esperado[0]) == 1:
+                            continue
+                        if not esperado:
+                            continue
+                        vazou = any(
+                            dt[i:i + len(esperado)] == esperado
+                            for i in range(len(dt) - len(esperado) + 1)
+                        )
+                        self.assertFalse(
+                            vazou,
+                            f"{topico_id}/{exercicio['id']}: dica entrega "
+                            f"variante {variante!r}: {dica}",
+                        )
         self.assertEqual(total, 246)
+
+    def test_resposta_de_uma_letra_e_removida_quando_usada_como_codigo(self):
+        dicas = BASE.gerar_dicas(
+            {"objetivo": "Use f para formatar texto.", "erro_comum": "A letra f."},
+            {"resposta_esperada": "f", "habilidade": "f_string"},
+        )
+        for dica in dicas:
+            self.assertNotIn("f", tokens(dica))
 
 
 class TestGuiadaDoisPassos(unittest.TestCase):
