@@ -39,7 +39,7 @@ def _pontuar(consulta, conteudo):
     return max(cobertura * 0.78, similaridade * 0.72)
 
 
-def buscar_recursos(catalogo, termo, escopo="todos", limite=30):
+def buscar_recursos(catalogo, termo, escopo="todos", limite=30, topico_id=None):
     """Busca offline em tópicos, erros, exercícios e oficina; não executa código."""
     consulta = normalizar_busca(termo)
     if not consulta:
@@ -48,28 +48,34 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30):
         raise ValueError("escopo deve ser todos, topicos, erros ou exercicios.")
     if type(limite) is not int or not 1 <= limite <= 100:
         raise ValueError("limite deve ser inteiro entre 1 e 100.")
+    if topico_id is not None and topico_id not in catalogo:
+        raise ValueError("topico_id não existe no catálogo.")
 
     resultados = []
     if escopo in {"todos", "topicos"}:
-        for topico_id, topico in catalogo.items():
+        for chave_topico, topico in catalogo.items():
+            if topico_id is not None and chave_topico != topico_id:
+                continue
             texto = " ".join(str(topico.get(campo, "")) for campo in (
                 "assunto", "serve", "como", "objetivo", "explicacao",
                 "exemplo_comentado", "erro_comum",
             ))
-            texto += " " + topico_id.replace("_", " ")
+            texto += " " + chave_topico.replace("_", " ")
             for erro in topico.get("erros_comuns", []):
                 texto += " " + str(erro.get("equivoco", "")) + " " + str(erro.get("causa", ""))
             pontuacao = _pontuar(consulta, texto)
             if pontuacao >= 0.34:
                 resultados.append({
-                    "tipo": "topico", "id": topico_id, "topico_id": topico_id,
+                    "tipo": "topico", "id": chave_topico, "topico_id": chave_topico,
                     "titulo": str(topico.get("assunto") or topico_id),
                     "resumo": str(topico.get("objetivo") or topico.get("serve") or ""),
                     "pontuacao": pontuacao,
                 })
 
     if escopo in {"todos", "exercicios"}:
-        for topico_id, topico in catalogo.items():
+        for chave_topico, topico in catalogo.items():
+            if topico_id is not None and chave_topico != topico_id:
+                continue
             for exercicio in topico.get("exercicios", []):
                 texto = " ".join(str(exercicio.get(campo, "")) for campo in (
                     "id", "habilidade", "enunciado", "explicacao", "tipo_exercicio",
@@ -78,15 +84,17 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30):
                 if pontuacao >= 0.34:
                     resultados.append({
                         "tipo": "exercicio", "id": exercicio.get("id", ""),
-                        "topico_id": topico_id,
+                        "topico_id": chave_topico,
                         "titulo": str(exercicio.get("enunciado") or exercicio.get("id")),
                         "resumo": f"{topico.get('assunto', topico_id)} · {exercicio.get('tipo_exercicio', 'conceito')}",
                         "pontuacao": pontuacao,
                     })
 
     if escopo in {"todos", "oficina"}:
-        for topico_id, topico in catalogo.items():
-            for desafio in construir_desafios(catalogo, topico_id):
+        for chave_topico, topico in catalogo.items():
+            if topico_id is not None and chave_topico != topico_id:
+                continue
+            for desafio in construir_desafios(catalogo, chave_topico):
                 texto = " ".join(str(desafio.get(campo, "")) for campo in (
                     "id", "objetivo", "classe_defeito", "formato",
                     "codigo_defeituoso", "explicacao",
@@ -95,14 +103,14 @@ def buscar_recursos(catalogo, termo, escopo="todos", limite=30):
                 if pontuacao >= 0.34:
                     resultados.append({
                         "tipo": "oficina", "id": desafio["id"],
-                        "topico_id": topico_id,
+                        "topico_id": chave_topico,
                         "titulo": str(desafio.get("objetivo") or desafio["id"]),
                         "resumo": f"{topico.get('assunto', topico_id)} · "
                                   f"{desafio.get('classe_defeito')} · {desafio.get('formato')}",
                         "pontuacao": pontuacao,
                     })
 
-    if escopo in {"todos", "erros"}:
+    if escopo in {"todos", "erros"} and topico_id is None:
         for nome, erro in TAXONOMIA_ERROS.items():
             texto = " ".join([
                 nome, str(erro.get("nome", "")), str(erro.get("significado", "")),
