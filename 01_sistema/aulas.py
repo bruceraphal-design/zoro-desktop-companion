@@ -793,6 +793,101 @@ class JanelaAulas:
         self._atualizar_lista_aulas(nome)
         self.exibir_aula()
 
+    def abrir_diagnostico(self, topico_id):
+        questoes = list(self.servico.diagnosticar(topico_id))
+        if not questoes:
+            return
+        janela = tk.Toplevel(self.janela)
+        janela.title(f"Zoro | Diagnóstico: {topico_id}")
+        janela.geometry("580x390")
+        janela.minsize(460, 320)
+        janela.configure(bg=FUNDO)
+        janela.transient(self.janela)
+        janela.protocol("WM_DELETE_WINDOW", janela.destroy)
+        janela.bind("<Escape>", lambda _evento: janela.destroy())
+        titulo = tk.Label(
+            janela, text="DIAGNÓSTICO DE CONHECIMENTO PRÉVIO",
+            bg=FUNDO, fg=VERDE, font=("Segoe UI Semibold", 13),
+            wraplength=520, justify="left"
+        )
+        titulo.pack(anchor="w", padx=18, pady=(16, 8))
+        aviso = tk.Label(
+            janela,
+            text="Responda sem dicas. O diagnóstico registra evidências reais, mas o domínio ainda exige confirmação em outro dia.",
+            bg=FUNDO, fg=SUAVE, font=("Segoe UI", 9),
+            wraplength=520, justify="left"
+        )
+        aviso.pack(anchor="w", padx=18, pady=(0, 12))
+        enunciado = tk.Label(
+            janela, text="", bg=PAINEL, fg=TEXTO, font=FONTE,
+            wraplength=500, justify="left", padx=12, pady=14
+        )
+        enunciado.pack(fill="x", padx=18)
+        entrada = tk.Entry(
+            janela, font=FONTE, bg="#0c121b", fg=TEXTO,
+            insertbackground=TEXTO, relief="flat"
+        )
+        entrada.pack(fill="x", padx=18, pady=12, ipady=7)
+        feedback = tk.Label(
+            janela, text="", bg=FUNDO, fg=SUAVE, font=FONTE,
+            wraplength=520, justify="left"
+        )
+        feedback.pack(anchor="w", padx=18)
+        botao = tk.Button(
+            janela, text="Registrar resposta", bg="#245d49",
+            fg="white", relief="flat", padx=12, pady=7
+        )
+        botao.pack(anchor="w", padx=18, pady=12)
+        estado = {"indice": 0, "respondida": False, "acertos": 0}
+
+        def mostrar():
+            if estado["indice"] >= len(questoes):
+                enunciado.configure(
+                    text=f"Diagnóstico concluído: {estado['acertos']} de {len(questoes)} respostas corretas."
+                )
+                entrada.pack_forget()
+                botao.configure(state="disabled")
+                feedback.configure(
+                    text="Seu resultado foi salvo como evidência. A confirmação de domínio continua exigindo dias distintos.",
+                    fg=AZUL,
+                )
+                self._atualizar_lista_aulas(topico_id)
+                return
+            questao = questoes[estado["indice"]]
+            enunciado.configure(
+                text=f"Questão {estado['indice'] + 1}/{len(questoes)}\n{questao['enunciado']}"
+            )
+            entrada.delete(0, "end")
+            feedback.configure(text="")
+            estado["respondida"] = False
+            botao.configure(text="Registrar resposta", state="normal")
+
+        def responder():
+            if estado["indice"] >= len(questoes):
+                return
+            if not estado["respondida"]:
+                questao = questoes[estado["indice"]]
+                resultado = self.servico.avaliar(
+                    topico_id, questao, entrada.get(), diagnostico=True
+                )
+                estado["respondida"] = True
+                if resultado.correta:
+                    estado["acertos"] += 1
+                feedback.configure(
+                    text=("Correto. " if resultado.correta else "Não foi dessa vez. ")
+                         + resultado.explicacao,
+                    fg=VERDE if resultado.correta else AMARELO,
+                )
+                botao.configure(text="Próxima questão")
+                return
+            estado["indice"] += 1
+            mostrar()
+
+        botao.configure(command=responder)
+        janela.bind("<Return>", lambda _evento: botao.invoke())
+        mostrar()
+        entrada.focus_set()
+
     def mostrar_sessao_mista(self):
         fila = list(self.servico.fila_estudo_mista())
         janela = tk.Toplevel(self.janela)
@@ -1104,6 +1199,17 @@ class JanelaAulas:
                         padx=9, pady=5
                     )
                     botao.pack(side="right", padx=(8, 0))
+                    if topico["estado"] != "dominado":
+                        diagnostico = tk.Button(
+                            linha, text="Diagnóstico",
+                            command=lambda nome=topico["id"]: self.abrir_diagnostico(nome),
+                            bg=PAINEL_CLARO, fg=AZUL, relief="flat",
+                            padx=8, pady=5
+                        )
+                        diagnostico.pack(side="right", padx=(8, 0))
+                        diagnostico.bind(
+                            "<Return>", lambda evento: evento.widget.invoke()
+                        )
                     if liberado:
                         botao.bind(
                             "<Return>", lambda evento: evento.widget.invoke()
