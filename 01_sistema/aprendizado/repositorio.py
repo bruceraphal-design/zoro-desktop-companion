@@ -170,7 +170,7 @@ def _ler_legado(caminho, nome):
         raise DadosAprendizadoInvalidos(
             f"arquivo legado {nome} deve conter um objeto JSON."
         )
-    return dados, {"arquivo": str(arquivo), "estado": "lido"}
+    return dados, {"arquivo": arquivo.name, "estado": "lido"}
 
 
 def migrar_dados_legados(
