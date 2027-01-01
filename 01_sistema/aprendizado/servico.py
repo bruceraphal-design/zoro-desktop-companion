@@ -10,6 +10,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from .avaliador import avaliar_tentativa
+from .modelo import EvidenciaAprendizado, registrar_evidencia
+from .oficina import construir_desafios, validar_desafio, testar_conserto, TAXONOMIA_ERROS
 from .modelo import (
     EstadoTopico,
     abrir_topico,
@@ -37,6 +39,7 @@ class ServicoAprendizado:
         session_factory=None,
     ):
         self.catalogo_path = Path(catalogo_path)
+        self._consertos_assistidos = set()
         self.repositorio = RepositorioAprendizado(progresso_path)
         self._data_provider = data_provider or date.today
         self.sessao_id = (session_factory or (lambda: uuid4().hex))()
@@ -192,6 +195,77 @@ class ServicoAprendizado:
             "questoes_problematicas": questoes_problematicas(progressos),
             "constancia": progresso_de_constancia(progressos),
         }
+
+    def listar_desafios_conserto(self, topico_id):
+        """Entrega dois desafios reproduziveis do topico, sem expor testes ocultos."""
+        if topico_id not in self.catalogo:
+            raise KeyError(f"topico desconhecido: {topico_id}")
+        desafios = construir_desafios(self.catalogo, topico_id)
+        for desafio in desafios:
+            validar_desafio(desafio)
+        return desafios
+
+    def explicar_erro_python(self, nome):
+        """Consulta a taxonomia local de erros, sem IA ou rede."""
+        chave = str(nome).split(":", 1)[0].strip()
+        return TAXONOMIA_ERROS.get(chave) or TAXONOMIA_ERROS.get(
+            chave.casefold(), {
+                "nome": "Erro não catalogado",
+                "significado": "O programa encontrou uma falha que ainda não está na lista.",
+                "causas": ["O contexto e a linha apontada precisam ser analisados."],
+                "primeiro_passo": "Leia a última linha do traceback e confira a linha indicada.",
+            }
+        )
+
+    def dica_conserto(self, topico_id, desafio_id, nivel):
+        """Libera dica em camadas somente depois de uma tentativa independente."""
+        if type(nivel) is not int or nivel not in (1, 2, 3):
+            raise ValueError("nivel da dica deve ser 1, 2 ou 3.")
+        desafios = self.listar_desafios_conserto(topico_id)
+        desafio = next((item for item in desafios if item["id"] == desafio_id), None)
+        if desafio is None:
+            raise ValueError("desafio nao pertence ao topico.")
+        progresso = self.carregar_progresso(topico_id)
+        tentativa = any(
+            item.questao_id == desafio_id
+            and item.sessao_id == self.sessao_id
+            and item.independente
+            for item in progresso.evidencias
+        )
+        if not tentativa:
+            raise PermissionError("faça uma tentativa independente antes de pedir uma dica.")
+        self._consertos_assistidos.add(desafio_id)
+        return desafio["dicas"][nivel - 1]
+
+    def avaliar_conserto(self, topico_id, desafio_id, codigo_aluno):
+        """Testa a correcao e registra evidencia no progresso central do topico."""
+        if topico_id not in self.catalogo:
+            raise KeyError(f"topico desconhecido: {topico_id}")
+        if not self.topico_liberado(topico_id):
+            raise PermissionError(f"topico bloqueado pelos pre-requisitos: {topico_id}")
+        desafios = self.listar_desafios_conserto(topico_id)
+        desafio = next((item for item in desafios if item["id"] == desafio_id), None)
+        if desafio is None:
+            raise ValueError("desafio nao pertence ao topico.")
+        resultado = testar_conserto(desafio, codigo_aluno)
+        progresso = self.carregar_progresso(topico_id)
+        assistida = desafio_id in self._consertos_assistidos
+        evidencia = EvidenciaAprendizado(
+            topico_id=topico_id,
+            questao_id=desafio_id,
+            habilidade_id=desafio["habilidade"],
+            correta=resultado["correto"],
+            data=self.hoje(),
+            sessao_id=self.sessao_id,
+            dica_forte=assistida,
+            revisao=(progresso.estado == EstadoTopico.DOMINADO),
+        )
+        novo_progresso = registrar_evidencia(progresso, evidencia)
+        self.repositorio.salvar_progresso(novo_progresso)
+        resultado["assistida"] = assistida
+        resultado["progresso"] = novo_progresso
+        self._consertos_assistidos.discard(desafio_id)
+        return resultado
 
     def resumo(self):
         recomendacao = self.recomendacao()
