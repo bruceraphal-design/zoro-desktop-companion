@@ -470,7 +470,7 @@
         "enunciado": "Qual operador verifica igualdade?",
         "resposta_esperada": "==",
         "explicacao": "Dois sinais de igual fazem uma comparação.",
-        "tipo_resposta": "codigo"
+        "tipo_resposta": "texto"
       },
       {
         "id": "comparacoes_02",
@@ -478,7 +478,7 @@
         "enunciado": "O que uma comparação retorna?",
         "resposta_esperada": "bool",
         "explicacao": "O resultado é True ou False.",
-        "tipo_resposta": "saida"
+        "tipo_resposta": "texto"
       },
       {
         "id": "comparacoes_03",
@@ -535,7 +535,7 @@
         "enunciado": "O que not True produz?",
         "resposta_esperada": "False",
         "explicacao": "not inverte o valor lógico.",
-        "tipo_resposta": "saida"
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Validar idade mínima e cadastro antes de permitir um agendamento."
@@ -571,7 +571,7 @@
         "enunciado": "O que 'a' in 'casa' retorna?",
         "resposta_esperada": "True",
         "explicacao": "A letra a aparece no texto casa.",
-        "tipo_resposta": "saida"
+        "tipo_resposta": "texto"
       },
       {
         "id": "in_is_02",
@@ -586,7 +586,7 @@
         "enunciado": "Para comparar se dois textos têm o mesmo conteúdo, qual operador usar?",
         "resposta_esperada": "==",
         "explicacao": "== compara valor; is não deve ser usado para igualdade de textos.",
-        "tipo_resposta": "codigo"
+        "tipo_resposta": "texto"
       }
     ]
   },
@@ -1317,7 +1317,7 @@
         "enunciado": "O que 'a,b,c'.split(',') devolve?",
         "resposta_esperada": "Uma lista com 'a', 'b' e 'c'",
         "explicacao": "split divide a string pelo separador e produz uma lista.",
-        "tipo_resposta": "saida"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "juntar_repetir_02",
@@ -1333,7 +1333,7 @@
         "enunciado": "O que '-' * 5 produz?",
         "resposta_esperada": "'-----'",
         "explicacao": "A multiplicação repete o conteúdo da string pelo número indicado.",
-        "tipo_resposta": "saida"
+        "tipo_resposta": "texto"
       }
     ],
     "mini_projeto": "Montar um resumo de serviços escolhidos a partir de texto separado por vírgulas."
@@ -1710,7 +1710,7 @@
         "enunciado": "Como executar uma função chamada calcular_total?",
         "resposta_esperada": "calcular_total(...) com os argumentos necessários",
         "explicacao": "A chamada usa parênteses e fornece os argumentos.",
-        "tipo_resposta": "codigo"
+        "tipo_resposta": "guiada"
       }
     ]
   },
@@ -2510,7 +2510,7 @@
         "enunciado": "O que lista.pop() devolve?",
         "resposta_esperada": "O último item removido",
         "explicacao": "Sem índice, pop remove e retorna o último elemento.",
-        "tipo_resposta": "saida"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "metodos_list_03",
@@ -2558,7 +2558,7 @@
         "enunciado": "O que pet.get('telefone', 'nao informado') devolve se telefone não existir?",
         "resposta_esperada": "nao informado",
         "explicacao": "O segundo argumento é o valor padrão para chave ausente.",
-        "tipo_resposta": "saida"
+        "tipo_resposta": "texto"
       },
       {
         "id": "metodos_dict_02",
@@ -2614,7 +2614,7 @@
         "enunciado": "O que a.union(b) devolve?",
         "resposta_esperada": "Um conjunto com elementos de a e b sem duplicatas",
         "explicacao": "A união reúne elementos dos dois conjuntos.",
-        "tipo_resposta": "saida"
+        "tipo_resposta": "guiada"
       },
       {
         "id": "metodos_set_02",
