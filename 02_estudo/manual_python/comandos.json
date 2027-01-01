@@ -627,7 +627,52 @@
     "serve": "Guardar e testar ao mesmo tempo",
     "como": ":= desde Python 3.8",
     "exemplo": "while (p:=input())!='fim':",
-    "erro_comum": "Avancado, nao usar na base"
+    "erro_comum": "Avancado, nao usar na base",
+    "pre_requisitos": [
+      "input",
+      "while",
+      "comparacoes"
+    ],
+    "objetivo": "Atribuir um valor dentro de uma expressão quando isso realmente simplifica a leitura.",
+    "explicacao": "O operador de atribuição expressiva `:=`, chamado walrus, atribui um valor a uma variável e também produz esse valor na expressão. Foi introduzido no Python 3.8. Pode evitar repetir uma leitura ou cálculo em uma condição, mas não deve ser usado só para encurtar código. Se a atribuição deixar a condição difícil de entender, faça-a em uma linha separada.",
+    "exemplo_comentado": "while (entrada := input('Servico (fim para encerrar): ').strip().lower()) != 'fim':\n    print('Registrado:', entrada)",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar := como substituto geral de =",
+        "causa": "O operador walrus serve dentro de expressões; para atribuição comum, use = em uma linha própria."
+      },
+      {
+        "equivoco": "Usar em condição longa e confusa",
+        "causa": "A atribuição expressiva pode reduzir repetição, mas prejudica a leitura quando há muitas operações."
+      },
+      {
+        "equivoco": "Executar em Python anterior ao 3.8",
+        "causa": "O operador := exige Python 3.8 ou superior."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "morsa_01",
+        "habilidade": "operador",
+        "enunciado": "O que a expressão (n := 5) > 3 faz?",
+        "resposta_esperada": "Atribui 5 a n e depois verifica se 5 é maior que 3",
+        "explicacao": ":= atribui e produz o valor atribuído na mesma expressão."
+      },
+      {
+        "id": "morsa_02",
+        "habilidade": "versao",
+        "enunciado": "A partir de qual versão o operador := existe?",
+        "resposta_esperada": "Python 3.8",
+        "explicacao": "O operador de atribuição expressiva foi introduzido no Python 3.8."
+      },
+      {
+        "id": "morsa_03",
+        "habilidade": "criterio",
+        "enunciado": "Quando evitar o operador walrus?",
+        "resposta_esperada": "Quando a atribuição tornar a expressão difícil de ler",
+        "explicacao": "Clareza é mais importante do que reduzir uma linha."
+      }
+    ]
   },
   "if_elif_else": {
     "assunto": "Condicoes",
@@ -1484,7 +1529,52 @@
     "serve": "Criar lista em uma linha",
     "como": "[expr for item in seq if cond]",
     "exemplo": "print([n*2 for n in range(5)])",
-    "erro_comum": "Ficar ilegivel"
+    "erro_comum": "Ficar ilegivel",
+    "pre_requisitos": [
+      "listas",
+      "for",
+      "if_elif_else"
+    ],
+    "objetivo": "Construir uma nova lista aplicando uma expressão e, opcionalmente, um filtro.",
+    "explicacao": "A compreensão de lista tem a forma `[expressao for item in iteravel if condicao]`. Ela cria uma lista nova a partir de uma sequência. Use para transformações e filtros curtos. Para várias etapas, efeitos colaterais ou lógica extensa, prefira um for normal. A condição é opcional e fica depois do for.",
+    "exemplo_comentado": "valores = [20, 45, 32, 18]\nmaiores = [valor for valor in valores if valor > 30]\nprint(maiores)",
+    "erros_comuns": [
+      {
+        "equivoco": "Colocar várias ações na compreensão",
+        "causa": "Compreensões devem produzir coleções; para ações complexas ou efeitos colaterais, use for."
+      },
+      {
+        "equivoco": "Confundir expressão e filtro",
+        "causa": "A expressão define o item produzido; o if opcional decide se ele entra na nova lista."
+      },
+      {
+        "equivoco": "Esperar alterar a lista original",
+        "causa": "A compreensão cria uma nova lista e não modifica a sequência de origem."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "compreensao_01",
+        "habilidade": "estrutura",
+        "enunciado": "Qual é a forma básica de uma compreensão de lista?",
+        "resposta_esperada": "[expressao for item in iteravel if condicao]",
+        "explicacao": "A parte if é opcional e filtra os itens."
+      },
+      {
+        "id": "compreensao_02",
+        "habilidade": "filtro",
+        "enunciado": "O que [n for n in [2, 5, 8] if n > 4] devolve?",
+        "resposta_esperada": "[5, 8]",
+        "explicacao": "A condição mantém apenas os valores maiores que quatro."
+      },
+      {
+        "id": "compreensao_03",
+        "habilidade": "escolha",
+        "enunciado": "Para executar várias ações diferentes em cada item, compreensão ou for tradicional?",
+        "resposta_esperada": "for tradicional",
+        "explicacao": "O laço tradicional deixa várias instruções claras e organizadas."
+      }
+    ]
   },
   "enumerate_zip": {
     "assunto": "Colecoes",
@@ -1543,7 +1633,51 @@
     "serve": "Dar nome a bloco reutilizavel",
     "como": "Parametro recebe, return devolve",
     "exemplo": "def dobro(n): return n*2",
-    "erro_comum": "Print no lugar de return"
+    "erro_comum": "Print no lugar de return",
+    "pre_requisitos": [
+      "variaveis",
+      "parametros"
+    ],
+    "objetivo": "Criar uma função reutilizável que recebe dados e devolve um resultado.",
+    "explicacao": "`def` cria uma função. O bloco indentado só executa quando a função é chamada. Parâmetros recebem dados; `return` encerra a função e devolve um valor para quem chamou. `print` apenas mostra algo na tela e não substitui return. Use funções para dividir um sistema em tarefas pequenas, como calcular preço, validar cadastro ou montar um resumo.",
+    "exemplo_comentado": "def dobro(numero):\n    return numero * 2\n\nprint(dobro(4))",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar print esperando receber um resultado",
+        "causa": "print exibe na tela; return entrega um valor que pode ser usado em outra operação."
+      },
+      {
+        "equivoco": "Esquecer de chamar a função",
+        "causa": "Escrever def apenas define a função; use nome_da_funcao(...) para executá-la."
+      },
+      {
+        "equivoco": "Colocar código fora da indentação",
+        "causa": "O corpo da função precisa ficar indentado abaixo do def."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "def_return_01",
+        "habilidade": "return",
+        "enunciado": "Qual é a função de return?",
+        "resposta_esperada": "Encerrar a função e devolver um valor",
+        "explicacao": "O valor retornado pode ser guardado ou usado por outra expressão."
+      },
+      {
+        "id": "def_return_02",
+        "habilidade": "print",
+        "enunciado": "Uma função que só executa print devolve automaticamente o texto exibido?",
+        "resposta_esperada": "Não, ela devolve None",
+        "explicacao": "Exibir na tela não é o mesmo que retornar um valor."
+      },
+      {
+        "id": "def_return_03",
+        "habilidade": "chamada",
+        "enunciado": "Como executar uma função chamada calcular_total?",
+        "resposta_esperada": "calcular_total(...) com os argumentos necessários",
+        "explicacao": "A chamada usa parênteses e fornece os argumentos."
+      }
+    ]
   },
   "parametros": {
     "assunto": "Funcoes",
@@ -1551,7 +1685,52 @@
     "serve": "Deixar funcao flexivel",
     "como": "Padrao, *args, **kwargs",
     "exemplo": "def oi(nome='Ana'): print(nome)",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "def_return",
+      "tipos",
+      "conversao"
+    ],
+    "objetivo": "Receber dados de formas flexíveis por parâmetros posicionais, nomeados e valores padrão.",
+    "explicacao": "Parâmetros são nomes definidos na função; argumentos são os valores passados na chamada. Parâmetros podem ter valores padrão, permitindo omitir argumentos. Argumentos nomeados deixam a chamada explícita. `*args` reúne argumentos posicionais extras em uma tupla; `**kwargs` reúne argumentos nomeados extras em um dicionário. Use esses recursos extras quando a flexibilidade for necessária, não por padrão em toda função.",
+    "exemplo_comentado": "def saudacao(nome='Ana'):\n    return f'Ola, {nome}'\n\nprint(saudacao())",
+    "erros_comuns": [
+      {
+        "equivoco": "Colocar parâmetro obrigatório depois de parâmetro padrão",
+        "causa": "Parâmetros sem padrão devem vir antes dos parâmetros com padrão."
+      },
+      {
+        "equivoco": "Confundir parâmetro com argumento",
+        "causa": "Parâmetro aparece na definição; argumento é o valor passado na chamada."
+      },
+      {
+        "equivoco": "Usar *args e **kwargs sem necessidade",
+        "causa": "Prefira uma assinatura explícita quando a função tem entradas conhecidas."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "parametros_01",
+        "habilidade": "conceito",
+        "enunciado": "Qual a diferença entre parâmetro e argumento?",
+        "resposta_esperada": "Parâmetro é o nome na definição; argumento é o valor passado na chamada",
+        "explicacao": "A função declara parâmetros e recebe argumentos ao ser chamada."
+      },
+      {
+        "id": "parametros_02",
+        "habilidade": "padrao",
+        "enunciado": "O que acontece com desconto=0 se o argumento for omitido?",
+        "resposta_esperada": "A função usa 0",
+        "explicacao": "O valor padrão é aplicado quando o argumento correspondente não é informado."
+      },
+      {
+        "id": "parametros_03",
+        "habilidade": "kwargs",
+        "enunciado": "Em que estrutura **kwargs reúne argumentos nomeados extras?",
+        "resposta_esperada": "Em um dicionário",
+        "explicacao": "As chaves são os nomes dos argumentos e os valores são seus conteúdos."
+      }
+    ]
   },
   "escopo": {
     "assunto": "Funcoes",
@@ -1559,7 +1738,52 @@
     "serve": "Onde variavel existe",
     "como": "Local dentro, global fora",
     "exemplo": "global x",
-    "erro_comum": "UnboundLocalError"
+    "erro_comum": "UnboundLocalError",
+    "pre_requisitos": [
+      "def_return",
+      "variaveis",
+      "parametros"
+    ],
+    "objetivo": "Entender onde uma variável pode ser acessada e evitar alterações globais desnecessárias.",
+    "explicacao": "Escopo é a região do programa onde um nome pode ser usado. Uma variável criada dentro de uma função é local àquela função. Uma variável definida no nível principal é global do módulo e pode ser lida dentro de uma função. Para atribuir a uma variável global dentro da função existe `global`, mas isso aumenta o acoplamento. Em geral, prefira receber valores por parâmetros e devolver resultados com return.",
+    "exemplo_comentado": "def calcular(valor):\n    taxa = 5\n    return valor + taxa\n\nprint(calcular(10))",
+    "erros_comuns": [
+      {
+        "equivoco": "Esperar que variável local exista fora da função",
+        "causa": "Nomes locais pertencem à execução da função e não ficam disponíveis no escopo externo."
+      },
+      {
+        "equivoco": "Atribuir a nome global sem declarar global",
+        "causa": "Uma atribuição dentro da função cria um nome local, salvo declaração global/nonlocal."
+      },
+      {
+        "equivoco": "Usar global para compartilhar todo estado",
+        "causa": "Passe dados por parâmetros e retorne resultados para reduzir efeitos colaterais."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "escopo_01",
+        "habilidade": "local",
+        "enunciado": "Uma variável criada dentro de uma função pode ser acessada diretamente fora dela?",
+        "resposta_esperada": "Não",
+        "explicacao": "O nome local existe no escopo da função."
+      },
+      {
+        "id": "escopo_02",
+        "habilidade": "global",
+        "enunciado": "O que a palavra global permite dentro de uma função?",
+        "resposta_esperada": "Atribuir ao nome global do módulo",
+        "explicacao": "A declaração informa que a atribuição deve usar o nome global."
+      },
+      {
+        "id": "escopo_03",
+        "habilidade": "boa_pratica",
+        "enunciado": "Qual alternativa costuma ser melhor que alterar uma variável global?",
+        "resposta_esperada": "Receber o valor por parâmetro e devolver o resultado",
+        "explicacao": "Parâmetros e retorno deixam dependências explícitas."
+      }
+    ]
   },
   "lambda": {
     "assunto": "Funcoes",
@@ -1567,7 +1791,52 @@
     "serve": "Funcao curta",
     "como": "lambda x: x*2",
     "exemplo": "dobro=lambda n:n*2",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "def_return",
+      "listas",
+      "metodos_list"
+    ],
+    "objetivo": "Criar uma função pequena e anônima para uma expressão simples.",
+    "explicacao": "`lambda parametros: expressao` cria uma função sem nome cujo resultado é o valor da expressão. É útil em operações curtas, por exemplo como chave de ordenação em sorted. Lambda não aceita um bloco de várias instruções nem substitui funções def com lógica maior, documentação ou vários retornos. Dê preferência a def quando a regra precisar de nome ou explicação.",
+    "exemplo_comentado": "dobro = lambda numero: numero * 2\nprint(dobro(4))",
+    "erros_comuns": [
+      {
+        "equivoco": "Tentar escrever várias instruções em lambda",
+        "causa": "Lambda contém uma única expressão; use def para lógica com várias etapas."
+      },
+      {
+        "equivoco": "Usar lambda para esconder regra complexa",
+        "causa": "Uma função nomeada melhora leitura, depuração e reutilização."
+      },
+      {
+        "equivoco": "Esquecer que lambda devolve o resultado da expressão",
+        "causa": "Não é necessário escrever return dentro de lambda."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "lambda_01",
+        "habilidade": "sintaxe",
+        "enunciado": "Qual é a forma básica de lambda?",
+        "resposta_esperada": "lambda parametros: expressao",
+        "explicacao": "A expressão é avaliada e seu resultado é devolvido."
+      },
+      {
+        "id": "lambda_02",
+        "habilidade": "retorno",
+        "enunciado": "Lambda precisa de return explícito?",
+        "resposta_esperada": "Não",
+        "explicacao": "O valor da expressão é retornado automaticamente."
+      },
+      {
+        "id": "lambda_03",
+        "habilidade": "escolha",
+        "enunciado": "Para uma função com validações e várias instruções, qual usar?",
+        "resposta_esperada": "def",
+        "explicacao": "def permite um bloco completo, nome e documentação."
+      }
+    ]
   },
   "try_except": {
     "assunto": "Erros",
@@ -1625,7 +1894,52 @@
     "serve": "Criar erro de proposito",
     "como": "raise lanca, assert confere",
     "exemplo": "raise ValueError('idade negativa')",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "def_return",
+      "if_elif_else",
+      "try_except"
+    ],
+    "objetivo": "Sinalizar condições inválidas e verificar pressupostos durante o desenvolvimento.",
+    "explicacao": "`raise` lança uma exceção de propósito quando uma regra não foi atendida. Escolha um tipo adequado, como ValueError para valor inválido e TypeError para tipo inadequado. `assert` verifica uma condição que deveria ser verdadeira durante o desenvolvimento; se falhar, lança AssertionError. Não use assert para validar dados de usuário em produção, pois pode ser desativado. Para regras externas, use if e raise.",
+    "exemplo_comentado": "def validar_idade(idade):\n    if idade < 0:\n        raise ValueError('Idade negativa')\n    return idade\n\nprint(validar_idade(20))",
+    "erros_comuns": [
+      {
+        "equivoco": "Usar assert para validar entrada do usuário",
+        "causa": "Assertions são verificações internas de desenvolvimento e podem ser desativadas; use if/raise."
+      },
+      {
+        "equivoco": "Lançar exceção genérica sem necessidade",
+        "causa": "Escolha uma exceção específica para que o erro seja compreensível e tratável."
+      },
+      {
+        "equivoco": "Capturar a exceção e ignorar o problema",
+        "causa": "Trate o erro de forma adequada ou deixe-o subir; não esconda falhas silenciosamente."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "raise_assert_01",
+        "habilidade": "raise",
+        "enunciado": "Para que serve raise ValueError('mensagem')?",
+        "resposta_esperada": "Lançar uma exceção ValueError",
+        "explicacao": "raise interrompe o fluxo normal e sinaliza uma condição inválida."
+      },
+      {
+        "id": "raise_assert_02",
+        "habilidade": "assert",
+        "enunciado": "Assert é recomendado para validar preço digitado por um cliente em produção?",
+        "resposta_esperada": "Não",
+        "explicacao": "Use validação explícita com if e raise; assert é para pressupostos internos."
+      },
+      {
+        "id": "raise_assert_03",
+        "habilidade": "tipo",
+        "enunciado": "Qual exceção é adequada para um valor numericamente válido no tipo, mas fora da regra, como preço negativo?",
+        "resposta_esperada": "ValueError",
+        "explicacao": "ValueError representa um valor inadequado para a operação."
+      }
+    ]
   },
   "open_with": {
     "assunto": "Arquivos",
@@ -1633,7 +1947,52 @@
     "serve": "Ler e salvar arquivos",
     "como": "w apaga, a acrescenta, r le, with fecha",
     "exemplo": "with open('nota.txt','w',encoding='utf-8') as a: a.write('oi')",
-    "erro_comum": "Esquecer encoding utf-8"
+    "erro_comum": "Esquecer encoding utf-8",
+    "pre_requisitos": [
+      "def_return",
+      "try_except",
+      "strings"
+    ],
+    "objetivo": "Ler e gravar arquivos de texto com codificação definida e fechamento garantido.",
+    "explicacao": "`open(caminho, modo, encoding='utf-8')` abre um arquivo. `r` lê, `w` cria ou sobrescreve e `a` acrescenta ao final. `with` fecha o arquivo automaticamente mesmo se ocorrer uma exceção. Para ler use read, readline ou iteração; para gravar use write. `pathlib.Path` ajuda a montar caminhos sem concatenar barras manualmente. Não use w quando precisa preservar o conteúdo anterior.",
+    "exemplo_comentado": "with open('nota.txt', 'w', encoding='utf-8') as arquivo:\n    arquivo.write('Agendamento confirmado')",
+    "erros_comuns": [
+      {
+        "equivoco": "Abrir com w quando queria acrescentar",
+        "causa": "w sobrescreve o conteúdo; use a para acrescentar ao final."
+      },
+      {
+        "equivoco": "Esquecer encoding",
+        "causa": "Defina encoding='utf-8' para lidar de forma previsível com acentos."
+      },
+      {
+        "equivoco": "Não usar with",
+        "causa": "with garante que o arquivo seja fechado ao sair do bloco, inclusive em caso de erro."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "open_with_01",
+        "habilidade": "modo",
+        "enunciado": "Qual modo abre arquivo para acrescentar sem apagar o conteúdo anterior?",
+        "resposta_esperada": "a",
+        "explicacao": "O modo append grava no final do arquivo."
+      },
+      {
+        "id": "open_with_02",
+        "habilidade": "sobrescrever",
+        "enunciado": "O que acontece ao abrir um arquivo existente com modo w?",
+        "resposta_esperada": "O conteúdo anterior é apagado",
+        "explicacao": "w cria ou sobrescreve o arquivo."
+      },
+      {
+        "id": "open_with_03",
+        "habilidade": "with",
+        "enunciado": "Qual vantagem principal de usar with open?",
+        "resposta_esperada": "O arquivo é fechado automaticamente ao sair do bloco",
+        "explicacao": "O gerenciador de contexto cuida do fechamento mesmo se ocorrer exceção."
+      }
+    ]
   },
   "import": {
     "assunto": "Arquivos",
@@ -1695,7 +2054,52 @@
     "serve": "Contas especiais",
     "como": "sqrt raiz, ceil cima, floor baixo",
     "exemplo": "math.sqrt(9)",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "import",
+      "contas",
+      "funcoes_nativas"
+    ],
+    "objetivo": "Usar funções matemáticas da biblioteca padrão sem implementar fórmulas comuns.",
+    "explicacao": "O módulo `math` reúne operações matemáticas. `sqrt` calcula raiz quadrada, `ceil` arredonda para cima, `floor` para baixo, `pi` fornece π e `factorial` calcula fatorial para inteiros não negativos. Importe com `import math` e acesse pelo prefixo. Verifique domínio e tipo de entrada: por exemplo, raiz quadrada de número negativo em math.sqrt gera ValueError.",
+    "exemplo_comentado": "import math\nprint(math.sqrt(81))",
+    "erros_comuns": [
+      {
+        "equivoco": "Esquecer o prefixo math",
+        "causa": "Após import math, chame math.sqrt, math.ceil etc., ou importe explicitamente o nome."
+      },
+      {
+        "equivoco": "Passar valor fora do domínio",
+        "causa": "Confira a entrada; math.sqrt não aceita número real negativo."
+      },
+      {
+        "equivoco": "Confundir ceil e floor",
+        "causa": "ceil arredonda para cima; floor arredonda para baixo."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "math_01",
+        "habilidade": "sqrt",
+        "enunciado": "O que math.sqrt(81) devolve?",
+        "resposta_esperada": "9.0",
+        "explicacao": "sqrt calcula a raiz quadrada e retorna um número real."
+      },
+      {
+        "id": "math_02",
+        "habilidade": "ceil",
+        "enunciado": "O que math.ceil(4.1) devolve?",
+        "resposta_esperada": "5",
+        "explicacao": "ceil arredonda para o menor inteiro que não seja menor que o valor."
+      },
+      {
+        "id": "math_03",
+        "habilidade": "uso",
+        "enunciado": "Qual função calcula raiz quadrada?",
+        "resposta_esperada": "math.sqrt",
+        "explicacao": "sqrt é a função de raiz quadrada do módulo math."
+      }
+    ]
   },
   "random": {
     "assunto": "Bibliotecas",
@@ -1703,7 +2107,52 @@
     "serve": "Sortear",
     "como": "choice escolhe, randint inclui limites",
     "exemplo": "random.randint(1,6)",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "import",
+      "listas",
+      "funcoes_nativas"
+    ],
+    "objetivo": "Gerar escolhas e valores pseudoaleatórios para sorteios e simulações simples.",
+    "explicacao": "O módulo `random` gera valores pseudoaleatórios. `randint(a, b)` inclui os dois limites; `choice(seq)` escolhe um elemento; `shuffle(lista)` embaralha a lista no próprio lugar; `random()` gera um float no intervalo de 0.0 até menor que 1.0. É adequado para jogos e simulações simples, não para senhas, tokens ou segurança. Para esses casos use o módulo secrets.",
+    "exemplo_comentado": "import random\nprint(random.randint(1, 6))",
+    "erros_comuns": [
+      {
+        "equivoco": "Achar que randint exclui o limite final",
+        "causa": "randint inclui tanto o limite inicial quanto o final."
+      },
+      {
+        "equivoco": "Usar random para senhas ou tokens",
+        "causa": "random não é apropriado para segurança; use secrets para valores imprevisíveis."
+      },
+      {
+        "equivoco": "Esperar que shuffle devolva nova lista",
+        "causa": "shuffle modifica a lista recebida e retorna None."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "random_01",
+        "habilidade": "limites",
+        "enunciado": "random.randint(1, 6) pode devolver 6?",
+        "resposta_esperada": "Sim",
+        "explicacao": "randint inclui os dois extremos do intervalo."
+      },
+      {
+        "id": "random_02",
+        "habilidade": "choice",
+        "enunciado": "O que random.choice(horarios) faz?",
+        "resposta_esperada": "Escolhe um elemento da sequência",
+        "explicacao": "choice retorna um item escolhido da sequência."
+      },
+      {
+        "id": "random_03",
+        "habilidade": "seguranca",
+        "enunciado": "random é indicado para gerar token de recuperação de senha?",
+        "resposta_esperada": "Não, use secrets",
+        "explicacao": "random é voltado a sorteios comuns e não a segurança criptográfica."
+      }
+    ]
   },
   "datetime_time": {
     "assunto": "Bibliotecas",
@@ -1711,7 +2160,52 @@
     "serve": "Data hora pausa",
     "como": "strftime formata",
     "exemplo": "datetime.now().strftime('%d/%m/%Y')",
-    "erro_comum": "sleep trava janela"
+    "erro_comum": "sleep trava janela",
+    "pre_requisitos": [
+      "import",
+      "strings",
+      "funcoes_nativas"
+    ],
+    "objetivo": "Obter, comparar e formatar datas e horários e medir pausas simples.",
+    "explicacao": "`datetime` trabalha com datas e horários; `date` representa data, `time` representa hora e `timedelta` representa duração. `datetime.now()` obtém a data/hora local do sistema. `strftime` formata uma data como texto; `strptime` interpreta texto conforme um formato. O módulo `time` oferece `sleep`, que pausa a thread atual. Em interfaces Tkinter, não use sleep no fluxo da janela porque congela a interface; use after.",
+    "exemplo_comentado": "from datetime import datetime\nprint(datetime.now().strftime('%d/%m/%Y'))",
+    "erros_comuns": [
+      {
+        "equivoco": "Confundir formato de entrada e saída",
+        "causa": "strftime formata objeto em texto; strptime interpreta texto e cria objeto datetime."
+      },
+      {
+        "equivoco": "Achar que timedelta é uma data",
+        "causa": "timedelta representa duração ou diferença entre datas."
+      },
+      {
+        "equivoco": "Usar time.sleep em interface gráfica",
+        "causa": "sleep bloqueia a thread; use o agendador after do Tkinter."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "datetime_time_01",
+        "habilidade": "formatar",
+        "enunciado": "Qual método transforma datetime em texto formatado?",
+        "resposta_esperada": "strftime",
+        "explicacao": "strftime recebe uma máscara de formato e devolve uma string."
+      },
+      {
+        "id": "datetime_time_02",
+        "habilidade": "interpretar",
+        "enunciado": "Qual método converte texto em datetime usando um formato?",
+        "resposta_esperada": "strptime",
+        "explicacao": "strptime interpreta a string segundo a máscara informada."
+      },
+      {
+        "id": "datetime_time_03",
+        "habilidade": "pausa",
+        "enunciado": "Por que time.sleep deve ser evitado na thread principal do Tkinter?",
+        "resposta_esperada": "Porque bloqueia a interface e impede o processamento de eventos",
+        "explicacao": "A interface deixa de responder enquanto a thread está pausada."
+      }
+    ]
   },
   "tkinter": {
     "assunto": "Bibliotecas",
@@ -1719,7 +2213,53 @@
     "serve": "Janela e botao",
     "como": "mainloop mantem aberta, after no lugar de sleep",
     "exemplo": "tk.Label(janela,text='Oi!').pack()",
-    "erro_comum": "time.sleep trava"
+    "erro_comum": "time.sleep trava",
+    "pre_requisitos": [
+      "import",
+      "def_return",
+      "listas",
+      "datetime_time"
+    ],
+    "objetivo": "Criar uma interface gráfica simples com janela, widgets e eventos sem bloquear o loop da aplicação.",
+    "explicacao": "Tkinter é a biblioteca gráfica incluída na maioria das instalações padrão do Python. Crie a janela com Tk, adicione widgets como Label, Entry e Button, conecte ações com command e inicie o ciclo de eventos com mainloop. Organize a interface em funções pequenas. Não execute tarefas demoradas nem time.sleep no callback, pois a janela para de responder; para tarefas curtas agendadas use after. A interface deve ser separada das regras de negócio para facilitar testes.",
+    "exemplo_comentado": "import tkinter as tk\njanela = tk.Tk()\ntk.Label(janela, text='Agenda').pack()\njanela.mainloop()",
+    "erros_comuns": [
+      {
+        "equivoco": "Esquecer mainloop",
+        "causa": "Sem mainloop, a aplicação não mantém o ciclo de eventos da janela."
+      },
+      {
+        "equivoco": "Usar sleep em callback",
+        "causa": "sleep bloqueia o loop gráfico e congela a interface; prefira after."
+      },
+      {
+        "equivoco": "Misturar regra de negócio e widgets",
+        "causa": "Mantenha cálculos/validações em funções independentes e deixe a interface chamar essas funções."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "tkinter_01",
+        "habilidade": "ciclo",
+        "enunciado": "Qual chamada mantém o ciclo de eventos da janela Tkinter?",
+        "resposta_esperada": "mainloop()",
+        "explicacao": "mainloop processa eventos e mantém a janela ativa."
+      },
+      {
+        "id": "tkinter_02",
+        "habilidade": "evento",
+        "enunciado": "Como associar uma função ao clique de um Button?",
+        "resposta_esperada": "Usando o parâmetro command",
+        "explicacao": "command recebe a função que será chamada quando o botão for acionado."
+      },
+      {
+        "id": "tkinter_03",
+        "habilidade": "responsividade",
+        "enunciado": "Qual recurso pode agendar uma ação futura sem bloquear a interface?",
+        "resposta_esperada": "after",
+        "explicacao": "after agenda um callback no ciclo de eventos."
+      }
+    ]
   },
   "venv_pip": {
     "assunto": "Bibliotecas",
@@ -1727,7 +2267,52 @@
     "serve": "Instalar biblioteca separada",
     "como": "Comando do terminal, nao do Python",
     "exemplo": "python -m venv .venv",
-    "erro_comum": "Rodar pip dentro do codigo"
+    "erro_comum": "Rodar pip dentro do codigo",
+    "pre_requisitos": [
+      "import",
+      "open_with",
+      "modulos_projeto"
+    ],
+    "objetivo": "Criar um ambiente virtual isolado e instalar dependências no interpretador correto.",
+    "explicacao": "Ambiente virtual separa as bibliotecas de um projeto das bibliotecas de outros projetos. Os comandos abaixo são executados no terminal (PowerShell ou Prompt), nunca dentro do arquivo .py nem no prompt `>>>` do Python. `python -m venv .venv` cria o ambiente; a ativação varia conforme o sistema; `python -m pip install pacote` instala no Python associado ao comando. Use `python -m pip` para reduzir o risco de instalar no interpretador errado. Não envie a pasta .venv ao Git.",
+    "exemplo_comentado": "# COMANDOS DE TERMINAL (nao executar como codigo Python):\n# python -m venv .venv\n# python -m pip install pacote",
+    "erros_comuns": [
+      {
+        "equivoco": "Digitar comando de terminal dentro do arquivo Python",
+        "causa": "Comandos como python -m venv são executados no terminal, não no código .py."
+      },
+      {
+        "equivoco": "Instalar pacote no interpretador errado",
+        "causa": "Ative o ambiente e use python -m pip para associar pip ao Python selecionado."
+      },
+      {
+        "equivoco": "Enviar .venv para o repositório",
+        "causa": "O ambiente virtual é local e recriável; registre dependências e ignore a pasta .venv."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "venv_pip_01",
+        "habilidade": "terminal",
+        "enunciado": "Onde executar python -m venv .venv?",
+        "resposta_esperada": "No terminal do sistema",
+        "explicacao": "Esse comando administra o ambiente Python e não é sintaxe de um arquivo .py."
+      },
+      {
+        "id": "venv_pip_02",
+        "habilidade": "instalacao",
+        "enunciado": "Qual comando associa pip ao interpretador python chamado?",
+        "resposta_esperada": "python -m pip install pacote",
+        "explicacao": "Executar pip como módulo do Python reduz ambiguidades de ambiente."
+      },
+      {
+        "id": "venv_pip_03",
+        "habilidade": "repositorio",
+        "enunciado": "A pasta .venv deve ser enviada ao Git?",
+        "resposta_esperada": "Não",
+        "explicacao": "Ela é específica da máquina; compartilhe uma lista de dependências, não o ambiente inteiro."
+      }
+    ]
   },
   "erros_comuns": {
     "assunto": "Erros",
@@ -1948,7 +2533,52 @@
     "serve": "add discard remove union intersection difference",
     "como": "discard sem erro, remove com erro",
     "exemplo": "a.union(b)",
-    "erro_comum": ""
+    "erro_comum": "",
+    "pre_requisitos": [
+      "conjuntos",
+      "for",
+      "import"
+    ],
+    "objetivo": "Combinar conjuntos, comparar elementos e remover valores repetidos.",
+    "explicacao": "Métodos de set permitem operações entre conjuntos: `union` (ou `|`) reúne elementos; `intersection` (ou `&`) mantém os comuns; `difference` (ou `-`) mantém os que estão apenas no primeiro; `symmetric_difference` mantém os que aparecem em apenas um. `add` inclui, `discard` remove sem erro se faltar e `remove` gera KeyError se não existir. Use conjuntos para comparar categorias ou serviços únicos, não para preservar ordem.",
+    "exemplo_comentado": "a = {'banho', 'tosa'}\nb = {'banho', 'consulta'}\nprint(a.union(b))",
+    "erros_comuns": [
+      {
+        "equivoco": "Esperar ordem ou posições em um set",
+        "causa": "Conjuntos não são sequências indexadas; use lista se a ordem for relevante."
+      },
+      {
+        "equivoco": "Usar remove quando o item pode faltar",
+        "causa": "remove lança KeyError; discard é mais seguro quando a ausência é esperada."
+      },
+      {
+        "equivoco": "Confundir união e interseção",
+        "causa": "União reúne todos os elementos; interseção mantém apenas os que aparecem em ambos."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "metodos_set_01",
+        "habilidade": "union",
+        "enunciado": "O que a.union(b) devolve?",
+        "resposta_esperada": "Um conjunto com elementos de a e b sem duplicatas",
+        "explicacao": "A união reúne elementos dos dois conjuntos."
+      },
+      {
+        "id": "metodos_set_02",
+        "habilidade": "intersection",
+        "enunciado": "O que a & b representa?",
+        "resposta_esperada": "Os elementos presentes nos dois conjuntos",
+        "explicacao": "A interseção mantém somente os elementos comuns."
+      },
+      {
+        "id": "metodos_set_03",
+        "habilidade": "remove",
+        "enunciado": "Qual a diferença entre discard e remove?",
+        "resposta_esperada": "discard não gera erro se o elemento faltar; remove gera KeyError",
+        "explicacao": "Escolha discard quando a ausência do elemento é aceitável."
+      }
+    ]
   },
   "funcoes_nativas": {
     "assunto": "Nativas",
@@ -2053,6 +2683,275 @@
         "enunciado": "Qual módulo permite consultar a lista de palavras reservadas?",
         "resposta_esperada": "keyword",
         "explicacao": "O módulo keyword disponibiliza kwlist e funções relacionadas."
+      }
+    ]
+  },
+  "json_arquivos": {
+    "assunto": "Arquivos e dados",
+    "nivel": 4,
+    "serve": "Ler e gravar dados estruturados em JSON e arquivos de texto usando caminhos portáveis.",
+    "como": "json.load/dump; Path.read_text/write_text; pathlib.Path",
+    "exemplo": "Ver exemplo comentado.",
+    "erro_comum": "Confundir texto JSON com objeto Python",
+    "exemplo_comentado": "# Salva e lê uma lista simples de agendamentos.\nimport json\nfrom pathlib import Path\n\ncaminho = Path('agendamentos.json')\ndados = [{'cliente': 'Ana', 'horario': '09:00'}]\ncaminho.write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding='utf-8')\nconteudo = json.loads(caminho.read_text(encoding='utf-8'))\nprint(conteudo)",
+    "explicacao": "JSON é um formato de texto para representar dados como objetos, listas, strings, números, booleanos e null. Em Python, `json.load(arquivo)` lê JSON de um arquivo aberto; `json.loads(texto)` lê de uma string. `json.dump(dados, arquivo, ensure_ascii=False, indent=2)` grava um objeto Python como JSON; `json.dumps` devolve o texto. `pathlib.Path` representa caminhos e oferece `read_text`/`write_text`. Use JSON para dados estruturados simples; ele não preserva tipos Python especiais como tupla ou set sem conversão. Trate `JSONDecodeError` quando o arquivo estiver inválido e não sobrescreva dados antes de validar.",
+    "objetivo": "Persistir cadastros e configurações em arquivos JSON e organizar caminhos com pathlib.",
+    "pre_requisitos": [
+      "open_with",
+      "import",
+      "dicionarios",
+      "listas"
+    ],
+    "erros_comuns": [
+      {
+        "equivoco": "Usar json.loads com um objeto de arquivo",
+        "causa": "loads recebe texto; load recebe um arquivo aberto."
+      },
+      {
+        "equivoco": "Esquecer que JSON não aceita todos os tipos Python",
+        "causa": "Converta set, datetime e outros tipos especiais para formatos compatíveis antes de salvar."
+      },
+      {
+        "equivoco": "Sobrescrever arquivo sem validar os dados",
+        "causa": "Valide a estrutura e preserve uma cópia quando o arquivo contém dados importantes."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "json_arquivos_01",
+        "habilidade": "load_loads",
+        "enunciado": "Qual a diferença entre json.load e json.loads?",
+        "resposta_esperada": "load lê de arquivo; loads lê de uma string",
+        "explicacao": "A letra s indica a variante que recebe uma string."
+      },
+      {
+        "id": "json_arquivos_02",
+        "habilidade": "dump",
+        "enunciado": "O que ensure_ascii=False ajuda a preservar?",
+        "resposta_esperada": "Caracteres Unicode, como acentos, no texto JSON",
+        "explicacao": "A opção evita escapar caracteres não ASCII como sequências \\u."
+      },
+      {
+        "id": "json_arquivos_03",
+        "habilidade": "pathlib",
+        "enunciado": "Que tipo de objeto Path('dados.json') cria?",
+        "resposta_esperada": "Um objeto de caminho do pathlib",
+        "explicacao": "Path representa um caminho de arquivo de forma independente do sistema operacional."
+      }
+    ]
+  },
+  "depuracao": {
+    "assunto": "Depuração",
+    "nivel": 3,
+    "serve": "Entender mensagens de erro, localizar a linha que falhou e isolar defeitos.",
+    "como": "Traceback; última linha; print temporário; reproduzir caso mínimo",
+    "exemplo": "Ver exemplo comentado.",
+    "erro_comum": "Corrigir a linha errada sem ler a exceção",
+    "exemplo_comentado": "# Investiga por que a soma está concatenando texto.\nquantidade = '3'\npreco = 10\nprint('Tipos:', type(quantidade), type(preco))\nquantidade = int(quantidade)\ntotal = quantidade * preco\nprint('Total:', total)",
+    "explicacao": "Depurar é descobrir a causa de um comportamento incorreto, não apenas apagar a mensagem de erro. Leia o traceback de baixo para cima: a última linha mostra o tipo e a mensagem da exceção; os quadros acima mostram o caminho até a falha e a linha do seu código. Reproduza o problema com a menor entrada possível. Use print temporário para observar valores e tipos antes da linha suspeita; remova esses prints depois. Diferencie erro de sintaxe, exceção em execução e erro lógico, que pode não gerar exceção. Mude uma coisa por vez e teste novamente.",
+    "objetivo": "Ler um traceback, identificar tipo e local do erro e criar um caso mínimo para investigar.",
+    "pre_requisitos": [
+      "erros_comuns",
+      "try_except",
+      "print",
+      "variaveis",
+      "if_elif_else"
+    ],
+    "erros_comuns": [
+      {
+        "equivoco": "Ignorar a última linha do traceback",
+        "causa": "A última linha informa o tipo e a mensagem da exceção, que orientam a investigação."
+      },
+      {
+        "equivoco": "Alterar várias partes ao mesmo tempo",
+        "causa": "Mude uma hipótese por vez para descobrir qual alteração resolveu ou causou o problema."
+      },
+      {
+        "equivoco": "Confundir erro lógico com exceção",
+        "causa": "Um programa pode executar sem erro e produzir resultado errado; compare o resultado com o esperado."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "depuracao_01",
+        "habilidade": "traceback",
+        "enunciado": "O que a última linha de um traceback normalmente informa?",
+        "resposta_esperada": "O tipo da exceção e sua mensagem",
+        "explicacao": "Ela resume o erro que encerrou a execução."
+      },
+      {
+        "id": "depuracao_02",
+        "habilidade": "investigacao",
+        "enunciado": "Por que reproduzir o erro com uma entrada pequena?",
+        "resposta_esperada": "Para isolar a causa e reduzir fatores que confundem a análise",
+        "explicacao": "Um caso mínimo torna o comportamento mais fácil de observar."
+      },
+      {
+        "id": "depuracao_03",
+        "habilidade": "categoria",
+        "enunciado": "Um programa executa sem exceção, mas calcula o total errado. Que tipo de problema é?",
+        "resposta_esperada": "Erro lógico",
+        "explicacao": "O fluxo executa, mas a regra ou o cálculo está incorreto."
+      }
+    ]
+  },
+  "git_github": {
+    "assunto": "Ferramentas de desenvolvimento",
+    "nivel": 4,
+    "serve": "Registrar versões do projeto e colaborar com branches e pull requests.",
+    "como": "git status/add/commit/push/pull; branch; PR no GitHub",
+    "exemplo": "Ver exemplo comentado.",
+    "erro_comum": "Confundir commit local com envio ao GitHub",
+    "exemplo_comentado": "# Comandos abaixo são executados no terminal, dentro da pasta do repositório.\n# git status\n# git switch -c melhoria-agenda\n# git add arquivo.py\n# git commit -m \"Melhora validacao da agenda\"\n# git push -u origin melhoria-agenda\n# Depois, abra uma Pull Request no GitHub.",
+    "explicacao": "Git é um sistema de controle de versões local; GitHub hospeda repositórios e facilita colaboração. `git status` mostra alterações; `git add` prepara arquivos; `git commit` registra um snapshot local; `git push` envia commits ao remoto; `git pull` busca e integra mudanças. Use `git switch -c nome` para criar e trocar para uma branch. Uma pull request (PR) propõe integrar uma branch a outra para revisão. Antes de commit, confira status e diff; não inclua segredos, arquivos pessoais, ambientes virtuais ou dados locais. Não confunda commit com push: um commit ainda pode existir apenas na máquina.",
+    "objetivo": "Criar commits pequenos, publicar uma branch e propor mudanças por pull request.",
+    "pre_requisitos": [
+      "venv_pip",
+      "depuracao",
+      "modulos_projeto"
+    ],
+    "erros_comuns": [
+      {
+        "equivoco": "Achar que commit envia ao GitHub",
+        "causa": "commit registra localmente; push publica os commits no repositório remoto."
+      },
+      {
+        "equivoco": "Trabalhar diretamente na branch principal sem conferir estado",
+        "causa": "Confira status, atualize a base e use branches para isolar mudanças."
+      },
+      {
+        "equivoco": "Adicionar arquivos sensíveis ou temporários",
+        "causa": "Revise git status e git diff; mantenha segredos e arquivos locais fora do repositório."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "git_github_01",
+        "habilidade": "commit_push",
+        "enunciado": "Qual a diferença entre git commit e git push?",
+        "resposta_esperada": "commit registra localmente; push envia os commits ao remoto",
+        "explicacao": "São etapas diferentes do fluxo de versionamento."
+      },
+      {
+        "id": "git_github_02",
+        "habilidade": "branch",
+        "enunciado": "Para que criar uma branch?",
+        "resposta_esperada": "Para desenvolver uma mudança isolada sem alterar diretamente a linha principal",
+        "explicacao": "A branch separa o trabalho até que esteja revisado e integrado."
+      },
+      {
+        "id": "git_github_03",
+        "habilidade": "pr",
+        "enunciado": "O que uma pull request propõe?",
+        "resposta_esperada": "Revisar e integrar mudanças de uma branch em outra",
+        "explicacao": "A PR é o espaço de discussão e revisão antes da integração."
+      }
+    ]
+  },
+  "modulos_projeto": {
+    "assunto": "Organização de código",
+    "nivel": 4,
+    "serve": "Separar o programa em arquivos e pastas com responsabilidades claras.",
+    "como": "import; from pacote.modulo import nome; __init__.py",
+    "exemplo": "Ver exemplo comentado.",
+    "erro_comum": "Executar arquivo de dentro do pacote e quebrar imports",
+    "exemplo_comentado": "# Exemplo de estrutura:\n# petshop/\n#   __init__.py\n#   precos.py\n#   validacoes.py\n# main.py\n# Em precos.py: def calcular_total(preco, taxa): return preco + taxa\n# Em main.py:\nfrom petshop.precos import calcular_total\n\nprint(calcular_total(40, 5))",
+    "explicacao": "Um módulo é um arquivo Python que pode ser importado por outro. Separe responsabilidades: por exemplo, `calculadora.py` para regras de preço, `validacoes.py` para validações e `main.py` para iniciar o programa. Pastas podem formar pacotes; `__init__.py` identifica explicitamente um pacote tradicional e pode expor recursos. Use imports consistentes a partir da raiz do projeto e execute o ponto de entrada a partir dessa raiz (`python -m pacote` quando aplicável). Evite nomes de arquivos que sombreiem módulos padrão e evite ciclos de importação.",
+    "objetivo": "Organizar um pequeno sistema em módulos reutilizáveis e importar funções sem duplicar código.",
+    "pre_requisitos": [
+      "import",
+      "def_return",
+      "venv_pip"
+    ],
+    "erros_comuns": [
+      {
+        "equivoco": "Copiar a mesma função em vários arquivos",
+        "causa": "Mantenha a implementação em um módulo e importe-a onde for necessária."
+      },
+      {
+        "equivoco": "Nomear arquivo local como json.py ou random.py",
+        "causa": "O arquivo pode sombrear a biblioteca padrão e causar imports inesperados."
+      },
+      {
+        "equivoco": "Executar o módulo de dentro da pasta errada",
+        "causa": "Execute a partir da raiz do projeto ou use python -m com o caminho do pacote."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "modulos_projeto_01",
+        "habilidade": "modulo",
+        "enunciado": "O que é um módulo Python?",
+        "resposta_esperada": "Um arquivo Python que pode ser importado por outro arquivo",
+        "explicacao": "Módulos permitem separar e reutilizar código."
+      },
+      {
+        "id": "modulos_projeto_02",
+        "habilidade": "import",
+        "enunciado": "Como importar calcular_total do módulo petshop.precos?",
+        "resposta_esperada": "from petshop.precos import calcular_total",
+        "explicacao": "A sintaxe importa o nome indicado do módulo especificado."
+      },
+      {
+        "id": "modulos_projeto_03",
+        "habilidade": "organizacao",
+        "enunciado": "Onde colocar a lógica de cálculo de preços em um projeto de pet shop?",
+        "resposta_esperada": "Em um módulo próprio de regras/preços",
+        "explicacao": "Separar responsabilidades facilita manutenção e testes."
+      }
+    ]
+  },
+  "classes_objetos": {
+    "assunto": "Programação orientada a objetos",
+    "nivel": 5,
+    "serve": "Agrupar dados e comportamentos relacionados em objetos.",
+    "como": "class; __init__; self; atributos e métodos",
+    "exemplo": "Ver exemplo comentado.",
+    "erro_comum": "Esquecer self nos métodos de instância",
+    "exemplo_comentado": "# Representa um serviço oferecido pelo pet shop.\nclass Servico:\n    def __init__(self, nome, preco):\n        self.nome = nome\n        self.preco = preco\n\n    def descricao(self):\n        return f'{self.nome}: R$ {self.preco:.2f}'\n\nbanho = Servico('Banho', 45)\nprint(banho.descricao())",
+    "explicacao": "Uma classe descreve uma estrutura e os comportamentos que seus objetos terão. Uma instância é um objeto criado a partir da classe. `__init__` inicializa os atributos e `self` representa a instância que está recebendo a chamada do método. Use classes quando dados e operações pertencem naturalmente à mesma entidade e precisam manter estado. Para scripts pequenos e transformações simples, funções e dicionários podem ser suficientes; não crie classes só por formalidade.",
+    "objetivo": "Definir uma classe simples para representar entidades do sistema e criar instâncias com estado próprio.",
+    "pre_requisitos": [
+      "def_return",
+      "parametros",
+      "dicionarios",
+      "modulos_projeto"
+    ],
+    "erros_comuns": [
+      {
+        "equivoco": "Esquecer self na definição do método de instância",
+        "causa": "O Python passa a instância automaticamente como primeiro argumento; declare esse parâmetro."
+      },
+      {
+        "equivoco": "Confundir classe com objeto",
+        "causa": "A classe é o molde; a instância é o objeto criado a partir dele."
+      },
+      {
+        "equivoco": "Criar classe para qualquer variável",
+        "causa": "Use classe quando houver estado e comportamentos relacionados; estruturas simples podem ser mais claras."
+      }
+    ],
+    "exercicios": [
+      {
+        "id": "classes_objetos_01",
+        "habilidade": "conceito",
+        "enunciado": "O que é uma instância?",
+        "resposta_esperada": "Um objeto criado a partir de uma classe",
+        "explicacao": "A classe define a estrutura; a instância é um objeto concreto."
+      },
+      {
+        "id": "classes_objetos_02",
+        "habilidade": "self",
+        "enunciado": "O que self representa em um método de instância?",
+        "resposta_esperada": "O próprio objeto que recebeu a chamada",
+        "explicacao": "Ele permite acessar atributos e outros métodos daquela instância."
+      },
+      {
+        "id": "classes_objetos_03",
+        "habilidade": "init",
+        "enunciado": "Qual é a responsabilidade comum de __init__?",
+        "resposta_esperada": "Inicializar os atributos do novo objeto",
+        "explicacao": "O método configura o estado inicial da instância."
       }
     ]
   }
