@@ -177,11 +177,11 @@ def gerar_variantes_do_catalogo(catalogo, topico_id, progressos=None):
     # etc.) precisa ser a propria aula ou ja estar dominado. Conceito
     # nao reconhecido falha fechado: nenhuma variante e gerada.
     usados = detectar_conceitos(arvore, codigo)
-    if usados is None:
+    if usados is None or progressos is None:
+        # Sem progresso real, nenhum dominio e presumido.
         return ()
-    if progressos is not None:
-        if not usados <= _topicos_dominados(progressos) | {topico_id}:
-            return ()
+    if not usados <= _topicos_dominados(progressos) | {topico_id}:
+        return ()
     quantidade_entradas = sum(
         1 for no in ast.walk(arvore)
         if isinstance(no, ast.Call) and isinstance(no.func, ast.Name)

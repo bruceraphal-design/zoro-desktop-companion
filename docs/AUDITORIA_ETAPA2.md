@@ -461,4 +461,4 @@ Correção aplicada sobre o head `fd1bf4f` (Issue #13), Etapa 2 apenas:
 
 ### Contagens atuais
 
-59 tópicos; **247 exercícios**; **118 modelos** da Oficina. Suíte completa: **544 testes, 1 skip, OK** (`python3 -m unittest discover -s tests`).
+59 tópicos; **247 exercícios**; **118 modelos** da Oficina. Suíte completa: **548 testes, 1 skip, OK** (`python3 -m unittest discover -s tests`).

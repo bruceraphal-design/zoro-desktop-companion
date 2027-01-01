@@ -225,6 +225,10 @@ def detectar_conceitos(arvore, codigo=""):
                     base = base.value
                 if isinstance(base, ast.Name) and base.id in apelidos_modulo:
                     conceitos |= _MODULOS[apelidos_modulo[base.id]]
+                elif isinstance(no.func.value, ast.Call) and isinstance(
+                        no.func.value.func, ast.Name) \
+                        and no.func.value.func.id in definidas:
+                    conceitos.add("classes_objetos")
                 elif metodo in _METODOS:
                     conceitos |= _METODOS[metodo]
                 else:
@@ -239,7 +243,10 @@ def detectar_conceitos(arvore, codigo=""):
                 conceitos |= _MODULOS[apelidos_modulo[base.id]]
             elif isinstance(base, ast.Name) and base.id == "self":
                 conceitos.add("classes_objetos")
-            elif no.attr in atributos_classe:
+            elif no.attr in atributos_classe or (
+                    isinstance(no.value, ast.Call)
+                    and isinstance(no.value.func, ast.Name)
+                    and no.value.func.id in definidas):
                 conceitos.add("classes_objetos")
             elif no.attr in _METODOS:
                 conceitos |= _METODOS[no.attr]
