@@ -13,13 +13,39 @@
  */
 (function () {
   var aviso = document.getElementById("aviso");
+  // Casca transparente (Tauri/pywebview) pede fundo transparente; no
+  // navegador o fundo e o escuro do tema, nunca branco.
+  var paramsPalco = new URLSearchParams(window.location.search);
+  if (paramsPalco.get("transparente") === "1" || window.__TAURI__) {
+    document.body.classList.add("transparente");
+  }
+  function confirmarPalco(status, detalhe) {
+    try {
+      fetch("/palco-confirmacao", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tipo: "palco", status: status,
+                               detalhe: String(detalhe || "") })
+      }).catch(function () { /* sem lancador HTTP */ });
+    } catch (e) { /* confirmacao e diagnostico, nao pode quebrar o palco */ }
+  }
   function mostrarAviso(texto) {
     aviso.textContent = texto;
     aviso.hidden = false;
   }
+  function mostrarErro(texto) {
+    mostrarAviso(texto);
+    confirmarPalco("erro", texto);
+  }
+  mostrarAviso("Carregando o avatar Live2D...");
+  window.addEventListener("error", function (ev) {
+    mostrarErro("Erro no palco do avatar: " + (ev.message || ev.type) +
+      "\nConfira a internet (bibliotecas do palco) e rode: " +
+      "python organizador.py avatar");
+  });
 
   if (typeof Live2DCubismCore === "undefined") {
-    mostrarAviso(
+    mostrarErro(
       "Cubism SDK Core nao encontrado.\n" +
       "Baixe o Cubism SDK for Web aceitando os termos da Live2D e coloque\n" +
       "live2dcubismcore.min.js em avatar_modelo/sdk/ (ver README da pasta)."
@@ -27,7 +53,7 @@
     return;
   }
   if (typeof PIXI === "undefined" || !PIXI.live2d) {
-    mostrarAviso(
+    mostrarErro(
       "Bibliotecas de renderizacao (PixiJS/pixi-live2d-display) nao carregaram.\n" +
       "Verifique a internet ou coloque os arquivos MIT em palco/vendor/."
     );
@@ -151,15 +177,22 @@
     return PIXI.live2d.Live2DModel.from(url, { autoInteract: false });
   }).then(function (modelo) {
     app.stage.addChild(modelo);
+    aviso.hidden = true;
+    confirmarPalco("carregado", "");
 
+    // Tamanho original do modelo (sem escala): modelo.width muda com a
+    // escala aplicada e fazia o encaixe errar a cada resize.
+    var larguraOriginal = modelo.internalModel.width || modelo.width;
+    var alturaOriginal = modelo.internalModel.height || modelo.height;
+    if (modelo.anchor) modelo.anchor.set(0.5, 1);
     function encaixar() {
       var escala = Math.min(
-        window.innerWidth / modelo.width,
-        window.innerHeight / modelo.height
+        window.innerWidth / larguraOriginal,
+        window.innerHeight / alturaOriginal
       ) * 0.98;
       modelo.scale.set(escala);
-      modelo.x = (window.innerWidth - modelo.width) / 2;
-      modelo.y = window.innerHeight - modelo.height;
+      modelo.x = window.innerWidth / 2;
+      modelo.y = window.innerHeight;
     }
     encaixar();
     window.addEventListener("resize", encaixar);
@@ -264,7 +297,7 @@
     // Motion idle do modelo, se ele tiver grupo "Idle".
     try { modelo.motion("Idle"); } catch (e) { /* sem motion idle */ }
   }).catch(function (erro) {
-    mostrarAviso(
+    mostrarErro(
       "Nao consegui carregar o modelo Live2D.\n" +
       "Confira se avatar_modelo/modelo/ tem um *.model3.json completo\n" +
       "(moc3, texturas, physics) e rode: python organizador.py avatar\n" +

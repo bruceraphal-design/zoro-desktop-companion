@@ -15,11 +15,13 @@ try:
     from .avatar_live2d import (
         PORTA_CASCA, PonteAvatar, _abrir_janela, _agendar_trazer_para_frente,
         _palco_ja_aberto, criar_servidor, detectar, detectar_casca,
+        diagnosticar_confirmacao,
     )
 except ImportError:  # execucao direta, sem pacote
     from avatar_live2d import (
         PORTA_CASCA, PonteAvatar, _abrir_janela, _agendar_trazer_para_frente,
         _palco_ja_aberto, criar_servidor, detectar, detectar_casca,
+        diagnosticar_confirmacao,
     )
 
 RAIZ_PADRAO = Path(__file__).resolve().parent.parent
@@ -119,6 +121,10 @@ class AvatarIntegrado:
                 self._processo = _abrir_janela(url, casca=casca,
                                                 raiz=self.raiz)
             self.ativo = True
+            threading.Thread(
+                target=diagnosticar_confirmacao,
+                args=(self.ponte,), kwargs={"registrar": self._log},
+                daemon=True).start()
             self._log("Personagem: avatar Live2D (" + casca["detalhe"] + ")")
             return True
         except Exception as erro:
@@ -154,6 +160,12 @@ class AvatarIntegrado:
     def sincronizar(self, estado, texto="", emocao="", ocupado=False):
         """Manda estado/expressao/fala ao palco; False = palco fora do ar."""
         if not self.ativo:
+            return False
+        if not self.remoto and self.ponte.palco_status()[0] == "erro":
+            self.ativo = False
+            self._log("Palco Live2D avisou erro de carregamento; "
+                      "personagem procedural de volta. O Zoro continua aberto.")
+            self.fechar()
             return False
         processo = self._processo
         if processo is not None and hasattr(processo, "poll") \

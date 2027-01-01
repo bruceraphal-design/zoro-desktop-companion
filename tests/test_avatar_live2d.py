@@ -183,6 +183,11 @@ class TestPosicaoJanela(unittest.TestCase):
         self.assertIn("--window-size=420,560", args)
         self.assertIn("--window-position=1484,464", args)
         self.assertIn("--app=http://127.0.0.1:8765/palco/index.html", args)
+        # Perfil proprio: navegador nunca reaproveita janela/aba existente.
+        perfil = [a for a in args if a.startswith("--user-data-dir=")]
+        self.assertEqual(len(perfil), 1)
+        self.assertIn(".perfil-navegador", perfil[0])
+        self.assertIn("--no-first-run", args)
 
     def test_trazer_para_frente_windows_topmost(self):
         chamadas = []
@@ -360,3 +365,39 @@ class TestAvatarIntegrado(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestConfirmacaoPalco(unittest.TestCase):
+    def test_palco_confirma_carregamento(self):
+        ponte = live2d.PonteAvatar()
+        ponte.registrar_palco("carregado")
+        self.assertEqual(ponte.aguardar_palco(0.1), ("carregado", ""))
+        logs = []
+        self.assertTrue(live2d.diagnosticar_confirmacao(
+            ponte, timeout=0.1, registrar=logs.append))
+        self.assertIn("confirmado", logs[0])
+
+    def test_sem_confirmacao_diagnostica(self):
+        logs = []
+        self.assertFalse(live2d.diagnosticar_confirmacao(
+            live2d.PonteAvatar(), timeout=0.05, registrar=logs.append))
+        texto = "\n".join(logs)
+        self.assertIn("nao confirmou", texto)
+        self.assertIn("organizador.py avatar", texto)
+
+    def test_erro_do_palco_diagnostica(self):
+        ponte = live2d.PonteAvatar()
+        ponte.registrar_palco("erro", "CDN nao carregou")
+        logs = []
+        self.assertFalse(live2d.diagnosticar_confirmacao(
+            ponte, timeout=0.1, registrar=logs.append))
+        self.assertIn("CDN nao carregou", "\n".join(logs))
+
+    def test_palco_fundo_escuro_e_confirmacao(self):
+        raiz = Path(__file__).resolve().parent.parent
+        css = (raiz / "avatar_modelo/palco/palco.css").read_text()
+        js = (raiz / "avatar_modelo/palco/palco.js").read_text()
+        self.assertIn("#101820", css)          # fundo escuro, nunca branco
+        self.assertIn("body.transparente", css)
+        self.assertIn("/palco-confirmacao", js)
+        self.assertIn("internalModel.width", js)  # encaixe pelo tamanho original

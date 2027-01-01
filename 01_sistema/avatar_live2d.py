@@ -42,6 +42,8 @@ LARGURA_JANELA = 420
 ALTURA_JANELA = 560
 MARGEM_JANELA = 16
 TITULO_JANELA = "Avatar Live2D do Zoro"
+PERFIL_NAVEGADOR = ".perfil-navegador"  # perfil proprio: nunca reaproveita aba/janela
+TEMPO_CONFIRMACAO_PALCO = 8.0  # segundos esperando o palco confirmar o modelo
 
 # Lip-sync por vogal (metodo inspirado no echan, MIT): cada vogal tem uma
 # forma de boca propria (abertura, forma); consoante fecha um pouco.
@@ -102,10 +104,24 @@ def _area_trabalho_windows(user32=None):
     return None
 
 
-def argumentos_navegador(exe, url, posicao):
-    """Argumentos do navegador em modo aplicativo, ja no lugar certo."""
+def perfil_navegador(raiz=None):
+    """Pasta do perfil proprio do navegador do avatar (dentro do projeto)."""
+    raiz = Path(raiz) if raiz else RAIZ_PADRAO
+    return raiz / PASTA_AVATAR / PERFIL_NAVEGADOR
+
+
+def argumentos_navegador(exe, url, posicao, perfil=None):
+    """Argumentos do navegador em modo aplicativo, ja no lugar certo.
+
+    O ``--user-data-dir`` proprio e essencial: sem ele, Chrome/Edge
+    reaproveitam a janela existente e ignoram --app, tamanho e posicao,
+    abrindo uma aba comum em tela cheia.
+    """
     x, y = posicao
+    perfil = Path(perfil) if perfil else perfil_navegador()
     return [exe, "--app=" + url,
+            "--user-data-dir=" + str(perfil),
+            "--no-first-run", "--no-default-browser-check",
             "--window-size=%d,%d" % (LARGURA_JANELA, ALTURA_JANELA),
             "--window-position=%d,%d" % (x, y)]
 
@@ -265,105 +281,6 @@ def formatar_diagnostico(diag):
     return "\n".join(linhas)
 
 
-LINKS_OFICIAIS = """Baixe os ZIPs oficiais (gratuitos, aceitando os termos da Live2D):
-1. Cubism SDK for Web: https://www.live2d.com/download/cubism-sdk/download-web/
-2. Modelo de exemplo: https://www.live2d.com/en/learn/sample/momose-hiyori/
-Deixe os ZIPs na pasta Downloads e rode: python organizador.py avatar instalar"""
-
-
-def _membro_seguro(nome):
-    partes = Path(nome.replace("\\", "/")).parts
-    return not Path(nome).is_absolute() and ".." not in partes
-
-
-def _extrair_seguro(zf, destino):
-    destino = Path(destino).resolve()
-    destino.mkdir(parents=True, exist_ok=True)
-    for info in zf.infolist():
-        if not _membro_seguro(info.filename):
-            raise ValueError("ZIP recusado: caminho fora do destino: " + info.filename)
-        alvo = (destino / info.filename).resolve()
-        if destino not in alvo.parents and alvo != destino:
-            raise ValueError("ZIP recusado: caminho fora do destino: " + info.filename)
-    zf.extractall(destino)
-
-
-def _backup(pasta, rotulo):
-    if not pasta.exists() or not any(pasta.iterdir()):
-        return None
-    carimbo = datetime.now().strftime("%Y%m%d-%H%M%S")
-    destino = pasta.with_name(pasta.name + "-backup-" + carimbo)
-    shutil.move(str(pasta), str(destino))
-    print(f"Backup do {rotulo} anterior em: {destino}")
-    return destino
-
-
-def instalar_avatar(raiz=None, pastas_busca=None, confirmar=None, abrir=True):
-    """Instala SDK/modelo a partir de ZIPs ja baixados; nao baixa nada."""
-    raiz = Path(raiz) if raiz else RAIZ_PADRAO
-    base = raiz / PASTA_AVATAR
-    if pastas_busca is None:
-        pastas_busca = [Path.home() / "Downloads", raiz]
-    zips = []
-    for pasta in pastas_busca:
-        pasta = Path(pasta)
-        if pasta.is_dir():
-            zips.extend(sorted(pasta.glob("*.zip")))
-    if not zips:
-        print("Nenhum ZIP encontrado em Downloads nem na raiz do projeto.")
-        print(LINKS_OFICIAIS)
-        return 1
-    instalou = False
-    for zip_path in zips:
-        try:
-            with zipfile.ZipFile(zip_path) as zf:
-                nomes = zf.namelist()
-                core = [n for n in nomes if n.replace("\\", "/").endswith("live2dcubismcore.min.js")]
-                modelos = [n for n in nomes if n.endswith(".model3.json")]
-                if not core and not modelos:
-                    continue
-                print(f"ZIP reconhecido: {zip_path.name}")
-                if core:
-                    destino_sdk = base / "sdk"
-                    if (destino_sdk / "live2dcubismcore.min.js").exists():
-                        _backup(destino_sdk, "SDK")
-                    destino_sdk.mkdir(parents=True, exist_ok=True)
-                    dados = zf.read(core[0])
-                    (destino_sdk / "live2dcubismcore.min.js").write_bytes(dados)
-                    print("SDK Core guardado em avatar_modelo/sdk/live2dcubismcore.min.js")
-                    instalou = True
-                if modelos:
-                    destino_modelo = base / "modelo"
-                    if destino_modelo.exists() and any(destino_modelo.rglob("*.model3.json")):
-                        _backup(destino_modelo, "modelo")
-                    temporario = base / ".instalando-modelo"
-                    if temporario.exists():
-                        shutil.rmtree(temporario)
-                    _extrair_seguro(zf, temporario)
-                    origem = next(temporario.rglob("*.model3.json")).parent
-                    destino_modelo.mkdir(parents=True, exist_ok=True)
-                    for item in origem.iterdir():
-                        alvo = destino_modelo / item.name
-                        if item.is_dir():
-                            shutil.copytree(item, alvo, dirs_exist_ok=True)
-                        else:
-                            shutil.copy2(item, alvo)
-                    shutil.rmtree(temporario)
-                    print("Modelo guardado em avatar_modelo/modelo/")
-                    instalou = True
-        except (zipfile.BadZipFile, ValueError) as erro:
-            print(f"ZIP ignorado ({zip_path.name}): {erro}")
-    if not instalou:
-        print("Nenhum ZIP de SDK/modelo Live2D reconhecido.")
-        print(LINKS_OFICIAIS)
-        return 1
-    diag = detectar(raiz)
-    print(formatar_diagnostico(diag))
-    if diag.pronto and abrir:
-        return abrir_palco(raiz)
-    return 0 if diag.pronto else 1
-
-
 class PonteAvatar:
     """Estado compartilhado programa -> palco (thread-safe, sem tela)."""
 
@@ -374,6 +291,9 @@ class PonteAvatar:
         self._texto = ""
         self._visivel = True
         self._versao = 0
+        self._palco_status = ""      # "", "carregado" ou "erro"
+        self._palco_detalhe = ""
+        self._palco_evento = threading.Event()
 
     def definir_estado(self, estado):
         with self._trava:
@@ -398,6 +318,22 @@ class PonteAvatar:
         with self._trava:
             self._visivel = False
             self._versao += 1
+
+    def registrar_palco(self, status, detalhe=""):
+        """Palco confirma carregamento do modelo (ou erro) pela ponte."""
+        with self._trava:
+            self._palco_status = str(status or "")
+            self._palco_detalhe = str(detalhe or "")
+        self._palco_evento.set()
+
+    def palco_status(self):
+        with self._trava:
+            return self._palco_status, self._palco_detalhe
+
+    def aguardar_palco(self, timeout=TEMPO_CONFIRMACAO_PALCO):
+        """Espera a confirmacao do palco; devolve (status, detalhe)."""
+        self._palco_evento.wait(timeout)
+        return self.palco_status()
 
     def foto(self):
         """Foto JSON-serializavel para /estado.json; consome o pedido de fala."""
@@ -457,7 +393,7 @@ def _criar_handler(raiz, ponte, diag):
 
         def do_POST(self):
             caminho = unquote(urlparse(self.path).path)
-            if caminho != "/comando":
+            if caminho not in ("/comando", "/palco-confirmacao"):
                 return self._responder(404, {"erro": "rota desconhecida"})
             try:
                 tamanho = int(self.headers.get("Content-Length") or 0)
@@ -465,7 +401,9 @@ def _criar_handler(raiz, ponte, diag):
             except (ValueError, OSError):
                 return self._responder(400, {"erro": "JSON invalido"})
             tipo = cmd.get("tipo")
-            if tipo == "estado":
+            if caminho == "/palco-confirmacao" or tipo == "palco":
+                ponte.registrar_palco(cmd.get("status"), cmd.get("detalhe", ""))
+            elif tipo == "estado":
                 ponte.definir_estado(cmd.get("estado", "IDLE"))
             elif tipo == "falar":
                 ponte.falar(cmd.get("duracao"), cmd.get("texto", ""))
@@ -513,11 +451,33 @@ def _abrir_janela(url, titulo="Avatar Live2D do Zoro", casca=None, raiz=None):
     exe = shutil.which(casca["executavel"]) if casca["executavel"] else None
     if exe:
         posicao = posicao_janela(_area_trabalho_windows())
-        processo = subprocess.Popen(argumentos_navegador(exe, url, posicao))
+        perfil = perfil_navegador(raiz)
+        perfil.mkdir(parents=True, exist_ok=True)
+        processo = subprocess.Popen(
+            argumentos_navegador(exe, url, posicao, perfil))
         _agendar_trazer_para_frente(titulo, posicao)
         return processo
     webbrowser.open(url)
     return None
+
+
+def diagnosticar_confirmacao(ponte, timeout=TEMPO_CONFIRMACAO_PALCO,
+                            registrar=print):
+    """Espera o palco confirmar o modelo; diagnostica em pt-BR se nao vier."""
+    status, detalhe = ponte.aguardar_palco(timeout)
+    if status == "carregado":
+        registrar("Avatar Live2D: modelo carregado e confirmado pelo palco.")
+        return True
+    if status == "erro":
+        registrar("Avatar Live2D: o palco avisou erro ao carregar: " + detalhe)
+    else:
+        registrar("Avatar Live2D: o palco nao confirmou o carregamento do "
+                  "modelo em %d segundos." % int(timeout))
+    registrar("Confira: internet para as bibliotecas do palco (CDN), "
+              "avatar_modelo/sdk/live2dcubismcore.min.js presente e modelo "
+              "completo em avatar_modelo/modelo/. Diagnostico: "
+              "python organizador.py avatar --so-diagnostico")
+    return False
 
 
 def _palco_ja_aberto(porta=PORTA_CASCA, timeout=0.3):
@@ -557,6 +517,8 @@ def abrir_palco(raiz=None, ponte=None, abrir_janela=None, aguardar=True):
     fio = threading.Thread(target=servidor.serve_forever, daemon=True)
     fio.start()
     print("Palco Live2D aberto em " + url)
+    threading.Thread(target=diagnosticar_confirmacao, args=(ponte,),
+                     daemon=True).start()
     print("Feche a janela do avatar (ou Ctrl+C aqui) para encerrar.")
     try:
         if abrir_janela is not None:
@@ -579,3 +541,10 @@ def abrir_palco(raiz=None, ponte=None, abrir_janela=None, aguardar=True):
 
 if __name__ == "__main__":
     raise SystemExit(abrir_palco())
+
+# Instalador em modulo proprio (limite de tamanho); reexportado aqui para
+# quem ja importava instalar_avatar de avatar_live2d.
+try:
+    from .avatar_instalador import instalar_avatar  # noqa: F401
+except ImportError:
+    from avatar_instalador import instalar_avatar  # noqa: F401
