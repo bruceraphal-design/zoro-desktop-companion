@@ -1080,7 +1080,19 @@ class JanelaAulas:
                 feedback.configure(text=f"Todos os testes passaram ({resultado['testes_passaram']}/{resultado['total_testes']}). Evidência registrada. " + ("Tentativa assistida." if resultado['assistida'] else "Evidência independente."), fg=VERDE)
             else:
                 detalhe = resultado.get("erro") or {}
-                feedback.configure(text=f"Testes: {resultado['testes_passaram']}/{resultado['total_testes']}. " + detalhe.get("significado", "A saída não corresponde ao esperado.") + " " + detalhe.get("primeiro_passo", "Confira a linha indicada."), fg=AMARELO)
+                passos = resultado.get("rastreio", ())[-5:]
+                rastreio = "\\n".join(
+                    f"Linha {passo['linha']}: {passo['variaveis']}"
+                    for passo in passos
+                )
+                texto = (
+                    f"Testes: {resultado['testes_passaram']}/{resultado['total_testes']}. "
+                    + detalhe.get("significado", "A saída não corresponde ao esperado.")
+                    + " " + detalhe.get("primeiro_passo", "Confira a linha indicada.")
+                    + f"\\nSua linha suspeita: {linha.get()}. Hipótese: {hipotese.get()}"
+                    + (f"\\nRastreio de variáveis:\\n{rastreio}" if rastreio else "")
+                )
+                feedback.configure(text=texto, fg=AMARELO)
         def dica(nivel):
             try:
                 texto = self.servico.dica_conserto(topico_id, atual["desafio"]["id"], nivel)
