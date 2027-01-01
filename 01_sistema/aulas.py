@@ -1081,7 +1081,7 @@ class JanelaAulas:
             else:
                 detalhe = resultado.get("erro") or {}
                 passos = resultado.get("rastreio", ())[-5:]
-                rastreio = "\\n".join(
+                rastreio = "\n".join(
                     f"Linha {passo['linha']}: {passo['variaveis']}"
                     for passo in passos
                 )
@@ -1089,8 +1089,8 @@ class JanelaAulas:
                     f"Testes: {resultado['testes_passaram']}/{resultado['total_testes']}. "
                     + detalhe.get("significado", "A saída não corresponde ao esperado.")
                     + " " + detalhe.get("primeiro_passo", "Confira a linha indicada.")
-                    + f"\\nSua linha suspeita: {linha.get()}. Hipótese: {hipotese.get()}"
-                    + (f"\\nRastreio de variáveis:\\n{rastreio}" if rastreio else "")
+                    + f"\nSua linha suspeita: {linha.get()}. Hipótese: {hipotese.get()}"
+                    + (f"\nRastreio de variáveis:\n{rastreio}" if rastreio else "")
                 )
                 feedback.configure(text=texto, fg=AMARELO)
         def dica(nivel):
