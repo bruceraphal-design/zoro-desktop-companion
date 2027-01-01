@@ -205,7 +205,7 @@ def _modelos(indice):
         },
         {
             "id": "acumulador_reiniciado", "tipo": "logica",
-            "formato": "prever_erro",
+            "formato": "parsons",
             "objetivo": "Faça o total somar todos os serviços, não apenas o último.",
             "referencia": 'total = 0\nfor preco in [10, 20, 30]:\n    total += preco\nprint(total)',
             "defeituoso": 'for preco in [10, 20, 30]:\n    total = 0\n    total += preco\nprint(total)',
@@ -267,12 +267,36 @@ def construir_desafios(catalogo, topico_id):
             "objetivo": modelo["objetivo"],
             "codigo_defeituoso": modelo["defeituoso"],
             "codigo_referencia": modelo["referencia"],
+            "pecas_parsons": (
+                list(reversed(modelo["referencia"].splitlines()))
+                if modelo["formato"] == "parsons" else []
+            ),
             "testes_visiveis": modelo["testes_visiveis"],
             "testes_ocultos": modelo["testes_ocultos"],
             "dicas": modelo["dicas"],
             "explicacao": modelo["explicacao"],
         })
     return tuple(desafios)
+
+
+def gerar_variantes_do_catalogo(catalogo, topico_id):
+    """Cria mutantes apenas de exemplos comentados que executam e produzem saida."""
+    if topico_id not in catalogo:
+        raise KeyError(f"Tópico desconhecido: {topico_id}")
+    comando = catalogo[topico_id]
+    codigo = comando.get("exemplo_comentado", "")
+    if not isinstance(codigo, str) or not codigo.strip():
+        return ()
+    try:
+        execucao = executar_codigo_isolado(codigo, ())
+    except (CodigoDesafioInvalido, SyntaxError, ValueError):
+        return ()
+    if not execucao.ok or not execucao.saida.strip():
+        return ()
+    casos = [{"entradas": [], "saida_esperada": execucao.saida.strip()}]
+    return gerar_variantes(
+        codigo, topico_id, f"depuracao_{topico_id}", casos
+    )
 
 
 def validar_desafio(desafio):
