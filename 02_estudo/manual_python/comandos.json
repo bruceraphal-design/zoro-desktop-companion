@@ -1951,7 +1951,7 @@
     "pre_requisitos": [
       "def_return",
       "try_except",
-      "strings"
+      "metodos_str"
     ],
     "objetivo": "Ler e gravar arquivos de texto com codificação definida e fechamento garantido.",
     "explicacao": "`open(caminho, modo, encoding='utf-8')` abre um arquivo. `r` lê, `w` cria ou sobrescreve e `a` acrescenta ao final. `with` fecha o arquivo automaticamente mesmo se ocorrer uma exceção. Para ler use read, readline ou iteração; para gravar use write. `pathlib.Path` ajuda a montar caminhos sem concatenar barras manualmente. Não use w quando precisa preservar o conteúdo anterior.",
@@ -2163,7 +2163,7 @@
     "erro_comum": "sleep trava janela",
     "pre_requisitos": [
       "import",
-      "strings",
+      "metodos_str",
       "funcoes_nativas"
     ],
     "objetivo": "Obter, comparar e formatar datas e horários e medir pausas simples.",
