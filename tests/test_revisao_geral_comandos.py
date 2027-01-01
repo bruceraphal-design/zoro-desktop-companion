@@ -100,3 +100,10 @@ class TestFuncoesPublicasEtapa2(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestInicializacaoRuntime(unittest.TestCase):
+    def test_constantes_do_runtime_existem(self):
+        constantes = importlib.import_module("01_sistema.aplicacao_constantes")
+        for nome in ("ALTURA_JANELA", "ALTURA_PERSONAGEM", "LARGURA_JANELA", "LARGURA_PERSONAGEM"):
+            self.assertIsInstance(getattr(constantes, nome), int, nome)
