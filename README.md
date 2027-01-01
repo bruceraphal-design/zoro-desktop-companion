@@ -66,6 +66,8 @@ Esse arquivo está no `.gitignore` e não deve ser enviado ao GitHub. Nunca colo
 
 Para abrir um menu que localiza arquivos, mostra a pasta correta do projeto e diagnostica imports Python, execute `Assistente_Caminhos.bat` na pasta do Zoro. O atalho usa primeiro o Python de `.venv`, depois tenta Python 3.12 e, por ultimo, o comando `python`. Nao e necessario ativar o ambiente virtual nem abrir o VS Code.
 
+O atalho principal `Iniciar_Zoro.bat` agora usa um inicializador silencioso. Se o Zoro falhar com `ModuleNotFoundError`, uma janela apresenta o modulo, o arquivo de origem e a sugestao do Assistente de Caminhos. O diagnostico e somente leitura: nao corrige imports, instala pacotes nem altera arquivos. Erros de outro tipo exibem o trecho final da mensagem de falha. Para abrir o menu de busca manual, continue usando `Assistente_Caminhos.bat`.
+
 Tambem pode ser iniciado pelo PowerShell:
 
 ```powershell
