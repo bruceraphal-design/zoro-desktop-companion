@@ -7,7 +7,11 @@ def montar_mapa_trilha(catalogo, progressos, recomendacao, hoje):
     proximos = set(recomendacao.proximos_topicos)
     revisoes = set(recomendacao.topicos_revisao)
     nos = []
-    for topico_id, topico in catalogo.items():
+    topicos_ordenados = sorted(
+        catalogo.items(),
+        key=lambda par: (par[1].get("nivel", 99), list(catalogo).index(par[0])),
+    )
+    for topico_id, topico in topicos_ordenados:
         progresso = progressos.get(topico_id, ProgressoTopico(topico_id))
         requisitos = tuple(topico.get("pre_requisitos", ()))
         faltantes = tuple(
