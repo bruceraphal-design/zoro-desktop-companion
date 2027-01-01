@@ -189,9 +189,13 @@ class ExercicioMixin:
             self.estado_zoro.configure(text="ACERTOU", fg=VERDE)
             self.on_state("happy")
         elif resultado.status == "quase":
+            detalhe = ""
+            if exercicio.get("tipo_resposta") == "saida":
+                detalhe = ("Confira maiúsculas e minúsculas: escreva exatamente como "
+                           "aparece na tela, sem aspas. Exemplo de forma: Oi Zoro. ")
             feedback.configure(
                 text="Quase! Sua resposta está próxima, mas ainda falta ajustar um detalhe. "
-                     + resultado.explicacao,
+                     + detalhe + resultado.explicacao,
                 fg=AMARELO,
             )
             self.estado_zoro.configure(text="QUASE", fg=AMARELO)
@@ -205,9 +209,13 @@ class ExercicioMixin:
             self.estado_zoro.configure(text="TREINAMENTO", fg=AMARELO)
             self.on_state("training")
         else:
+            detalhe = ""
+            if exercicio.get("tipo_resposta") == "saida":
+                detalhe = ("Escreva só o que aparece na tela, sem aspas e sem o "
+                           "comando print. Exemplo de forma: Oi Zoro. ")
             feedback.configure(
                 text="Ainda não. Revise o exemplo e tente novamente. "
-                     + resultado.explicacao,
+                     + detalhe + resultado.explicacao,
                 fg=AMARELO,
             )
             self.estado_zoro.configure(text="TREINAMENTO", fg=AMARELO)
