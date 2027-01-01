@@ -33,6 +33,18 @@ class TestBuscaLocal(unittest.TestCase):
         with self.assertRaises(ValueError):
             R.buscar_recursos(CATALOGO, "if", escopo="internet")
 
+    def test_preferencias_com_campos_invalidos_usam_listas_vazias(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "referencias_estudo.json"
+            caminho.write_text(json.dumps({
+                "schema_version": 1, "favoritos": None,
+                "historico": "invalido", "buscas": None,
+            }), encoding="utf-8")
+            dados = R.carregar_preferencias(caminho)
+            self.assertEqual(dados["favoritos"], [])
+            self.assertEqual(dados["historico"], [])
+            self.assertEqual(dados["buscas"], [])
+
     def test_favoritos_historico_e_buscas_sao_locais_e_limitados(self):
         with tempfile.TemporaryDirectory() as pasta:
             caminho = Path(pasta) / "referencias_estudo.json"
