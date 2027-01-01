@@ -12,6 +12,12 @@ class TestExecucaoRestrita(unittest.TestCase):
         self.assertEqual(resultado.saida.strip(), "5")
         self.assertTrue(resultado.rastreio)
 
+    def test_permite_funcao_definida_no_proprio_desafio(self):
+        codigo = "def dobro(valor):\\n    return valor * 2\\nprint(dobro(int(input())))"
+        resultado = O.executar_codigo_isolado(codigo, ["3"])
+        self.assertTrue(resultado.ok)
+        self.assertEqual(resultado.saida.strip(), "6")
+
     def test_bloqueia_import_e_acesso_a_arquivo(self):
         for codigo in ("import os", "open('segredo.txt')", "eval('1+1')",
                        "print.__class__"):
