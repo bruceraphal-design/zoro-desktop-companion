@@ -10,6 +10,12 @@ from .modelo import (
     habilidades_com_dificuldade,
 )
 from .avaliador import ResultadoAvaliacao, avaliar_tentativa
+from .recomendador import (
+    CatalogoAprendizadoInvalido,
+    ResultadoRecomendacao,
+    recomendar_topicos,
+    validar_catalogo,
+)
 from .repositorio import (
     DadosAprendizadoInvalidos,
     RepositorioAprendizado,
@@ -18,6 +24,8 @@ from .repositorio import (
 
 __all__ = [
     "CriterioDominio",
+    "CatalogoAprendizadoInvalido",
+    "ResultadoRecomendacao",
     "CriterioDificuldade",
     "DadosAprendizadoInvalidos",
     "EstadoTopico",
@@ -28,6 +36,8 @@ __all__ = [
     "RepositorioAprendizado",
     "migrar_dados_legados",
     "registrar_evidencia",
+    "recomendar_topicos",
+    "validar_catalogo",
     "revisao_vencida",
     "habilidades_com_dificuldade",
 ]

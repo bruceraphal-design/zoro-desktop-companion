@@ -1,0 +1,161 @@
+"""Recomendacao pura de topicos, pre-requisitos e nivel demonstrado.
+
+Pre-requisitos exigem estado DOMINADO: ter lido ou iniciado um topico nao
+demonstra que a habilidade-base foi aprendida. Revisoes vencidas sao
+retornadas separadamente e priorizadas antes de novos topicos na interface.
+"""
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Mapping, Tuple
+
+from .modelo import (
+    EstadoTopico,
+    ProgressoTopico,
+    habilidades_com_dificuldade,
+    revisao_vencida,
+)
+
+
+class CatalogoAprendizadoInvalido(ValueError):
+    """Catalogo com referencias, niveis ou dependencias inconsistentes."""
+
+
+@dataclass(frozen=True)
+class ResultadoRecomendacao:
+    """Resultado imutavel da recomendacao para uma data de referencia."""
+
+    nivel_atual: int
+    topicos_revisao: Tuple[str, ...]
+    proximos_topicos: Tuple[str, ...]
+    dificuldades: Tuple[Tuple[str, Tuple[str, ...]], ...]
+
+
+def validar_catalogo(catalogo):
+    """Valida niveis, referencias e ciclos antes de recomendar qualquer topico."""
+    if not isinstance(catalogo, Mapping) or not catalogo:
+        raise CatalogoAprendizadoInvalido("catalogo deve ser um objeto nao vazio.")
+
+    grafo = {}
+    for topico_id, topico in catalogo.items():
+        if not isinstance(topico_id, str) or not topico_id.strip():
+            raise CatalogoAprendizadoInvalido("id de topico invalido.")
+        if not isinstance(topico, Mapping):
+            raise CatalogoAprendizadoInvalido(
+                f"topico {topico_id} deve ser um objeto."
+            )
+        nivel = topico.get("nivel")
+        if isinstance(nivel, bool) or not isinstance(nivel, int) or nivel < 1:
+            raise CatalogoAprendizadoInvalido(
+                f"nivel invalido para o topico {topico_id}."
+            )
+        requisitos = topico.get("pre_requisitos", [])
+        if not isinstance(requisitos, (list, tuple)):
+            raise CatalogoAprendizadoInvalido(
+                f"pre_requisitos de {topico_id} deve ser uma lista."
+            )
+        if len(requisitos) != len(set(requisitos)):
+            raise CatalogoAprendizadoInvalido(
+                f"pre-requisito duplicado no topico {topico_id}."
+            )
+        for requisito in requisitos:
+            if not isinstance(requisito, str) or requisito not in catalogo:
+                raise CatalogoAprendizadoInvalido(
+                    f"pre-requisito inexistente em {topico_id}: {requisito!r}."
+                )
+            if catalogo[requisito].get("nivel", 0) > nivel:
+                raise CatalogoAprendizadoInvalido(
+                    f"pre-requisito {requisito} esta em nivel superior a {topico_id}."
+                )
+        grafo[topico_id] = tuple(requisitos)
+
+    visitados = set()
+    pilha = set()
+
+    def visitar(topico_id):
+        if topico_id in pilha:
+            raise CatalogoAprendizadoInvalido(
+                f"ciclo de pre-requisitos detectado em {topico_id}."
+            )
+        if topico_id in visitados:
+            return
+        pilha.add(topico_id)
+        for requisito in grafo[topico_id]:
+            visitar(requisito)
+        pilha.remove(topico_id)
+        visitados.add(topico_id)
+
+    for topico_id in grafo:
+        visitar(topico_id)
+    return grafo
+
+
+def recomendar_topicos(catalogo, progressos, hoje):
+    """Calcula nivel demonstrado, revisoes vencidas e proximos topicos.
+
+    Um pre-requisito so libera o proximo topico quando esta DOMINADO.
+    O nivel atual e o maior nivel de um topico efetivamente dominado; sem
+    dominio comprovado, o aluno permanece no nivel inicial (1).
+    """
+    grafo = validar_catalogo(catalogo)
+    if not isinstance(progressos, Mapping):
+        raise TypeError("progressos deve ser um mapeamento de progresso por topico.")
+    if not isinstance(hoje, date) or isinstance(hoje, datetime):
+        raise TypeError("hoje deve ser datetime.date.")
+
+    for topico_id, progresso in progressos.items():
+        if topico_id not in catalogo:
+            raise ValueError(f"progresso de topico fora do catalogo: {topico_id}.")
+        if not isinstance(progresso, ProgressoTopico):
+            raise TypeError(f"progresso invalido para {topico_id}.")
+        if progresso.topico_id != topico_id:
+            raise ValueError(f"chave e progresso nao correspondem: {topico_id}.")
+
+    estados = {
+        topico_id: progressos.get(topico_id, ProgressoTopico(topico_id))
+        for topico_id in catalogo
+    }
+    dominados = {
+        topico_id for topico_id, progresso in estados.items()
+        if progresso.estado == EstadoTopico.DOMINADO
+    }
+    nivel_atual = max(
+        (catalogo[topico_id]["nivel"] for topico_id in dominados),
+        default=1,
+    )
+
+    dificuldades = {
+        topico_id: habilidades_com_dificuldade(progresso.evidencias)
+        for topico_id, progresso in estados.items()
+    }
+    revisoes = [
+        topico_id for topico_id, progresso in estados.items()
+        if revisao_vencida(progresso, hoje)
+    ]
+    revisoes.sort(key=lambda item: (
+        catalogo[item]["nivel"],
+        0 if dificuldades[item] else 1,
+        item,
+    ))
+
+    proximos = [
+        topico_id for topico_id, progresso in estados.items()
+        if topico_id not in dominados
+        and all(requisito in dominados for requisito in grafo[topico_id])
+    ]
+    proximos.sort(key=lambda item: (
+        catalogo[item]["nivel"],
+        0 if dificuldades[item] else 1,
+        item,
+    ))
+
+    sinais = tuple(
+        (topico_id, dificuldades[topico_id])
+        for topico_id in sorted(dificuldades)
+        if dificuldades[topico_id]
+    )
+    return ResultadoRecomendacao(
+        nivel_atual=nivel_atual,
+        topicos_revisao=tuple(revisoes),
+        proximos_topicos=tuple(proximos),
+        dificuldades=sinais,
+    )
