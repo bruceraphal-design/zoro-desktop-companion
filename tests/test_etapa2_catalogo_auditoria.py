@@ -18,7 +18,7 @@ class TestAuditoriaCatalogo(unittest.TestCase):
         self.assertEqual(len(CATALOGO), 59)
         exercicios = [e for t in CATALOGO.values() for e in t["exercicios"]]
         self.assertEqual(len(exercicios), 246)
-        self.assertEqual(len({e["id"] for e in exercicios}), 245)
+        self.assertEqual(len({e["id"] for e in exercicios}), 246)
         posicao = {topico: i for i, topico in enumerate(CATALOGO)}
         for topico, dados in CATALOGO.items():
             independentes = [
