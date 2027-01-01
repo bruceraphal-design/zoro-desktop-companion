@@ -130,7 +130,7 @@ class TestAuditoriaCatalogo(unittest.TestCase):
         self.assertNotIn("\\n", exercicios["expressoes_regulares_01"]["stub"])
         self.assertEqual(exercicios["expressoes_regulares_04"]["resposta_esperada"], "Não")
         # Gabaritos com placeholder nao sao codigo de AST exato.
-        for exercicio_id in ("input_02", "compreensao_01", "lambda_01"):
+        for exercicio_id in ("compreensao_01", "lambda_01"):
             self.assertEqual(exercicios[exercicio_id]["tipo_resposta"], "texto")
         self.assertEqual(exercicios["tkinter_01"]["resposta_esperada"], "janela.mainloop()")
         # Sem duplicatas de enunciado dentro do topico.

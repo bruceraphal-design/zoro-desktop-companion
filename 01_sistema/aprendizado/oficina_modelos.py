@@ -8,7 +8,7 @@ def _casos(entradas, esperado):
 def _modelos(indice):
     modelos = (
         {
-            "id": "dois_pontos", "tipo": "sintaxe", "formato": "achar_linha",
+            "id": "dois_pontos", "requer": ["print", "variaveis", "input", "conversao", "comparacoes", "indentacao", "if_elif_else"], "tipo": "sintaxe", "formato": "achar_linha",
             "objetivo": "Corrija a sintaxe para que a condição abra o bloco.",
             "referencia": 'quantidade = int(input())\nif quantidade > 0:\n    print("pedido")\nelse:\n    print("vazio")',
             "defeituoso": 'quantidade = int(input())\nif quantidade > 0\n    print("pedido")\nelse:\n    print("vazio")',
@@ -18,7 +18,7 @@ def _modelos(indice):
             "explicacao": "Em Python, if e outras estruturas que abrem bloco terminam com dois-pontos.",
         },
         {
-            "id": "acumulador_reiniciado", "tipo": "logica", "formato": "parsons",
+            "id": "acumulador_reiniciado", "requer": ["print", "variaveis", "input", "conversao", "contas", "acumular", "for", "listas"], "tipo": "logica", "formato": "parsons",
             "objetivo": "Faça o total somar todos os serviços, não apenas o último.",
             "referencia": 'total = 0\nfor preco in [int(input()), int(input()), int(input())]:\n    total += preco\nprint(total)',
             "defeituoso": 'for preco in [int(input()), int(input()), int(input())]:\n    total = 0\n    total += preco\nprint(total)',
@@ -28,7 +28,7 @@ def _modelos(indice):
             "explicacao": "O acumulador precisa nascer antes do laço. Se for zerado em cada volta, os valores anteriores são perdidos.",
         },
         {
-            "id": "conversao_tipo", "tipo": "execucao", "formato": "consertar_codigo",
+            "id": "conversao_tipo", "requer": ["print", "variaveis", "input", "conversao", "contas"], "tipo": "execucao", "formato": "consertar_codigo",
             "objetivo": "Corrija a conversão para que o pedido seja calculado com uma quantidade válida.",
             "referencia": 'quantidade = int(input())\npreco = 12\nprint(quantidade * preco)',
             "defeituoso": 'quantidade = int("dois")\npreco = 12\nprint(quantidade * preco)',
@@ -38,7 +38,7 @@ def _modelos(indice):
             "explicacao": "int só converte textos que representam inteiros. A entrada do usuário deve ser convertida no momento certo.",
         },
         {
-            "id": "limite_inclusivo", "tipo": "logica", "formato": "prever_erro",
+            "id": "limite_inclusivo", "requer": ["print", "variaveis", "input", "conversao", "comparacoes", "indentacao", "if_elif_else"], "tipo": "logica", "formato": "prever_erro",
             "objetivo": "Corrija a condição para que a idade mínima também seja aceita.",
             "referencia": 'idade = int(input())\nif idade >= 18:\n    print("pode")\nelse:\n    print("nao pode")',
             "defeituoso": 'idade = int(input())\nif idade > 18:\n    print("pode")\nelse:\n    print("nao pode")',
@@ -48,7 +48,7 @@ def _modelos(indice):
             "explicacao": "A regra aceita idade igual ou superior a 18. O operador > exclui o próprio limite; >= inclui.",
         },
         {
-            "id": "name_error", "tipo": "execucao", "formato": "achar_linha",
+            "id": "name_error", "requer": ["print", "variaveis", "input"], "tipo": "execucao", "formato": "achar_linha",
             "objetivo": "Localize o nome de variável escrito diferente do nome recebido.",
             "referencia": 'nome = input()\nprint("Cliente:", nome)',
             "defeituoso": 'nome = input()\nprint("Cliente:", nome_cliente)',
@@ -58,7 +58,7 @@ def _modelos(indice):
             "explicacao": "Python diferencia nomes de variáveis. A variável precisa existir e ter a mesma grafia em todos os usos.",
         },
         {
-            "id": "indice_lista", "tipo": "execucao", "formato": "prever_erro",
+            "id": "indice_lista", "requer": ["print", "variaveis", "input", "conversao", "listas", "indice_fatia", "contas"], "tipo": "execucao", "formato": "prever_erro",
             "objetivo": "Corrija o índice para selecionar o item solicitado da lista.",
             "referencia": 'itens = ["banho", "tosa"]\nindice = int(input())\nprint(itens[indice])',
             "defeituoso": 'itens = ["banho", "tosa"]\nindice = int(input())\nprint(itens[indice + 1])',
@@ -68,7 +68,7 @@ def _modelos(indice):
             "explicacao": "O índice já representa a posição pedida. Somar um desloca a busca e pode ultrapassar o fim da lista.",
         },
         {
-            "id": "chave_dicionario", "tipo": "execucao", "formato": "consertar_codigo",
+            "id": "chave_dicionario", "requer": ["print", "variaveis", "input", "dicionarios", "metodos_str"], "tipo": "execucao", "formato": "consertar_codigo",
             "objetivo": "Corrija a consulta para usar a chave cadastrada no dicionário.",
             "referencia": 'precos = {"banho": 30, "tosa": 40}\nservico = input()\nprint(precos[servico])',
             "defeituoso": 'precos = {"banho": 30, "tosa": 40}\nservico = input()\nprint(precos[servico.upper()])',
@@ -78,7 +78,7 @@ def _modelos(indice):
             "explicacao": "Dicionários consultam chaves exatas. Alterar maiúsculas e minúsculas muda a chave.",
         },
         {
-            "id": "tipo_incompativel", "tipo": "execucao", "formato": "prever_erro",
+            "id": "tipo_incompativel", "requer": ["print", "variaveis", "input", "conversao", "juntar_repetir"], "tipo": "execucao", "formato": "prever_erro",
             "objetivo": "Corrija a montagem do texto do comprovante.",
             "referencia": 'quantidade = int(input())\nprint("Total: " + str(quantidade))',
             "defeituoso": 'quantidade = int(input())\nprint("Total: " + quantidade)',
@@ -88,7 +88,7 @@ def _modelos(indice):
             "explicacao": "O operador + não concatena diretamente str com int. Converta o número para texto ou use argumentos separados no print.",
         },
         {
-            "id": "range_limite", "tipo": "logica", "formato": "parsons",
+            "id": "range_limite", "requer": ["print", "variaveis", "input", "conversao", "contas", "for", "range", "indentacao"], "tipo": "logica", "formato": "parsons",
             "objetivo": "Faça a contagem incluir também o limite informado.",
             "referencia": 'limite = int(input())\nfor numero in range(1, limite + 1):\n    print(numero)',
             "defeituoso": 'limite = int(input())\nfor numero in range(1, limite):\n    print(numero)',
@@ -98,7 +98,7 @@ def _modelos(indice):
             "explicacao": "range(1, limite) termina antes de limite. Para incluir o valor final, use limite + 1.",
         },
         {
-            "id": "retorno_ausente", "tipo": "logica", "formato": "completar_conserto",
+            "id": "retorno_ausente", "requer": ["print", "variaveis", "input", "conversao", "contas", "def_return", "indentacao"], "tipo": "logica", "formato": "completar_conserto",
             "objetivo": "Faça a função devolver o dobro para quem chamou.",
             "referencia": 'def dobro(valor):\n    return valor * 2\nprint(dobro(int(input())))',
             "defeituoso": 'def dobro(valor):\n    valor * 2\nprint(dobro(int(input())))',
@@ -108,7 +108,7 @@ def _modelos(indice):
             "explicacao": "Sem return, uma função devolve None. O resultado precisa ser retornado para o print que chamou dobro().",
         },
         {
-            "id": "divisao_zero", "tipo": "execucao", "formato": "achar_linha",
+            "id": "divisao_zero", "requer": ["print", "variaveis", "input", "conversao", "contas"], "tipo": "execucao", "formato": "achar_linha",
             "objetivo": "Corrija o divisor para usar a quantidade real de itens.",
             "referencia": 'total = int(input())\nquantidade = int(input())\nprint(total / quantidade)',
             "defeituoso": 'total = int(input())\nquantidade = int(input())\nprint(total / (quantidade - 2))',
@@ -118,7 +118,7 @@ def _modelos(indice):
             "explicacao": "O divisor deve representar a quantidade real. Alterá-lo sem motivo muda o cálculo e pode causar divisão por zero.",
         },
         {
-            "id": "alias_lista", "tipo": "logica", "formato": "parsons",
+            "id": "alias_lista", "requer": ["print", "variaveis", "input", "listas", "metodos_list"], "tipo": "logica", "formato": "parsons",
             "objetivo": "Crie uma cópia independente antes de acrescentar um item.",
             "referencia": 'itens = [input(), input()]\ncopia = itens.copy()\ncopia.append("extra")\nprint(itens)',
             "defeituoso": 'itens = [input(), input()]\ncopia = itens\ncopia.append("extra")\nprint(itens)',
@@ -128,7 +128,7 @@ def _modelos(indice):
             "explicacao": "Com copia = itens, os dois nomes apontam para a mesma lista. copy() cria uma lista independente.",
         },
         {
-            "id": "condicao_or_and", "tipo": "logica", "formato": "prever_erro",
+            "id": "condicao_or_and", "requer": ["print", "variaveis", "input", "conversao", "comparacoes", "indentacao", "if_elif_else", "and_or_not"], "tipo": "logica", "formato": "prever_erro",
             "objetivo": "Exija idade mínima e carteira válida ao mesmo tempo.",
             "referencia": 'idade = int(input())\ncarteira = input()\nif idade >= 18 and carteira == "sim":\n    print("liberado")\nelse:\n    print("bloqueado")',
             "defeituoso": 'idade = int(input())\ncarteira = input()\nif idade >= 18 or carteira == "sim":\n    print("liberado")\nelse:\n    print("bloqueado")',
@@ -138,7 +138,7 @@ def _modelos(indice):
             "explicacao": "and exige que as duas condições sejam verdadeiras. or libera quando qualquer uma delas é verdadeira.",
         },
         {
-            "id": "indentacao", "tipo": "sintaxe", "formato": "achar_linha",
+            "id": "indentacao", "requer": ["print", "variaveis", "input", "conversao", "comparacoes", "indentacao", "if_elif_else"], "tipo": "sintaxe", "formato": "achar_linha",
             "objetivo": "Corrija o recuo do bloco que pertence ao if.",
             "referencia": 'ativo = int(input())\nif ativo > 0:\n    print("ativo")\nelse:\n    print("inativo")',
             "defeituoso": 'ativo = int(input())\n    if ativo > 0:\n        print("ativo")\nelse:\n    print("inativo")',
@@ -148,7 +148,7 @@ def _modelos(indice):
             "explicacao": "A indentação define os blocos em Python. Um bloco só deve recuar quando pertence a uma estrutura anterior.",
         },
         {
-            "id": "argumento_mutavel", "tipo": "logica", "formato": "completar_conserto",
+            "id": "argumento_mutavel", "requer": ["print", "variaveis", "input", "listas", "metodos_list", "def_return", "parametros", "in_is", "indentacao", "if_elif_else"], "tipo": "logica", "formato": "completar_conserto",
             "objetivo": "Evite compartilhar a mesma lista padrão entre chamadas.",
             "referencia": 'def adicionar(item, itens=None):\n    if itens is None:\n        itens = []\n    itens.append(item)\n    return itens\nprint(adicionar(input()))\nprint(adicionar(input()))',
             "defeituoso": 'def adicionar(item, itens=[]):\n    itens.append(item)\n    return itens\nprint(adicionar(input()))\nprint(adicionar(input()))',
@@ -157,5 +157,59 @@ def _modelos(indice):
             "dicas": ["O valor padrão é criado quando a função é definida.", "A mesma lista pode sobreviver entre chamadas.", "Use None como padrão e crie uma lista dentro da função."],
             "explicacao": "Uma lista usada como padrão é compartilhada entre chamadas. None permite criar uma lista nova em cada chamada.",
         },
+        {
+            "id": "print_aspas", "requer": ["print"], "tipo": "sintaxe", "formato": "consertar_codigo",
+            "objetivo": "Mostre a mensagem na tela: texto precisa de aspas.",
+            "referencia": "print('Oi, Zoro!')",
+            "defeituoso": "print(Oi, Zoro!)",
+            "testes_visiveis": _casos([], "Oi, Zoro!"),
+            "testes_ocultos": _casos([""], "Oi, Zoro!"),
+            "dicas": ["Texto vai entre aspas.", "Olhe dentro dos parênteses do print.", "Escreva print('Oi, Zoro!')."],
+            "explicacao": "Texto precisa de aspas: print('Oi, Zoro!'). Sem aspas, o Python não entende que é texto.",
+        },
+        {
+            "id": "print_parenteses", "requer": ["print"], "tipo": "sintaxe", "formato": "achar_linha",
+            "objetivo": "Mostre as duas mensagens: feche os parênteses do print.",
+            "referencia": "print('Oi')\nprint('Zoro')",
+            "defeituoso": "print('Oi'\nprint('Zoro')",
+            "testes_visiveis": _casos([], "Oi\nZoro"),
+            "testes_ocultos": _casos([""], "Oi\nZoro"),
+            "dicas": ["Todo print abre e fecha parênteses.", "Confira o fim da primeira linha.", "Escreva print('Oi') na primeira linha."],
+            "explicacao": "O print sempre fecha os parênteses: print('Oi').",
+        },
+        {
+            "id": "comentario_escondeu", "requer": ["print", "comentarios"], "tipo": "logica", "formato": "achar_linha",
+            "objetivo": "A mensagem sumiu da tela: ela virou comentário.",
+            "referencia": "# Saudacao do programa.\nprint('Oi, Zoro!')",
+            "defeituoso": "# Saudacao do programa.\n# print('Oi, Zoro!')",
+            "testes_visiveis": _casos([], "Oi, Zoro!"),
+            "testes_ocultos": _casos([""], "Oi, Zoro!"),
+            "dicas": ["O que começa com # o Python ignora.", "A linha do print está como recado.", "Tire o # da frente do print."],
+            "explicacao": "Comentário é recado e não roda. Para mostrar na tela, o print precisa estar sem # na frente.",
+        },
+        {
+            "id": "variavel_nome", "requer": ["print", "variaveis"], "tipo": "execucao", "formato": "achar_linha",
+            "objetivo": "Mostre o nome guardado: confira a grafia da variável.",
+            "referencia": "nome = 'Ana'\nprint(nome)",
+            "defeituoso": "nome = 'Ana'\nprint(nomes)",
+            "testes_visiveis": _casos([], "Ana"),
+            "testes_ocultos": _casos([""], "Ana"),
+            "dicas": ["NameError: nome que não existe.", "Compare o nome guardado com o nome do print.", "Use print(nome)."],
+            "explicacao": "A variável foi guardada como nome. Usar nomes, com s, é outro nome que não existe.",
+        },
+        {
+            "id": "input_sem_guardar", "requer": ["print", "variaveis", "input"], "tipo": "execucao", "formato": "consertar_codigo",
+            "objetivo": "Guarde a resposta do input para mostrar depois.",
+            "referencia": "nome = input('Nome: ')\nprint(nome)",
+            "defeituoso": "input('Nome: ')\nprint(nome)",
+            "testes_visiveis": _casos(["Ana"], "Ana"),
+            "testes_ocultos": _casos(["Bia"], "Bia"),
+            "dicas": ["A resposta precisa ficar guardada.", "Use o sinal = antes do input.", "Escreva nome = input('Nome: ')."],
+            "explicacao": "Sem guardar, a resposta se perde. nome = input('Nome: ') guarda o que foi digitado.",
+        },
     )
     return modelos[indice % len(modelos)]
+
+
+def _todos_modelos():
+    return [_modelos(i) for i in range(20)]

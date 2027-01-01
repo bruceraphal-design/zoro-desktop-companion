@@ -144,8 +144,9 @@ class TestEstrategiasAdaptativas(unittest.TestCase):
         tipos = [item["tipo"] for item in fila]
         self.assertIn("revisao", tipos)
         self.assertIn("reforco", tipos)
-        self.assertIn("novo", tipos)
-        self.assertEqual(tipos[:3], ["revisao", "reforco", "novo"])
+        # Coerencia com a etapa: "novo" e aula futura enquanto "pratica"
+        # e a aula atual; treino misto nao pula de etapa.
+        self.assertNotIn("novo", tipos)
 
     def test_fila_com_backlog_nao_adiciona_topico_novo(self):
         catalogo = {

@@ -178,6 +178,15 @@ def montar_fila_mista(catalogo, progressos, hoje, revisoes_diarias=REVISOES_DIAR
             and progressos.get(topico_id, ProgressoTopico(topico_id)).estado in
                 (EstadoTopico.NAO_INICIADO, EstadoTopico.ESTUDANDO, EstadoTopico.ESTUDADO)
         )
+    # Coerencia com a etapa: treino misto nao pula para aula futura.
+    # Topico novo na fila e so a aula atual (primeira nao dominada na
+    # ordem do catalogo); o resto e revisao/reforco do que ja estudou.
+    aula_atual = next(
+        (t for t in catalogo
+         if progressos.get(t, ProgressoTopico(t)).estado != EstadoTopico.DOMINADO),
+        None,
+    )
+    ids_novos = tuple(t for t in ids_novos if t == aula_atual)
     for topico_id in ids_novos:
         if topico_id not in catalogo:
             continue

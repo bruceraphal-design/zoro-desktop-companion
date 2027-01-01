@@ -3,21 +3,21 @@
     "assunto": "Basico",
     "nivel": 1,
     "serve": "Mostrar algo na tela",
-    "como": "sep muda separador, end muda final",
+    "como": "print('texto') mostra texto; print(42) mostra numero; virgula separa valores",
     "exemplo": "print('Oi','Ana')",
     "erro_comum": "Esquecer aspas ou parenteses",
     "pre_requisitos": [],
     "objetivo": "Exibir informações para a pessoa que usa o programa.",
-    "explicacao": "O print mostra informações na tela para quem usa o programa. Pense nele como a boca do programa: os valores entre os parênteses aparecem para a pessoa ler. Texto vai entre aspas, número vai sem aspas, e vários valores separados por vírgula saem na mesma linha com espaço entre eles. Regra de ouro: aspas são para texto fixo; sem aspas, o Python entende que é nome de variável ou número.",
-    "exemplo_comentado": "# Mostra nome e total de uma compra.\nnome = 'Ana'\ntotal = 42.5\nprint('Cliente:', nome)\nprint('Total: R$', total)\nprint('A', 'B', sep=' - ', end='!\\n')",
+    "explicacao": "Nesta aula é só o print, um passo de cada vez. Passo 1: escreva print. Passo 2: abra parênteses. Passo 3: dentro, coloque o que quer mostrar. Texto vai entre aspas, assim: print('Oi'). Número vai sem aspas, assim: print(42). Para mostrar duas coisas na mesma linha, separe com vírgula: print('Oi', 'Zoro') mostra Oi Zoro, com um espaço entre elas. Só isso por agora: guardar valores e fazer contas vêm nas próximas aulas.",
+    "exemplo_comentado": "# Mostra uma mensagem na tela.\nprint('Oi, Zoro!')\n# Mostra um numero, sem aspas.\nprint(42)\n# Mostra texto e numero na mesma linha.\nprint('Total:', 42.5)",
     "erros_comuns": [
       {
-        "equivoco": "Confundir mostrar com armazenar",
-        "causa": "A saída do print não vira automaticamente uma variável. Atribua o valor antes se precisar reutilizá-lo."
+        "equivoco": "Esquecer as aspas no texto",
+        "causa": "Texto precisa de aspas: print('Oi'). Sem aspas, o Python não entende que é texto."
       },
       {
-        "equivoco": "Esquecer as aspas em texto",
-        "causa": "Sem aspas, Python procura uma variável com aquele nome."
+        "equivoco": "Esquecer os parênteses",
+        "causa": "O print sempre usa parênteses: print('Oi')."
       }
     ],
     "exercicios": [
@@ -26,31 +26,31 @@
         "habilidade": "saida",
         "enunciado": "O que print('Oi', 'Zoro') exibe?",
         "resposta_esperada": "Oi Zoro",
-        "explicacao": "A vírgula separa argumentos e o separador padrão é um espaço.",
+        "explicacao": "Passo a passo: 'Oi' e 'Zoro' são dois textos separados por vírgula. O print mostra os dois na mesma linha, com um espaço entre eles. Resultado: Oi Zoro. Na resposta, escreva só o que aparece na tela, sem aspas e sem o comando print.",
         "tipo_resposta": "saida",
         "tipo_exercicio": "conceito"
       },
       {
         "id": "print_02",
-        "habilidade": "sep",
-        "enunciado": "O que print('A', 'B', sep='-') exibe?",
-        "resposta_esperada": "A-B",
-        "explicacao": "sep define o texto entre os valores.",
+        "habilidade": "valores",
+        "enunciado": "O que print('Total:', 42.5) exibe?",
+        "resposta_esperada": "Total: 42.5",
+        "explicacao": "Passo a passo: 'Total:' é texto, 42.5 é número. A vírgula separa os dois e o print mostra os dois na mesma linha, com um espaço entre eles.",
         "tipo_resposta": "saida",
         "tipo_exercicio": "conceito"
       },
       {
         "id": "print_03",
         "habilidade": "uso",
-        "enunciado": "Em um caixa de loja, qual comando mostra o total calculado?",
-        "resposta_esperada": "print(total)",
-        "explicacao": "print apresenta o valor que já está guardado em total.",
+        "enunciado": "Escreva o comando que mostra na tela o texto Oi, Zoro!",
+        "resposta_esperada": "print('Oi, Zoro!')",
+        "explicacao": "Escreva print, abra parênteses e coloque o texto entre aspas: print('Oi, Zoro!').",
         "tipo_resposta": "codigo",
         "tipo_exercicio": "pratica",
         "stub": "# Complete o trecho solicitado para a habilidade: uso.\n"
       }
     ],
-    "mini_projeto": "Criar um comprovante simples mostrando cliente, itens e total.",
+    "mini_projeto": "Mostrar três mensagens na tela: seu nome, sua cidade e um número.",
     "titulo": "Print — mostrar na tela"
   },
   "comentarios": {
@@ -60,10 +60,12 @@
     "como": "# ignora o resto da linha",
     "exemplo": "# isso e comentario",
     "erro_comum": "Achar que comentário executa alguma coisa, ou comentar o óbvio e deixar o importante sem explicação.",
-    "pre_requisitos": [],
+    "pre_requisitos": [
+      "print"
+    ],
     "objetivo": "Registrar a intenção de um trecho sem alterar o que o programa executa.",
-    "explicacao": "Comentário é um recado que você escreve no código para você mesmo e para quem for ler depois. Começa com # e o Python ignora tudo depois dele naquela linha. Use para explicar o porquê de uma parte do código, não o óbvio. Pense como anotação na margem do caderno: ajuda a entender, mas não faz parte da conta.",
-    "exemplo_comentado": "# Calcula o valor restante após o pagamento.\nsaldo = 100\npagamento = 35\nsaldo -= pagamento  # Atualiza o saldo disponível.\nprint(saldo)",
+    "explicacao": "Comentário é um recado que você escreve no código para você mesmo. Começa com # e o Python ignora tudo depois dele naquela linha. Nesta aula, use o comentário só para explicar a mensagem que o print mostra. O comentário não aparece na tela: quem aparece é só o print.",
+    "exemplo_comentado": "# Esta linha e um recado: o Python ignora.\nprint('Oi, Zoro!')  # Esta parte tambem e recado.",
     "erros_comuns": [
       {
         "equivoco": "Escrever comentário sem #",
@@ -87,9 +89,9 @@
       {
         "id": "comentarios_02",
         "habilidade": "execucao",
-        "enunciado": "Um comentário altera o valor de uma variável?",
+        "enunciado": "Um comentário aparece na tela quando o programa roda?",
         "resposta_esperada": "Não",
-        "explicacao": "Comentários não são executados como instruções.",
+        "explicacao": "Não. O Python ignora o comentário; na tela aparece só o que o print mostra.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "conceito"
       },
@@ -105,9 +107,9 @@
       {
         "id": "comentarios_04",
         "habilidade": "comentarios",
-        "enunciado": "Em total = 10  # preço do banho, o que o Python faz com o trecho depois do #?",
+        "enunciado": "Em print('Oi')  # saudacao, o que o Python faz com o trecho depois do #?",
         "resposta_esperada": "Ignora",
-        "explicacao": "Tudo depois de # na mesma linha é comentário e não é executado.",
+        "explicacao": "Ignora. Tudo depois de # na mesma linha é comentário e não é executado; só o print('Oi') roda.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "conceito",
         "respostas_aceitas": [
@@ -130,8 +132,8 @@
       "print"
     ],
     "objetivo": "Guardar um valor com um nome para reutilizá-lo.",
-    "explicacao": "Variável é um nome que guarda um valor, como uma etiqueta colada numa caixa. Você cria com nome = valor, por exemplo idade = 18, e depois usa o nome onde precisaria do valor. Se guardar outro valor no mesmo nome, o antigo é substituído. Escolha nomes que dizem o que guardam, como preco_total, porque código legível é metade do trabalho. Para atualizar somando, existe a forma curta: preco += 5 é o mesmo que preco = preco + 5.",
-    "exemplo_comentado": "# O preço é atualizado com uma taxa.\npreco = 10\npreco = preco + 5\nprint(preco)  # 15",
+    "explicacao": "Variável é um nome que guarda um valor, como uma etiqueta colada numa caixa. Você cria assim: nome = 'Ana'. Depois, print(nome) mostra Ana, porque o nome guarda o texto. Se guardar outro valor no mesmo nome, o antigo é substituído. Escolha nomes que dizem o que guardam, como preco_banho.",
+    "exemplo_comentado": "# Guarda o nome e mostra na tela.\nnome = 'Ana'\nprint(nome)\n# Troca o valor guardado no mesmo nome.\nnome = 'Bia'\nprint(nome)",
     "erros_comuns": [
       {
         "equivoco": "Usar variável antes de atribuir",
@@ -146,10 +148,10 @@
       {
         "id": "variaveis_01",
         "habilidade": "atribuicao",
-        "enunciado": "Depois de valor = 8 e valor = valor + 2, quanto vale valor?",
-        "resposta_esperada": "10",
-        "explicacao": "A expressão da direita usa o valor antigo e o resultado é guardado novamente.",
-        "tipo_resposta": "numero",
+        "enunciado": "Depois de nome = 'Ana' e depois nome = 'Bia', o que print(nome) mostra?",
+        "resposta_esperada": "Bia",
+        "explicacao": "O segundo valor substitui o primeiro no mesmo nome. Por isso o print mostra Bia.",
+        "tipo_resposta": "saida",
         "tipo_exercicio": "conceito"
       },
       {
@@ -164,20 +166,26 @@
       {
         "id": "variaveis_03",
         "habilidade": "ordem",
-        "enunciado": "O Python calcula primeiro qual lado em uma atribuição?",
-        "resposta_esperada": "lado direito",
-        "explicacao": "O resultado da expressão à direita é atribuído ao nome à esquerda.",
+        "enunciado": "Em preco = 10, o valor 10 fica guardado onde?",
+        "resposta_esperada": "Na variável preco",
+        "explicacao": "O sinal = guarda o valor da direita no nome da esquerda: preco passa a guardar 10.",
         "tipo_resposta": "texto",
-        "tipo_exercicio": "conceito"
+        "tipo_exercicio": "conceito",
+        "respostas_aceitas": [
+          "preco",
+          "Na variavel preco",
+          "Guardado em preco"
+        ]
       },
       {
         "id": "variaveis_04",
         "habilidade": "variaveis",
-        "enunciado": "Qual operador atualiza uma variável somando um valor a ela?",
-        "resposta_esperada": "+=",
-        "explicacao": "O operador += soma e atribui o resultado à variável.",
-        "tipo_resposta": "texto",
-        "tipo_exercicio": "conceito"
+        "enunciado": "Escreva o comando que guarda o número 10 na variável preco.",
+        "resposta_esperada": "preco = 10",
+        "explicacao": "Nome à esquerda, sinal = e valor à direita: preco = 10.",
+        "tipo_resposta": "codigo",
+        "tipo_exercicio": "pratica",
+        "stub": "# Guarde o numero 10 na variavel preco.\n"
       }
     ],
     "mini_projeto": "Guardar nome do cliente, preço e quantidade de serviços em variáveis.",
@@ -246,11 +254,12 @@
     "exemplo": "nome=input('Seu nome: ')",
     "erro_comum": "Fazer conta sem converter",
     "pre_requisitos": [
-      "print"
+      "print",
+      "variaveis"
     ],
     "objetivo": "Receber texto digitado pelo usuário.",
-    "explicacao": "O input faz uma pergunta e espera a pessoa digitar a resposta, como um formulário. Atenção à regra mais importante: a resposta sempre chega como texto, mesmo se a pessoa digitar números. Para fazer conta com ela, converta com int() ou float() antes. Guarde a resposta numa variável para usar depois. Um truque comum é input(...).strip(): o strip remove espaços sobrando do começo e do fim do que foi digitado.",
-    "exemplo_comentado": "# Recebe o nome para um agendamento.\nnome = input('Nome do cliente: ').strip()\nprint('Agendamento para:', nome)",
+    "explicacao": "O input faz uma pergunta e espera a pessoa digitar a resposta. Passo 1: escreva input('Nome: '). Passo 2: guarde a resposta numa variável: nome = input('Nome: '). Passo 3: mostre com print(nome). Atenção: a resposta sempre chega como texto, mesmo se a pessoa digitar números. Transformar texto em número é a próxima aula.",
+    "exemplo_comentado": "# Pergunta o nome e guarda a resposta.\nnome = input('Nome do cliente: ')\n# Mostra o nome digitado.\nprint('Agendamento para:', nome)",
     "erros_comuns": [
       {
         "equivoco": "Tratar o retorno como número",
@@ -274,16 +283,12 @@
       {
         "id": "input_02",
         "habilidade": "entrada",
-        "enunciado": "Como remover espaços do começo e do fim do nome digitado?",
-        "resposta_esperada": "input().strip()",
-        "explicacao": "strip limpa espaços externos, sem remover espaços internos.",
-        "tipo_resposta": "texto",
+        "enunciado": "Escreva o comando que pergunta o nome e guarda a resposta na variável nome.",
+        "resposta_esperada": "nome = input('Nome: ')",
+        "explicacao": "A pergunta vai dentro do input e a resposta fica guardada em nome: nome = input('Nome: ').",
+        "tipo_resposta": "codigo",
         "tipo_exercicio": "pratica",
-        "respostas_aceitas": [
-          "input('Nome: ').strip()",
-          "nome.strip()",
-          "input(...).strip()"
-        ]
+        "stub": "# Pergunte o nome e guarde a resposta em nome.\n"
       },
       {
         "id": "input_03",
@@ -311,8 +316,8 @@
       "tipos"
     ],
     "objetivo": "Transformar um valor em outro tipo quando a operação exige.",
-    "explicacao": "Conversão é trocar o tipo de um valor: int() vira número inteiro, float() vira número com casas e str() vira texto. É obrigatória depois do input, porque a resposta vem como texto e texto não entra em conta. Se a pessoa digitar algo que não é número, a conversão dá erro — por isso mais adiante você aprende a tratar isso com try/except. int() descarta as casas de um decimal sem arredondar: int(3.9) vale 3. Se o preço vier com vírgula, troque antes com replace: float(texto.replace(',', '.')).",
-    "exemplo_comentado": "# Converte o preço digitado para número decimal.\ntexto = '19,90'\npreco = float(texto.replace(',', '.'))\nprint(preco)",
+    "explicacao": "Conversão é trocar o tipo de um valor. int() vira número inteiro: int('12') vale 12. float() vira número com casas: float('19.90') vale 19.9. str() vira texto: str(12) vale '12'. Isso importa depois do input, porque a resposta vem como texto e texto não entra em conta. Se o texto não for número, a conversão dá erro.",
+    "exemplo_comentado": "# O texto '19.90' vira numero decimal.\ntexto = '19.90'\npreco = float(texto)\nprint(preco)",
     "erros_comuns": [
       {
         "equivoco": "Fazer conta com texto",
@@ -336,10 +341,10 @@
       {
         "id": "conversao_02",
         "habilidade": "float",
-        "enunciado": "Como converter '8,50' em decimal usando ponto?",
-        "resposta_esperada": "float('8,50'.replace(',', '.'))",
-        "explicacao": "replace normaliza a vírgula antes da conversão.",
-        "tipo_resposta": "codigo",
+        "enunciado": "Qual resultado de float('8.50')?",
+        "resposta_esperada": "8.5",
+        "explicacao": "float() transforma o texto '8.50' no número decimal 8.5.",
+        "tipo_resposta": "numero",
         "tipo_exercicio": "pratica",
         "stub": "# Complete o trecho solicitado para a habilidade: float.\n"
       },
@@ -546,10 +551,12 @@
     "como": "4 espacos",
     "exemplo": "if True:\n    print('oi')",
     "erro_comum": "Misturar tab e espaco",
-    "pre_requisitos": [],
+    "pre_requisitos": [
+      "acumular"
+    ],
     "objetivo": "Definir quais instruções pertencem a um bloco.",
-    "explicacao": "Indentação é o recuo no começo da linha, e em Python ela não é enfeite: ela diz quais linhas pertencem a um bloco, como o conteúdo de um if ou de um while. Use 4 espaços, sempre do mesmo jeito, e nunca misture tabulação com espaços. Se o recuo estiver errado, o Python reclama ou, pior, entende outra lógica.",
-    "exemplo_comentado": "# A mensagem só aparece quando o total atinge o limite.\n# (>= significa maior ou igual; comparações vêm logo adiante.)\ntotal = 120\nif total >= 100:\n    print('Compra com desconto')\nprint('Fim da verificacao')",
+    "explicacao": "Indentação é o recuo no começo da linha: os espaços antes do comando. Em Python ela não é enfeite: ela diz quais linhas pertencem a um bloco. Use 4 espaços, sempre do mesmo jeito. Nesta aula, olhe só o recuo. A linha print('Compra com desconto') está recuada porque pertence ao bloco de cima; a linha print('Fim') não está recuada, então está fora do bloco. A decisão com if você aprende na aula de decisões, logo adiante.",
+    "exemplo_comentado": "# Olhe so o recuo: a linha com 4 espacos pertence ao bloco.\n# A linha sem recuo esta fora do bloco.\ntotal = 120\nif total >= 100:\n    print('Compra com desconto')\nprint('Fim da verificacao')",
     "erros_comuns": [
       {
         "equivoco": "Não recuar o bloco",
@@ -622,8 +629,8 @@
       "conversao"
     ],
     "objetivo": "Ler mensagens de erro e localizar a causa provável antes de alterar o código.",
-    "explicacao": "Erro não é fracasso, é o Python dizendo onde travou. Leia a última linha da mensagem: ela diz o tipo do erro, como NameError (nome que não existe) ou TypeError (tipo errado na operação). Depois confira a linha indicada. A maioria dos erros de iniciante é nome digitado diferente, aspas faltando ou indentação errada. No exemplo aparece try/except, que você estuda em detalhe mais adiante: ele tenta executar e trata o erro sem derrubar o programa.",
-    "exemplo_comentado": "# ValueError: o texto não pode ser convertido em inteiro.\ntexto = 'vinte'\ntry:\n    idade = int(texto)\nexcept ValueError as erro:\n    print('Entrada invalida:', erro)",
+    "explicacao": "Erro não é fracasso: é o Python dizendo onde travou. Passo 1: leia a última linha da mensagem, ela diz o tipo do erro. NameError quer dizer nome que não existe. ValueError quer dizer valor que não serve, como tentar int('vinte'). Passo 2: confira a linha indicada. A maioria dos erros de iniciante é nome digitado diferente, aspas faltando ou recuo errado.",
+    "exemplo_comentado": "# Texto que e numero converte sem erro.\ntexto = '12'\nidade = int(texto)\nprint(idade)",
     "erros_comuns": [
       {
         "equivoco": "Alterar várias linhas sem entender a mensagem",
@@ -683,9 +690,9 @@
       {
         "id": "erros_comuns_06",
         "habilidade": "erros_comuns",
-        "enunciado": "Qual exceção indica acesso a índice inexistente em uma lista?",
-        "resposta_esperada": "IndexError",
-        "explicacao": "IndexError ocorre quando o índice está fora do alcance.",
+        "enunciado": "Qual erro aparece quando falta fechar um parêntese ou uma aspa?",
+        "resposta_esperada": "SyntaxError",
+        "explicacao": "SyntaxError quer dizer que o Python não conseguiu ler o código: falta parêntese, aspa ou dois-pontos.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "pratica"
       }
@@ -989,8 +996,8 @@
       "comparacoes"
     ],
     "objetivo": "Verificar pertencimento a uma coleção ou identidade com None.",
-    "explicacao": "In pergunta se algo está dentro de outra coisa, como uma letra num texto ou um item numa lista. Is pergunta se é exatamente o mesmo objeto, e serve quase só para comparar com None: valor is None. Para comparar valores comuns, use ==. Confundir is com == gera comportamento estranho com números e textos.",
-    "exemplo_comentado": "# Confere se o serviço escolhido é aceito.\nservico = 'banho'\nservicos_aceitos = ['banho', 'tosa', 'consulta']\nif servico in servicos_aceitos:\n    print('Servico disponivel')\n\nobservacao = None\nprint(observacao is None)",
+    "explicacao": "In pergunta se algo está dentro de outra coisa: 'a' in 'casa' é verdade, porque a letra a está no texto casa. Is pergunta se é exatamente o mesmo objeto, e serve quase só para comparar com None: valor is None. Para comparar valores comuns, use ==.",
+    "exemplo_comentado": "# A letra a esta dentro do texto casa?\nprint('a' in 'casa')\n# Sem valor guardado: is None confirma.\nobservacao = None\nprint(observacao is None)",
     "erros_comuns": [
       {
         "equivoco": "Usar is para comparar textos",
@@ -1132,8 +1139,8 @@
       "if_elif_else"
     ],
     "objetivo": "Manter uma repetição aberta até uma condição interna mandar sair.",
-    "explicacao": "While True repete para sempre até um break mandar parar. É o formato de menu e de atendimento contínuo: repete, pergunta, e quando a pessoa escolhe sair, o break encerra. A regra é garantir que existe um caminho real até o break, senão o programa fica preso para sempre. Repare em if nome: texto vazio conta como falso e qualquer texto com conteúdo conta como verdadeiro. O strip antes do teste faz uma entrada só com espaços virar texto vazio.",
-    "exemplo_comentado": "# Continua pedindo um nome até receber texto.\nwhile True:\n    nome = input('Nome: ').strip()\n    if nome:\n        break\nprint('Cliente:', nome)",
+    "explicacao": "While True repete para sempre até um break mandar parar. Passo a passo: repete a pergunta, e quando a pessoa digitar um nome, o break encerra. A regra é garantir que existe um caminho real até o break, senão o programa fica preso para sempre.",
+    "exemplo_comentado": "# Continua pedindo um nome ate receber texto.\nwhile True:\n    nome = input('Nome: ')\n    if nome != '':\n        break\nprint('Cliente:', nome)",
     "erros_comuns": [
       {
         "equivoco": "Esquecer o break",
@@ -1157,9 +1164,9 @@
       {
         "id": "while_true_break_02",
         "habilidade": "validacao",
-        "enunciado": "Por que usar strip antes de testar o nome?",
-        "resposta_esperada": "Para remover espaços externos e detectar entrada vazia",
-        "explicacao": "Uma entrada contendo só espaços vira texto vazio.",
+        "enunciado": "No exemplo da aula, quando o break acontece?",
+        "resposta_esperada": "Quando o nome digitado não está vazio",
+        "explicacao": "Se nome != '' quer dizer: digitou alguma coisa. Aí o break encerra a repetição.",
         "tipo_resposta": "guiada",
         "tipo_exercicio": "conceito"
       },
@@ -1184,11 +1191,15 @@
       {
         "id": "while_true_break_05",
         "habilidade": "while_true_break",
-        "enunciado": "Qual método remove espaços das extremidades de uma string?",
-        "resposta_esperada": "strip",
-        "explicacao": "strip remove espaços do começo e do fim.",
+        "enunciado": "O que nome != '' quer dizer?",
+        "resposta_esperada": "O nome é diferente de texto vazio",
+        "explicacao": "'' é texto vazio. != quer dizer diferente. Então nome != '' é: a pessoa digitou alguma coisa.",
         "tipo_resposta": "texto",
-        "tipo_exercicio": "conceito"
+        "tipo_exercicio": "conceito",
+        "respostas_aceitas": [
+          "Nome diferente de vazio",
+          "Digitou alguma coisa"
+        ]
       },
       {
         "id": "while_true_break_06",
@@ -1353,7 +1364,7 @@
     ],
     "objetivo": "Pular o restante da repetição atual e seguir para a próxima.",
     "explicacao": "Continue pula o resto da volta atual e vai direto para a próxima repetição, como dizer 'este aqui não, próximo'. Serve para ignorar itens que não interessam sem encerrar o laço inteiro. Não confunda com break, que para o laço de vez.",
-    "exemplo_comentado": "# Ignora o serviço marcado como indisponível.\nservicos = ['banho', 'indisponivel', 'tosa']\nfor servico in servicos:\n    if servico == 'indisponivel':\n        continue\n    print(servico)",
+    "exemplo_comentado": "# Mostra as letras, pulando a letra x.\nfor letra in 'axb':\n    if letra == 'x':\n        continue\n    print(letra)",
     "erros_comuns": [
       {
         "equivoco": "Confundir continue com break",
@@ -1479,8 +1490,8 @@
       "for"
     ],
     "objetivo": "Reconhecer palavras que fazem parte da linguagem e não podem ser usadas como nomes comuns.",
-    "explicacao": "Palavras reservadas são os comandos da linguagem, como if, while, for e def. Elas têm significado próprio e não podem ser nome de variável. Se você tentar guardar valor num nome reservado, o Python dá erro de sintaxe. Na dúvida, escolha nomes descritivos que nunca colidem, como total_clientes. Para consultar a lista completa existe o módulo keyword: depois de import keyword, keyword.kwlist mostra todas as palavras reservadas.",
-    "exemplo_comentado": "# Exibe algumas palavras da linguagem sem usá-las como nomes.\npalavras = ['if', 'for', 'while', 'return']\nfor palavra in palavras:\n    print(palavra)",
+    "explicacao": "Palavras reservadas são os comandos da linguagem, como if, while e for. Elas têm significado próprio e não podem ser nome de variável. Se você tentar guardar valor num nome reservado, o Python dá erro. Na dúvida, escolha nomes descritivos, como total_clientes.",
+    "exemplo_comentado": "# Estas palavras sao comandos da linguagem.\nprint('if')\nprint('for')\nprint('while')",
     "erros_comuns": [
       {
         "equivoco": "Usar if ou for como variável",
@@ -1513,9 +1524,9 @@
       {
         "id": "palavras_reservadas_03",
         "habilidade": "consulta",
-        "enunciado": "Qual módulo permite consultar a lista de palavras reservadas?",
-        "resposta_esperada": "keyword",
-        "explicacao": "O módulo keyword disponibiliza kwlist e funções relacionadas.",
+        "enunciado": "Pode criar uma variável chamada while?",
+        "resposta_esperada": "Não",
+        "explicacao": "while é palavra reservada: é o comando de repetição, não pode ser nome de variável.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "conceito"
       }
@@ -1841,7 +1852,7 @@
     ],
     "objetivo": "Executar uma ação especial quando um laço termina sem encontrar break.",
     "explicacao": "O else de um for ou while executa quando o laço termina normalmente, sem passar por break. Em uma busca, coloque a mensagem de não encontrado no else. Ele não significa simplesmente que o if interno foi falso. Se o laço for encerrado por break, o else é ignorado.",
-    "exemplo_comentado": "# Procura um horário livre na agenda.\nhorarios = ['09:00', '10:00', '11:00']\nfor horario in horarios:\n    if horario == '10:00':\n        print('Horario ocupado:', horario)\n        break\nelse:\n    print('Horario nao encontrado')",
+    "exemplo_comentado": "# Procura a letra z no texto.\nfor letra in 'abc':\n    if letra == 'z':\n        print('Achou:', letra)\n        break\nelse:\n    print('Letra nao encontrada')",
     "erros_comuns": [
       {
         "equivoco": "Confundir else do laço com else do if",
@@ -1976,8 +1987,8 @@
       "contas"
     ],
     "objetivo": "Separar textos em partes, unir textos e repetir uma sequência textual.",
-    "explicacao": "O operador + concatena strings e * repete uma string por um inteiro. split(separador) divide um texto e devolve uma lista; join(iteravel) une strings usando o texto antes do ponto como separador. join exige que os elementos sejam strings. Use conversão explícita para números antes de concatenar.",
-    "exemplo_comentado": "# Converte os serviços de um cadastro em uma lista e depois em resumo.\ntexto = 'banho,tosa,consulta'\nservicos = texto.split(',')\nresumo = ' | '.join(servicos)\nlinha = '-' * 20\nprint(resumo)\nprint(linha)",
+    "explicacao": "Nesta aula são duas coisas. Primeira: o sinal + junta textos: 'banho' + ' e tosa' vira 'banho e tosa'. Segunda: o sinal * repete um texto: '-' * 5 vira '-----'. Atenção: para juntar texto com número, primeiro transforme o número em texto com str().",
+    "exemplo_comentado": "# Junta dois textos com +.\nprint('banho' + ' e tosa')\n# Repete o traco 5 vezes com *.\nprint('-' * 5)",
     "erros_comuns": [
       {
         "equivoco": "Chamar join na lista como se fosse método dela",
@@ -1991,27 +2002,22 @@
     "exercicios": [
       {
         "id": "juntar_repetir_01",
-        "habilidade": "split",
-        "enunciado": "O que 'a,b,c'.split(',') devolve?",
-        "resposta_esperada": "Uma lista com 'a', 'b' e 'c'",
-        "explicacao": "split divide a string pelo separador e produz uma lista.",
-        "tipo_resposta": "texto",
-        "tipo_exercicio": "conceito",
-        "respostas_aceitas": [
-          "['a', 'b', 'c']",
-          "uma lista com a, b e c",
-          "lista com a, b e c"
-        ]
+        "habilidade": "juntar",
+        "enunciado": "O que 'banho' + ' e tosa' produz?",
+        "resposta_esperada": "banho e tosa",
+        "explicacao": "O sinal + junta os dois textos, na ordem: 'banho' + ' e tosa' vira 'banho e tosa'.",
+        "tipo_resposta": "saida",
+        "tipo_exercicio": "conceito"
       },
       {
         "id": "juntar_repetir_02",
         "habilidade": "join",
-        "enunciado": "Como unir nomes com vírgula e espaço entre eles?",
-        "resposta_esperada": "', '.join(nomes)",
-        "explicacao": "join é chamado no separador e recebe um iterável de strings.",
+        "enunciado": "Escreva o comando que mostra a linha de 10 traços usando repetição de texto.",
+        "resposta_esperada": "print('-' * 10)",
+        "explicacao": "O sinal * repete o texto: '-' * 10 faz 10 traços, e o print mostra.",
         "tipo_resposta": "codigo",
         "tipo_exercicio": "pratica",
-        "stub": "# Complete o trecho solicitado para a habilidade: join.\n"
+        "stub": "# Mostre 10 tracos repetindo o texto '-'.\n"
       },
       {
         "id": "juntar_repetir_03",
@@ -2028,9 +2034,9 @@
       {
         "id": "juntar_repetir_04",
         "habilidade": "juntar_repetir",
-        "enunciado": "Qual método divide uma string em uma lista usando um separador?",
-        "resposta_esperada": "split",
-        "explicacao": "split divide o texto e retorna uma lista.",
+        "enunciado": "Qual sinal junta dois textos?",
+        "resposta_esperada": "+",
+        "explicacao": "O sinal + junta textos: 'a' + 'b' vira 'ab'.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "pratica"
       }
@@ -2114,8 +2120,8 @@
       "range"
     ],
     "objetivo": "Guardar uma coleção ordenada e mutável de itens para percorrer e atualizar.",
-    "explicacao": "Uma lista usa colchetes e mantém a ordem dos itens; pode conter valores repetidos e ser alterada. append acrescenta um item ao final, len informa a quantidade e sorted cria uma nova lista ordenada sem alterar a original. Use lista quando a coleção precisa crescer, diminuir ou ter itens atualizados. Não remova itens da mesma lista enquanto percorre diretamente com for, pois elementos podem ser pulados.",
-    "exemplo_comentado": "# Mantém os serviços oferecidos pelo pet shop.\nservicos = ['banho', 'tosa']\nservicos.append('consulta')\nprint('Quantidade:', len(servicos))\nprint('Em ordem:', sorted(servicos))\nprint('Original:', servicos)",
+    "explicacao": "Lista é uma coleção de itens guardados juntos, entre colchetes: ['banho', 'tosa']. A ordem fica como você escreveu, e pode repetir item. Para mostrar um por um, use o for que você já aprendeu. Adicionar e tirar itens é a próxima aula.",
+    "exemplo_comentado": "# Lista de servicos, na ordem escrita.\nservicos = ['banho', 'tosa', 'consulta']\n# Mostra um servico por vez.\nfor servico in servicos:\n    print(servico)",
     "erros_comuns": [
       {
         "equivoco": "Acessar uma posição que não existe",
@@ -2134,9 +2140,9 @@
       {
         "id": "listas_01",
         "habilidade": "mutabilidade",
-        "enunciado": "Uma lista pode receber novos itens depois de criada?",
+        "enunciado": "Uma lista mantém a ordem dos itens como foram escritos?",
         "resposta_esperada": "Sim",
-        "explicacao": "Listas são mutáveis; métodos como append alteram a coleção.",
+        "explicacao": "Sim. A lista guarda os itens na ordem em que foram escritos.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "conceito"
       },
@@ -2152,20 +2158,21 @@
       {
         "id": "listas_03",
         "habilidade": "ordenacao",
-        "enunciado": "Qual diferença entre lista.sort() e sorted(lista)?",
-        "resposta_esperada": "sort altera a lista original; sorted cria uma nova lista",
-        "explicacao": "O método sort modifica a lista e sorted retorna outra sequência ordenada.",
-        "tipo_resposta": "guiada",
+        "enunciado": "Em servicos = ['banho', 'tosa'], quantos itens a lista tem?",
+        "resposta_esperada": "2",
+        "explicacao": "Conte os itens entre colchetes: 'banho' e 'tosa' são 2 itens.",
+        "tipo_resposta": "numero",
         "tipo_exercicio": "conceito"
       },
       {
         "id": "listas_04",
         "habilidade": "listas",
-        "enunciado": "Qual método adiciona um item ao final de uma lista?",
-        "resposta_esperada": "append",
-        "explicacao": "append acrescenta um objeto ao final da lista.",
-        "tipo_resposta": "texto",
-        "tipo_exercicio": "conceito"
+        "enunciado": "Escreva a lista com os textos 'banho' e 'tosa', guardada na variável servicos.",
+        "resposta_esperada": "servicos = ['banho', 'tosa']",
+        "explicacao": "Colchetes por fora, textos entre aspas separados por vírgula: servicos = ['banho', 'tosa'].",
+        "tipo_resposta": "codigo",
+        "tipo_exercicio": "pratica",
+        "stub": "# Guarde a lista de servicos.\n"
       }
     ],
     "mini_projeto": "Criar e atualizar a lista de serviços disponíveis em uma agenda.",
@@ -2184,8 +2191,8 @@
       "comparacoes"
     ],
     "objetivo": "Adicionar, remover, localizar, copiar e reorganizar elementos de uma lista.",
-    "explicacao": "Métodos comuns: append adiciona um item; extend adiciona vários; insert insere em uma posição; pop remove e devolve por índice; remove remove a primeira ocorrência de um valor; sort e reverse alteram a própria lista; copy cria uma cópia rasa; count conta ocorrências e index localiza a primeira posição. remove e index falham se o valor não existir. Para ordenar sem alterar a original, use sorted.",
-    "exemplo_comentado": "# Atualiza a agenda de serviços.\nservicos = ['banho', 'tosa']\nservicos.append('consulta')\nservicos.insert(0, 'vacina')\nremovido = servicos.pop()\nprint(removido)\nprint(sorted(servicos))",
+    "explicacao": "Métodos de lista mudam a própria lista. append adiciona um item no fim. insert coloca numa posição. pop tira o último item e devolve ele. sort coloca a lista em ordem. Nesta aula, um método de cada vez, conferindo com print depois de cada mudança.",
+    "exemplo_comentado": "# Comeca com dois servicos.\nservicos = ['banho', 'tosa']\n# append adiciona no fim.\nservicos.append('consulta')\nprint(servicos)\n# sort coloca em ordem.\nservicos.sort()\nprint(servicos)",
     "erros_comuns": [
       {
         "equivoco": "Confundir append e extend",
@@ -2228,11 +2235,15 @@
       {
         "id": "metodos_list_03",
         "habilidade": "ordenacao",
-        "enunciado": "Qual opção mantém a lista original sem alteração: sort ou sorted?",
-        "resposta_esperada": "sorted",
-        "explicacao": "sorted cria uma nova lista ordenada.",
+        "enunciado": "O que servicos.sort() faz com a lista servicos?",
+        "resposta_esperada": "Coloca os itens em ordem na própria lista",
+        "explicacao": "sort ordena a própria lista, sem criar outra.",
         "tipo_resposta": "texto",
-        "tipo_exercicio": "conceito"
+        "tipo_exercicio": "conceito",
+        "respostas_aceitas": [
+          "Ordena a lista",
+          "Coloca em ordem"
+        ]
       },
       {
         "id": "metodos_list_04",
@@ -2326,8 +2337,8 @@
       "for"
     ],
     "objetivo": "Manter valores únicos e realizar operações de união, interseção e diferença.",
-    "explicacao": "Um set é uma coleção mutável sem posições indexadas e sem duplicatas. Crie com {1, 2} ou set() para vazio; {} cria um dicionário vazio. add inclui um item, discard remove sem erro se não existir. União (|), interseção (&) e diferença (-) comparam conjuntos. Use para remover duplicatas ou verificar pertencimento; não dependa de ordem.",
-    "exemplo_comentado": "# Identifica serviços distintos escolhidos pelos clientes.\nservicos = {'banho', 'tosa', 'banho'}\nservicos.add('consulta')\nservicos.discard('tosa')\nprint(servicos)  # a ordem de exibição de um set pode variar\nprint('banho' in servicos)",
+    "explicacao": "Conjunto, ou set, guarda itens sem repetir: {'banho', 'tosa', 'banho'} fica só com um 'banho'. Ele não tem ordem nem posição. Serve para saber quais itens diferentes existem e para perguntar se um item está dentro, com in. Adicionar e tirar itens é uma aula mais adiante.",
+    "exemplo_comentado": "# Item repetido entra uma vez so.\nservicos = {'banho', 'tosa', 'banho'}\nprint('banho' in servicos)\nprint('vacina' in servicos)",
     "erros_comuns": [
       {
         "equivoco": "Esperar manter duplicatas ou ordem",
@@ -2388,8 +2399,8 @@
       "comparacoes"
     ],
     "objetivo": "Relacionar chaves a valores para representar registros com campos nomeados.",
-    "explicacao": "Dicionários guardam pares chave/valor. Acesse com dados[chave] quando a chave deve existir; use get(chave, padrão) quando ela pode faltar. keys, values e items permitem percorrer chaves, valores ou pares. Chaves precisam ser únicas e de tipos simples e imutáveis, como texto ou número. Use para cadastro de clientes, pets e agendamentos. Não suponha que toda chave recebida existe.",
-    "exemplo_comentado": "# Cadastro simples de um pet.\npet = {'nome': 'Rex', 'idade': 4}\nprint(pet['nome'])\nprint(pet.get('raca', 'nao informada'))\nfor campo, valor in pet.items():\n    print(campo, valor)",
+    "explicacao": "Dicionário guarda pares de chave e valor, como uma ficha: {'nome': 'Rex', 'idade': 4}. A chave 'nome' guarda 'Rex'. Para ler, use a chave entre colchetes: pet['nome'] mostra Rex. Se a chave não existir, dá erro. Percorrer a ficha inteira é a próxima aula.",
+    "exemplo_comentado": "# Ficha do pet: chave e valor.\npet = {'nome': 'Rex', 'idade': 4}\n# Le o valor da chave nome.\nprint(pet['nome'])\nprint(pet['idade'])",
     "erros_comuns": [
       {
         "equivoco": "Acessar chave ausente com colchetes",
@@ -2408,25 +2419,23 @@
       {
         "id": "dicionarios_01",
         "habilidade": "acesso",
-        "enunciado": "Qual é a diferença entre pet['nome'] e pet.get('nome')?",
-        "resposta_esperada": "Colchetes geram KeyError se a chave faltar; get pode devolver None ou um padrão",
-        "explicacao": "get é útil quando a chave pode não existir.",
-        "tipo_resposta": "guiada",
+        "enunciado": "Em pet = {'nome': 'Rex'}, o que pet['nome'] mostra?",
+        "resposta_esperada": "Rex",
+        "explicacao": "A chave 'nome' guarda o valor 'Rex'. pet['nome'] lê esse valor.",
+        "tipo_resposta": "saida",
         "tipo_exercicio": "conceito"
       },
       {
         "id": "dicionarios_02",
         "habilidade": "iteracao",
-        "enunciado": "O que for chave, valor in pet.items() percorre?",
-        "resposta_esperada": "Os pares de chave e valor",
-        "explicacao": "items devolve pares que podem ser desempacotados no laço.",
+        "enunciado": "O que acontece se você ler uma chave que não existe no dicionário?",
+        "resposta_esperada": "Dá erro KeyError",
+        "explicacao": "Ler chave que não existe dá KeyError. Confira a grafia da chave.",
         "tipo_resposta": "texto",
         "tipo_exercicio": "conceito",
         "respostas_aceitas": [
-          "pares de chave e valor",
-          "chave e valor",
-          "os pares chave-valor",
-          "cada par de chave e valor"
+          "KeyError",
+          "Erro KeyError"
         ]
       },
       {
@@ -2441,11 +2450,12 @@
       {
         "id": "dicionarios_04",
         "habilidade": "dicionarios",
-        "enunciado": "Qual método percorre pares de chave e valor de um dicionário?",
-        "resposta_esperada": "items",
-        "explicacao": "items fornece pares que podem ser desempacotados no laço.",
-        "tipo_resposta": "texto",
-        "tipo_exercicio": "conceito"
+        "enunciado": "Escreva o comando que mostra o valor da chave 'idade' do dicionário pet.",
+        "resposta_esperada": "print(pet['idade'])",
+        "explicacao": "Chave entre colchetes dentro do print: print(pet['idade']).",
+        "tipo_resposta": "codigo",
+        "tipo_exercicio": "pratica",
+        "stub": "# Mostre a idade guardada em pet.\n"
       }
     ],
     "mini_projeto": "Criar cadastro de pets com nome, idade e serviço agendado.",

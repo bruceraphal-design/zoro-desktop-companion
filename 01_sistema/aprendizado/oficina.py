@@ -219,7 +219,7 @@ def executar_codigo_isolado(codigo, entradas=(), timeout=1.0):
     )
 
 
-from .oficina_modelos import _casos, _modelos  # noqa: F401
+from .oficina_modelos import _casos, _modelos, _todos_modelos  # noqa: F401
 
 
 
@@ -232,10 +232,28 @@ def construir_desafios(catalogo, topico_id):
     comando = catalogo[topico_id]
     nivel = comando.get("nivel", 1)
     desafios = []
-    # Alterna as classes de defeito ao longo do catálogo; cada tópico recebe dois desafios.
+    # Coerencia com a etapa: desafio so usa a aula atual e os
+    # pre-requisitos dela (transitivos). Nada de if/input na aula de print.
+    permitidos = {topico_id}
+    fila = [topico_id]
+    while fila:
+        atual = fila.pop()
+        for requisito in catalogo.get(atual, {}).get("pre_requisitos", []):
+            if requisito in catalogo and requisito not in permitidos:
+                permitidos.add(requisito)
+                fila.append(requisito)
+    modelos = [
+        modelo for modelo in _todos_modelos()
+        if {r for r in modelo.get("requer", []) if r in catalogo} <= permitidos
+    ]
+    # Primeiro os desafios do assunto da aula; depois os mais especificos.
     base = list(catalogo).index(topico_id)
-    for posicao in range(2):
-        modelo = _modelos((base + posicao) % 15)
+    modelos = modelos[base % len(modelos):] + modelos[:base % len(modelos)] if modelos else []
+    modelos.sort(key=lambda m: (
+        topico_id not in m.get("requer", []),
+        -len({r for r in m.get("requer", []) if r in catalogo}),
+    ))
+    for posicao, modelo in enumerate(modelos[:2]):
         desafios.append({
             "id": f"{topico_id}_conserto_{posicao + 1:02d}",
             "topico_id": topico_id,

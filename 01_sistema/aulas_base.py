@@ -362,6 +362,10 @@ def mensagem_feedback(status, tipo, explicacao=""):
     elif status == "assistida":
         base = ("Tentativa com ajuda registrada. Ela ainda não conta como "
                 "domínio: tente outra parecida sem ajuda depois.")
+        if tipo == "saida":
+            base += (" Forma certa da resposta: só o que aparece na tela, "
+                     "com maiúsculas e minúsculas iguais, sem aspas e sem "
+                     "o comando print. Exemplo de forma: Oi Zoro.")
     elif status == "guiada":
         base = ("Reflexão registrada. Pergunta guiada não conta como "
                 "domínio: o próximo exercício confirma o que você entendeu.")
