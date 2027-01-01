@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import quote_plus
 
-from aplicacao_constantes import sem_acento
+from .aplicacao_constantes import sem_acento
 
 
 class ComandosLocais:
