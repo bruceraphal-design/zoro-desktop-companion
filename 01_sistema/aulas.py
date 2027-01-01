@@ -268,15 +268,6 @@ class JanelaAulas(MontagemMixin, ExercicioMixin, SessoesMixin, RecursosMixin, Pr
             area.create_text(390, 140, text="O nome aponta para o valor guardado.",
                              fill=SUAVE, font=("Segoe UI", 10))
 
-    def _linha_a_linha(self, codigo):
-        for numero, linha in enumerate(codigo.splitlines(), 1):
-            if not linha.strip():
-                continue
-            texto = f"{numero}.  {linha.strip()}\n    {explicar_linha(linha)}"
-            tk.Label(self.conteudo, text=texto, bg=PAINEL, fg=TEXTO,
-                     font=FONTE, wraplength=790, justify="left",
-                     padx=14, pady=9).pack(fill="x", pady=2)
-
     def exibir_aula(self):
         if not self.aulas:
             self.titulo.configure(text="Manual sem aulas disponíveis")
