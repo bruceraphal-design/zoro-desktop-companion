@@ -9,6 +9,7 @@ import unicodedata
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
+from typing import Optional
 
 from .modelo import (
     EvidenciaAprendizado,
@@ -25,7 +26,7 @@ class ResultadoAvaliacao:
     correta: bool
     assistida: bool
     explicacao: str
-    resposta_esperada: str
+    resposta_esperada: Optional[str]
     progresso: ProgressoTopico
 
 
