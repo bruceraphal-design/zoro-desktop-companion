@@ -1,19 +1,6 @@
 {
-  "id": 24,
-  "acao": "ensinar",
-  "arquivos": [
-    {
-      "url": "https://raw.githubusercontent.com/bruceraphal-design/zoro-desktop-companion/mini-ia-canal/mini-ia-canal/arquivos/cerebro.py",
-      "destino": "cerebro.py"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/bruceraphal-design/zoro-desktop-companion/mini-ia-canal/mini-ia-canal/arquivos/memoria-erros.txt",
-      "destino": "memoria-erros.txt"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/bruceraphal-design/zoro-desktop-companion/mini-ia-canal/mini-ia-canal/arquivos/memoria/MEMORIA.md",
-      "destino": "memoria/MEMORIA.md"
-    }
-  ],
-  "assinatura": "c70bb5346514502b575187f8b4ec7abc66b3cb6c5a09322d9e1387f5cb7e3ad2"
+  "id": 25,
+  "acao": "cerebro",
+  "pedido": "diagnostico",
+  "assinatura": "252198fa7a48fa7082397f968dcb82ea1f89785b4a23c3c418cd036f8c5e3926"
 }
