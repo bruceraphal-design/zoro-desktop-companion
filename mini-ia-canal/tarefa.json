@@ -1,6 +1,11 @@
 {
-  "id": 22,
-  "acao": "cerebro",
-  "pedido": "atualizar limpo",
-  "assinatura": "fccf1615492af54389e18c187d883ff3e1e937672dfb7aee48f4147f2b1c5039"
+  "id": 23,
+  "acao": "ensinar",
+  "arquivos": [
+    {
+      "url": "https://raw.githubusercontent.com/bruceraphal-design/zoro-desktop-companion/mini-ia-canal/mini-ia-canal/arquivos/memoria-erros.txt",
+      "destino": "memoria-erros.txt"
+    }
+  ],
+  "assinatura": "0a1ff504a69743d24ac552a6b4c16c3d376de9a4a3e4c4d25d9489e53964cec1"
 }
