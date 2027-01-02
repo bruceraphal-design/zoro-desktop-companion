@@ -1,6 +1,6 @@
 {
-  "id": 2,
-  "acao": "avisar",
-  "mensagem": "Raphael, canal seguro ligado. So tarefa assinada pelo Ludo entra no seu PC.",
-  "assinatura": "5d6487eebfe9a0273456d7dda044b8b41956881d9016b9f84c86ec5c59d30964"
+  "id": 3,
+  "acao": "cerebro",
+  "pedido": "atualizacao",
+  "assinatura": "c59646308d90df802d42c1a865cdb01a754d188813b405f027d57123ea2d0add"
 }
