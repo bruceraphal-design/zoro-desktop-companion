@@ -63,7 +63,6 @@ def ver_atualizacao():
     else:
         msg = "Raphael, a atualizacao esta parada."
     falar(msg)
-    subprocess.Popen(["notepad", str(rel)])
 
 
 
@@ -152,7 +151,6 @@ Start-Service cryptsvc,bits,wuauserv
 DISM /Online /Cleanup-Image /RestoreHealth
 sfc /scannow
 'PREPARO CONCLUIDO' | Out-File "$env:USERPROFILE\Desktop\preparo-atualizacao.txt"
-Start-Process notepad "$env:USERPROFILE\Desktop\preparo-atualizacao.txt"
 """
     arq = BASE / "preparar.ps1"; arq.write_text(script, encoding="utf-8")
     subprocess.Popen(["powershell","-NoProfile","-Command", f"Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File \"{arq}\"'"])
@@ -161,6 +159,9 @@ Start-Process notepad "$env:USERPROFILE\Desktop\preparo-atualizacao.txt"
 
 def atualizar_limpo():
     import subprocess, urllib.request
+    r=subprocess.run(["tasklist","/fo","csv","/nh"],capture_output=True,text=True,errors="ignore",creationflags=0x08000000)
+    if any(n in r.stdout.lower() for n in ("windows10upgrade","setuphost.exe")):
+        falar("atualizacao ja esta rodando, Raphael. Nao vou abrir outra."); return
     falar("baixando a ferramenta oficial da Microsoft, Raphael. Deixa o PC na tomada.")
     destino = BASE / "Windows10Upgrade.exe"
     urllib.request.urlretrieve("https://go.microsoft.com/fwlink/?LinkID=799445", destino)
@@ -199,7 +200,8 @@ def reiniciar_vigia():
 
 
 def executar(pedido):
-    p = corrigir(pedido)
+    bruto = " ".join(sem_acento(pedido).split())
+    p = bruto if bruto in ("atualizar limpo","preparar atualizacao","reiniciar vigia","diagnostico","teste bloco de notas") else corrigir(pedido)
     if p in ("sair","fechar","tchau"):
         falar("ate logo, Raphael."); return False
     if "ajuda" in p or p == "?":
@@ -208,7 +210,7 @@ def executar(pedido):
         reiniciar_vigia()
     elif "atualizar limpo" in p:
         atualizar_limpo()
-    elif "preparar" in p:
+    elif p == "preparar atualizacao":
         preparar_atualizacao()
     elif "teste" in p and "bloco" in p:
         teste_bloco_notas()
