@@ -1,5 +1,5 @@
 {
-  "id": 5,
+  "id": 6,
   "acao": "ensinar",
   "arquivos": [
     {
@@ -7,5 +7,5 @@
       "destino": "cerebro.py"
     }
   ],
-  "assinatura": "23f71da570906977578b39ad2d04f0540723a3151cf62f396a8aa66efc9bd433"
+  "assinatura": "2c174f8f6e1d52266c529a6753858b77e1f2dc11b90423eaf691291f923eebe7"
 }
