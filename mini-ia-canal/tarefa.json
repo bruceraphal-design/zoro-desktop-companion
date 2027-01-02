@@ -1,6 +1,6 @@
 {
-  "id": 29,
-  "acao": "avisar",
-  "mensagem": "Raphael, cerebro novo aprendido. Iniciando atualizacao.",
-  "assinatura": "b3ae10f28b8f259e18c6dc0ae864a60212f300c83ace88e4922be696a180e97d"
+  "id": 30,
+  "acao": "cerebro",
+  "pedido": "atualizar limpo",
+  "assinatura": "3c5dc4756531cc5f703537dd74dde48c382ddcd1fb72e64e6a0c238730147d75"
 }
