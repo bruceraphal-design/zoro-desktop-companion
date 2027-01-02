@@ -169,12 +169,25 @@ def atualizar_limpo():
 
 
 PALAVRAS = ["youtube","google","gmail","github","whatsapp","instagram","chatgpt","atualizacao","diagnostico","preparar","organizar","backup","internet","janela","temas","status","ajuda","teste","bloco","notas","abrir","instalar","programa","celular","vscode","estudo","limpar","memoria"]
+_spell=None
 def corrigir(texto):
     import difflib
+    global _spell
+    if _spell is None:
+        try:
+            from spellchecker import SpellChecker
+            _spell=SpellChecker(language="pt")
+        except Exception:
+            _spell=False
     saida=[]
     for palavra in sem_acento(texto).split():
         perto=difflib.get_close_matches(palavra,PALAVRAS,n=1,cutoff=0.72)
-        saida.append(perto[0] if perto else palavra)
+        if perto:
+            saida.append(perto[0])
+        elif _spell:
+            saida.append(sem_acento(_spell.correction(palavra) or palavra))
+        else:
+            saida.append(palavra)
     return " ".join(saida)
 
 
