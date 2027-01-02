@@ -1,6 +1,6 @@
 {
-  "id": 11,
-  "acao": "cerebro",
-  "pedido": "teste bloco de notas",
-  "assinatura": "abc9e7f95043dbde2cb65495503608cf8aba7694cb542eb955003c9011ff5f6d"
+  "id": 12,
+  "acao": "abrir_site",
+  "url": "https://www.youtube.com",
+  "assinatura": "85e2fa7cf7aee90ae491243093eb3af440b4fe8d4fe4f629fa0ca41e62d8b7d9"
 }
