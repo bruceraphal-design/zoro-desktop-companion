@@ -230,7 +230,7 @@ def executar(pedido):
     elif "backup" in p:
         ps("& '" + str(AGENTE / "Agente.ps1") + "' -Tarefa backup")
     elif "internet" in p:
-        ok = subprocess.run(["ping","-n","2","8.8.8.8"],capture_output=True).returncode == 0
+        ok = subprocess.run(["ping","-n","2","8.8.8.8"],capture_output=True,creationflags=0x08000000).returncode == 0
         falar("internet funcionando." if ok else "sem internet no momento.")
     else:
         for nome, url in SITES.items():
