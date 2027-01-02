@@ -191,12 +191,21 @@ def corrigir(texto):
     return " ".join(saida)
 
 
+def reiniciar_vigia():
+    import subprocess, os
+    subprocess.run(["powershell","-NoProfile","-Command",f"Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object {{$_.Id -ne {os.getpid()}}} | Stop-Process -Force"], creationflags=0x08000000)
+    subprocess.Popen(["pythonw", str(BASE / "vigia.py")], creationflags=0x08000000)
+    falar("vigia reiniciado, Raphael. Uma voz so, conferindo a cada dez segundos.")
+
+
 def executar(pedido):
     p = corrigir(pedido)
     if p in ("sair","fechar","tchau"):
         falar("ate logo, Raphael."); return False
     if "ajuda" in p or p == "?":
         print("Pedidos: abrir youtube/google/gmail/github/whatsapp | janela | temas | status | organizar | backup | internet | atualizacao | sair")
+    elif "reiniciar vigia" in p:
+        reiniciar_vigia()
     elif "atualizar limpo" in p:
         atualizar_limpo()
     elif "preparar" in p:
