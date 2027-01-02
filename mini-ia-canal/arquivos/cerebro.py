@@ -133,12 +133,23 @@ SITES = {"youtube":"https://youtube.com","google":"https://google.com","gmail":"
          "github":"https://github.com","whatsapp":"https://web.whatsapp.com","instagram":"https://instagram.com",
          "chatgpt":"https://chatgpt.com"}
 
+def teste_bloco_notas():
+    import subprocess, time
+    subprocess.Popen(["notepad.exe"])
+    time.sleep(2)
+    ps = "$ws=New-Object -ComObject WScript.Shell; $ws.AppActivate('Bloco de Notas') | Out-Null; Start-Sleep -Milliseconds 500; $ws.SendKeys('Ola Raphael, estou trabalhando.')"
+    subprocess.run(["powershell","-NoProfile","-Command",ps], timeout=30)
+    falar("Teste pronto, Raphael. Estou trabalhando.")
+
+
 def executar(pedido):
     p = sem_acento(pedido)
     if p in ("sair","fechar","tchau"):
         falar("ate logo, Raphael."); return False
     if "ajuda" in p or p == "?":
         print("Pedidos: abrir youtube/google/gmail/github/whatsapp | janela | temas | status | organizar | backup | internet | atualizacao | sair")
+    elif "teste" in p and "bloco" in p:
+        teste_bloco_notas()
     elif "diagnostico" in p or "rollback" in p or "reverteu" in p:
         diagnostico_rollback()
     elif "atualiza" in p:
