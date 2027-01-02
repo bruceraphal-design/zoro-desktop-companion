@@ -168,8 +168,18 @@ def atualizar_limpo():
     falar("atualizacao limpa iniciada, Raphael. Nao desligue o PC.")
 
 
+PALAVRAS = ["youtube","google","gmail","github","whatsapp","instagram","chatgpt","atualizacao","diagnostico","preparar","organizar","backup","internet","janela","temas","status","ajuda","teste","bloco","notas","abrir","instalar","programa","celular","vscode","estudo","limpar","memoria"]
+def corrigir(texto):
+    import difflib
+    saida=[]
+    for palavra in sem_acento(texto).split():
+        perto=difflib.get_close_matches(palavra,PALAVRAS,n=1,cutoff=0.72)
+        saida.append(perto[0] if perto else palavra)
+    return " ".join(saida)
+
+
 def executar(pedido):
-    p = sem_acento(pedido)
+    p = corrigir(pedido)
     if p in ("sair","fechar","tchau"):
         falar("ate logo, Raphael."); return False
     if "ajuda" in p or p == "?":
