@@ -340,7 +340,8 @@ ESTADOS_JORNADA = {
 def texto_jornada(posicao, total, estado, concluidas):
     """Uma linha so: onde ele esta na jornada, sem empilhar numeros."""
     rotulo = ESTADOS_JORNADA.get(estado, str(estado).replace("_", " "))
-    return f"Aula {posicao} de {total} · {rotulo} · {concluidas} concluída(s)"
+    rotulo_concluidas = "aula concluída" if concluidas == 1 else "aulas concluídas"
+    return f"Você está na aula {posicao} de {total} · {rotulo} · {concluidas} {rotulo_concluidas}"
 
 
 def titulo_topico(catalogo, topico_id):
@@ -349,7 +350,7 @@ def titulo_topico(catalogo, topico_id):
     return str(item.get("titulo") or topico_id.replace("_", " ").title())
 
 
-def mensagem_feedback(status, tipo, explicacao=""):
+def mensagem_feedback(status, tipo, explicacao="", enunciado=""):
     """Feedback imediato e claro: certo, quase ou errado, com a forma correta."""
     explicacao = str(explicacao or "").strip()
     if status == "correta":
@@ -360,8 +361,8 @@ def mensagem_feedback(status, tipo, explicacao=""):
             base += (" Confira maiúsculas e minúsculas: escreva exatamente como "
                      "aparece na tela, sem aspas. Exemplo de forma: Oi Zoro.")
     elif status == "assistida":
-        base = ("Tentativa com ajuda registrada. Ela ainda não conta como "
-                "domínio: tente outra parecida sem ajuda depois.")
+        base = ("Tentativa registrada para estudo. Ela ainda não conta como "
+                "domínio: tente outra parecida depois.")
         if tipo == "saida":
             base += (" Forma certa da resposta: só o que aparece na tela, "
                      "com maiúsculas e minúsculas iguais, sem aspas e sem "
@@ -378,7 +379,11 @@ def mensagem_feedback(status, tipo, explicacao=""):
             base += " Compare com o exemplo da aula, linha por linha."
         elif tipo == "numero":
             base += " Confira a conta passo a passo."
-    return (base + " " + explicacao).strip()
+    texto = (base + " " + explicacao).strip()
+    if tipo == "saida" and enunciado:
+        codigo = str(enunciado).replace("O que ", "").replace(" exibe?", "")
+        texto += f"\nCódigo da questão: {codigo}"
+    return texto
 
 
 ROTULOS_CATEGORIA = {

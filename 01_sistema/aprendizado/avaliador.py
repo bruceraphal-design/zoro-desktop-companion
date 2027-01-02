@@ -221,7 +221,7 @@ def avaliar_tentativa(
                 respostas_aceitas=respostas_aceitas,
             )
 
-        quase = bool(not correta and not assistida and _resposta_quase_correta(tipo, resposta, questao, tolerancia))
+        quase = bool(not correta and _resposta_quase_correta(tipo, resposta, questao, tolerancia))
         evidencia = EvidenciaAprendizado(
             topico_id=topico_id,
             questao_id=questao["id"],
@@ -245,12 +245,13 @@ def avaliar_tentativa(
 
     if guiada:
         status = "guiada"
+    elif quase:
+        # Quase por caixa/formato nao e ajuda: mostrar o detalhe primeiro.
+        status = "quase"
     elif assistida:
         status = "assistida"
     elif correta:
         status = "correta"
-    elif quase:
-        status = "quase"
     else:
         status = "incorreta"
 

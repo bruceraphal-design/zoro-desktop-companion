@@ -30,7 +30,7 @@ class TestPonteVsCode(unittest.TestCase):
     def test_estado_traz_jornada_e_topicos(self):
         estado = self.ponte.despachar({"comando": "estado"})
         self.assertEqual(estado["total_topicos"], 59)
-        self.assertIn("Aula 1 de 59", estado["jornada"])
+        self.assertIn("aula 1 de 59", estado["jornada"])
         self.assertEqual(estado["proximo_topico"]["id"], "print")
         json.dumps(estado)  # serializavel
 

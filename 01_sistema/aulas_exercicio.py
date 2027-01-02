@@ -106,9 +106,20 @@ class ExercicioMixin:
         revelacao = {"feita": False}
 
         def conferir(_evento=None):
-            self._corrigir_exercicio(
-                chave, exercicio, entrada, feedback, controle_dica=controle_dica
-            )
+            # Nunca deixar o botão "morrer" em silêncio: erro vira mensagem
+            # visível e o aluno pode tentar de novo quantas vezes quiser.
+            try:
+                self._corrigir_exercicio(
+                    chave, exercicio, entrada, feedback, controle_dica=controle_dica
+                )
+            except Exception as erro:  # noqa: BLE001 - feedback ao aluno
+                feedback.configure(
+                    text=f"Não consegui conferir agora ({erro}). Tente de novo.",
+                    fg=AMARELO)
+            try:
+                entrada.focus_set()
+            except Exception:
+                pass
 
         if tipo == "codigo":
             entrada.bind("<Control-Return>", conferir)
@@ -137,7 +148,7 @@ class ExercicioMixin:
         tk.Button(
             linha, text="Ver resposta",
             command=lambda: self._mostrar_resposta(
-                chave, exercicio, quadro, feedback, revelacao
+                chave, exercicio, quadro, feedback, revelacao, controle_dica
             ),
             bg=PAINEL_CLARO, fg=TEXTO, relief="flat", padx=12, pady=6
         ).pack(side="left", padx=(8, 0))
@@ -192,7 +203,12 @@ class ExercicioMixin:
             feedback.configure(
                 text="Contestação cancelada: nada foi registrado.", fg=SUAVE)
 
-    def _mostrar_resposta(self, chave, exercicio, quadro, feedback, revelacao):
+    def _mostrar_resposta(self, chave, exercicio, quadro, feedback, revelacao, controle_dica=None):
+        if controle_dica is not None and not controle_dica.get("tentou"):
+            feedback.configure(
+                text="Faça uma tentativa primeiro. Depois você pode ver a resposta.",
+                fg=SUAVE)
+            return
         if revelacao["feita"]:
             feedback.configure(
                 text="A resposta já está logo acima. Tente outro exercício "
@@ -209,7 +225,7 @@ class ExercicioMixin:
         resposta = exercicio.get("resposta_esperada") or resultado.explicacao
         tk.Label(
             quadro,
-            text=f"Resposta: {resposta}\n{resultado.explicacao}\nTentativa registrada como assistida.",
+            text=f"Resposta: {resposta}\n{resultado.explicacao}\nTentativa registrada para estudo.",
             bg=PAINEL_CLARO, fg=VERDE, font=FONTE,
             wraplength=780, justify="left", padx=10, pady=10
         ).pack(anchor="w", fill="x", pady=(8, 0))
@@ -237,13 +253,13 @@ class ExercicioMixin:
             controle_dica["tentou"] = True
         if resultado.status == "guiada":
             feedback.configure(
-                text=mensagem_feedback("guiada", exercicio.get("tipo_resposta"), resultado.explicacao),
+                text=mensagem_feedback("guiada", exercicio.get("tipo_resposta"), resultado.explicacao, exercicio.get("enunciado", "")),
                 fg=AZUL,
             )
             self.estado_zoro.configure(text="REFLEXÃO", fg=AZUL)
             self.on_state("think")
         elif resultado.status == "correta":
-            mensagem = mensagem_feedback("correta", exercicio.get("tipo_resposta"), resultado.explicacao)
+            mensagem = mensagem_feedback("correta", exercicio.get("tipo_resposta"), resultado.explicacao, exercicio.get("enunciado", ""))
             if exercicio.get("tipo_resposta") == "codigo":
                 from .aprendizado.analisador import analisar_codigo
                 nivel = int(self.catalogo[chave].get("nivel", 1))
@@ -263,21 +279,21 @@ class ExercicioMixin:
             self.on_state("happy")
         elif resultado.status == "quase":
             feedback.configure(
-                text=mensagem_feedback("quase", exercicio.get("tipo_resposta"), resultado.explicacao),
+                text=mensagem_feedback("quase", exercicio.get("tipo_resposta"), resultado.explicacao, exercicio.get("enunciado", "")),
                 fg=AMARELO,
             )
             self.estado_zoro.configure(text="QUASE", fg=AMARELO)
             self.on_state("training")
         elif resultado.status == "assistida":
             feedback.configure(
-                text=mensagem_feedback("assistida", exercicio.get("tipo_resposta"), resultado.explicacao),
+                text=mensagem_feedback("assistida", exercicio.get("tipo_resposta"), resultado.explicacao, exercicio.get("enunciado", "")),
                 fg=AMARELO,
             )
             self.estado_zoro.configure(text="TREINANDO", fg=AMARELO)
             self.on_state("training")
         else:
             feedback.configure(
-                text=mensagem_feedback("errada", exercicio.get("tipo_resposta"), resultado.explicacao),
+                text=mensagem_feedback("errada", exercicio.get("tipo_resposta"), resultado.explicacao, exercicio.get("enunciado", "")),
                 fg=AMARELO,
             )
             self.estado_zoro.configure(text="TREINANDO", fg=AMARELO)

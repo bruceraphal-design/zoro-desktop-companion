@@ -7,9 +7,9 @@
     "exemplo": "print('Oi','Ana')",
     "erro_comum": "Esquecer aspas ou parenteses",
     "pre_requisitos": [],
-    "objetivo": "Exibir informações para a pessoa que usa o programa.",
-    "explicacao": "Nesta aula é só o print, um passo de cada vez. Passo 1: escreva print. Passo 2: abra parênteses. Passo 3: dentro, coloque o que quer mostrar. Texto vai entre aspas, assim: print('Oi'). Número vai sem aspas, assim: print(42). Para mostrar duas coisas na mesma linha, separe com vírgula: print('Oi', 'Zoro') mostra Oi Zoro, com um espaço entre elas. Só isso por agora: guardar valores e fazer contas vêm nas próximas aulas.",
-    "exemplo_comentado": "# Mostra uma mensagem na tela.\nprint('Oi, Zoro!')\n# Mostra um numero, sem aspas.\nprint(42)\n# Mostra texto e numero na mesma linha.\nprint('Total:', 42.5)",
+    "objetivo": "Primeira aula: aprender a mostrar texto e número na tela com o comando print.",
+    "explicacao": "O comando é print. Exemplo: print('Oi') mostra Oi. Texto vai entre aspas simples ' ' ou aspas duplas \" \". Número vai sem aspas: print(42). Parênteses ( ) guardam o que vai mostrar. Vírgula , separa duas coisas: print('Oi', 'Zoro') mostra Oi Zoro.",
+    "exemplo_comentado": "# Mostra uma mensagem na tela.\nprint('Oi, Zoro!')\n# Mostra um numero inteiro, sem aspas.\nprint(42)\n# Mostra texto e numero na mesma linha.\nprint('Total:', 42)",
     "erros_comuns": [
       {
         "equivoco": "Esquecer as aspas no texto",
@@ -26,16 +26,16 @@
         "habilidade": "saida",
         "enunciado": "O que print('Oi', 'Zoro') exibe?",
         "resposta_esperada": "Oi Zoro",
-        "explicacao": "Passo a passo: 'Oi' e 'Zoro' são dois textos separados por vírgula. O print mostra os dois na mesma linha, com um espaço entre eles. Resultado: Oi Zoro. Na resposta, escreva só o que aparece na tela, sem aspas e sem o comando print.",
+        "explicacao": "Código: print('Oi', 'Zoro'). São dois textos entre aspas ' ', separados por vírgula ,. O print mostra os dois na mesma linha: Oi Zoro. Escreva só o que aparece na tela, sem aspas.",
         "tipo_resposta": "saida",
         "tipo_exercicio": "conceito"
       },
       {
         "id": "print_02",
         "habilidade": "valores",
-        "enunciado": "O que print('Total:', 42.5) exibe?",
-        "resposta_esperada": "Total: 42.5",
-        "explicacao": "Passo a passo: 'Total:' é texto, 42.5 é número. A vírgula separa os dois e o print mostra os dois na mesma linha, com um espaço entre eles.",
+        "enunciado": "O que print('Total:', 42) exibe?",
+        "resposta_esperada": "Total: 42",
+        "explicacao": "Código: print('Total:', 42). 'Total:' é texto entre aspas ' '. 42 é número inteiro, sem aspas. A vírgula , separa os dois e o print mostra: Total: 42.",
         "tipo_resposta": "saida",
         "tipo_exercicio": "conceito"
       },
@@ -51,7 +51,7 @@
       }
     ],
     "mini_projeto": "Mostrar três mensagens na tela: seu nome, sua cidade e um número.",
-    "titulo": "Print — mostrar na tela"
+    "titulo": "Primeira aula — comando print"
   },
   "comentarios": {
     "assunto": "Basico",

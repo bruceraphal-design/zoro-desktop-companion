@@ -10,7 +10,7 @@ BASE = importlib.import_module("01_sistema.aulas_base")
 class TestCamada2Jornada(unittest.TestCase):
     def test_texto_jornada_uma_linha_simples(self):
         texto = BASE.texto_jornada(1, 59, "praticando", 0)
-        self.assertEqual(texto, "Aula 1 de 59 · praticando · 0 concluída(s)")
+        self.assertEqual(texto, "Você está na aula 1 de 59 · praticando · 0 aulas concluídas")
         self.assertNotIn("|", texto)
 
     def test_titulo_topico_nunca_id_interno(self):
