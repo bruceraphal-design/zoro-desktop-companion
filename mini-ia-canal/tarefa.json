@@ -1,5 +1,6 @@
 {
-  "id": 1,
+  "id": 2,
   "acao": "avisar",
-  "mensagem": "Raphael, canal Ludo-mini IA ligado. Daqui pra frente eu mando as tarefas direto pra ela."
+  "mensagem": "Raphael, canal seguro ligado. So tarefa assinada pelo Ludo entra no seu PC.",
+  "assinatura": "5d6487eebfe9a0273456d7dda044b8b41956881d9016b9f84c86ec5c59d30964"
 }
