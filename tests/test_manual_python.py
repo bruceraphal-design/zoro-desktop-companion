@@ -1,0 +1,69 @@
+"""Testes estruturais do manual de Python do Zoro."""
+import json
+import sys
+import unittest
+import importlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MANUAL = ROOT / "02_estudo" / "manual_python" / "comandos.json"
+SERVICOS = importlib.import_module("01_sistema.agentes.base")
+
+
+class TestManualPython(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.comandos = json.loads(MANUAL.read_text(encoding="utf-8"))
+
+    def test_estrutura_dos_comandos(self):
+        campos = {"assunto", "nivel", "serve", "como", "exemplo", "erro_comum"}
+        self.assertGreater(len(self.comandos), 0)
+        for nome, comando in self.comandos.items():
+            with self.subTest(comando=nome):
+                self.assertIsInstance(comando, dict)
+                self.assertTrue(campos.issubset(comando))
+                self.assertIsInstance(comando["nivel"], int)
+                self.assertIsInstance(comando["exemplo"], str)
+                self.assertTrue(comando["exemplo"].strip())
+
+    def test_busca_aceita_pergunta_em_linguagem_natural(self):
+        nome, comando = SERVICOS.buscar_comando("me explica if elif else")
+        self.assertEqual(nome, "if_elif_else")
+        self.assertIsInstance(comando, dict)
+
+    def test_formatador_preserva_quebras_e_indentacao(self):
+        linhas = SERVICOS.formatar_linhas_codigo(
+            "if total >= 10:\n    print('alto')\nelse:\n    print('baixo')"
+        )
+        self.assertEqual(linhas[0], "if total >= 10:")
+        self.assertEqual(linhas[1], "    print('alto')")
+        self.assertEqual(linhas[2], "else:")
+        self.assertEqual(linhas[3], "    print('baixo')")
+
+    def test_busca_nao_inventa_comando(self):
+        nome, comando = SERVICOS.buscar_comando("assunto que nao existe")
+        self.assertIsNone(nome)
+        self.assertIsNone(comando)
+
+    def test_exemplos_compostos_tem_sintaxe_valida(self):
+        exemplos = [
+            "indentacao",
+            "if_elif_else",
+            "varios_if",
+            "while_true_break",
+            "continue",
+            "else_no_laco",
+            "try_except",
+            "erros_comuns",
+        ]
+        if sys.version_info >= (3, 10):
+            exemplos.append("match_case")
+
+        for nome in exemplos:
+            with self.subTest(comando=nome):
+                codigo = self.comandos[nome]["exemplo"]
+                compile(codigo, f"<manual:{nome}>", "exec")
+
+
+if __name__ == "__main__":
+    unittest.main()

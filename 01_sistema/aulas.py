@@ -1,0 +1,699 @@
+"""Sala de aulas local do Zoro, alimentada pelo manual Python."""
+import ast
+import json
+import re
+import unicodedata
+import tkinter as tk
+from pathlib import Path
+from tkinter import ttk
+
+
+FUNDO = "#101722"
+PAINEL = "#182333"
+PAINEL_CLARO = "#202f42"
+TEXTO = "#e8eef7"
+SUAVE = "#a9b8ca"
+VERDE = "#39c98a"
+AZUL = "#65a9ff"
+AMARELO = "#f2c66d"
+FONTE = ("Segoe UI", 11)
+FONTE_TITULO = ("Segoe UI Semibold", 19)
+FONTE_CODIGO = ("Consolas", 12)
+
+
+def ler_json(caminho, padrao):
+    try:
+        dados = json.loads(Path(caminho).read_text(encoding="utf-8"))
+        return dados if isinstance(dados, dict) else dict(padrao)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return dict(padrao)
+
+
+def salvar_json(caminho, dados):
+    caminho = Path(caminho)
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    temporario = caminho.with_suffix(caminho.suffix + ".tmp")
+    temporario.write_text(
+        json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    temporario.replace(caminho)
+
+
+def explicar_linha(linha):
+    texto = linha.strip()
+    if not texto:
+        return "Linha em branco: separa partes do código e melhora a leitura."
+    if texto.startswith("#"):
+        return "Comentário: serve para explicar o código; não é executado."
+    if texto.startswith("if "):
+        return "Verifica uma condição. O bloco indentado roda se ela for verdadeira."
+    if texto.startswith("elif "):
+        return "Testa outra condição somente se as anteriores forem falsas."
+    if texto == "else:":
+        return "Define o caminho usado quando nenhuma condição anterior foi verdadeira."
+    if texto.startswith("for "):
+        return "Inicia uma repetição para cada item de uma sequência."
+    if texto.startswith("while "):
+        return "Repete o bloco enquanto a condição continuar verdadeira."
+    if texto.startswith("print("):
+        return "Mostra uma informação no terminal."
+    if texto.startswith("input(") or "=input(" in texto.replace(" ", ""):
+        return "Recebe um texto digitado pelo usuário."
+    if "=" in texto and "==" not in texto and ">=" not in texto and "<=" not in texto and "!=" not in texto:
+        return "Cria ou atualiza uma variável com o valor calculado à direita."
+    if texto.startswith("break"):
+        return "Interrompe imediatamente o laço atual."
+    if texto.startswith("continue"):
+        return "Pula o restante desta volta e inicia a próxima."
+    if texto.startswith("import ") or texto.startswith("from "):
+        return "Importa recursos de outro módulo."
+    if texto.startswith("def "):
+        return "Define uma função reutilizável."
+    if texto.startswith("return"):
+        return "Devolve um resultado para quem chamou a função."
+    if ".append(" in texto:
+        return "Adiciona um novo item ao final da lista."
+    if ".remove(" in texto:
+        return "Remove da lista o item informado."
+    if ".get(" in texto:
+        return "Busca uma chave no dicionário e pode usar um valor padrão."
+    if "range(" in texto:
+        return "Gera uma sequência de números para controlar a repetição."
+    if "len(" in texto:
+        return "Obtém a quantidade de itens ou caracteres."
+    if texto.endswith(":"):
+        return "Abre um bloco de código. As linhas internas usam indentação."
+    return "Executa esta instrução dentro do fluxo do programa."
+
+
+def avaliar_expressao(no, ambiente):
+    if isinstance(no, ast.Constant):
+        return no.value
+    if isinstance(no, ast.Name):
+        return ambiente.get(no.id)
+    if isinstance(no, ast.List):
+        return [avaliar_expressao(item, ambiente) for item in no.elts]
+    if isinstance(no, ast.Tuple):
+        return tuple(avaliar_expressao(item, ambiente) for item in no.elts)
+    if isinstance(no, ast.Dict):
+        return {
+            avaliar_expressao(k, ambiente): avaliar_expressao(v, ambiente)
+            for k, v in zip(no.keys, no.values)
+        }
+    if isinstance(no, ast.BinOp):
+        a, b = avaliar_expressao(no.left, ambiente), avaliar_expressao(no.right, ambiente)
+        operacoes = {
+            ast.Add: lambda: a + b, ast.Sub: lambda: a - b,
+            ast.Mult: lambda: a * b, ast.Div: lambda: a / b,
+            ast.FloorDiv: lambda: a // b, ast.Mod: lambda: a % b,
+            ast.Pow: lambda: a ** b,
+        }
+        funcao = operacoes.get(type(no.op))
+        if funcao:
+            return funcao()
+    if isinstance(no, ast.UnaryOp):
+        valor = avaliar_expressao(no.operand, ambiente)
+        if isinstance(no.op, ast.Not):
+            return not valor
+        if isinstance(no.op, ast.USub):
+            return -valor
+        if isinstance(no.op, ast.UAdd):
+            return +valor
+    if isinstance(no, ast.BoolOp):
+        valores = [avaliar_expressao(v, ambiente) for v in no.values]
+        return all(valores) if isinstance(no.op, ast.And) else any(valores)
+    if isinstance(no, ast.Compare):
+        esquerda = avaliar_expressao(no.left, ambiente)
+        for operador, comparador in zip(no.ops, no.comparators):
+            direita = avaliar_expressao(comparador, ambiente)
+            tipo = type(operador)
+            if tipo is ast.Eq:
+                resultado = esquerda == direita
+            elif tipo is ast.NotEq:
+                resultado = esquerda != direita
+            elif tipo is ast.Gt:
+                resultado = esquerda > direita
+            elif tipo is ast.GtE:
+                resultado = esquerda >= direita
+            elif tipo is ast.Lt:
+                resultado = esquerda < direita
+            elif tipo is ast.LtE:
+                resultado = esquerda <= direita
+            elif tipo is ast.In:
+                resultado = esquerda in direita
+            elif tipo is ast.NotIn:
+                resultado = esquerda not in direita
+            else:
+                return False
+            if not resultado:
+                return False
+            esquerda = direita
+        return True
+    if isinstance(no, ast.Call) and isinstance(no.func, ast.Name):
+        nome = no.func.id
+        args = [avaliar_expressao(arg, ambiente) for arg in no.args]
+        permitidas = {"len": len, "str": str, "int": int, "float": float,
+                      "bool": bool, "abs": abs, "round": round}
+        if nome == "print":
+            return ("__PRINT__", args)
+        if nome in permitidas:
+            return permitidas[nome](*args)
+    raise ValueError("expressão fora do simulador seguro")
+
+
+def simular_saida(codigo):
+    """Interpreta apenas instruções simples; nunca executa o código do manual."""
+    try:
+        arvore = ast.parse(codigo)
+        ambiente = {}
+        saida = []
+        passos = [0]
+
+        def executar(bloco):
+            for no in bloco:
+                passos[0] += 1
+                if passos[0] > 300:
+                    raise ValueError("limite de simulação")
+                if isinstance(no, ast.Assign):
+                    valor = avaliar_expressao(no.value, ambiente)
+                    for alvo in no.targets:
+                        if isinstance(alvo, ast.Name):
+                            ambiente[alvo.id] = valor
+                elif isinstance(no, ast.AugAssign) and isinstance(no.target, ast.Name):
+                    atual = ambiente.get(no.target.id, 0)
+                    valor = avaliar_expressao(no.value, ambiente)
+                    if isinstance(no.op, ast.Add):
+                        ambiente[no.target.id] = atual + valor
+                    elif isinstance(no.op, ast.Sub):
+                        ambiente[no.target.id] = atual - valor
+                    else:
+                        raise ValueError("operação não suportada")
+                elif isinstance(no, ast.Expr):
+                    resultado = avaliar_expressao(no.value, ambiente)
+                    if isinstance(resultado, tuple) and resultado[:1] == ("__PRINT__",):
+                        saida.append(" ".join(str(v) for v in resultado[1]))
+                elif isinstance(no, ast.If):
+                    ramo = no.body if avaliar_expressao(no.test, ambiente) else no.orelse
+                    executar(ramo)
+                elif isinstance(no, ast.For) and isinstance(no.target, ast.Name):
+                    sequencia = avaliar_expressao(no.iter, ambiente)
+                    for item in sequencia:
+                        ambiente[no.target.id] = item
+                        executar(no.body)
+                elif isinstance(no, ast.Pass):
+                    continue
+                else:
+                    raise ValueError("instrução não suportada")
+        executar(arvore.body)
+        return "\n".join(saida) if saida else "O exemplo não possui uma saída simples para mostrar."
+    except Exception:
+        return "Saída não simulada: este exemplo precisa de entrada ou de uma execução interativa."
+
+
+def exercicio_para(chave, comando):
+    exemplos = {
+        "if_elif_else": (
+            "Se total = 50, qual mensagem será exibida pelo exemplo?",
+            "sem desconto",
+            "A primeira condição é falsa, a segunda também. O else recebe o restante."
+        ),
+        "varios_if": (
+            "No exemplo, total = 120 e itens = 3. Quantas mensagens aparecem?",
+            "duas mensagens",
+            "Os dois if são independentes. Cada condição verdadeira executa seu bloco."
+        ),
+        "variaveis": (
+            "Se preco começa em 10 e depois recebe preco + 5, qual será o valor?",
+            "15",
+            "A expressão da direita é calculada antes de atualizar a variável."
+        ),
+        "while": (
+            "Se n começa em 3 e diminui 1 a cada volta enquanto n > 0, quantas voltas ocorrem?",
+            "3 voltas",
+            "Os valores usados na condição são 3, 2 e 1. Depois n vale 0."
+        ),
+        "for": (
+            "No exemplo for letra in 'oi', quantas vezes o laço executa?",
+            "2 vezes",
+            "A variável letra recebe um caractere por volta: o e depois i."
+        ),
+        "listas": (
+            "Depois de frutas = ['uva'] e frutas.append('caqui'), quantos itens existem?",
+            "2 itens",
+            "append adiciona um item ao final da lista."
+        ),
+    }
+    return exemplos.get(
+        chave,
+        (f"Explique com suas palavras: {comando.get('serve', chave)}.",
+         comando.get("como", "Revise a explicação da aula."),
+         f"Dica do manual: {comando.get('erro_comum') or comando.get('como', '')}")
+    )
+
+
+class JanelaAulas:
+    def __init__(self, master, manual_path, progresso_path, nivel=5, on_state=None, topico=None):
+        self.master = master
+        self.manual_path = Path(manual_path)
+        self.progresso_path = Path(progresso_path)
+        self.on_state = on_state or (lambda estado: None)
+        self.progresso = ler_json(self.progresso_path, {"aulas": {}, "ultima_aula": ""})
+        if not isinstance(self.progresso.get("aulas"), dict):
+            self.progresso["aulas"] = {}
+        comandos = ler_json(self.manual_path, {})
+        self.aulas = [
+            (nome, item) for nome, item in comandos.items()
+            if isinstance(item, dict)
+            and int(item.get("nivel", 1) or 1) <= max(1, int(nivel))
+        ]
+        self.aulas.sort(key=lambda par: (int(par[1].get("nivel", 1) or 1),
+                                         str(par[1].get("assunto", "")), par[0]))
+        topico_inicial = topico or self.progresso.get("ultima_aula")
+        self.indice = next(
+            (i for i, (nome, _) in enumerate(self.aulas)
+             if nome == topico_inicial), 0
+        )
+        self.resposta_visivel = False
+        self._montar()
+
+    def _salvar(self):
+        salvar_json(self.progresso_path, self.progresso)
+
+    def _registro(self, nome):
+        aulas = self.progresso.setdefault("aulas", {})
+        item = aulas.get(nome)
+        if not isinstance(item, dict):
+            item = {"aberta": False, "concluida": False,
+                    "tentativas": 0, "acertos": 0}
+            aulas[nome] = item
+        return item
+
+    def _montar(self):
+        self.janela = tk.Toplevel(self.master)
+        self.janela.title("Zoro | Sala de estudos")
+        largura = min(1120, max(980, self.master.winfo_screenwidth() - 60))
+        altura = min(820, max(620, self.master.winfo_screenheight() - 80))
+        self.janela.geometry(f"{largura}x{altura}")
+        self.janela.minsize(min(980, largura), min(620, altura))
+        self.janela.configure(bg=FUNDO)
+        estilo = ttk.Style(self.janela)
+        try:
+            estilo.theme_use("clam")
+        except tk.TclError:
+            pass
+        estilo.configure("TProgressbar", troughcolor=PAINEL_CLARO,
+                         background=VERDE, bordercolor=PAINEL_CLARO,
+                         lightcolor=VERDE, darkcolor=VERDE)
+        estilo.configure("TScrollbar", background=PAINEL_CLARO,
+                         troughcolor=FUNDO, bordercolor=FUNDO,
+                         arrowcolor=TEXTO)
+        self.janela.protocol("WM_DELETE_WINDOW", self.fechar)
+        self.janela.columnconfigure(0, weight=1)
+        self.janela.rowconfigure(1, weight=1)
+
+        topo = tk.Frame(self.janela, bg=FUNDO, padx=22, pady=16)
+        topo.grid(row=0, column=0, sticky="ew")
+        tk.Label(topo, text="SALA DE ESTUDOS", bg=FUNDO, fg=VERDE,
+                 font=("Segoe UI Semibold", 10)).pack(anchor="w")
+        self.titulo = tk.Label(topo, text="", bg=FUNDO, fg=TEXTO,
+                               font=FONTE_TITULO)
+        self.titulo.pack(anchor="w", pady=(4, 2))
+        self.objetivo = tk.Label(topo, text="", bg=FUNDO, fg=SUAVE,
+                                 font=FONTE, wraplength=1000, justify="left")
+        self.objetivo.pack(anchor="w")
+        self.progresso_label = tk.Label(topo, text="", bg=FUNDO, fg=SUAVE,
+                                        font=("Segoe UI", 9))
+        self.progresso_label.pack(anchor="w", pady=(10, 3))
+        self.barra = ttk.Progressbar(topo, maximum=100, mode="determinate")
+        self.barra.pack(fill="x")
+
+        corpo = tk.Frame(self.janela, bg=FUNDO)
+        corpo.grid(row=1, column=0, sticky="nsew", padx=18, pady=(0, 12))
+        corpo.columnconfigure(0, weight=1)
+        corpo.rowconfigure(0, weight=1)
+        self.canvas = tk.Canvas(corpo, bg=FUNDO, highlightthickness=0)
+        rolagem = ttk.Scrollbar(corpo, orient="vertical", command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=rolagem.set)
+        rolagem.grid(row=0, column=1, sticky="ns")
+        self.canvas.grid(row=0, column=0, sticky="nsew")
+        self.conteudo = tk.Frame(self.canvas, bg=FUNDO)
+        self.janela_conteudo = self.canvas.create_window(
+            (0, 0), window=self.conteudo, anchor="nw"
+        )
+        self.conteudo.bind("<Configure>", self._atualizar_rolagem)
+        self.canvas.bind("<Configure>", self._redimensionar_conteudo)
+        self.canvas.bind_all("<MouseWheel>", self._rolar)
+
+        lateral = tk.Frame(corpo, bg=PAINEL, width=150, padx=10, pady=12)
+        lateral.grid(row=0, column=2, sticky="ns", padx=(12, 0))
+        lateral.grid_propagate(False)
+        tk.Label(lateral, text="ZORO", bg=PAINEL, fg=VERDE,
+                 font=("Segoe UI Semibold", 12)).pack(pady=(4, 8))
+        tk.Label(lateral, text="Pense passo a passo.\nNão pule a lógica.",
+                 bg=PAINEL, fg=TEXTO, font=("Segoe UI", 10),
+                 wraplength=125, justify="center").pack(pady=8)
+        self.estado_zoro = tk.Label(lateral, text="THINK", bg=PAINEL_CLARO,
+                                    fg=AZUL, font=("Segoe UI Semibold", 10))
+        self.estado_zoro.pack(fill="x", pady=8)
+        tk.Label(lateral, text="Aula separada do balão.\nO personagem continua\nlivre na área de trabalho.",
+                 bg=PAINEL, fg=SUAVE, font=("Segoe UI", 9),
+                 wraplength=125, justify="center").pack(pady=8)
+        tk.Button(lateral, text="Meu progresso", command=self.mostrar_progresso,
+                  bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
+                  relief="flat", padx=8, pady=7).pack(fill="x", pady=(16, 4))
+
+        rodape = tk.Frame(self.janela, bg=PAINEL, padx=18, pady=12)
+        rodape.grid(row=2, column=0, sticky="ew")
+        self.botao_anterior = tk.Button(rodape, text="‹ Anterior", command=self.anterior,
+            bg=PAINEL_CLARO, fg=TEXTO, activebackground=PAINEL_CLARO,
+            relief="flat", padx=16, pady=8)
+        self.botao_anterior.pack(side="left")
+        self.botao_concluir = tk.Button(rodape, text="Marcar como estudada",
+            command=self.concluir, bg="#245d49", fg="white",
+            activebackground="#245d49", relief="flat", padx=16, pady=8)
+        self.botao_concluir.pack(side="left", padx=10)
+        self.botao_proxima = tk.Button(rodape, text="Próxima ›", command=self.proxima,
+            bg=VERDE, fg="#102018", activebackground=VERDE,
+            relief="flat", padx=16, pady=8)
+        self.botao_proxima.pack(side="right")
+        self.exibir_aula()
+
+    def _atualizar_rolagem(self, _evento=None):
+        self.canvas.configure(scrollregion=self.canvas.bbox("all"))
+
+    def _redimensionar_conteudo(self, evento):
+        self.canvas.itemconfigure(self.janela_conteudo, width=evento.width)
+
+    def _rolar(self, evento):
+        if self.janela.winfo_exists():
+            self.canvas.yview_scroll(int(-evento.delta / 120), "units")
+
+    def _secao(self, titulo):
+        tk.Label(self.conteudo, text=titulo, bg=FUNDO, fg=VERDE,
+                 font=("Segoe UI Semibold", 12)).pack(anchor="w", pady=(16, 7))
+
+    def _texto(self, texto, tamanho=11, cor=TEXTO):
+        tk.Label(self.conteudo, text=texto, bg=PAINEL, fg=cor,
+                 font=("Segoe UI", tamanho), wraplength=790,
+                 justify="left", padx=14, pady=12).pack(fill="x", pady=3)
+
+    def _codigo(self, codigo):
+        quadro = tk.Frame(self.conteudo, bg="#0c121b", padx=10, pady=10)
+        quadro.pack(fill="x", pady=3)
+        topo = tk.Frame(quadro, bg="#0c121b")
+        topo.pack(fill="x")
+        tk.Label(topo, text="PYTHON", bg="#0c121b", fg=SUAVE,
+                 font=("Segoe UI Semibold", 9)).pack(side="left")
+        tk.Button(topo, text="Copiar código", command=lambda: self._copiar(codigo),
+                  bg=PAINEL_CLARO, fg=TEXTO, relief="flat").pack(side="right")
+        editor = tk.Text(quadro, height=min(14, max(4, len(codigo.splitlines()) + 1)),
+                         bg="#0c121b", fg="#e8eef7", insertbackground=TEXTO,
+                         font=FONTE_CODIGO, wrap="none", relief="flat",
+                         padx=8, pady=8)
+        barra_y = ttk.Scrollbar(quadro, orient="vertical", command=editor.yview)
+        barra_x = ttk.Scrollbar(quadro, orient="horizontal", command=editor.xview)
+        editor.configure(yscrollcommand=barra_y.set, xscrollcommand=barra_x.set)
+        editor.pack(fill="x", pady=(8, 0))
+        if len(codigo.splitlines()) > 14:
+            barra_y.pack(side="right", fill="y")
+        barra_x.pack(fill="x")
+        editor.insert("1.0", codigo)
+        self._colorir(editor, codigo)
+        editor.configure(state="disabled")
+
+    def _colorir(self, editor, codigo):
+        estilos = {
+            "keyword": "#c792ea", "string": "#c3e88d",
+            "number": "#f78c6c", "comment": "#718096",
+            "builtin": "#82aaff",
+        }
+        for nome, cor in estilos.items():
+            editor.tag_configure(nome, foreground=cor)
+        padroes = {
+            "keyword": r"\b(if|elif|else|for|while|in|break|continue|True|False|None|and|or|not|def|return|try|except)\b",
+            "string": r"(['" + '"' + r"])(?:\\.|(?!\1).)*?\1",
+            "number": r"\b\d+(?:\.\d+)?\b",
+            "comment": r"#[^\n]*",
+            "builtin": r"\b(print|input|len|range|int|float|str|list|dict|type)\b",
+        }
+        for nome, padrao in padroes.items():
+            for encontrado in re.finditer(padrao, codigo):
+                inicio = f"1.0+{encontrado.start()}c"
+                fim = f"1.0+{encontrado.end()}c"
+                editor.tag_add(nome, inicio, fim)
+
+    def _copiar(self, codigo):
+        self.janela.clipboard_clear()
+        self.janela.clipboard_append(codigo)
+        self.estado_zoro.configure(text="COPIADO", fg=VERDE)
+
+    def _desenho(self, chave):
+        quadro = tk.Frame(self.conteudo, bg=PAINEL, padx=12, pady=10)
+        quadro.pack(fill="x", pady=3)
+        area = tk.Canvas(quadro, height=175, bg=PAINEL, highlightthickness=0)
+        area.pack(fill="x")
+        area.create_text(18, 12, anchor="nw", text="MAPA VISUAL",
+                         fill=SUAVE, font=("Segoe UI Semibold", 9))
+        if chave in ("if_elif_else", "varios_if"):
+            area.create_rectangle(260, 35, 520, 75, fill=PAINEL_CLARO, outline=AZUL, width=2)
+            area.create_text(390, 55, text="Condição?", fill=TEXTO, font=FONTE)
+            area.create_line(310, 75, 160, 115, fill=VERDE, width=2, arrow="last")
+            area.create_line(470, 75, 620, 115, fill=AMARELO, width=2, arrow="last")
+            area.create_text(160, 98, text="SIM", fill=VERDE)
+            area.create_text(620, 98, text="NÃO", fill=AMARELO)
+            area.create_rectangle(65, 118, 260, 158, fill="#214b3b", outline=VERDE)
+            area.create_rectangle(520, 118, 715, 158, fill="#4b4024", outline=AMARELO)
+            area.create_text(162, 138, text='if total >= 60:\\nprint("desconto")',
+                             fill=TEXTO, font=("Consolas", 9), justify="center")
+            area.create_text(617, 138, text='else:\\nprint("sem desconto")',
+                             fill=TEXTO, font=("Consolas", 9), justify="center")
+        elif chave in ("while", "for", "range", "while_true_break"):
+            area.create_oval(300, 28, 500, 78, fill=PAINEL_CLARO, outline=AZUL, width=2)
+            area.create_text(400, 53, text="while n > 0:", fill=TEXTO,
+                             font=("Consolas", 11))
+            area.create_line(400, 78, 400, 112, fill=VERDE, arrow="last", width=2)
+            area.create_rectangle(300, 115, 500, 155, fill="#214b3b", outline=VERDE)
+            area.create_text(400, 135, text="print(n)   |   n -= 1", fill=TEXTO,
+                             font=("Consolas", 9))
+            area.create_arc(235, 28, 565, 172, start=20, extent=320,
+                            style="arc", outline=AMARELO, width=2)
+            area.create_text(120, 145, text="Repete enquanto\nhouver condição",
+                             fill=AMARELO, justify="center")
+        elif chave in ("listas", "tuplas", "conjuntos", "dicionarios"):
+            for i, valor in enumerate(("uva", "maçã", "pera")):
+                x = 115 + i * 190
+                area.create_rectangle(x, 65, x + 150, 115,
+                                      fill=PAINEL_CLARO, outline=AZUL, width=2)
+                area.create_text(x + 75, 90, text=f"frutas[{i}]", fill=SUAVE)
+                area.create_text(x + 75, 108, text=f'"{valor}"', fill=TEXTO,
+                                 font=("Consolas", 10))
+                area.create_text(x + 75, 145, text=f"índice {i}", fill=SUAVE)
+        else:
+            area.create_rectangle(250, 50, 530, 110, fill=PAINEL_CLARO,
+                                  outline=AZUL, width=2)
+            area.create_text(390, 68, text="idade = 18",
+                             fill=TEXTO, font=("Consolas", 13))
+            area.create_text(390, 98, text="idade  →  18",
+                             fill=VERDE, font=("Consolas", 13))
+            area.create_text(390, 140, text="O nome aponta para o valor guardado.",
+                             fill=SUAVE, font=("Segoe UI", 10))
+
+    def _linha_a_linha(self, codigo):
+        for numero, linha in enumerate(codigo.splitlines(), 1):
+            if not linha.strip():
+                continue
+            texto = f"{numero}.  {linha.strip()}\n    {explicar_linha(linha)}"
+            tk.Label(self.conteudo, text=texto, bg=PAINEL, fg=TEXTO,
+                     font=FONTE, wraplength=790, justify="left",
+                     padx=14, pady=9).pack(fill="x", pady=2)
+
+    def _exercicio(self, chave, comando):
+        pergunta, resposta, explicacao = exercicio_para(chave, comando)
+        self.resposta_visivel = False
+        quadro = tk.Frame(self.conteudo, bg=PAINEL, padx=14, pady=12)
+        quadro.pack(fill="x", pady=3)
+        tk.Label(quadro, text=pergunta, bg=PAINEL, fg=TEXTO,
+                 font=("Segoe UI Semibold", 11), wraplength=780,
+                 justify="left").pack(anchor="w")
+        entrada = tk.Entry(quadro, font=FONTE, bg="#0c121b", fg=TEXTO,
+                            insertbackground=TEXTO, relief="flat")
+        entrada.pack(fill="x", pady=(10, 0), ipady=7)
+        feedback = tk.Label(quadro, text="", bg=PAINEL, fg=SUAVE,
+                            font=FONTE, justify="left", wraplength=780)
+        feedback.pack(anchor="w", pady=(6, 0))
+        tk.Button(quadro, text="Conferir resposta", command=lambda: self._corrigir_exercicio(
+            chave, entrada, resposta, explicacao, feedback),
+            bg="#245d49", fg="white", relief="flat",
+            padx=12, pady=6).pack(anchor="w", pady=(8, 0))
+        tk.Button(quadro, text="Ver resposta", command=lambda: self._mostrar_resposta(
+            quadro, resposta, explicacao), bg=PAINEL_CLARO, fg=TEXTO,
+            relief="flat", padx=12, pady=6).pack(anchor="w", pady=(8, 0))
+
+    def _mostrar_resposta(self, quadro, resposta, explicacao):
+        if self.resposta_visivel:
+            return
+        self.resposta_visivel = True
+        tk.Label(quadro, text=f"Resposta: {resposta}\n{explicacao}",
+                 bg=PAINEL_CLARO, fg=VERDE, font=FONTE,
+                 wraplength=780, justify="left", padx=10, pady=10).pack(
+                     anchor="w", fill="x", pady=(8, 0))
+        self.estado_zoro.configure(text="EXPLICANDO", fg=AZUL)
+
+    def _corrigir_exercicio(self, chave, entrada, resposta, explicacao, feedback):
+        digitada = unicodedata.normalize("NFKD", entrada.get().casefold())
+        digitada = "".join(c for c in digitada if not unicodedata.combining(c)).strip()
+        esperada = unicodedata.normalize("NFKD", resposta.casefold())
+        esperada = "".join(c for c in esperada if not unicodedata.combining(c)).strip()
+        registro = self._registro(chave)
+        registro["tentativas"] = int(registro.get("tentativas", 0)) + 1
+        correta = bool(digitada) and (
+            digitada == esperada or esperada in digitada
+            or (re.findall(r"\d+", esperada)
+                and re.findall(r"\d+", esperada)[0] in re.findall(r"\d+", digitada))
+        )
+        if correta:
+            registro["acertos"] = int(registro.get("acertos", 0)) + 1
+            feedback.configure(text="Resposta correta. " + explicacao, fg=VERDE)
+            self.estado_zoro.configure(text="ACERTOU", fg=VERDE)
+            self.on_state("happy")
+        else:
+            feedback.configure(text="Ainda não. Revise o exemplo e tente novamente. "
+                                    "Você também pode revelar a resposta.", fg=AMARELO)
+            self.estado_zoro.configure(text="TREINAMENTO", fg=AMARELO)
+            self.on_state("training")
+        self._salvar()
+
+    def exibir_aula(self):
+        if not self.aulas:
+            self.titulo.configure(text="Manual sem aulas disponíveis")
+            self.objetivo.configure(text="Confira o arquivo comandos.json.")
+            return
+        for filho in self.conteudo.winfo_children():
+            filho.destroy()
+        nome, comando = self.aulas[self.indice]
+        registro = self._registro(nome)
+        registro["aberta"] = True
+        self.progresso["ultima_aula"] = nome
+        self._salvar()
+        codigo = str(comando.get("exemplo", "")).replace("\\n", "\n")
+        assunto = str(comando.get("assunto", "Python"))
+        nivel = int(comando.get("nivel", 1) or 1)
+        self.titulo.configure(text=f"Aula {self.indice + 1} — {nome.replace('_', ' ').title()}")
+        self.objetivo.configure(
+            text=f"Objetivo: {comando.get('serve', 'Entender este recurso.')} | "
+                 f"Assunto: {assunto} | Nível: {nivel}"
+        )
+        concluidas = sum(1 for item in self.progresso.get("aulas", {}).values()
+                         if isinstance(item, dict) and item.get("concluida"))
+        status_aula = (
+            "concluída" if registro.get("concluida")
+            else "em andamento" if registro.get("aberta")
+            else "ainda não estudada"
+        )
+        self.progresso_label.configure(
+            text=f"Progresso: {concluidas} de {len(self.aulas)} concluídas"
+                 f"  |  Esta aula: {status_aula}"
+                 f"  |  Tentativas: {registro.get('tentativas', 0)}"
+                 f"  |  Acertos: {registro.get('acertos', 0)}"
+        )
+        self.barra["value"] = 100 * concluidas / max(1, len(self.aulas))
+        self._secao("1. Entenda o conceito")
+        self._texto(str(comando.get("serve", "")) + ". " + str(comando.get("como", "")))
+        self._secao("2. Exemplo de código")
+        self._codigo(codigo)
+        self._secao("3. Entendendo linha por linha")
+        self._linha_a_linha(codigo)
+        self._secao("4. Saída do exemplo")
+        self._texto(simular_saida(codigo), cor=VERDE)
+        self._secao("5. Desenho do conceito")
+        self._desenho(nome)
+        if comando.get("erro_comum"):
+            self._secao("Atenção: erro comum")
+            self._texto(str(comando["erro_comum"]), cor=AMARELO)
+        self._secao("6. Exercício para você")
+        self._exercicio(nome, comando)
+        self.botao_anterior.configure(state="normal" if self.indice > 0 else "disabled")
+        self.botao_proxima.configure(
+            state="normal" if self.indice < len(self.aulas) - 1 else "disabled"
+        )
+        self.botao_concluir.configure(
+            text="Aula concluída" if registro.get("concluida") else "Marcar como estudada"
+        )
+        self.canvas.yview_moveto(0)
+        self.estado_zoro.configure(text="PENSANDO", fg=AZUL)
+        self.on_state("think")
+
+    def concluir(self):
+        nome = self.aulas[self.indice][0]
+        self._registro(nome)["concluida"] = True
+        self._salvar()
+        self.estado_zoro.configure(text="BOM TRABALHO", fg=VERDE)
+        self.on_state("happy")
+        self.exibir_aula()
+
+    def mostrar_progresso(self):
+        janela = tk.Toplevel(self.janela)
+        janela.title("Zoro | Meu progresso")
+        janela.geometry("560x620")
+        janela.configure(bg=FUNDO)
+        tk.Label(janela, text="MEU PROGRESSO", bg=FUNDO, fg=VERDE,
+                 font=FONTE_TITULO).pack(anchor="w", padx=18, pady=16)
+        area = tk.Frame(janela, bg=FUNDO)
+        area.pack(fill="both", expand=True, padx=18, pady=(0, 18))
+        canvas = tk.Canvas(area, bg=FUNDO, highlightthickness=0)
+        barra = ttk.Scrollbar(area, orient="vertical", command=canvas.yview)
+        lista = tk.Frame(canvas, bg=FUNDO)
+        janela_lista = canvas.create_window((0, 0), window=lista, anchor="nw")
+        lista.bind("<Configure>", lambda _e: canvas.configure(
+            scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda evento: canvas.itemconfigure(
+            janela_lista, width=evento.width))
+        canvas.configure(yscrollcommand=barra.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        barra.pack(side="right", fill="y")
+        for nome, comando in self.aulas:
+            registro = self._registro(nome)
+            status = ("CONCLUÍDA" if registro.get("concluida")
+                      else "EM ANDAMENTO" if registro.get("aberta")
+                      else "NÃO ESTUDADA")
+            linha = tk.Frame(lista, bg=PAINEL, padx=12, pady=9)
+            linha.pack(fill="x", pady=3)
+            tk.Label(linha, text=nome.replace("_", " ").title(),
+                     bg=PAINEL, fg=TEXTO, font=("Segoe UI Semibold", 10)
+                     ).pack(anchor="w")
+            detalhe = (f"{status}  |  Nível {comando.get('nivel', 1)}  |  "
+                       f"Tentativas {registro.get('tentativas', 0)}  |  "
+                       f"Acertos {registro.get('acertos', 0)}")
+            tk.Label(linha, text=detalhe, bg=PAINEL, fg=SUAVE,
+                     font=("Segoe UI", 9)).pack(anchor="w")
+            tk.Button(linha, text="Abrir aula",
+                      command=lambda assunto=nome: (
+                          janela.destroy(), self.selecionar(assunto)
+                      ), bg=PAINEL_CLARO, fg=TEXTO,
+                      relief="flat").pack(anchor="e", pady=(5, 0))
+
+    def selecionar(self, topico):
+        for indice, (nome, _) in enumerate(self.aulas):
+            if nome == topico:
+                self.indice = indice
+                self.exibir_aula()
+                return True
+        return False
+
+    def anterior(self):
+        if self.indice > 0:
+            self.indice -= 1
+            self.exibir_aula()
+
+    def proxima(self):
+        if self.indice < len(self.aulas) - 1:
+            self.indice += 1
+            self.exibir_aula()
+
+    def fechar(self):
+        try:
+            self.canvas.unbind_all("<MouseWheel>")
+            self.janela.destroy()
+        except tk.TclError:
+            pass
+        self.on_state("idle")

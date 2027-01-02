@@ -1,7 +1,7 @@
 """ORGANIZADOR - deixa o projeto pronto pro GitHub sem vazar chave.
 Rode: python organizador.py
 Faz: backup -> tira chaves do robo.py -> chaves_locais.json -> .gitignore
-     -> README.md -> procura chave vazada -> compila o robo.py pra testar.
+     -> instala animacoes -> README.md -> procura chave vazada -> compila o projeto.
 Nao apaga nada e pode rodar de novo sem quebrar.
 """
 import json, py_compile, re, shutil
@@ -29,17 +29,82 @@ CHAVE_NVIDIA = _chaves.get("NVIDIA", "")
 CHAVE_COHERE = _chaves.get("COHERE", "")'''
 
 def eh_chave_real(valor):
-    return bool(valor) and not valor.startswith("COLA_") and len(valor) > 12
+    return (
+        isinstance(valor, str)
+        and bool(valor)
+        and not valor.startswith("COLA_")
+        and len(valor) > 12
+    )
+
+
+def instalar_pacote_animacoes():
+    """Localiza o pacote baixado e instala no caminho esperado pelo Zoro."""
+    destino = PASTA / "sprites" / "zoro" / "animacoes.webp"
+    destino.parent.mkdir(parents=True, exist_ok=True)
+
+    if destino.is_file():
+        try:
+            from PIL import Image
+            with Image.open(destino) as imagem:
+                if imagem.size == (880, 840) and imagem.mode in ("RGBA", "LA"):
+                    print("   Pacote de animacoes ja esta instalado e valido.")
+                    return True
+        except Exception:
+            pass
+
+    nomes_validos = {"animacoes.webp", "zoro_animacoes.webp"}
+    pastas_ignoradas = {".git", ".venv", "venv", "__pycache__", "backup", "backups"}
+    candidatos = []
+    for arquivo in PASTA.rglob("*"):
+        if not arquivo.is_file() or arquivo == destino:
+            continue
+        if any(parte in pastas_ignoradas for parte in arquivo.relative_to(PASTA).parts):
+            continue
+        if arquivo.name.lower() in nomes_validos:
+            candidatos.append(arquivo)
+
+    if not candidatos:
+        print("   Pacote de animacoes nao encontrado.")
+        print("   Coloque zoro_animacoes.webp ou animacoes.webp dentro da pasta do projeto e rode novamente.")
+        return False
+
+    origem = candidatos[0]
+    try:
+        from PIL import Image
+        with Image.open(origem) as imagem:
+            if imagem.size != (880, 840):
+                print("   Arquivo encontrado, mas o tamanho nao confere:", imagem.size)
+                print("   Esperado: 880 x 840 pixels. Nada foi instalado.")
+                return False
+            if imagem.mode not in ("RGBA", "LA") or imagem.getchannel("A").getextrema()[0] != 0:
+                print("   Arquivo encontrado, mas nao possui transparencia valida. Nada foi instalado.")
+                return False
+
+        if destino.exists():
+            backup = destino.with_name("animacoes_anterior.webp")
+            shutil.copy2(destino, backup)
+            print("   Versao anterior preservada em:", backup.relative_to(PASTA))
+
+        shutil.copy2(origem, destino)
+        print("   Animacoes instaladas:", destino.relative_to(PASTA))
+        if origem != destino:
+            print("   Arquivo de origem preservado:", origem.relative_to(PASTA))
+        return True
+    except Exception as erro:
+        print("   Nao foi possivel instalar as animacoes:", erro)
+        return False
 
 def main():
     print("== ORGANIZADOR ==")
+    print("0. Preparando pastas e pacote de animacoes do Zoro...")
+    instalar_pacote_animacoes()
     if not ROBO.is_file():
         print("ERRO: nao achei robo.py em", PASTA); return
     codigo = ROBO.read_text(encoding="utf-8")
 
     # 1. Backup antes de mexer
     pasta_backup = PASTA / "backup"; pasta_backup.mkdir(exist_ok=True)
-    backup = pasta_backup / f"antes_chaves_{datetime.now().strftime('%Y%m%d_%H%M%S')}.py"
+    backup = pasta_backup / f"antes_chaves_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.py"
     shutil.copy2(ROBO, backup)
     print("1. Backup criado:", backup.name)
 
@@ -137,14 +202,25 @@ def main():
     else:
         print("6. Nenhuma chave vazada fora de chaves_locais.json.")
 
-    # 8. Testa se o robo.py continua valido
-    try:
-        py_compile.compile(str(ROBO), doraise=True)
-        print("7. robo.py compilou sem erro de sintaxe.")
-    except py_compile.PyCompileError as e:
-        print("7. ERRO de sintaxe no robo.py:", e)
-        print("   Restaura do backup:", backup)
+    # 8. Valida a sintaxe de todos os arquivos Python do projeto
+    erros_python = []
+    ignorar_pastas = {".git", ".venv", "venv", "__pycache__", "backup", "backups"}
+    for arq in PASTA.rglob("*.py"):
+        if any(parte in ignorar_pastas for parte in arq.parts):
+            continue
+        try:
+            py_compile.compile(str(arq), doraise=True)
+        except py_compile.PyCompileError as erro:
+            erros_python.append((str(arq.relative_to(PASTA)), str(erro)))
+
+    if erros_python:
+        print("7. ERROS de sintaxe encontrados:")
+        for nome, erro in erros_python:
+            print(f"   - {nome}: {erro}")
+        print("   Backup do robo.py:", backup)
         return
+    print("7. Todos os arquivos Python compilaram sem erro de sintaxe.")
+
     print("\nPRONTO. Roda o robo pra confirmar que a IA responde:")
     print("python robo.py")
 

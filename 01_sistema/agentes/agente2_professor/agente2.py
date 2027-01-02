@@ -1,21 +1,39 @@
-
+"""Agente 2: ensina somente conteudo liberado para o nivel atual."""
 from pathlib import Path
-import json
-base = Path(__file__).resolve().parents[3]
-MANUAL = base / "02_estudo" / "manual_python"
-def carregar_comandos():
-    return json.loads((MANUAL / "comandos.json").read_text(encoding="utf-8"))
-def buscar(termo):
-    termo = termo.strip().lower()
-    for nome, d in carregar_comandos().items():
-        if termo in nome or termo in d["serve"].lower():
-            return nome, d
-    return None, None
+import importlib
+import sys
 
-def responder(pergunta, nivel):
-    nome, d = buscar(pergunta)
-    if not d:
-        return "Agente 2 Professor: nao achei no manual."
-    if d["nivel"] > nivel:
-        return f"Agente 2 Professor: {nome} e nivel {d['nivel']}, voce esta no {nivel}. Ainda nao."
-    return f"Agente 2 Professor - {nome}:\nServe: {d['serve']}\nComo: {d['como']}\nExemplo: {d['exemplo']}"
+try:
+    from ..base import carregar_comandos, buscar_comando, nivel_atual, pode_mostrar
+except ImportError:
+    raiz = Path(__file__).resolve().parents[3]
+    if str(raiz) not in sys.path:
+        sys.path.insert(0, str(raiz))
+    _base = importlib.import_module("01_sistema.agentes.base")
+    carregar_comandos = _base.carregar_comandos
+    buscar_comando = _base.buscar_comando
+    nivel_atual = _base.nivel_atual
+    pode_mostrar = _base.pode_mostrar
+
+def buscar(termo):
+    return buscar_comando(termo)
+
+
+def responder(pergunta, nivel=None):
+    nome, comando = buscar(pergunta)
+    if not comando:
+        return "Agente 2 Professor: nao encontrei esse assunto no manual."
+
+    nivel_usuario = nivel_atual() if nivel is None else nivel
+    if not pode_mostrar(comando, nivel_usuario):
+        return (
+            f"Agente 2 Professor: {nome} e nivel "
+            f"{comando.get('nivel', 1)}, voce esta no nivel {nivel_usuario}. Ainda nao."
+        )
+
+    return (
+        f"Agente 2 Professor - {nome}:\n"
+        f"Serve: {comando.get('serve', '')}\n"
+        f"Como: {comando.get('como', '')}\n"
+        f"Exemplo: {comando.get('exemplo', '')}"
+    )

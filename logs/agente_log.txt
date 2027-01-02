@@ -1,3 +1,0 @@
-[30/12 18:22:52] [AGENTE1] FALHA gemini: 404 Client Error: Not Found for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
-[30/12 18:22:53] [AGENTE1] FALHA nvidia: 410 Client Error: Gone for url: https://integrate.api.nvidia.com/v1/chat/completions
-[30/12 18:22:54] [AGENTE1] FALHA cohere: 404 Client Error: Not Found for url: https://api.cohere.ai/compatibility/v1/chat/completions

@@ -1,19 +1,31 @@
-
+"""Agente 4: consulta e registra progresso de aprendizado."""
 from pathlib import Path
-import json
-base = Path(__file__).resolve().parents[3]
-MANUAL = base / "02_estudo" / "manual_python"
-def carregar_comandos():
-    return json.loads((MANUAL / "comandos.json").read_text(encoding="utf-8"))
-def buscar(termo):
-    termo = termo.strip().lower()
-    for nome, d in carregar_comandos().items():
-        if termo in nome or termo in d["serve"].lower():
-            return nome, d
-    return None, None
+import importlib
+import sys
 
-def nivel_atual():
-    dados = json.loads((MANUAL / "memoria.json").read_text(encoding="utf-8"))
-    return dados.get("nivel", 1)
+try:
+    from ..base import carregar_comandos, nivel_atual, registrar_observacao, consultar_observacao
+except ImportError:
+    raiz = Path(__file__).resolve().parents[3]
+    if str(raiz) not in sys.path:
+        sys.path.insert(0, str(raiz))
+    _base = importlib.import_module("01_sistema.agentes.base")
+    carregar_comandos = _base.carregar_comandos
+    nivel_atual = _base.nivel_atual
+    registrar_observacao = _base.registrar_observacao
+    consultar_observacao = _base.consultar_observacao
+
+
+def registrar_aprendizado(assunto, onde_travou=""):
+    return registrar_observacao(assunto, onde_travou)
+
+
+def consultar_aprendizado(assunto):
+    return consultar_observacao(assunto)
+
+
 def responder():
-    return f"Agente 4 Memoria: seu nivel e {nivel_atual()}, manual tem {len(carregar_comandos())} comandos."
+    return (
+        f"Agente 4 Memoria: seu nivel e {nivel_atual()}, "
+        f"manual tem {len(carregar_comandos())} comandos."
+    )

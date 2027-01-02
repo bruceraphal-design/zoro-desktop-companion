@@ -1,19 +1,27 @@
-
+"""Agente 3: prepara a apresentacao do exemplo pelo boneco."""
 from pathlib import Path
-import json
-base = Path(__file__).resolve().parents[3]
-MANUAL = base / "02_estudo" / "manual_python"
-def carregar_comandos():
-    return json.loads((MANUAL / "comandos.json").read_text(encoding="utf-8"))
-def buscar(termo):
-    termo = termo.strip().lower()
-    for nome, d in carregar_comandos().items():
-        if termo in nome or termo in d["serve"].lower():
-            return nome, d
-    return None, None
+import importlib
+import sys
 
-def responder(pergunta, nivel):
-    nome, d = buscar(pergunta)
-    if not d or d["nivel"] > nivel:
-        return "Agente 3 Boneco: nao mostro, fora do nivel."
-    return f"Agente 3 Boneco mostra: {d['exemplo']}"
+try:
+    from ..base import carregar_comandos, buscar_comando, nivel_atual, pode_mostrar
+except ImportError:
+    raiz = Path(__file__).resolve().parents[3]
+    if str(raiz) not in sys.path:
+        sys.path.insert(0, str(raiz))
+    _base = importlib.import_module("01_sistema.agentes.base")
+    carregar_comandos = _base.carregar_comandos
+    buscar_comando = _base.buscar_comando
+    nivel_atual = _base.nivel_atual
+    pode_mostrar = _base.pode_mostrar
+
+def buscar(termo):
+    return buscar_comando(termo)
+
+
+def responder(pergunta, nivel=None):
+    nome, comando = buscar(pergunta)
+    nivel_usuario = nivel_atual() if nivel is None else nivel
+    if not comando or not pode_mostrar(comando, nivel_usuario):
+        return "Agente 3 Boneco: nao posso mostrar esse exemplo neste nivel."
+    return f"Agente 3 Boneco mostra: {comando.get('exemplo', '')}"

@@ -1,0 +1,32 @@
+name: Testes Python
+
+on:
+  push:
+    branches:
+      - main
+      - melhorias/**
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Verificar sintaxe dos arquivos Python
+        run: python -m compileall -q .
+      - name: Testar manual de Python
+        run: python -m unittest discover -s tests -v
