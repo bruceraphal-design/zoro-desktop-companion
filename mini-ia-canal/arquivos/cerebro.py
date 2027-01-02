@@ -65,6 +65,40 @@ def ver_atualizacao():
     falar(msg)
     subprocess.Popen(["notepad", str(rel)])
 
+
+def diagnostico_rollback():
+    falar("investigando por que a atualizacao reverteu, Raphael.")
+    import re
+    rel = DESKTOP / "diagnostico-rollback.txt"
+    linhas = []
+    build = ps("(Get-CimInstance Win32_OperatingSystem).BuildNumber").stdout.strip()
+    linhas.append("Build atual: " + build + " (meta 19045)")
+    fontes = [r"C:\$WINDOWS.~BT\Sources\Panther\setuperr.log",
+              r"C:\$WINDOWS.~BT\Sources\Rollback\setuperr.log",
+              r"C:\Windows\Panther\setuperr.log",
+              r"C:\Windows\Logs\MoSetup\BlueBox.log"]
+    codigos = []
+    for fonte in fontes:
+        p = Path(fonte)
+        linhas.append("")
+        linhas.append("== " + fonte + " ==")
+        if p.exists():
+            texto = p.read_text(errors="ignore")
+            linhas += texto.splitlines()[-40:]
+            codigos += re.findall(r"0x[0-9A-Fa-f]{8}", texto)
+        else:
+            linhas.append("(nao existe)")
+    linhas.append("")
+    linhas.append("Codigos de erro encontrados: " + ", ".join(sorted(set(codigos))[-20:]))
+    log = DESKTOP / "agente-atualizacao.log"
+    if log.exists():
+        linhas.append("")
+        linhas.append("== agente-atualizacao.log ==")
+        linhas += log.read_text(errors="ignore").splitlines()[-20:]
+    rel.write_text("\n".join(linhas), encoding="utf-8")
+    falar("diagnostico pronto, Raphael. Relatorio aberto, manda pro Ludo.")
+    subprocess.Popen(["notepad", str(rel)])
+
 SITES = {"youtube":"https://youtube.com","google":"https://google.com","gmail":"https://mail.google.com",
          "github":"https://github.com","whatsapp":"https://web.whatsapp.com","instagram":"https://instagram.com",
          "chatgpt":"https://chatgpt.com"}
@@ -75,6 +109,8 @@ def executar(pedido):
         falar("ate logo, Raphael."); return False
     if "ajuda" in p or p == "?":
         print("Pedidos: abrir youtube/google/gmail/github/whatsapp | janela | temas | status | organizar | backup | internet | atualizacao | sair")
+    elif "diagnostico" in p or "rollback" in p or "reverteu" in p:
+        diagnostico_rollback()
     elif "atualiza" in p:
         ver_atualizacao()
     elif "janela" in p:
