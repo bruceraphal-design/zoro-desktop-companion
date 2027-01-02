@@ -142,12 +142,32 @@ def teste_bloco_notas():
     falar("Teste pronto, Raphael. Estou trabalhando.")
 
 
+def preparar_atualizacao():
+    import subprocess
+    script = r"""
+$ErrorActionPreference='SilentlyContinue'
+schtasks /Delete /TN AgenteAtualizacaoRaphael /F | Out-Null
+Stop-Service wuauserv,bits,cryptsvc -Force
+Remove-Item -Recurse -Force 'C:\$WINDOWS.~BT','C:\$Windows.~WS','C:\ESD','C:\Windows\SoftwareDistribution\Download\*'
+Start-Service cryptsvc,bits,wuauserv
+DISM /Online /Cleanup-Image /RestoreHealth
+sfc /scannow
+'PREPARO CONCLUIDO' | Out-File "$env:USERPROFILE\Desktop\preparo-atualizacao.txt"
+Start-Process notepad "$env:USERPROFILE\Desktop\preparo-atualizacao.txt"
+"""
+    arq = BASE / "preparar.ps1"; arq.write_text(script, encoding="utf-8")
+    subprocess.Popen(["powershell","-NoProfile","-Command", f"Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File \"{arq}\"'"])
+    falar("Raphael, clica em Sim na janela de administrador. Vou limpar a instalacao quebrada e reparar o Windows.")
+
+
 def executar(pedido):
     p = sem_acento(pedido)
     if p in ("sair","fechar","tchau"):
         falar("ate logo, Raphael."); return False
     if "ajuda" in p or p == "?":
         print("Pedidos: abrir youtube/google/gmail/github/whatsapp | janela | temas | status | organizar | backup | internet | atualizacao | sair")
+    elif "preparar" in p:
+        preparar_atualizacao()
     elif "teste" in p and "bloco" in p:
         teste_bloco_notas()
     elif "diagnostico" in p or "rollback" in p or "reverteu" in p:
