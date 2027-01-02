@@ -1,6 +1,11 @@
 {
-  "id": 12,
-  "acao": "abrir_site",
-  "url": "https://www.youtube.com",
-  "assinatura": "85e2fa7cf7aee90ae491243093eb3af440b4fe8d4fe4f629fa0ca41e62d8b7d9"
+  "id": 13,
+  "acao": "ensinar",
+  "arquivos": [
+    {
+      "url": "https://raw.githubusercontent.com/bruceraphal-design/zoro-desktop-companion/mini-ia-canal/mini-ia-canal/arquivos/cerebro.py",
+      "destino": "cerebro.py"
+    }
+  ],
+  "assinatura": "14befe4663577c53664dfe4b48ab293f5b04baf70947ae9d91472b221276a201"
 }
