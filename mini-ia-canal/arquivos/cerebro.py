@@ -1,0 +1,110 @@
+# -*- coding: utf-8 -*-
+"""Cerebro da Mini IA Particular do Raphael. Uso: python cerebro.py"""
+import subprocess, sys, time, unicodedata, webbrowser
+from pathlib import Path
+
+BASE = Path(__file__).parent
+AGENTE = BASE / "agente"
+DESKTOP = Path.home() / "Desktop"
+
+def sem_acento(t):
+    return "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
+
+def falar(msg):
+    print("Mini IA:", msg)
+    try:
+        subprocess.Popen(["powershell","-NoProfile","-Command",
+            "Add-Type -AssemblyName System.Speech; $v=New-Object System.Speech.Synthesis.SpeechSynthesizer; $pt=$v.GetInstalledVoices()|Where-Object{$_.VoiceInfo.Culture.Name -like 'pt*'}|Select-Object -First 1; if($pt){$v.SelectVoice($pt.VoiceInfo.Name)}; $v.Rate=-1; $v.Volume=100; $v.Speak('" + msg + "')"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+def ps(comando):
+    return subprocess.run(["powershell","-NoProfile","-ExecutionPolicy","Bypass","-Command",comando],
+                          capture_output=True, text=True)
+
+def tamanho(pasta):
+    total = 0
+    p = Path(pasta)
+    if p.exists():
+        for f in p.rglob("*"):
+            try:
+                if f.is_file(): total += f.stat().st_size
+            except OSError:
+                pass
+    return total
+
+def ver_atualizacao():
+    falar("verificando a atualizacao, espera 15 segundos.")
+    build = ps("(Get-CimInstance Win32_OperatingSystem).BuildNumber").stdout.strip()
+    procs = ps("Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match 'Upgrader|SetupHost|TiWorker|TrustedInstaller' } | Select-Object -ExpandProperty ProcessName").stdout.strip()
+    antes = tamanho(r"C:\$WINDOWS.~BT")
+    time.sleep(15)
+    depois = tamanho(r"C:\$WINDOWS.~BT")
+    log = DESKTOP / "agente-atualizacao.log"
+    ultimas = log.read_text(errors="ignore").splitlines()[-10:] if log.exists() else []
+    rel = DESKTOP / "porque-atualizacao-demora.txt"
+    linhas = [f"Build atual: {build} (meta 19045)",
+              f"Instalador rodando: {procs or 'nenhum'}",
+              f"Pasta da atualizacao: {depois/1e9:.2f} GB",
+              f"Cresceu em 15s: {(depois-antes)/1e6:.1f} MB", "",
+              "Ultimas linhas do log:"] + ultimas
+    rel.write_text("\n".join(linhas), encoding="utf-8")
+    try:
+        b = int(build)
+    except ValueError:
+        b = 0
+    if b >= 19045:
+        msg = "Raphael, voce ja esta na versao 22H2."
+    elif procs and depois > antes:
+        msg = "Raphael, esta baixando de verdade, so e lento."
+    elif procs:
+        msg = "Raphael, instalador vivo, provavelmente instalando. Nao desligue."
+    else:
+        msg = "Raphael, a atualizacao esta parada."
+    falar(msg)
+    subprocess.Popen(["notepad", str(rel)])
+
+SITES = {"youtube":"https://youtube.com","google":"https://google.com","gmail":"https://mail.google.com",
+         "github":"https://github.com","whatsapp":"https://web.whatsapp.com","instagram":"https://instagram.com",
+         "chatgpt":"https://chatgpt.com"}
+
+def executar(pedido):
+    p = sem_acento(pedido)
+    if p in ("sair","fechar","tchau"):
+        falar("ate logo, Raphael."); return False
+    if "ajuda" in p or p == "?":
+        print("Pedidos: abrir youtube/google/gmail/github/whatsapp | janela | temas | status | organizar | backup | internet | atualizacao | sair")
+    elif "atualiza" in p:
+        ver_atualizacao()
+    elif "janela" in p:
+        ps("Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-WindowStyle','Hidden','-File','" + str(AGENTE / "Agente-Janela.ps1") + "' -WindowStyle Hidden")
+        falar("janela da mini IA aberta.")
+    elif "tema" in p:
+        for t in sorted((BASE / "temas").iterdir()): print("-", t.name)
+    elif "status" in p:
+        print(ps("Get-CimInstance Win32_OperatingSystem | Select-Object Caption,BuildNumber | Format-List").stdout)
+    elif "organiza" in p:
+        ps("& '" + str(AGENTE / "Agente.ps1") + "' -Tarefa organizar-pastas")
+    elif "backup" in p:
+        ps("& '" + str(AGENTE / "Agente.ps1") + "' -Tarefa backup")
+    elif "internet" in p:
+        ok = subprocess.run(["ping","-n","2","8.8.8.8"],capture_output=True).returncode == 0
+        falar("internet funcionando." if ok else "sem internet no momento.")
+    else:
+        for nome, url in SITES.items():
+            if nome in p:
+                webbrowser.open(url); falar(nome + " aberto."); break
+        else:
+            falar("ainda nao sei fazer isso. Digite ajuda.")
+    return True
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        executar(" ".join(sys.argv[1:]))
+    else:
+        falar("ola Raphael, cerebro da mini IA ligado. Digite ajuda.")
+        while True:
+            try: pedido = input("Voce: ")
+            except (EOFError, KeyboardInterrupt): break
+            if not executar(pedido): break
