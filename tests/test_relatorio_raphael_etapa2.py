@@ -36,6 +36,18 @@ class TestRelatorioRaphael(unittest.TestCase):
             "enunciado": "O que print('Oi', 'Zoro') exibe?"}, entrada, feedback)
         self.assertIn("print('Oi', 'Zoro')", feedback.configure.call_args.kwargs["text"])
 
+    def test_feedback_nao_rotula_enunciado_como_codigo(self):
+        # variaveis_01: enunciado fora do formato "O que ... exibe?" nao
+        # pode aparecer rotulado como codigo da questao.
+        msg = BASE.mensagem_feedback(
+            "errada", "saida", "Explicação.",
+            "Depois de nome = 'Ana' e depois nome = 'Bia', "
+            "o que print(nome) mostra?")
+        self.assertNotIn("Código da questão", msg)
+        msg2 = BASE.mensagem_feedback(
+            "errada", "saida", "Explicação.", "O que print('Oi') exibe?")
+        self.assertIn("Código da questão: print('Oi')", msg2)
+
     def test_conferir_duas_vezes_funciona(self):
         tela = Harness(); feedback = MagicMock(); entrada = MagicMock()
         controle = {"tentou": False}
