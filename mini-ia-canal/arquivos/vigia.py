@@ -44,10 +44,16 @@ def executar(t):
         falar("arquivo baixado, Raphael.")
     elif acao == "ensinar":
         # baixa arquivos novos pra dentro da mini-ia (funcoes novas)
+        import hashlib, os, shutil
+        PERMITIDOS={"cerebro.py","vigia.py","voz.py","memoria-erros.txt","memoria/MEMORIA.md"}
         for item in t.get("arquivos", []):
-            destino = BASE / item["destino"]
-            destino.parent.mkdir(parents=True, exist_ok=True)
-            urllib.request.urlretrieve(item["url"], destino)
+            if item["destino"] not in PERMITIDOS: raise ValueError("destino nao permitido")
+            with urllib.request.urlopen(item["url"],timeout=60) as r: dados=r.read()
+            if item.get("sha256") and hashlib.sha256(dados).hexdigest()!=item["sha256"]: raise ValueError("hash diferente")
+            if item["destino"].endswith(".py"): compile(dados,item["destino"],"exec")
+            destino=BASE/item["destino"]; destino.parent.mkdir(parents=True,exist_ok=True)
+            if destino.exists(): shutil.copy2(destino,str(destino)+".bak")
+            novo=destino.with_name(destino.name+".novo"); novo.write_bytes(dados); os.replace(novo,destino)
         falar("aprendi funcao nova, Raphael.")
     elif acao == "cerebro":
         subprocess.run(["pythonw", str(BASE / "cerebro.py"), t["pedido"]], creationflags=0x08000000)
@@ -55,6 +61,16 @@ def executar(t):
         registrar("acao desconhecida: " + acao)
 
 def main():
+    import socket, sys, os
+    trava=socket.socket()
+    try: trava.bind(("127.0.0.1",47653))
+    except OSError: return
+    try:
+        pasta=Path(os.environ["APPDATA"])/r"Microsoft\Windows\Start Menu\Programs\Startup"
+        pyw=Path(sys.executable).with_name("pythonw.exe")
+        linha=f'CreateObject("WScript.Shell").Run """{pyw}"" ""{BASE / "vigia.py"}""", 0, False'
+        (pasta/"mini-ia-vigia.vbs").write_text(linha,encoding="utf-16")
+    except Exception: pass
     registrar("vigia ligado")
     while True:
         try:
@@ -67,9 +83,9 @@ def main():
             if not hmac.compare_digest(esperado, tarefa.get("assinatura", "")):
                 registrar("tarefa REJEITADA: assinatura invalida")
             elif int(tarefa.get("id", 0)) > ultima:
-                executar(tarefa)
                 ULTIMA.parent.mkdir(exist_ok=True)
                 ULTIMA.write_text(str(tarefa["id"]))
+                executar(tarefa)
         except Exception as e:
             registrar("erro: " + str(e))
         time.sleep(10)
