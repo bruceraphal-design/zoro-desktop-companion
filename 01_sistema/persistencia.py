@@ -10,7 +10,7 @@ from pathlib import Path
 def ler_json(caminho):
     """Le um arquivo JSON e propaga erros para o chamador decidir o fallback."""
     arquivo = Path(caminho)
-    return json.loads(arquivo.read_text(encoding="utf-8"))
+    return json.loads(arquivo.read_text(encoding="utf-8-sig"))
 
 
 def salvar_json_atomico(caminho, conteudo):
@@ -32,6 +32,16 @@ def salvar_json_atomico(caminho, conteudo):
             arquivo_temporario.flush()
             os.fsync(arquivo_temporario.fileno())
         temporario.replace(arquivo)
+        # Durabilidade do rename apos queda de energia (best-effort; no
+        # Windows abrir o diretorio pode nao ser suportado).
+        try:
+            descritor_dir = os.open(arquivo.parent, os.O_RDONLY)
+            try:
+                os.fsync(descritor_dir)
+            finally:
+                os.close(descritor_dir)
+        except OSError:
+            pass
     finally:
         if temporario is not None:
             try:

@@ -22,23 +22,23 @@ def buscar(termo):
 def responder(pergunta):
     nome, comando = buscar(pergunta)
     if not comando:
-        return "Agente 1 Corretor: nao encontrei esse assunto no manual."
-    erro = comando.get("erro_comum", "O manual ainda nao registra um erro comum.")
-    return f"Agente 1 Corretor: erro comum de {nome} -> {erro}"
+        return "Não encontrei esse assunto no manual. Tente o nome do comando, por exemplo: erro comum de while."
+    erro = comando.get("erro_comum", "O manual ainda não registra um erro comum.")
+    return f"Erro comum de {comando.get('titulo', nome)}: {erro}"
 
 def analisar_codigo(codigo):
     """Verifica sintaxe sem executar o codigo enviado."""
     if not isinstance(codigo, str) or not codigo.strip():
-        return "Agente 1 Corretor: envie um trecho de codigo para analisar."
+        return "Envie um trecho de código para analisar. Exemplo: corrigir codigo: print(oi)"
     try:
         compile(codigo, "<codigo_do_usuario>", "exec")
     except SyntaxError as erro:
         linha = erro.lineno or "desconhecida"
         return (
-            f"Agente 1 Corretor: encontrei um erro de sintaxe na linha {linha}: "
-            f"{erro.msg}. Revise a linha indicada e a indentacao."
+            f"Encontrei um erro de sintaxe na linha {linha}: "
+            f"{erro.msg}. Revise a linha indicada e a indentação."
         )
     return (
-        "Agente 1 Corretor: a sintaxe esta valida. "
-        "Isso nao garante que a logica esteja correta; preciso analisar o comportamento."
+        "A sintaxe está válida. "
+        "Isso não garante que a lógica esteja correta; confira também o comportamento."
     )

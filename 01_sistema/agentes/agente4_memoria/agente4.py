@@ -4,7 +4,7 @@ import importlib
 import sys
 
 try:
-    from ..base import carregar_comandos, nivel_atual, registrar_observacao, consultar_observacao
+    from ..base import carregar_comandos, nivel_atual, registrar_observacao, consultar_observacao, contexto_aprendizado
 except ImportError:
     raiz = Path(__file__).resolve().parents[3]
     if str(raiz) not in sys.path:
@@ -14,6 +14,7 @@ except ImportError:
     nivel_atual = _base.nivel_atual
     registrar_observacao = _base.registrar_observacao
     consultar_observacao = _base.consultar_observacao
+    contexto_aprendizado = _base.contexto_aprendizado
 
 
 def registrar_aprendizado(assunto, onde_travou=""):
@@ -25,7 +26,10 @@ def consultar_aprendizado(assunto):
 
 
 def responder():
-    return (
-        f"Agente 4 Memoria: seu nivel e {nivel_atual()}, "
-        f"manual tem {len(carregar_comandos())} comandos."
+    contexto = contexto_aprendizado()
+    resposta = (
+        f"Seu nível demonstrado é {nivel_atual()} e o manual tem "
+        f"{len(carregar_comandos())} tópicos. Na sala de estudos, o botão "
+        f"“Meu progresso” mostra os detalhes."
     )
+    return resposta + (f" {contexto}" if contexto else "")

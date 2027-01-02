@@ -106,3 +106,44 @@ O HANDOFF deve informar o commit/head exato. Se nao houve alteracao, declare iss
 - Nao altere dados locais do usuario durante testes.
 - Prefira testes com objetos falsos e diretorios temporarios; a validacao visual real e feita por Raphael no notebook.
 - Uma etapa nao esta concluida enquanto seus criterios objetivos e validacoes obrigatorias estiverem pendentes.
+
+## Auditoria de suficiencia por etapa
+
+Antes de considerar qualquer etapa concluida, a equipe deve verificar se o produto contem informacao, conteudo e recursos suficientes para cumprir o objetivo daquela etapa no caminho de aprendizagem definido por Raphael.
+
+1. **Inventariar o que existe:** examinar conteudo, dados, exemplos, exercicios, documentacao, ferramentas e recursos ja disponiveis.
+2. **Comparar com o objetivo real:** identificar lacunas que impecam o usuario de concluir o fluxo previsto, em vez de avaliar apenas se o codigo funciona isoladamente.
+3. **Enriquecer o que faltar dentro do escopo:** acrescentar conteudo preciso, exemplos aplicados, erros comuns, exercicios e recursos necessarios; criar testes que verifiquem presenca, estrutura, consistencia e precisao quando aplicavel.
+4. **Validar suficiencia com criterios mensuraveis:** por exemplo, se o criterio de dominio exige tres questoes independentes, cada topico precisa oferecer pelo menos tres questoes que o avaliador consiga corrigir de forma independente. Questoes conceituais abertas continuam guiadas; nao se deve forcar igualdade textual para fabricar evidencia.
+5. **Registrar o que ficou fora e por que:** lacunas de etapas futuras, recursos fora do caminho de aprendizagem e escolhas motivadas por desempenho/custo devem ser documentados como decisoes explicitas, nao esquecimentos.
+
+A auditoria se aplica a todas as etapas do plano mestre e as futuras bases de HTML/CSS/JavaScript. Ela nao autoriza ampliar escopo sem decisao do proprietario, fazer merge ou alterar main. Conteudo e dependencias devem continuar compativeis com o hardware-alvo e entrar em lotes revisaveis, com testes e revisao independente.
+
+## Revisao especializada e portao pre-publicacao
+
+A equipe reaproveita o metodo de revisao por especialidade (inspirado em praticas abertas como ECC), sem instalar agentes extras no runtime do Zoro, sem prompts copiados em massa e sem chamadas pagas.
+
+### Checklist de revisao independente
+
+O revisor deve avaliar, conforme o escopo:
+
+- **Correcao/arquitetura:** responsabilidade de cada modulo, contratos entre camadas, dependencias e compatibilidade retroativa.
+- **Seguranca:** entradas nao confiaveis, execucao de codigo, caminhos/arquivos, subprocessos, permissao minima e ausencia de segredos.
+- **Falhas silenciosas:** excecoes engolidas, valores padrao que mascaram erro, estados inconsistentes, validacao incompleta e caminhos sem retorno.
+- **Testes:** caso nominal, limites, entradas invalidas, regressao, isolamento, Windows e versoes Python suportadas.
+- **Simplificacao:** duplicacao, funcao sem chamador, abstracao desnecessaria, custo de memoria/CPU e impacto no hardware-alvo.
+
+Cada achado deve apontar arquivo/trecho, severidade, impacto, reproducao, correcao e teste que evita recorrencia. Checklist nao substitui revisao de codigo nem teste.
+
+### Checklist antes de publicar uma rodada
+
+1. Confirmar branch, base, head e diff; garantir que somente arquivos autorizados foram alterados.
+2. Executar compilacao/sintaxe e a suite completa nas versoes Python suportadas; executar os jobs Windows exigidos pela tarefa.
+3. Conferir o resultado da CI no SHA exato que sera entregue; resultado local nao deve ser chamado de CI.
+4. Executar a trava de tamanho e verificacoes especificas do projeto.
+5. Inspecionar `git status` e `git diff --check`; revisar arquivos novos, removidos e modificados.
+6. Fazer varredura de segredos e dados pessoais no diff e nos arquivos novos; nao imprimir valores sensiveis no log ou handoff. Se uma ferramenta automatica nao estiver configurada, registrar a verificacao manual sem alegar automacao.
+7. Confirmar que nenhum dado local, memoria, chave, configuracao pessoal, stash protegido ou artefato temporario foi incluido.
+8. Publicar o SHA exato, links de CI, testes executados, skips, falhas conhecidas e validacoes que continuam pendentes.
+
+A verificacao pre-publicacao e uma lista de controle, nao uma autorizacao para acessar dados pessoais ou modificar arquivos locais. Nenhuma automacao deve acionar modelos, instalar agentes ou publicar/mesclar sem autorizacao de Raphael.

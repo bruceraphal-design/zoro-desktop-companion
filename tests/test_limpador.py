@@ -37,12 +37,12 @@ class TestLimpador(unittest.TestCase):
             self.assertEqual(categoria, "imagem_sem_referencia_candidata")
 
 
-    def test_sprites_dinamicos_sao_protegidos(self):
+    def test_modelo_avatar_do_usuario_e_protegido(self):
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
-            imagem = raiz / "sprites" / "zoro" / "walk" / "01.png"
+            imagem = raiz / "avatar_modelo" / "modelo" / "texturas" / "01.png"
             imagem.parent.mkdir(parents=True)
-            imagem.write_bytes(b"quadro de animacao")
+            imagem.write_bytes(b"textura do modelo")
             self.assertTrue(caminho_protegido(imagem, raiz))
             categoria, _ = classificar(imagem, raiz, "sem referencias textuais", {})
             self.assertEqual(categoria, "protegido")

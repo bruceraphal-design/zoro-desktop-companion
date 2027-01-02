@@ -65,26 +65,14 @@ jobs:
         run: python -m unittest discover -s tests -p "test_validacao.py" -v
       - name: Testar servico externo de IA sem rede real
         run: python -m unittest discover -s tests -p "test_servico_ia.py" -v
-      - name: Testar AnimationPlayer independente do Tk
-        run: python -m unittest discover -s tests -p "test_animation_player.py" -v
-      - name: Testar SpriteManager independente do Tk
-        run: python -m unittest discover -s tests -p "test_sprite_manager.py" -v
-      - name: Testar controlador de movimento independente do Tk
-        run: python -m unittest discover -s tests -p "test_movement_controller.py" -v
       - name: Testar DataManager independente do Tk
         run: python -m unittest discover -s tests -p "test_gerenciador_dados.py" -v
-      - name: Testar BehaviorController independente do Tk
-        run: python -m unittest discover -s tests -p "test_comportamento.py" -v
-      - name: Testar modelo de personagem independente do Tk
-        run: python -m unittest discover -s tests -p "test_personagem.py" -v
       - name: Testar fronteira Tk com toolkit falso
         run: python -m unittest discover -s tests -p "test_interface_tk.py" -v
       - name: Testar dialogo de entrada sem janela real
         run: python -m unittest discover -s tests -p "test_dialogos_tk.py" -v
       - name: Testar visualizador de codigo sem janela real
         run: python -m unittest discover -s tests -p "test_visualizador_codigo_tk.py" -v
-      - name: Testar gestos do personagem sem janela real
-        run: python -m unittest discover -s tests -p "test_interacoes_tk.py" -v
       - name: Testar atalhos locais e globais sem API nativa
         run: python -m unittest discover -s tests -p "test_atalhos_tk.py" -v
       - name: Testar coordenacao do painel sem janela real
@@ -95,5 +83,9 @@ jobs:
         run: python -m unittest discover -s tests -p "test_visibilidade_tk.py" -v
       - name: Testar consumidor da fila de eventos UI
         run: python -m unittest discover -s tests -p "test_eventos_ui.py" -v
-      - name: Testar renderizador com Canvas falso
-        run: python -m unittest discover -s tests -p "test_renderizador_tk.py" -v
+      - name: Testar execucao restrita da Oficina no Windows
+        run: python -m unittest discover -s tests -p "test_oficina_consertos.py" -v
+      - name: Testar integracao da Oficina no Windows
+        run: python -m unittest discover -s tests -p "test_aprendizado_oficina_servico.py" -v
+      - name: Testar Professor e taxonomia da Oficina no Windows
+        run: python -m unittest discover -s tests -p "test_professor_oficina.py" -v

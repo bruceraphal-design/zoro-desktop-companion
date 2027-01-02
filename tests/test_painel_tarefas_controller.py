@@ -47,15 +47,6 @@ class PainelFake:
         self.janela = JanelaPainelFake()
 
 
-class PersonagemFake:
-    def __init__(self):
-        self.direcao = 1
-        self.pulos = []
-
-    def pular(self, *args):
-        self.pulos.append(args)
-
-
 class FilaFake:
     def __init__(self):
         self.mensagens = []
@@ -77,31 +68,27 @@ class TestControladorPainelTarefas(unittest.TestCase):
             "logs": [],
         }
         parent = object()
-        personagem = PersonagemFake()
         fila = FilaFake()
         if fabrica is None:
             fabrica = PainelFake
 
         controlador = ControladorPainelTarefas(
             parent,
-            personagem,
             lambda: chamadas["conversa"].append(True),
             lambda: chamadas["aulas"].append(True),
             fila,
-            lambda *args: chamadas["acao"].append(args),
             lambda: chamadas["pausar"].append(True),
             lambda: chamadas["ocultar"].append(True),
             lambda: chamadas["sair"].append(True),
-            lambda opcoes: opcoes[-1],
             lambda *args: chamadas["falas"].append(args),
             TclErrorFake,
             fabrica,
             lambda *args: chamadas["logs"].append(args),
         )
-        return controlador, chamadas, personagem, fila, parent
+        return controlador, chamadas, fila, parent
 
     def test_abrir_cria_painel_com_todas_as_acoes(self):
-        controlador, _, _, _, parent = self.criar_controlador()
+        controlador, _, _, parent = self.criar_controlador()
 
         painel = controlador.abrir()
 
@@ -110,14 +97,13 @@ class TestControladorPainelTarefas(unittest.TestCase):
         self.assertEqual(
             set(painel.acoes),
             {
-                "conversar", "aulas", "notas", "flashcards", "caminhar",
-                "correr", "pular", "treinar", "espada", "descansar",
+                "conversar", "aulas", "notas", "flashcards",
                 "pausar", "ocultar", "sair",
             },
         )
 
     def test_abrir_painel_existente_apenas_restaurar_e_focar(self):
-        controlador, _, _, _, _ = self.criar_controlador()
+        controlador, _, _, _ = self.criar_controlador()
         primeiro = controlador.abrir()
 
         segundo = controlador.abrir()
@@ -128,7 +114,7 @@ class TestControladorPainelTarefas(unittest.TestCase):
         self.assertEqual(primeiro.janela.focos, 1)
 
     def test_painel_fechado_e_substituido(self):
-        controlador, _, _, _, _ = self.criar_controlador()
+        controlador, _, _, _ = self.criar_controlador()
         primeiro = controlador.abrir()
         primeiro.janela.existe = False
 
@@ -138,7 +124,7 @@ class TestControladorPainelTarefas(unittest.TestCase):
         self.assertIs(controlador.painel, segundo)
 
     def test_erro_de_widget_existente_permite_criar_novo_painel(self):
-        controlador, _, _, _, _ = self.criar_controlador()
+        controlador, _, _, _ = self.criar_controlador()
         primeiro = controlador.abrir()
         primeiro.janela.erro = TclErrorFake("janela destruida")
 
@@ -147,7 +133,7 @@ class TestControladorPainelTarefas(unittest.TestCase):
         self.assertIsNot(segundo, primeiro)
 
     def test_acoes_de_conversa_notas_e_flashcards(self):
-        controlador, chamadas, _, fila, _ = self.criar_controlador()
+        controlador, chamadas, fila, _ = self.criar_controlador()
         acoes = controlador.criar_acoes()
 
         acoes["conversar"]()
@@ -159,32 +145,8 @@ class TestControladorPainelTarefas(unittest.TestCase):
         self.assertEqual(chamadas["aulas"], [True])
         self.assertEqual(fila.mensagens, ["minhas notas", "revisar"])
 
-    def test_acoes_de_movimento_preservam_comandos(self):
-        controlador, chamadas, personagem, _, _ = self.criar_controlador()
-        acoes = controlador.criar_acoes()
-
-        acoes["caminhar"]()
-        acoes["correr"]()
-        acoes["pular"]()
-        acoes["treinar"]()
-        acoes["espada"]()
-        acoes["descansar"]()
-
-        self.assertEqual(personagem.direcao, 1)
-        self.assertEqual(
-            chamadas["acao"],
-            [
-                ("WALK", 4.0),
-                ("RUN", 3.0),
-                ("TRAINING", 3.0),
-                ("ATTACK", 1.5),
-                ("SLEEP", 8.0),
-            ],
-        )
-        self.assertEqual(personagem.pulos, [(-700.0, 100.0)])
-
     def test_acoes_de_sistema_delegam_callbacks(self):
-        controlador, chamadas, _, _, _ = self.criar_controlador()
+        controlador, chamadas, _, _ = self.criar_controlador()
         acoes = controlador.criar_acoes()
 
         acoes["pausar"]()
@@ -199,7 +161,7 @@ class TestControladorPainelTarefas(unittest.TestCase):
         def falhar(_parent, _acoes):
             raise RuntimeError("falha simulada")
 
-        controlador, chamadas, _, _, _ = self.criar_controlador(falhar)
+        controlador, chamadas, _, _ = self.criar_controlador(falhar)
 
         resultado = controlador.abrir()
 

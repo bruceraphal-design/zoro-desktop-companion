@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<title>Zoro</title>
+<style>
+  body { font-family: var(--vscode-font-family); color: var(--vscode-foreground);
+         background: var(--vscode-editor-background); padding: 16px; line-height: 1.5; }
+  h1 { font-size: 20px; margin: 4px 0; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .05em;
+       color: var(--vscode-descriptionForeground); margin: 22px 0 8px; }
+  .jornada { color: var(--vscode-descriptionForeground); }
+  .cartao { background: var(--vscode-editorWidget-background);
+            border: 1px solid var(--vscode-editorWidget-border);
+            border-radius: 8px; padding: 14px; margin: 10px 0; }
+  pre { background: var(--vscode-textCodeBlock-background); padding: 12px;
+        border-radius: 6px; overflow-x: auto; white-space: pre-wrap; }
+  button { background: var(--vscode-button-background); color: var(--vscode-button-foreground);
+           border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; margin: 4px 4px 4px 0; }
+  button.secundario { background: var(--vscode-button-secondaryBackground);
+                      color: var(--vscode-button-secondaryForeground); }
+  input, textarea { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 6px;
+    background: var(--vscode-input-background); color: var(--vscode-input-foreground);
+    border: 1px solid var(--vscode-input-border); }
+  .feedback { margin-top: 10px; font-weight: 600; }
+  .topico { display: flex; justify-content: space-between; padding: 6px 2px;
+            border-bottom: 1px solid var(--vscode-editorWidget-border); }
+  .topico button { padding: 2px 10px; }
+  .bloqueado { opacity: .45; }
+  .cuidado { color: var(--vscode-editorWarning-foreground); }
+</style>
+</head>
+<body>
+  <div id="app">Carregando o Zoro…</div>
+<script>
+  const vscode = acquireVsCodeApi();
+  let estado = null, aula = null, exercicioAtual = 0, nivelDica = 0;
+  const app = document.getElementById('app');
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g,
+    (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const pedir = (comando, dados) => vscode.postMessage({ comando, dados });
+
+  function desenhar() {
+    if (!estado) { app.textContent = 'Carregando o Zoro…'; return; }
+    const proximo = estado.proximo_topico;
+    let html = '<h2>Central de tarefas</h2><h1>Zoro</h1>' +
+      '<p class="jornada">' + esc(estado.jornada || '') + '</p>';
+    if (proximo) {
+      html += '<div class="cartao"><strong>Começar jornada de aprendizagem</strong>' +
+        '<p>Sua aula de agora, um passo de cada vez: ' + esc(proximo.nome) + '</p>' +
+        '<button id="continuar">Continuar estudando</button></div>';
+    }
+    if (estado.revisoes && estado.revisoes.length) {
+      html += '<p>🔁 Revisar agora: ' +
+        estado.revisoes.map((r) => esc(r.nome)).join(', ') + '</p>';
+    }
+    html += '<h2>Progresso</h2><p>Nível ' + esc(estado.nivel) + ' · ' +
+      esc(estado.dominados) + ' de ' + esc(estado.total_topicos) +
+      ' aulas dominadas · ' + esc(estado.constancia.dias_estudados) +
+      ' dia(s) estudados</p>';
+    if (aula) html += desenharAula();
+    html += '<h2>Todas as aulas</h2>' + estado.topicos.map((t) =>
+      '<div class="topico' + (t.liberado ? '' : ' bloqueado') + '"><span>' +
+      esc(t.posicao) + '. ' + esc(t.titulo) + ' · ' + esc(t.estado) + '</span>' +
+      (t.liberado ? '<button data-aula="' + esc(t.id) + '">Abrir</button>' : '🔒') +
+      '</div>').join('');
+    app.innerHTML = html;
+    const continuar = document.getElementById('continuar');
+    if (continuar) continuar.onclick = () => pedir('aula', {});
+    document.querySelectorAll('[data-aula]').forEach((b) =>
+      b.onclick = () => pedir('aula', { topico_id: b.dataset.aula }));
+    ligarExercicio();
+  }
+
+  function desenharAula() {
+    const ex = aula.exercicios[exercicioAtual];
+    let html = '<h2>Aula atual</h2><h1>' + esc(aula.titulo) + '</h1>' +
+      '<p>' + esc(aula.objetivo) + '</p>' +
+      '<div class="cartao"><h2>1. Conceito</h2><p>' + esc(aula.explicacao) + '</p>' +
+      (aula.erro_comum ? '<p class="cuidado">Cuidado: ' + esc(aula.erro_comum) + '</p>' : '') +
+      '</div><div class="cartao"><h2>2. Exemplo</h2><pre>' +
+      esc(aula.exemplo_comentado) + '</pre></div>';
+    if (ex) {
+      html += '<div class="cartao"><h2>3. Exercício</h2><p>' + esc(ex.enunciado) + '</p>';
+      if (ex.guiada) {
+        html += '<textarea id="resposta" rows="3" placeholder="Escreva com suas palavras"></textarea>' +
+          '<br><button id="comparar">Comparar com a resposta esperada</button>' +
+          '<div id="comparacao"></div>';
+      } else {
+        html += '<input id="resposta" placeholder="Sua resposta">' +
+          '<br><button id="responder">Responder</button>' +
+          '<button id="dica" class="secundario">Pedir dica</button>';
+      }
+      html += '<button id="outro" class="secundario">Outro exercício desta aula</button>' +
+        '<div class="feedback" id="feedback"></div></div>';
+    }
+    return html;
+  }
+
+  function ligarExercicio() {
+    if (!aula) return;
+    const ex = aula.exercicios[exercicioAtual];
+    if (!ex) return;
+    const outro = document.getElementById('outro');
+    if (outro) outro.onclick = () => {
+      exercicioAtual = (exercicioAtual + 1) % aula.exercicios.length;
+      nivelDica = 0; desenhar();
+    };
+    const responder = document.getElementById('responder');
+    if (responder) responder.onclick = () => pedir('responder', {
+      topico_id: aula.id, questao_id: ex.id,
+      resposta: document.getElementById('resposta').value });
+    const dica = document.getElementById('dica');
+    if (dica) dica.onclick = () => { nivelDica = Math.min(3, nivelDica + 1);
+      pedir('dica', { topico_id: aula.id, questao_id: ex.id, nivel: nivelDica }); };
+    const comparar = document.getElementById('comparar');
+    if (comparar) comparar.onclick = () =>
+      pedir('revelar', { topico_id: aula.id, questao_id: ex.id });
+  }
+
+  window.addEventListener('message', (evento) => {
+    const msg = evento.data;
+    if (msg.tipo === 'atualizar') { pedir('estado'); return; }
+    if (msg.tipo !== 'resposta') return;
+    if (!msg.ok) {
+      const alvo = document.getElementById('feedback') || app;
+      alvo.textContent = '⚠️ ' + msg.erro;
+      return;
+    }
+    if (msg.comando === 'estado') { estado = msg.dados; desenhar(); }
+    if (msg.comando === 'aula') {
+      aula = msg.dados; exercicioAtual = 0; nivelDica = 0; desenhar();
+      window.scrollTo(0, 0);
+    }
+    if (msg.comando === 'responder' || msg.comando === 'autoavaliar') {
+      document.getElementById('feedback').textContent = msg.dados.mensagem;
+      pedir('estado');
+    }
+    if (msg.comando === 'dica') {
+      document.getElementById('feedback').textContent = '💡 ' + msg.dados.dica;
+    }
+    if (msg.comando === 'revelar') {
+      const ex = aula.exercicios[exercicioAtual];
+      document.getElementById('comparacao').innerHTML =
+        '<p><strong>Resposta esperada:</strong> ' + esc(msg.dados.resposta_esperada) +
+        '</p><p>' + esc(msg.dados.explicacao) + '</p>' +
+        '<button id="entendi">Entendi</button>' +
+        '<button id="rever" class="secundario">Preciso rever</button>';
+      document.getElementById('entendi').onclick = () => pedir('autoavaliar',
+        { topico_id: aula.id, questao_id: ex.id, entendeu: true });
+      document.getElementById('rever').onclick = () => pedir('autoavaliar',
+        { topico_id: aula.id, questao_id: ex.id, entendeu: false });
+    }
+  });
+
+  pedir('estado');
+</script>
+</body>
+</html>

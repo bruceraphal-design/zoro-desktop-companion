@@ -8,34 +8,18 @@ class InterfaceTk:
     def __init__(self, tk_module):
         self.tk = tk_module
         self.janela = None
-        self.canvas = None
         self.janelas_auxiliares = []
         self.fechada = False
 
-    def criar_janela(self, cor_transparente):
+    def criar_janela_oculta(self):
+        """Janela raiz oculta: sem avatar/boneco, so sustenta as janelas
+        do programa (Central de tarefas, aulas, conversa)."""
         if self.fechada:
             raise RuntimeError("A interface já foi encerrada.")
         janela = self.tk.Tk()
         self.janela = janela
-        janela.overrideredirect(True)
-        janela.attributes("-topmost", True)
-        janela.attributes("-transparentcolor", cor_transparente)
-        janela.configure(bg=cor_transparente)
+        janela.withdraw()
         return janela
-
-    def criar_canvas(self, largura, altura, cor_transparente):
-        if self.janela is None:
-            raise RuntimeError("Crie a janela antes do canvas.")
-        canvas = self.tk.Canvas(
-            self.janela,
-            width=largura,
-            height=altura,
-            bg=cor_transparente,
-            highlightthickness=0,
-        )
-        canvas.pack()
-        self.canvas = canvas
-        return canvas
 
     def criar_janela_auxiliar(self):
         if self.janela is None or self.fechada:
@@ -59,14 +43,6 @@ class InterfaceTk:
             self.janelas_auxiliares.remove(auxiliar)
         except ValueError:
             pass
-
-    def registrar_eventos_canvas(self, pressionar, mover, soltar, menu):
-        if self.canvas is None:
-            raise RuntimeError("Crie o canvas antes de registrar eventos.")
-        self.canvas.bind("<Button-1>", pressionar)
-        self.canvas.bind("<B1-Motion>", mover)
-        self.canvas.bind("<ButtonRelease-1>", soltar)
-        self.canvas.bind("<Button-3>", menu)
 
     def registrar_fechamento(self, callback):
         if self.janela is None:
@@ -97,5 +73,4 @@ class InterfaceTk:
                 janela.destroy()
             except self.tk.TclError:
                 pass
-        self.canvas = None
         return True

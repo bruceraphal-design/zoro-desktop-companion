@@ -1,7 +1,7 @@
 """ORGANIZADOR - deixa o projeto pronto pro GitHub sem vazar chave.
 Rode: python organizador.py
 Faz: backup -> tira chaves do robo.py -> chaves_locais.json -> .gitignore
-     -> instala animacoes -> README.md -> procura chave vazada -> compila o projeto.
+     -> README.md -> procura chave vazada -> compila o projeto.
 Nao apaga nada e pode rodar de novo sem quebrar.
 """
 import argparse, hashlib, json, py_compile, re, shutil, subprocess, sys, zipfile
@@ -35,64 +35,6 @@ def eh_chave_real(valor):
         and not valor.startswith("COLA_")
         and len(valor) > 12
     )
-
-
-def instalar_pacote_animacoes():
-    """Localiza o pacote baixado e instala no caminho esperado pelo Zoro."""
-    destino = PASTA / "sprites" / "zoro" / "animacoes.webp"
-    destino.parent.mkdir(parents=True, exist_ok=True)
-
-    if destino.is_file():
-        try:
-            from PIL import Image
-            with Image.open(destino) as imagem:
-                if imagem.size == (880, 840) and imagem.mode in ("RGBA", "LA"):
-                    print("   Pacote de animacoes ja esta instalado e valido.")
-                    return True
-        except Exception:
-            pass
-
-    nomes_validos = {"animacoes.webp", "zoro_animacoes.webp"}
-    pastas_ignoradas = {".git", ".venv", "venv", "__pycache__", "backup", "backups"}
-    candidatos = []
-    for arquivo in PASTA.rglob("*"):
-        if not arquivo.is_file() or arquivo == destino:
-            continue
-        if any(parte in pastas_ignoradas for parte in arquivo.relative_to(PASTA).parts):
-            continue
-        if arquivo.name.lower() in nomes_validos:
-            candidatos.append(arquivo)
-
-    if not candidatos:
-        print("   Pacote de animacoes nao encontrado.")
-        print("   Coloque zoro_animacoes.webp ou animacoes.webp dentro da pasta do projeto e rode novamente.")
-        return False
-
-    origem = candidatos[0]
-    try:
-        from PIL import Image
-        with Image.open(origem) as imagem:
-            if imagem.size != (880, 840):
-                print("   Arquivo encontrado, mas o tamanho nao confere:", imagem.size)
-                print("   Esperado: 880 x 840 pixels. Nada foi instalado.")
-                return False
-            if imagem.mode not in ("RGBA", "LA") or imagem.getchannel("A").getextrema()[0] != 0:
-                print("   Arquivo encontrado, mas nao possui transparencia valida. Nada foi instalado.")
-                return False
-
-        if destino.exists():
-            backup = destino.with_name("animacoes_anterior.webp")
-            shutil.copy2(destino, backup)
-            print("   Versao anterior preservada em:", backup.relative_to(PASTA))
-
-        shutil.copy2(origem, destino)
-        print("   Animacoes instaladas:", destino.relative_to(PASTA))
-        if origem != destino:
-            print("   Arquivo de origem preservado:", origem.relative_to(PASTA))
-        return True
-    except Exception as erro:
-        print("   Nao foi possivel instalar as animacoes:", erro)
-        return False
 
 
 def executar_git(argumentos):
@@ -362,7 +304,7 @@ def restaurar_organizacao_pastas(manifesto_path, raiz=PASTA):
 # O pacote e criado localmente para revisao; nunca transmite arquivos pela rede.
 DIRETORIOS_EXCLUIDOS_PACOTE = {
     ".git", ".venv", "venv", "env", "__pycache__", ".pytest_cache",
-    ".mypy_cache", ".ruff_cache", ".sprite_cache", "node_modules",
+    ".mypy_cache", ".ruff_cache", "node_modules", "avatar_modelo",
     "backup", "backups", ".limpador_quarentena", "relatorios_limpador",
     "logs", "log", "entregas_revisao",
 }
@@ -485,9 +427,42 @@ def executar_comando_organizacao():
     sub = parser.add_subparsers(dest="comando", required=True)
     sub.add_parser("organizar-pastas", help="Mostra o plano; use --aplicar para mover pastas.")
     sub.add_parser("preparar-pacote-revisao", help="Cria um ZIP seguro com os arquivos do projeto para revisao.")
+    caminhos = sub.add_parser("caminhos", help="Diagnostico de caminhos somente leitura (Zoro Path Assistant).")
+    caminhos.add_argument("buscar", nargs="?", help="Nome de arquivo ou pasta para localizar na raiz do projeto.")
+    sub.add_parser("abrir", help="Faz tudo sozinho: diagnostica, encerra Zoro antigo, atualiza se limpo e abre o Zoro.")
+    sub.add_parser("acompanhar", help="Abre o Zoro e reinicia sozinho a cada mudanca (salvar ou git pull). Ctrl+C para.")
+    vscode_cmd = sub.add_parser("vscode", help="Instala a extensao local e abre o Zoro dentro do VS Code, painel do lado direito, sem janela extra.")
+    vscode_cmd.add_argument("--so-preparar", action="store_true", help="So instala a extensao, sem abrir o VS Code.")
     restaurar = sub.add_parser("restaurar-pastas", help="Restaura uma organizacao anterior.")
     restaurar.add_argument("--manifesto", required=True)
     args, extras = parser.parse_known_args()
+    if args.comando == "vscode":
+        if extras:
+            parser.error("Argumentos adicionais invalidos.")
+        from importlib import import_module
+        return import_module("01_sistema.vscode_zoro").preparar_vscode(
+            abrir=not args.so_preparar)
+    if args.comando == "acompanhar":
+        if extras:
+            parser.error("Argumentos adicionais invalidos.")
+        from importlib import import_module
+        return import_module("01_sistema.acompanhar_ao_vivo").acompanhar()
+    if args.comando == "abrir":
+        if extras:
+            parser.error("Argumentos adicionais invalidos.")
+        from importlib import import_module
+        return import_module("01_sistema.assistente_caminhos").abrir_zoro()
+    if args.comando == "caminhos":
+        if extras:
+            parser.error("Argumentos adicionais invalidos.")
+        from importlib import import_module
+        assistente = import_module("01_sistema.assistente_caminhos")
+        diagnostico = assistente.diagnosticar()
+        encontrados = ()
+        if args.buscar and diagnostico["raiz_projeto"]:
+            encontrados = assistente.localizar(args.buscar, diagnostico["raiz_projeto"])
+        print(assistente.formatar(diagnostico, encontrados))
+        return 0 if diagnostico["raiz_projeto"] else 1
     if extras:
         if args.comando != "organizar-pastas" or extras != ["--aplicar"]:
             parser.error("Argumentos adicionais invalidos.")
@@ -526,8 +501,6 @@ def executar_comando_organizacao():
 
 def main():
     print("== ORGANIZADOR ==")
-    print("0. Preparando pastas e pacote de animacoes do Zoro...")
-    instalar_pacote_animacoes()
     if not ROBO.is_file():
         print("ERRO: nao achei robo.py em", PASTA); return
     codigo = ROBO.read_text(encoding="utf-8")
@@ -586,7 +559,7 @@ def main():
     # 5. .gitignore - o que nunca sobe pro GitHub
     ignorar = ["chaves_locais.json", ".env", "robo_dados.json", "config.json",
                "**/observador.json", "**/memoria.json", "backup/", "backups/",
-               "__pycache__/", ".sprite_cache/", "*.tmp", "*.corrompido_*.json",
+               "__pycache__/", "*.tmp", "*.corrompido_*.json",
                "organizador_antigo.py"]
     gitignore = PASTA / ".gitignore"
     atual = gitignore.read_text(encoding="utf-8").splitlines() if gitignore.is_file() else []
@@ -600,7 +573,7 @@ def main():
     if not readme.is_file():
         readme.write_text(
             "# Zoro Desktop Companion\n\n"
-            "Companheiro de desktop em Python (Tkinter + Pillow): animacao por sprites, "
+            "Companheiro de desktop em Python (Tkinter + Pillow): Central de tarefas, "
             "conversa por IA, professor de Python com manual de comandos, observador que "
             "guarda onde o usuario travou, notas, lembretes, foco e flashcards.\n\n"
             "## Como rodar\n\n"
@@ -659,6 +632,18 @@ def main():
     print("python robo.py")
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] in {"organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao"}:
+    comandos = {
+        "organizar-pastas", "restaurar-pastas", "preparar-pacote-revisao",
+        "caminhos", "abrir", "acompanhar", "vscode",
+    }
+    if len(sys.argv) == 1:
+        print("Uso: python organizador.py <comando>")
+        print("Comandos: " + ", ".join(sorted(comandos)))
+        print("Nenhuma alteracao foi feita.")
+        raise SystemExit(0)
+    if sys.argv[1] in comandos:
         raise SystemExit(executar_comando_organizacao())
-    main()
+    print("Comando desconhecido. Nenhuma alteracao foi feita.")
+    print("Use: python organizador.py <comando>")
+    print("Comandos: " + ", ".join(sorted(comandos)))
+    raise SystemExit(2)

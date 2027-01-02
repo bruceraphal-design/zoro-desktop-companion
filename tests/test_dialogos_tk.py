@@ -59,6 +59,15 @@ class EntradaFake:
     def pack(self, **kwargs):
         self.empacotada = True
 
+    def insert(self, _posicao, texto):
+        self.texto = texto
+
+    def delete(self, *_args):
+        self.texto = ""
+
+    def configure(self, **kwargs):
+        self.configuracao = kwargs
+
     def focus_set(self):
         self.focada = True
 
@@ -74,7 +83,7 @@ class BotaoFake:
         self.kwargs = kwargs
         self.empacotado = False
 
-    def pack(self):
+    def pack(self, **kwargs):
         self.empacotado = True
 
 
@@ -89,6 +98,9 @@ class ToolkitFake:
         entrada = EntradaFake()
         self.entradas.append(entrada)
         return entrada
+
+    def Label(self, janela, **kwargs):
+        return BotaoFake(**kwargs)
 
     def Button(self, janela, **kwargs):
         botao = BotaoFake(**kwargs)
@@ -125,7 +137,7 @@ class TestCaixaEntradaTk(unittest.TestCase):
 
         self.assertEqual(eventos["abriu"], 1)
         self.assertEqual(len(janelas), 1)
-        self.assertEqual(janelas[0].geometria, "320x90+100+490")
+        self.assertEqual(janelas[0].geometria, "420x150+100+8")
         self.assertTrue(janelas[0].overrideredirect_valor)
         self.assertIn(("-topmost", True), janelas[0].atributos)
         self.assertTrue(toolkit.entradas[0].focada)
@@ -203,7 +215,7 @@ class TestCaixaEntradaTk(unittest.TestCase):
 
         dialogo.abrir()
 
-        self.assertEqual(janelas[0].geometria, "320x90+480+485")
+        self.assertEqual(janelas[0].geometria, "420x150+372+418")
 
     def test_importacao_nao_carrega_tkinter(self):
         with tempfile.TemporaryDirectory() as diretorio:

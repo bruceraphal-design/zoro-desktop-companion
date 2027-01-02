@@ -1,10 +1,10 @@
 # Zoro Desktop Companion
 
-Companheiro de desktop desenvolvido em Python. O projeto combina uma interface Tkinter, animações por sprites, integração opcional com provedores de IA e ferramentas de apoio ao estudo.
+Companheiro de desktop desenvolvido em Python. O projeto combina uma interface Tkinter (Central de tarefas), integração opcional com provedores de IA e ferramentas de apoio ao estudo.
 
 ## Funcionalidades
 
-- Personagem animado com estados e movimentação.
+- Central de tarefas direta: jornada de aprendizagem, conversa e revisão.
 - Consulta a um manual local de Python, respeitando o nível de aprendizado.
 - Agentes separados para correção, ensino, apresentação, memória e supervisão.
 - Sala de aulas independente, com código destacado, diagramas, saída simulada e exercícios.
@@ -31,9 +31,33 @@ pip install -r requirements.txt
 python robo.py
 ```
 
-Também é possível iniciar sem abrir o VS Code executando `Iniciar_Zoro.bat` na pasta do projeto. Enquanto o Zoro estiver em execução, `Ctrl + Alt + Z` alterna entre mostrar e ocultar o personagem. Clique com o botão direito ou dê dois cliques no Zoro para abrir a Central de Tarefas, onde ficam conversa, sala de aulas, notas, flashcards e comandos de movimento. Pressione `Esc` para fechar a Central de Tarefas. A configuração de inicialização automática com o Windows ainda não está disponível nesta versão. O Zoro não cria atalhos na pasta Startup automaticamente.
+Também é possível iniciar sem abrir o VS Code executando `Iniciar_Zoro.bat` na pasta do projeto. Enquanto o Zoro estiver em execução, O programa abre direto na Central de Tarefas, onde ficam jornada de aprendizagem, conversa, sala de aulas, notas e flashcards. `Ctrl + Alt + Z` alterna entre mostrar e ocultar a Central. Pressione `Esc` para fechar a Central de Tarefas. A configuração de inicialização automática com o Windows ainda não está disponível nesta versão. O Zoro não cria atalhos na pasta Startup automaticamente.
 
 Se o PowerShell bloquear a ativação do ambiente virtual, também é possível instalar as dependências com `python -m pip install -r requirements.txt` e iniciar com `python robo.py`.
+
+## Acompanhar ao vivo no VS Code
+
+Código de um lado, Zoro rodando do outro, reiniciando sozinho a cada mudança:
+
+1. VS Code → **Arquivo → Abrir Pasta** → pasta do projeto.
+2. No canto inferior esquerdo, confira a branch `stage2/sistema-aprendizagem`.
+3. **Terminal → Novo Terminal** (Ctrl+`) e rode:
+
+```powershell
+python organizador.py acompanhar
+```
+
+O Zoro abre e o terminal fica vigiando. Ao salvar um arquivo `.py`/`.json` ou dar `git pull` em outro terminal, ele espera o salvamento terminar, mostra o que mudou e reinicia o Zoro com a versão nova. Se o código novo tiver erro de sintaxe, ele não reinicia: mostra o erro e espera a correção. Dados locais e progresso são ignorados (não disparam reinício). Para parar, **Ctrl+C** no terminal — isso também fecha o Zoro aberto pelo acompanhamento.
+
+Para ver o que mudou linha por linha, use o ícone de **Controle de Código-Fonte** na lateral esquerda do VS Code.
+
+## Zoro dentro do VS Code (painel, sem janela extra)
+
+```powershell
+python organizador.py vscode
+```
+
+Instala a extensão local de `vscode-zoro/` e abre o VS Code com o projeto: o painel do Zoro nasce do lado direito, dentro do VS Code — Central de tarefas, jornada, aula atual com exercício e feedback, e progresso, usando o mesmo núcleo e o mesmo progresso do programa. Salvar arquivo ou dar `git pull` atualiza o painel sozinho. Detalhes em `vscode-zoro/README.md`.
 
 ## Chaves de IA
 
@@ -55,16 +79,32 @@ Esse arquivo está no `.gitignore` e não deve ser enviado ao GitHub. Nunca colo
 - `robo.py`: inicialização e interface desktop.
 - `organizador.py`: verificações e preparação local do projeto.
 - `01_sistema/agentes/base.py`: serviços compartilhados de manual, nível e observação.
-- `01_sistema/conversacao.py`: contexto estruturado, histórico limitado e adaptação de mensagens para provedores de IA. Também normaliza etiquetas de emoção para estados conhecidos do personagem e aplica limites seguros ao contexto.
+- `01_sistema/conversacao.py`: contexto estruturado, histórico limitado e adaptação de mensagens para provedores de IA. Também normaliza etiquetas de emoção e aplica limites seguros ao contexto.
 - `01_sistema/memoria_conversa.py`: conta interações e protege a limpeza do histórico com confirmação explícita e prazo de 30 segundos; notas e flashcards ficam preservados.
 - `01_sistema/aulas.py`: janela de aulas, diagramas e progresso local.
 - `01_sistema/agentes/`: agentes especializados.
 - `02_estudo/manual_python/comandos.json`: conteúdo de referência do professor.
 - `tests/`: testes automatizados.
 
-### Pacote de animacoes corporais
+### Sem avatar
 
-A folha de animacoes tem 880 x 840 pixels e fundo transparente. Para instala-la sem procurar pastas manualmente, baixe o arquivo `zoro_animacoes.webp` e coloque-o em qualquer pasta dentro da pasta principal do projeto. Depois execute `python organizador.py`. O organizador cria `sprites/zoro` se necessario, valida o arquivo e copia-o para `sprites/zoro/animacoes.webp`, preservando o arquivo baixado. Ele tambem aceita o nome `animacoes.webp`. A folha contem quatro quadros por linha: caminhada, corrida e sequencia de espada. Se o pacote nao for encontrado ou nao passar na validacao, o Zoro continua usando os sprites das pastas existentes.
+Por decisão do Raphael, o Zoro não inclui personagem visual, animações de personagem nem integração Live2D. A aplicação mantém a Central de tarefas, aprendizagem, conversa, aulas, progresso e atalhos sem iniciar processos, servidores ou janelas de avatar.
+
+Arquivos pessoais locais, modelos e SDKs que não fazem parte dos arquivos rastreados do projeto não foram tocados. Não existe substituição 3D aprovada ou em andamento; qualquer recurso visual futuro depende de uma nova decisão explícita. Veja `docs/REMOCAO_AVATAR.md`.
+
+## Documentos
+
+- `docs/ETAPA_0_FUNDACAO_E_SEGURANCA.md`, `docs/ETAPA_1_ARQUITETURA_E_ORGANIZACAO.md`,
+  `docs/ETAPA_2_SISTEMA_APRENDIZAGEM.md`: registro de cada etapa.
+- `docs/AUDITORIA_ETAPA2.md`: auditoria profunda da Etapa 2, item a item.
+- `docs/REVISAO_GERAL_ETAPA2.md` e `docs/INVENTARIO_FUNCOES_ETAPA_2.md`:
+  revisão de comandos/funções e inventário.
+- `docs/RECICLAGEM_REFERENCIAS_2_10.md`: referências recicladas na 2.10.
+- `docs/REMOCAO_AVATAR.md`: remoção do avatar/boneco e ponto de partida limpo.
+- `docs/ORGANIZACAO_GERAL.md`: relatório da geral de organização.
+- `colaboracao/PROTOCOLO.md` e `colaboracao/ESTEIRA_ETAPA2.md`: como a
+  equipe trabalha e a esteira da Etapa 2.
+- `validacao_visual/etapas_1_2/ROTEIRO.md`: roteiro de validação visual.
 
 ## Testes
 
@@ -107,7 +147,7 @@ Esse comando apenas simula os movimentos. Para aplicar, depois de revisar o plan
 python organizador.py organizar-pastas --aplicar
 ```
 
-A aplicacao exige a confirmacao exata `ORGANIZAR PASTAS DO ZORO` e grava um manifesto em `backup/`. Para reverter, use `python organizador.py restaurar-pastas --manifesto backup/manifesto_organizacao_[data].json`. Os agentes antigos vao para `arquivo/legado/agentes/`; exercicios e projetos vao para `02_estudo/`. O manual da raiz, logs, codigos principais, imagens e sprites ativos permanecem nos caminhos atuais.
+A aplicacao exige a confirmacao exata `ORGANIZAR PASTAS DO ZORO` e grava um manifesto em `backup/`. Para reverter, use `python organizador.py restaurar-pastas --manifesto backup/manifesto_organizacao_[data].json`. Os agentes antigos vao para `arquivo/legado/agentes/`; exercicios e projetos vao para `02_estudo/`. O manual da raiz, logs e codigos principais permanecem nos caminhos atuais.
 
 
 ### Manutencao automatica

@@ -22,10 +22,6 @@ class CaminhosProjeto:
         return cls(Path(__file__).absolute().parents[1])
 
     @property
-    def sprites(self):
-        return self.raiz / "sprites" / "zoro"
-
-    @property
     def dados(self):
         return self.raiz / "robo_dados.json"
 
@@ -58,6 +54,11 @@ class CaminhosProjeto:
         return self.manual_padrao / "progresso_aulas.json"
 
     @property
+    def arquivo_progresso_aprendizado(self):
+        """Arquivo canonico do progresso de aprendizagem, separado dos legados."""
+        return self.raiz / "progresso_aprendizado.json"
+
+    @property
     def pastas_manual(self):
         return (
             self.manual_padrao,
@@ -73,10 +74,3 @@ class CaminhosProjeto:
                 return pasta
         return self.manual_padrao
 
-    def localizar_imagem_personagem(self):
-        """Retorna a primeira imagem-base existente, sem criar ou alterar arquivos."""
-        for nome in ("zoro.png", "zoro.jpg", "zoro.jpeg", "zoro.webp"):
-            caminho = self.raiz / nome
-            if caminho.is_file():
-                return caminho
-        return None

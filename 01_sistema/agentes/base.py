@@ -29,6 +29,85 @@ MANUAL_DIR, MANUAL_FILE, MEMORY_FILE, OBSERVER_FILE = _resolver_arquivos_manual(
     CAMINHOS
 )
 _LOCK = threading.RLock()
+_SERVICO_APRENDIZADO = None
+
+
+def configurar_servico_aprendizado(servico):
+    """Conecta os agentes ao servico central da execucao atual."""
+    global _SERVICO_APRENDIZADO
+    _SERVICO_APRENDIZADO = servico
+
+
+_INDICE_CATALOGO = {"catalogo_id": None, "por_identidade": {}, "busca": []}
+
+
+def _indice_catalogo():
+    """Indice normalizado do catalogo, montado uma vez por catalogo.
+
+    Sem ele, cada pergunta renormalizava os 59 topicos e comparar o
+    comando com cada topico inteiro (dict == dict) custava caro.
+    """
+    if _SERVICO_APRENDIZADO is None:
+        return {}, []
+    catalogo = getattr(_SERVICO_APRENDIZADO, "catalogo", None)
+    if not isinstance(catalogo, dict):
+        catalogo = carregar_comandos()
+        return (
+            {id(item): topico_id for topico_id, item in catalogo.items()},
+            [(nome, comando, _normalizar_termo(nome),
+              _normalizar_termo(comando.get("serve", "")))
+             for nome, comando in catalogo.items()
+             if isinstance(comando, dict)],
+        )
+    if _INDICE_CATALOGO["catalogo_id"] != id(catalogo):
+        _INDICE_CATALOGO["catalogo_id"] = id(catalogo)
+        _INDICE_CATALOGO["por_identidade"] = {
+            id(item): topico_id for topico_id, item in catalogo.items()
+        }
+        _INDICE_CATALOGO["busca"] = [
+            (nome, comando, _normalizar_termo(nome),
+             _normalizar_termo(comando.get("serve", "")))
+            for nome, comando in catalogo.items()
+            if isinstance(comando, dict)
+        ]
+    return _INDICE_CATALOGO["por_identidade"], _INDICE_CATALOGO["busca"]
+
+
+def _identificar_topico(comando):
+    por_identidade, _busca = _indice_catalogo()
+    topico_id = por_identidade.get(id(comando))
+    if topico_id is not None:
+        return topico_id
+    for topico_id, item in carregar_comandos().items():
+        if item == comando:
+            return topico_id
+    return None
+
+
+def contexto_aprendizado():
+    """Resumo pedagogico para orientar a resposta do professor e da memoria."""
+    if _SERVICO_APRENDIZADO is None:
+        return ""
+    resumo = _SERVICO_APRENDIZADO.resumo()
+    partes = [
+        f"Nivel demonstrado: {resumo['nivel']}.",
+        f"Topicos dominados: {resumo['dominados']} de {resumo['total_topicos']}.",
+    ]
+    if resumo["revisoes"]:
+        partes.append("Revisoes vencidas: " + ", ".join(resumo["revisoes"]) + ".")
+    if resumo["proximos"]:
+        partes.append("Proximos topicos liberados: " + ", ".join(resumo["proximos"][:3]) + ".")
+    if resumo["dificuldades"]:
+        nomes = [f"{topico} ({', '.join(habilidades)})" for topico, habilidades in resumo["dificuldades"]]
+        partes.append("Habilidades que pedem reforco: " + "; ".join(nomes[:3]) + ".")
+    return " ".join(partes)
+
+
+def consultar_erro_python(termo):
+    """Consulta erros pela fachada central; sem serviço, não lê taxonomia direta."""
+    if _SERVICO_APRENDIZADO is None:
+        return None
+    return _SERVICO_APRENDIZADO.buscar_erro_python(termo)
 
 
 def _ler_json(caminho, padrao):
@@ -62,8 +141,11 @@ def formatar_linhas_codigo(codigo, largura=48):
 
 
 def carregar_comandos():
-    dados = _ler_json(MANUAL_FILE, {})
-    return dados if isinstance(dados, dict) else {}
+    """Expõe somente o catálogo já carregado pelo serviço central."""
+    if _SERVICO_APRENDIZADO is None:
+        return {}
+    dados = _SERVICO_APRENDIZADO.catalogo
+    return dict(dados) if isinstance(dados, dict) else {}
 
 
 def _normalizar_termo(texto):
@@ -85,11 +167,8 @@ def buscar_comando(termo):
     if not termo:
         return None, None
 
-    for nome, comando in carregar_comandos().items():
-        if not isinstance(comando, dict):
-            continue
-        nome_normalizado = _normalizar_termo(nome)
-        assunto = _normalizar_termo(comando.get("serve", ""))
+    _por_identidade, busca = _indice_catalogo()
+    for nome, comando, nome_normalizado, assunto in busca:
         padrao = r"(?<![a-z0-9_])" + re.escape(nome_normalizado) + r"(?![a-z0-9_])"
         if termo == nome_normalizado or re.search(padrao, termo) or termo in assunto:
             return nome, comando
@@ -97,27 +176,18 @@ def buscar_comando(termo):
 
 
 def nivel_atual():
-    dados = _ler_json(MEMORY_FILE, {})
-    if not isinstance(dados, dict):
+    """O nível demonstrado vem exclusivamente do serviço central."""
+    if _SERVICO_APRENDIZADO is None:
         return 1
-    try:
-        return max(1, int(dados.get("nivel", 1)))
-    except (TypeError, ValueError):
-        return 1
+    return _SERVICO_APRENDIZADO.nivel_atual()
 
 
 def pode_mostrar(comando, nivel=None):
-    if not isinstance(comando, dict):
+    """Nunca libera conteúdo sem validação do serviço central; nivel é compatibilidade."""
+    if not isinstance(comando, dict) or _SERVICO_APRENDIZADO is None:
         return False
-    try:
-        nivel_comando = int(comando.get("nivel", 1))
-    except (TypeError, ValueError):
-        return False
-    try:
-        nivel_usuario = nivel_atual() if nivel is None else int(nivel)
-    except (TypeError, ValueError):
-        return False
-    return nivel_comando <= nivel_usuario
+    topico_id = _identificar_topico(comando)
+    return bool(topico_id and _SERVICO_APRENDIZADO.topico_liberado(topico_id))
 
 
 def consultar_observacao(chave):

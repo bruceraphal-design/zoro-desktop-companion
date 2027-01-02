@@ -20,8 +20,6 @@ def selecionar_agente(pergunta):
         return "corretor"
     if any(palavra in texto for palavra in ("memoria", "progresso", "meu nivel", "nivel atual")):
         return "memoria"
-    if any(palavra in texto for palavra in ("animacao", "emocao", "boneco", "movimento")):
-        return "boneco"
     return "professor"
 
 
@@ -37,11 +35,6 @@ def processar(pergunta, codigo=None):
     elif agente == "memoria":
         modulo = import_module("01_sistema.agentes.agente4_memoria.agente4")
         resposta = modulo.responder()
-    elif agente == "boneco":
-        resposta = (
-            "Agente 3 Boneco: a interface e as animacoes sao controladas "
-            "pelo modulo visual do robo.py."
-        )
     else:
         modulo = import_module("01_sistema.agentes.agente2_professor.agente2")
         nome, comando = buscar_comando(pergunta)
