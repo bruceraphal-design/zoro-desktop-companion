@@ -1,0 +1,5 @@
+MEMORIA DE ERROS DA MINI IA - nunca esquecer, consultar antes de repetir tarefa
+2027-01-02 Atualizacao Windows rollback: causa 0xC1900107 (resto de instalacao quebrada pendente de limpeza) + 0x80070570 (arquivo corrompido) + agente antigo retomando por cima do resto. Correcao: parar retomada automatica, apagar C:\$WINDOWS.~BT, C:\$Windows.~WS, C:\ESD e cache SoftwareDistribution\Download, DISM RestoreHealth, sfc /scannow, depois atualizacao limpa pela ferramenta oficial. Nunca repetir atualizacao por cima de resto quebrado.
+2027-01-02 Vigia nao ligou sozinho com o Windows: tarefas ficaram na fila sem executar. Correcao pendente: corrigir inicializacao automatica e conferir canal a cada 10s. Antes de prometer execucao, provar que o vigia esta vivo.
+2027-01-02 Envio de relatorio falhou e abriu Bloco de Notas, Raphael virou ponte. Correcao: nao abrir bloco de notas em falha, registrar motivo, login unico GitHub no PC para envio direto.
+2027-01-02 Winget nao funciona no Windows 10 1709 (build 16299); exige 1809+ (17763). Lote de instalar programas so depois da atualizacao.
