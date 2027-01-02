@@ -66,6 +66,32 @@ def ver_atualizacao():
     subprocess.Popen(["notepad", str(rel)])
 
 
+
+def enviar_relatorio(rel):
+    import shutil, tempfile
+    pasta = Path(tempfile.gettempdir()) / "mini-ia-relatorio"
+    try:
+        if pasta.exists():
+            shutil.rmtree(pasta, ignore_errors=True)
+        r = subprocess.run(["git","clone","--depth","1","-b","mini-ia-canal",
+            "https://github.com/bruceraphal-design/zoro-desktop-companion.git", str(pasta)],
+            capture_output=True, text=True, timeout=120)
+        if r.returncode != 0:
+            return False
+        destino = pasta / "mini-ia-canal" / "relatorio-rollback.txt"
+        destino.write_text(rel.read_text(encoding="utf-8", errors="ignore"), encoding="utf-8")
+        for cmd in [["git","-C",str(pasta),"config","user.email","mini-ia@local"],
+                    ["git","-C",str(pasta),"config","user.name","Mini IA"],
+                    ["git","-C",str(pasta),"add","mini-ia-canal/relatorio-rollback.txt"],
+                    ["git","-C",str(pasta),"commit","-m","mini-ia: relatorio do rollback"],
+                    ["git","-C",str(pasta),"push","origin","mini-ia-canal"]]:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+            if r.returncode != 0 and "nothing to commit" not in (r.stdout + r.stderr):
+                return False
+        return True
+    except Exception:
+        return False
+
 def diagnostico_rollback():
     falar("investigando por que a atualizacao reverteu, Raphael.")
     import re
@@ -96,8 +122,12 @@ def diagnostico_rollback():
         linhas.append("== agente-atualizacao.log ==")
         linhas += log.read_text(errors="ignore").splitlines()[-20:]
     rel.write_text("\n".join(linhas), encoding="utf-8")
-    falar("diagnostico pronto, Raphael. Relatorio aberto, manda pro Ludo.")
-    subprocess.Popen(["notepad", str(rel)])
+    enviado = enviar_relatorio(rel)
+    if enviado:
+        falar("diagnostico pronto e enviado direto pro Ludo, Raphael.")
+    else:
+        falar("diagnostico pronto, Raphael, mas nao consegui enviar. Relatorio aberto.")
+        subprocess.Popen(["notepad", str(rel)])
 
 SITES = {"youtube":"https://youtube.com","google":"https://google.com","gmail":"https://mail.google.com",
          "github":"https://github.com","whatsapp":"https://web.whatsapp.com","instagram":"https://instagram.com",
