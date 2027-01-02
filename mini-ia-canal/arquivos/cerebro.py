@@ -168,7 +168,7 @@ def atualizar_limpo():
     falar("atualizacao limpa iniciada, Raphael. Nao desligue o PC.")
 
 
-PALAVRAS = ["youtube","google","gmail","github","whatsapp","instagram","chatgpt","atualizacao","diagnostico","preparar","organizar","backup","internet","janela","temas","status","ajuda","teste","bloco","notas","abrir","instalar","programa","celular","vscode","estudo","limpar","memoria"]
+PALAVRAS = ["youtube","google","gmail","github","whatsapp","instagram","chatgpt","atualizacao","atualizar","limpo","diagnostico","preparar","organizar","backup","internet","janela","temas","status","ajuda","teste","bloco","notas","abrir","instalar","programa","celular","vscode","estudo","limpar","memoria"]
 _spell=None
 def corrigir(texto):
     import difflib
