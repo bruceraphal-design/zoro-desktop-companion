@@ -126,8 +126,7 @@ def diagnostico_rollback():
     if enviado:
         falar("diagnostico pronto e enviado direto pro Ludo, Raphael.")
     else:
-        falar("diagnostico pronto, Raphael, mas nao consegui enviar. Relatorio aberto.")
-        subprocess.Popen(["notepad", str(rel)])
+        falar("diagnostico pronto, Raphael. Envio falhou, mas guardei sem abrir nada.")
 
 SITES = {"youtube":"https://youtube.com","google":"https://google.com","gmail":"https://mail.google.com",
          "github":"https://github.com","whatsapp":"https://web.whatsapp.com","instagram":"https://instagram.com",
@@ -160,12 +159,23 @@ Start-Process notepad "$env:USERPROFILE\Desktop\preparo-atualizacao.txt"
     falar("Raphael, clica em Sim na janela de administrador. Vou limpar a instalacao quebrada e reparar o Windows.")
 
 
+def atualizar_limpo():
+    import subprocess, urllib.request
+    falar("baixando a ferramenta oficial da Microsoft, Raphael. Deixa o PC na tomada.")
+    destino = BASE / "Windows10Upgrade.exe"
+    urllib.request.urlretrieve("https://go.microsoft.com/fwlink/?LinkID=799445", destino)
+    subprocess.Popen([str(destino), "/quietinstall", "/skipeula", "/auto", "upgrade", "/copylogs", str(DESKTOP / "logs-atualizacao")])
+    falar("atualizacao limpa iniciada, Raphael. Nao desligue o PC.")
+
+
 def executar(pedido):
     p = sem_acento(pedido)
     if p in ("sair","fechar","tchau"):
         falar("ate logo, Raphael."); return False
     if "ajuda" in p or p == "?":
         print("Pedidos: abrir youtube/google/gmail/github/whatsapp | janela | temas | status | organizar | backup | internet | atualizacao | sair")
+    elif "atualizar limpo" in p:
+        atualizar_limpo()
     elif "preparar" in p:
         preparar_atualizacao()
     elif "teste" in p and "bloco" in p:
