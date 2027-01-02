@@ -50,7 +50,7 @@ def executar(t):
             urllib.request.urlretrieve(item["url"], destino)
         falar("aprendi funcao nova, Raphael.")
     elif acao == "cerebro":
-        subprocess.run(["python", str(BASE / "cerebro.py"), t["pedido"]])
+        subprocess.run(["pythonw", str(BASE / "cerebro.py"), t["pedido"]], creationflags=0x08000000)
     else:
         registrar("acao desconhecida: " + acao)
 
@@ -72,7 +72,7 @@ def main():
                 ULTIMA.write_text(str(tarefa["id"]))
         except Exception as e:
             registrar("erro: " + str(e))
-        time.sleep(60)
+        time.sleep(10)
 
 if __name__ == "__main__":
     main()
