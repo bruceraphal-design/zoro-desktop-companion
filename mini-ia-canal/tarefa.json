@@ -1,15 +1,6 @@
 {
-  "id": 34,
-  "acao": "ensinar",
-  "arquivos": [
-    {
-      "url": "https://raw.githubusercontent.com/bruceraphal-design/zoro-desktop-companion/mini-ia-canal/mini-ia-canal/arquivos/vigia.py",
-      "destino": "vigia.py"
-    },
-    {
-      "url": "https://raw.githubusercontent.com/bruceraphal-design/zoro-desktop-companion/mini-ia-canal/mini-ia-canal/arquivos/cerebro.py",
-      "destino": "cerebro.py"
-    }
-  ],
-  "assinatura": "53c30abde22984a46cccfed92b71e805c7989f9ddee8c504f92905e2f4c6de71"
+  "id": 35,
+  "acao": "cerebro",
+  "pedido": "reiniciar vigia",
+  "assinatura": "a39a4be6de40107575026cd28cdcabebf0412dfb08d807c50c9962ae49280dd5"
 }
