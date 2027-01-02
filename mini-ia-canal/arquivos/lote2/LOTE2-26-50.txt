@@ -1,0 +1,33 @@
+Mini IA Particular - Tema: Programas e Internet
+Lote 2 - funcoes 26 a 50: instalar programas (winget oficial, lista conhecida)
+
+26 verificar se o winget existe
+27 atualizar as fontes do winget
+28 buscar programa
+29 ver detalhes de programa conhecido
+30 verificar se programa conhecido ja esta instalado
+31 listar programas instalados
+32 instalar programa conhecido (com confirmacao)
+33 instalar Google Chrome
+34 instalar Mozilla Firefox
+35 instalar Visual Studio Code
+36 instalar Python 3.12
+37 instalar Git
+38 instalar 7-Zip
+39 instalar VLC
+40 instalar Notepad++
+41 instalar Adobe Acrobat Reader
+42 instalar Zoom
+43 instalar Discord
+44 instalar Spotify
+45 instalar WhatsApp
+46 instalar Telegram
+47 instalar LibreOffice
+48 instalar GIMP
+49 instalar OBS Studio
+50 instalar Everything
+
+Tambem na lista conhecida (pela funcao 32): ShareX e PowerToys.
+Seguranca: so programa da lista, sem comando livre, sem shell.
+Instalar de verdade so com confirmacao; sem confirmar, ela so avisa o que faria.
+Arquivo: lote2_instalar.py (destino: temas/programas-internet/lote2_instalar.py)
