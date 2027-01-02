@@ -1,11 +1,6 @@
 {
-  "id": 13,
-  "acao": "ensinar",
-  "arquivos": [
-    {
-      "url": "https://raw.githubusercontent.com/bruceraphal-design/zoro-desktop-companion/mini-ia-canal/mini-ia-canal/arquivos/cerebro.py",
-      "destino": "cerebro.py"
-    }
-  ],
-  "assinatura": "14befe4663577c53664dfe4b48ab293f5b04baf70947ae9d91472b221276a201"
+  "id": 14,
+  "acao": "cerebro",
+  "pedido": "diagnostico",
+  "assinatura": "142238bda32b4271e385bf2e83160f3df5f625c6386027666c2d3967904057ef"
 }
