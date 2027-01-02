@@ -1,0 +1,92 @@
+Build atual: 16299 (meta 19045)
+
+== C:\$WINDOWS.~BT\Sources\Panther\setuperr.log ==
+ï»¿2027-01-02 13:11:49, Error                 MOUPG  CDlpActionImpl<class CDlpErrorImpl<class CDlpObjectInternalImpl<class CUnknownImpl<class IMoSetupDlpAction> > > >::Suspend(1253): Result = 0xC1800104[gle=0x00000002]
+2027-01-02 13:11:49, Error                 MOUPG  CDlpTask::CheckUserInterruptEx(3060): Result = 0x800704D3
+2027-01-02 13:11:49, Error                 MOUPG  CDlpTask::CheckUserInterrupt(3112): Result = 0x800704D3
+2027-01-02 13:11:49, Error                 MOUPG  CSetupManager::ExecuteInstallMode(840): Result = 0x800705BB
+2027-01-02 13:11:49, Error                 MOUPG  CSetupManager::ExecuteDownlevelMode(410): Result = 0x800705BB
+2027-01-02 13:11:50, Error                 MOUPG  CSetupManager::Execute(295): Result = 0x800705BB
+2027-01-02 13:11:50, Error                 MOUPG  CSetupHost::Execute(433): Result = 0x800705BB
+2027-01-02 13:12:31, Error                 CONX   Windows::Compat::Shared::UtcLogger::SetServiceState (820):   Error starting service: [1058].[gle=0x80070422]
+2027-01-02 13:12:31, Error                 CONX   Windows::Compat::Shared::UtcLogger::Begin (119):   Error starting service: [0x80070422].[gle=0x80070422]
+2027-01-02 13:13:17, Error                 CSI    00000001 (F) STATUS_OBJECT_NAME_NOT_FOUND #40# from Windows::Rtl::SystemImplementation::DirectRegistryProvider::SysQueryValueKey(flags = 0, key = a00 ('\REGISTRY\MACHINE\SYSTEM\Setup'), vn = [l:7 ml:8]'Compact', kvic = 2, kvi = 2, disp = 0)[gle=0xd0000034]
+2027-01-02 13:13:17, Error                 CSI    00000002 (F) STATUS_OBJECT_NAME_NOT_FOUND #39# from Windows::Rtl::SystemImplementation::CKey::QueryValue(flags = 0, kn = [l:31]'\Registry\Machine\SYSTEM\Setup\', vn = [l:7 ml:8]'Compact', ic = KeyValuePartialInformation, info = {l:0 b:}, disp = 0)[gle=0xd0000034]
+2027-01-02 13:13:18, Error                 CSI    00000003 (F) STATUS_OBJECT_NAME_NOT_FOUND #70# from Windows::Rtl::SystemImplementation::DirectRegistryProvider::SysQueryValueKey(flags = 0, key = a8c ('\REGISTRY\MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion'), vn = [l:23 ml:24]'BaseBuildRevisionNumber', kvic = 2, kvi = 2, disp = 0)[gle=0xd0000034]
+2027-01-02 13:13:18, Error                 CSI    00000004 (F) STATUS_OBJECT_NAME_NOT_FOUND #69# from Windows::Rtl::SystemImplementation::CKey::QueryValue(flags = 0, kn = [l:63]'\Registry\Machine\SOFTWARE\Microsoft\Windows NT\CurrentVersion\', vn = [l:23 ml:24]'BaseBuildRevisionNumber', ic = KeyValuePartialInformation, info = {l:0 b:}, disp = 0)[gle=0xd0000034]
+2027-01-02 13:13:39, Error                 CSI    00000005 (F) STATUS_OBJECT_NAME_NOT_FOUND #1182# from Windows::Rtl::SystemImplementation::DirectRegistryProvider::SysQueryValueKey(flags = 0, key = a8c ('\REGISTRY\MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts'), vn = [l:21 ml:22]'Arial Nova (TrueType)', kvic = 2, kvi = 2, disp = 0)[gle=0xd0000034]
+2027-01-02 13:13:39, Error                 CSI    00000006 (F) STATUS_OBJECT_NAME_NOT_FOUND #1181# from Windows::Rtl::SystemImplementation::CKey::QueryValue(flags = 0, kn = [l:69]'\Registry\Machine\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts\', vn = [l:21 ml:22]'Arial Nova (TrueType)', ic = KeyValuePartialInformation, info = {l:0 b:}, disp = 0)[gle=0xd0000034]
+2027-01-02 13:18:38, Error                 DU     DU::CDUSession::Search: Failed to set WU internal configuration property for targeted scans. hr = 0x80070057
+2027-01-02 13:19:36, Error                 SP     CDownloadDUUpdates::DoExecuteInternal: Failed to download updates. hr = 0x80004004[gle=0x000003f0]
+2027-01-02 13:19:36, Error                 SP     CSetupPlatform::DownloadDynamicUpdates: Failed to download updates. Error: 0x80004004[gle=0x000003f0]
+2027-01-02 13:19:36, Error                 MOUPG  DUImage: Failed to execute driver search and download [0x80004004]
+2027-01-02 13:19:53, Error                 CONX   0xd0000034 Failed to add user mode driver [%SystemRoot%\system32\DRIVERS\UMDF\uicciso.dll]
+
+2027-01-02 13:20:08, Error                 CONX   Windows::Compat::Appraiser::WicaApplicationInventory::ConstructFileAsset (715):   Failed PicRetrieveFileInfo: [0x80004005].[gle=0x80004005]
+2027-01-02 13:20:08, Error                 CONX   Windows::Compat::Appraiser::WicaApplicationInventory::AddAntiMalwareFiles (616):   Failed to construct file asset [c]: [0x80004005][gle=0x80004005]
+2027-01-02 13:20:32, Error                 CONX   Windows::Compat::Appraiser::AssetUtils::GetProgramNameAndRegistryPathFromFile (992):   App should have registry path, swallowing error.[gle=0x8007139f]
+2027-01-02 13:20:54, Error                        IRegisteredTaskCollection::DeleteFolder failed. hr = 0x80070005
+2027-01-02 13:37:34, Error                 SP     pSPRemoveUpgradeRegTree: failed to delete reg tree HKLM\SYSTEM\Setup\Upgrade[gle=0x00000005]
+2027-01-02 13:38:03, Error                 MIG    Ignoring replacement manifest with no settingsVersionRange or versionRange attribute in migration element: Microsoft-Windows-Container-Manager
+2027-01-02 13:38:04, Error      [0x080831] MIG    CSIAgent: Invalid xml format: FormatException: "script" attribute is mandatory. class Mig::CMXEMerge *__cdecl Mig::CMXEMigrationXml::LoadMerge(class UnBCL::XmlNode *,int,class Mig::CMXEMigrationXml *,class Mig::CMXEXmlComponent *)
+2027-01-02 13:38:21, Error      [0x080831] MIG    CSIAgent: Invalid xml format: FormatException: "script" attribute is mandatory. class Mig::CMXEMerge *__cdecl Mig::CMXEMigrationXml::LoadMerge(class UnBCL::XmlNode *,int,class Mig::CMXEMigrationXml *,class Mig::CMXEXmlComponent *)
+2027-01-02 13:38:31, Error      [0x080366] MIG    String or RParan expected. Script MigXmlHelper.RelativeMove('HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Holographic\DisplayThrottling [Enabled]',
+            'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Holographic\DisplayThrottling [ThrottleFramerate]')
+2027-01-02 13:38:31, Error      [0x080831] MIG    CSIAgent: Invalid xml format: FormatException: Callback entry point MigXmlHelper.RelativeMove('HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Holographic\DisplayThrottling [Enabled]',
+            'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Holographic\DisplayThrottling [ThrottleFramerate]') not found. __cdecl Mig::CMXEScriptCaller::CMXEScriptCaller(class UnBCL::String *,class Mig::CMXEMigrationXml *,class Mig::CMXEXmlComponent *)
+2027-01-02 13:40:05, Error                 MIG    Ignoring replacement manifest with no settingsVersionRange or versionRange attribute in migration element: Microsoft-Windows-Container-Manager
+2027-01-02 13:40:12, Error      [0x080366] MIG    String or RParan expected. Script MigXmlHelper.RelativeMove('HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Holographic\DisplayThrottling [Enabled]',
+            'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Holographic\DisplayThrottling [ThrottleExperience]')
+2027-01-02 13:40:12, Error      [0x080831] MIG    CSIAgent: Invalid xml format: FormatException: Callback entry point MigXmlHelper.RelativeMove('HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Holographic\DisplayThrottling [Enabled]',
+            'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Holographic\DisplayThrottling [ThrottleExperience]') not found. __cdecl Mig::CMXEScriptCaller::CMXEScriptCaller(class UnBCL::String *,class Mig::CMXEMigrationXml *,class Mig::CMXEXmlComponent *)
+2027-01-02 13:46:09, Error                 SP     CSetupPlatform::ResurrectAutomation: Failed to resurrect automation: 0x80070002[gle=0x00000002]
+2027-01-02 13:57:21, Error                 SP     CAddCbsPackage::DoExecute: Failed to add package Add [1] package C:\$WINDOWS.~BT\DUImageSandbox\Windows10.0-KB4562830-x64.cab. Error: 0x800736CC
+
+== C:\$WINDOWS.~BT\Sources\Rollback\setuperr.log ==
+(nao existe)
+
+== C:\Windows\Panther\setuperr.log ==
+
+== C:\Windows\Logs\MoSetup\BlueBox.log ==
+2027-01-02 12:52:24: Failed to preserve setup logs: [0x800702A9]
+2027-01-02 12:52:24: Attempting to clean installation drive at [C]...
+2027-01-02 12:52:24: Acquiring privileges...
+2027-01-02 12:52:24, Info                         SPCleanupInstallationDrive: Cleaning up C:\
+2027-01-02 12:52:24, Info                         SPCleanupInstallationDrive: Unmounting directory C:\$WINDOWS.~BT\Sources\SafeOS\SafeOS.Mount
+2027-01-02 12:59:47, Info                         DeletePath: Attempting to delete [C:\$WINDOWS.~BT] (final path [\\?\Volume{1c999b94-0000-0000-0000-602200000000}\$WINDOWS.~BT]).
+2027-01-02 13:04:29, Warning                      DeleteFileEx: Unable to remove [\\?\Volume{1c999b94-0000-0000-0000-602200000000}\$WINDOWS.~BT\Work\62176874-8AF4-4297-A4A0-8ADDB271E497\amd64_dual_usbstor.inf_31bf3856ad364e35_10.0.19041.1949_none_b54297a6621ead5b]; GLE = 0x91
+2027-01-02 13:05:44, Warning                      DeleteFileEx: Unable to remove [\\?\Volume{1c999b94-0000-0000-0000-602200000000}\$WINDOWS.~BT\Work\62176874-8AF4-4297-A4A0-8ADDB271E497\amd64_microsoft-windows-e..filterwmi.resources_31bf3856ad364e35_10.0.19041.844_hu-hu_fc6fef5f55646425]; GLE = 0x91
+2027-01-02 13:10:30, Warning                      DeleteFileEx: Unable to remove [\\?\Volume{1c999b94-0000-0000-0000-602200000000}\$WINDOWS.~BT\Work\62176874-8AF4-4297-A4A0-8ADDB271E497]; GLE = 0x91
+2027-01-02 13:10:30, Warning                      DeleteFileEx: Unable to remove [\\?\Volume{1c999b94-0000-0000-0000-602200000000}\$WINDOWS.~BT\Work]; GLE = 0x91
+2027-01-02 13:10:30, Warning                      DeleteFileEx: Unable to remove [\\?\Volume{1c999b94-0000-0000-0000-602200000000}\$WINDOWS.~BT]; GLE = 0x91
+2027-01-02 13:10:30, Info                         DeletePathEngine: Hit 5 failures during recursive deletion of [\\?\Volume{1c999b94-0000-0000-0000-602200000000}\$WINDOWS.~BT]; 1st error = 0x91, cd = [C:\$GetCurrent\media\Sources]
+2027-01-02 13:10:30, Info                         DeletePath: Failed to obliterate [\\?\Volume{1c999b94-0000-0000-0000-602200000000}\$WINDOWS.~BT] (GLE = 0x91); retrying...
+2027-01-02 13:10:31: Creating path (with ACL): [C:\$WINDOWS.~BT]...
+2027-01-02 13:10:31: Creating path: [C:\$WINDOWS.~BT\Sources]...
+2027-01-02 13:10:31: ScenarioCtrlHelpers::SetStateInRegistry: Setting Current Scenario: [0x1]...
+2027-01-02 13:10:31: ScenarioCtrlHelpers::SetStateInRegistry: Setting Install mode...
+2027-01-02 13:10:31: ScenarioCtrlHelpers::GenerateBoxHash: Calculating file hash...
+2027-01-02 13:10:32: Launching process: [C:\$WINDOWS.~BT\Sources\SetupHost.exe] with command-line [/Install /Media /Eula Accept /Quiet  /InstallFile "C:\$GetCurrent\media\Sources\Install.esd" "/migchoice" "upgrade" "/showoobe" "none" "/Compat" "IgnoreWarning" "/noreboot" "/postoobe" "C:\$GetCurrent\SafeOS\SetupComplete.cmd" "/CorrelationVector" "JLKKyFMQeEOGS9Im.999" "/ClientId" "Win10UA:VNL:URL::<1.4.19041.2183>:<3>:{D90234D0-E636-4D88-95DA-9408B2E3B2C1}:[10.0.16299]:[2]" "/DynamicUpdate" "Enable" "/telemetry" "enable" "/UpdateMedia" "Decline" "/SkipSummary" /MediaPath "C:\$GetCurrent\media"] in Session: [-1]
+2027-01-02 13:10:32: Launching: [C:\$WINDOWS.~BT\Sources\SetupHost.exe] [/Install /Media /Eula Accept /Quiet  /InstallFile "C:\$GetCurrent\media\Sources\Install.esd" "/migchoice" "upgrade" "/showoobe" "none" "/Compat" "IgnoreWarning" "/noreboot" "/postoobe" "C:\$GetCurrent\SafeOS\SetupComplete.cmd" "/CorrelationVector" "JLKKyFMQeEOGS9Im.999" "/ClientId" "Win10UA:VNL:URL::<1.4.19041.2183>:<3>:{D90234D0-E636-4D88-95DA-9408B2E3B2C1}:[10.0.16299]:[2]" "/DynamicUpdate" "Enable" "/telemetry" "enable" "/UpdateMedia" "Decline" "/SkipSummary" /MediaPath "C:\$GetCurrent\media"] from []!
+2027-01-02 13:10:32: Waiting for process events...
+2027-01-02 13:12:12: *******SetupHost Logging Begin*******
+
+2027-01-02 13:12:12: SetupHost: Unable to check for server media. [0x80070003]
+
+2027-01-02 13:12:12: *******SetupHost Logging End*******
+2027-01-02 13:12:12: Process exit code: [0x800705BB]
+2027-01-02 13:12:12: Dynamic update detected!  Returning: [0x0]
+2027-01-02 13:12:12: LaunchProcessInSession returned: [0x0]
+2027-01-02 13:12:12: Checking cleanup registry value...
+2027-01-02 13:12:12: Cleanup value missing... assuming no cleanup.
+2027-01-02 13:12:12: Skipping cleanup.
+2027-01-02 13:12:12: Creating folder [C:\$WINDOWS.~BT\DUDownload\Setup] for expansion...
+2027-01-02 13:12:12: Expanding Setup Dynamic Update files: [C:\$WINDOWS.~BT\DUDownload\Cab] -> [C:\$WINDOWS.~BT\DUDownload\Setup]...
+2027-01-02 13:12:12: OpenCABFilesInFolder: Expanding [C:\$WINDOWS.~BT\DUDownload\Cab\Windows10.0-KB5023847-x64.cab] to [C:\$WINDOWS.~BT\DUDownload\Setup\Windows10.0-KB5023847-x64]
+2027-01-02 13:12:14: Deleting folder [C:\$WINDOWS.~BT\DUDownload\Cab] after successful expansion...
+2027-01-02 13:12:14: Applying SetupDU from a directory: [C:\$WINDOWS.~BT\DUDownload\Setup]
+2027-01-02 13:12:20: Launching process: [C:\$WINDOWS.~BT\Sources\SetupHost.exe] with command-line [/Install /Media /Eula Accept /Quiet  /InstallFile "C:\$GetCurrent\media\Sources\Install.esd" "/migchoice" "upgrade" "/showoobe" "none" "/Compat" "IgnoreWarning" "/noreboot" "/postoobe" "C:\$GetCurrent\SafeOS\SetupComplete.cmd" "/CorrelationVector" "JLKKyFMQeEOGS9Im.999" "/ClientId" "Win10UA:VNL:URL::<1.4.19041.2183>:<3>:{D90234D0-E636-4D88-95DA-9408B2E3B2C1}:[10.0.16299]:[2]" "/DynamicUpdate" "Enable" "/telemetry" "enable" "/UpdateMedia" "Decline" "/SkipSummary" /MediaPath "C:\$GetCurrent\media"] in Session: [-1]
+2027-01-02 13:12:20: Launching: [C:\$WINDOWS.~BT\Sources\SetupHost.exe] [/Install /Media /Eula Accept /Quiet  /InstallFile "C:\$GetCurrent\media\Sources\Install.esd" "/migchoice" "upgrade" "/showoobe" "none" "/Compat" "IgnoreWarning" "/noreboot" "/postoobe" "C:\$GetCurrent\SafeOS\SetupComplete.cmd" "/CorrelationVector" "JLKKyFMQeEOGS9Im.999" "/ClientId" "Win10UA:VNL:URL::<1.4.19041.2183>:<3>:{D90234D0-E636-4D88-95DA-9408B2E3B2C1}:[10.0.16299]:[2]" "/DynamicUpdate" "Enable" "/telemetry" "enable" "/UpdateMedia" "Decline" "/SkipSummary" /MediaPath "C:\$GetCurrent\media"] from []!
+2027-01-02 13:12:20: Waiting for process events...
+
+Codigos de erro encontrados: 0x00000570, 0x80004004, 0x80004005, 0x80070002, 0x80070003, 0x80070005, 0x80070057, 0x800700B7, 0x800702A9, 0x80070422, 0x800704C7, 0x800704D3, 0x80070570, 0x800705BB, 0x8007139f, 0x800736CC, 0x800F0970, 0xC1800104, 0xC1900107, 0xd0000034
