@@ -1,6 +1,17 @@
 {
-  "id": 40,
-  "acao": "cerebro",
-  "pedido": "diagnostico",
-  "assinatura": "d607d438fb130bea0744bab85f4955c35d4694751f245e2ac858513fec6937cf"
+  "id": 41,
+  "acao": "ensinar",
+  "arquivos": [
+    {
+      "url": "https://raw.githubusercontent.com/bruceraphal-design/zoro-desktop-companion/mini-ia-canal/mini-ia-canal/arquivos/vigia.py",
+      "destino": "vigia.py",
+      "sha256": "b0cb3990ebead75db14017779ab8236931485b2f4f2dbbd72502f2e77f314e79"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bruceraphal-design/zoro-desktop-companion/mini-ia-canal/mini-ia-canal/arquivos/cerebro.py",
+      "destino": "cerebro.py",
+      "sha256": "8d4e5387441cf0da6bc6e99ebeafe05e7051b7a8e89e5bf1f9b1fbcc13121ef3"
+    }
+  ],
+  "assinatura": "e044f6bf0e92bad6a85a07d3cbccadb739f1bdaec43bf6d7ca369ec4486e14d5"
 }
