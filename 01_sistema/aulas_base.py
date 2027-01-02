@@ -381,9 +381,6 @@ def mensagem_feedback(status, tipo, explicacao="", enunciado=""):
             base += " Confira a conta passo a passo."
     texto = (base + " " + explicacao).strip()
     if tipo == "saida" and enunciado:
-        # So rotula como codigo quando o enunciado e exatamente
-        # "O que <codigo> exibe?"; nos demais, omite em vez de
-        # apresentar a pergunta em linguagem natural como codigo.
         achado = re.fullmatch(r"O que (.+) exibe\?", str(enunciado).strip())
         if achado:
             texto += f"\nCódigo da questão: {achado.group(1)}"
